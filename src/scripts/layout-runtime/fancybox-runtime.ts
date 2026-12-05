@@ -1,7 +1,6 @@
 import type { Fancybox as FancyboxType } from "@fancyapps/ui";
 let fancyboxSelectors: string[] = [];
 let Fancybox: typeof FancyboxType | null = null;
-let fancyboxStylesLoaded = false;
 type FancyboxBind = (selector: string, options?: unknown) => void;
 export function checkKatex(): void {
   if (document.querySelector(".katex")) {
@@ -22,10 +21,6 @@ export async function initFancybox(): Promise<void> {
     const mod = await import("@fancyapps/ui");
     Fancybox = mod.Fancybox;
     void import("@fancyapps/ui/dist/fancybox/fancybox.css");
-  }
-  if (!fancyboxStylesLoaded) {
-    void import("../../styles/fancybox-custom.css");
-    fancyboxStylesLoaded = true;
   }
   const fancybox = Fancybox;
   if (!fancybox || fancyboxSelectors.length > 0) return;
