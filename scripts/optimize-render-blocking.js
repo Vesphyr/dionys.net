@@ -219,6 +219,7 @@ async function removeDuplicateCss(cssManifest) {
     const files = await fs.readdir(astroDir);
     for (const file of files) {
       if (!file.endsWith(".css")) continue;
+      if (REMOVABLE_CSS.has(cssPrefix(file))) continue;
       if (cssManifest.has(file)) {
         await fs.unlink(path.join(astroDir, file));
         removed++;
