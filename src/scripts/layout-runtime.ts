@@ -1,4 +1,3 @@
-import { syncDesktopLayoutState } from "./main-grid-runtime";
 import { initCustomScrollbar } from "./layout-runtime/katex-scrollbar";
 import { initFancybox, checkKatex } from "./layout-runtime/fancybox-runtime";
 import { initializePanelManager } from "./panel-init";
@@ -34,16 +33,12 @@ declare global {
 
 void initializePanelManager();
 
-function handleResize() {
-  syncDesktopLayoutState();
-}
 function reinitPageFeatures() {
   scheduleIdleTask(() => {
     void initFancybox();
   });
   scheduleIdleTask(initCustomScrollbar);
   checkKatex();
-  syncDesktopLayoutState();
 }
 
 // ClientRouter re-executes module scripts on every in-site navigation, so
@@ -51,10 +46,8 @@ function reinitPageFeatures() {
 // accumulate and fire N times per event after N navigations.
 if (!window.__layoutRuntimeBound) {
   window.__layoutRuntimeBound = true;
-  window.addEventListener("resize", handleResize);
   document.addEventListener("astro:page-load", reinitPageFeatures);
 }
-handleResize();
 
 runOnDocumentReady(async () => {
   reinitPageFeatures();

@@ -3,7 +3,7 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { getCanonicalPostSlug } from "@utils/post-routes.js";
 
-export function removeFileExtension(id: string): string {
+function removeFileExtension(id: string): string {
   return id.replace(/\.(md|mdx|markdown)$/i, "");
 }
 

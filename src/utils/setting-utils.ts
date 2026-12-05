@@ -12,7 +12,7 @@ function uiToHue(uiValue: number): number {
   return Math.round(uiValue * UI_TO_HUE_MULTIPLIER);
 }
 
-export function hueToUi(hue: number): number {
+function hueToUi(hue: number): number {
   return Math.round(hue / UI_TO_HUE_MULTIPLIER);
 }
 

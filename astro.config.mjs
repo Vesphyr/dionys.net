@@ -16,7 +16,6 @@ import { siteConfig } from "./src/config.ts";
 import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
 import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
-import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
 import { rehypeWrapTable, rehypeTableHeaderScope, rehypeImageWidth } from "./src/plugins/rehype-enhancements.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkContent } from "./src/plugins/remark-content.mjs";
@@ -128,7 +127,6 @@ export default defineConfig({
                 rehypeComponents,
                 {
                     components: {
-                        github: GithubCardComponent,
                         note: (x, y) => AdmonitionComponent(x, y, "note"),
                         tip: (x, y) => AdmonitionComponent(x, y, "tip"),
                         important: (x, y) => AdmonitionComponent(x, y, "important"),

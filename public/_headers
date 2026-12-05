@@ -7,12 +7,15 @@
 /about/
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 /albums/
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 /albums/*
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 /archive/
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 /archive/*
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 /posts/
+  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 /posts/*
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
@@ -65,16 +68,7 @@
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
-# Font files (legacy path) - long-term cache
-/assets/font/*
-  Cache-Control: public, max-age=31536000, immutable
-  Access-Control-Allow-Origin: *
-
-# Image assets - long-term cache (30 days)
-/assets/images/*
-  Cache-Control: public, max-age=31536000, immutable
-/assets/icons/*
-  Cache-Control: public, max-age=31536000, immutable
+# Image assets - immutable long-term cache
 /assets/posts/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -92,14 +86,6 @@
 /css/font-faces.css
   Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Access-Control-Allow-Origin: *
-
-# JS files in public - medium cache
-/js/*
-  Cache-Control: public, max-age=86400
-
-# CSS files in public - medium cache
-/assets/css/*
-  Cache-Control: public, max-age=86400
 
 # Favicon - long-term cache
 /favicon/*
@@ -124,4 +110,4 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https://*.music.126.net; font-src 'self' data:; connect-src 'self' https://api.github.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests

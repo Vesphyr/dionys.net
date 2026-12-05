@@ -4,7 +4,7 @@ import type {
   WidgetComponentConfig,
 } from "../types/config";
 
-export class WidgetManager {
+class WidgetManager {
   private config: SidebarLayoutConfig;
 
   constructor(config: SidebarLayoutConfig = sidebarLayoutConfig) {
