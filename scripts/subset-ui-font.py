@@ -29,7 +29,7 @@ SOURCE_TTF = ROOT / "fonts" / "ZhuqueFangsong-Regular.ttf"
 TARGET_WOFF2 = ROOT / "public" / "assets" / "fonts" / "ZhuqueFangsong-Regular-UI.woff2"
 TARGET_CSS = ROOT / "src" / "styles" / "generated-zhuque-ui-font.css"
 
-SCAN_DIRS = [ROOT / "src", ROOT / "functions"]
+SCAN_DIRS = [ROOT / "src", ROOT / "functions", ROOT / "public" / "images" / "albums"]
 SCAN_SUFFIXES = {".md", ".astro", ".ts", ".svelte", ".js", ".mjs", ".css", ".json"}
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")

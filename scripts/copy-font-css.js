@@ -15,10 +15,7 @@ const srcDir = path.join(root, "src/styles");
 const outDir = path.join(root, "public/css");
 const outFile = path.join(outDir, "font-faces.css");
 
-const sources = [
-  "generated-zhuque-ui-font.css",
-  "generated-zhuque-font.css",
-];
+const sources = ["generated-zhuque-ui-font.css"];
 
 async function main() {
   await fs.mkdir(outDir, { recursive: true });

@@ -2,14 +2,14 @@
 title: 景德镇一日印象：御窑、陶博馆与陶溪川
 published: 2026-03-16
 description: 围绕陶阳里历史文化旅游区、景德镇中国陶瓷博物馆与陶溪川文创街区的一次简短记录。
-image: "./jingdezhen/jingdezhen-1.webp"
+image: "/assets/posts/jingdezhen/jingdezhen-1.webp"
 tags: [旅行, 江西, 景德镇, 陶瓷, 博物馆]
 category: 游记
 ---
 
 这次去景德镇，主要看了三处地方：陶阳里、中国陶瓷博物馆和陶溪川。逛完最大的感受是，景德镇最值得看的还是跟烧造史和陶瓷实物直接相关的东西；至于那些包装出来的"文创街区"，吸引力真的一般。
 
-![陶阳里历史文化旅游区](./jingdezhen/jingdezhen-1.webp)
+![陶阳里历史文化旅游区](/assets/posts/jingdezhen/jingdezhen-1.webp)
 
 ## 陶阳里：别只盯着御窑博物馆
 
@@ -27,7 +27,7 @@ category: 游记
 
 馆内重点是 4 到 7 楼的常设展，低楼层反而一般。7 楼那个"无语佛"确实逗，但这座馆真正的价值不在一个网红展品——它把不同朝代、不同工艺、不同器型之间的脉络梳理得很完整，逛完会有种"景德镇为什么是瓷都"终于看明白了一点的感觉。
 
-![景德镇中国陶瓷博物馆外部](./jingdezhen/jingdezhen-2.webp)
+![景德镇中国陶瓷博物馆外部](/assets/posts/jingdezhen/jingdezhen-2.webp)
 
 ## 陶溪川：可逛，但不如雕塑瓷厂
 
@@ -35,7 +35,7 @@ category: 游记
 
 如果来景德镇是想看陶瓷文化和手工业氛围，这里给的东西太浅了。同样的时间我更愿意去雕塑瓷厂，至少那边的气质更贴近景德镇本来的样子。
 
-![陶溪川文创街区](./jingdezhen/jingdezhen-3.webp)
+![陶溪川文创街区](/assets/posts/jingdezhen/jingdezhen-3.webp)
 
 ## 最后说两句
 

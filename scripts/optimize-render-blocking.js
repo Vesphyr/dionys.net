@@ -21,14 +21,12 @@ const REMOVABLE_CSS = new Set([
   // of redundant font CSS). Removing the links avoids the download; the files are
   // harmless dead assets in /assets/.
   "local-fonts",
-  "generated-zhuque-font",
   "generated-zhuque-ui-font",
 ]);
 const HOMEPAGE_UNUSED_CSS = new Set([
   "Cnc",
   "markdown",
   "markdown-extend",
-  "expressive-code",
   "PostDetailLayout",
   "post-detail-layout",
   "floating-toc",

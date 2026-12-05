@@ -57,23 +57,6 @@
     animation: none !important;
   }
 
-  .is-theme-transitioning .expressive-code,
-  .is-theme-transitioning .expressive-code * {
-    transition: none !important;
-    animation: none !important;
-    will-change: auto !important;
-  }
-
-  .is-theme-transitioning .expressive-code {
-    content-visibility: hidden !important;
-    opacity: 0.99;
-  }
-
-  .is-theme-transitioning .expressive-code:not(.hide-during-transition) {
-    content-visibility: visible !important;
-    opacity: 1 !important;
-  }
-
   .is-theme-transitioning:not(.use-view-transition) .float-panel,
   .is-theme-transitioning:not(.use-view-transition) .float-panel *,
   .is-theme-transitioning:not(.use-view-transition) .music-player,
@@ -447,13 +430,11 @@
 
 /* WCAG AAA 2.5.5 目标尺寸 ≥44×44px：图标按钮视觉保持小巧，
    ::before 隐形扩展命中区域。伪元素属于元素自身，扩展区可点击。 */
-.btn-plain,
-.expressive-code .copy-btn {
+.btn-plain {
   position: relative;
 }
 
-.btn-plain::before,
-.expressive-code .copy-btn::before {
+.btn-plain::before {
   content: "";
   position: absolute;
   inset: -8px;

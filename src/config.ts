@@ -1,5 +1,4 @@
 import type {
-  ExpressiveCodeConfig,
   MusicPlayerConfig,
   NavBarConfig,
   ProfileConfig,
@@ -96,10 +95,6 @@ export const profileConfig: ProfileConfig = {
       url: "https://steamcommunity.com/id/dionysnet/",
     },
   ],
-};
-
-export const expressiveCodeConfig: ExpressiveCodeConfig = {
-  hideDuringThemeTransition: true,
 };
 
 export const musicPlayerConfig: MusicPlayerConfig = {

@@ -330,7 +330,3 @@
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.78);
 }
-
-.custom-md .expressive-code :is(ul, ol) li::marker {
-  @apply text-inherit;
-}

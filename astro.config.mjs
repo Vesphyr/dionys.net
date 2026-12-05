@@ -1,10 +1,7 @@
 import sitemap from "@astrojs/sitemap";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
-import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
-import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import { defineConfig } from "astro/config";
-import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
 import rehypeComponents from "rehype-components";
 import rehypeKatex from "rehype-katex";
@@ -13,8 +10,6 @@ import remarkDirective from "remark-directive";
 import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { siteConfig } from "./src/config.ts";
-import { pluginCustomCopyButton } from "./src/plugins/expressive-code/custom-copy-button.js";
-import { pluginLanguageBadge } from "./src/plugins/expressive-code/language-badge.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { rehypeWrapTable, rehypeTableHeaderScope, rehypeImageWidth } from "./src/plugins/rehype-enhancements.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
@@ -39,52 +34,6 @@ export default defineConfig({
     },
     integrations: [
         icon(),
-        expressiveCode({
-            themes: ["github-dark-high-contrast"],
-            plugins: [
-                pluginCollapsibleSections(),
-                pluginLineNumbers(),
-                pluginLanguageBadge(),
-                pluginCustomCopyButton(),
-            ],
-            defaultProps: {
-                wrap: true,
-                overridesByLang: {
-                    shellsession: { showLineNumbers: false },
-                    bash: { frame: "code" },
-                    shell: { frame: "code" },
-                    sh: { frame: "code" },
-                    zsh: { frame: "code" },
-                },
-            },
-            styleOverrides: {
-                codeBackground: "var(--codeblock-bg)",
-                borderRadius: "0.75rem",
-                borderColor: "none",
-                codeFontSize: "0.875rem",
-                codeFontFamily: "'Crimson Pro', 'Zhuque Fangsong UI', 'ZhuqueFangsong'",
-                codeLineHeight: "1.5rem",
-                frames: {
-                    editorBackground: "var(--codeblock-bg)",
-                    terminalBackground: "var(--codeblock-bg)",
-                    terminalTitlebarBackground: "var(--codeblock-bg)",
-                    editorTabBarBackground: "var(--codeblock-bg)",
-                    editorActiveTabBackground: "none",
-                    editorActiveTabIndicatorBottomColor: "var(--primary)",
-                    editorActiveTabIndicatorTopColor: "none",
-                    editorTabBarBorderBottomColor: "var(--codeblock-bg)",
-                    terminalTitlebarBorderBottomColor: "none",
-                },
-                textMarkers: {
-                    delHue: 0,
-                    insHue: 180,
-                    markHue: 250,
-                },
-            },
-            frames: {
-                showCopyToClipboardButton: false,
-            },
-        }),
         svelte({
             preprocess: vitePreprocess(),
         }),
@@ -160,8 +109,6 @@ export default defineConfig({
                                 return "vendor-fancybox";
                             if (id.includes("katex"))
                                 return "vendor-katex";
-                            if (id.includes("expressive-code"))
-                                return "vendor-ec";
                             if (id.includes("iconify"))
                                 return "vendor-iconify";
                         }

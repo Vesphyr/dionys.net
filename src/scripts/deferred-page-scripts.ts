@@ -18,16 +18,6 @@ const deferredPageScripts: DeferredPageScript[] = [
     selector: ".property-calculator",
     load: () => import("./asset-demystification-calculator.ts"),
   },
-  {
-    key: "code-collapse",
-    selector: ".expressive-code",
-    load: () => import("./code-collapse.ts"),
-  },
-  {
-    key: "copy-code-buttons",
-    selector: ".copy-btn",
-    load: () => import("./copy-code-buttons.ts"),
-  },
 ];
 
 const idleWindow = window as IdleWindow;

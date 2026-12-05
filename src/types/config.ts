@@ -93,10 +93,6 @@ export type ProfileConfig = {
   }[];
 };
 
-export type ExpressiveCodeConfig = {
-  hideDuringThemeTransition?: boolean;
-};
-
 export type MusicPlayerConfig = {
   enable: boolean;
   playlistEndpoint: string;

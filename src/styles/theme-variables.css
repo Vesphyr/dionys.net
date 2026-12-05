@@ -2,15 +2,10 @@
 
 @theme {
   /*
-   * 中文 → 朱雀仿宋；英文与数字 → Crimson Pro；兜底 → 方正仿宋_GBK。
-   *
-   * 顺序要点：Zhuque Fangsong UI（全站用字子集，单文件约 500KB，低优先级 preload）
-   * 必须排在 ZhuqueFangsong（185 个 unicode-range 分片）之前。字体匹配按
-   * family 顺序进行，与加载快慢无关；若分片排在前面，常用字会走分片、预加载
-   * 的 UI 子集反而只在长尾字符上生效，等于每次访问白下 500KB。
+   * 中文 → 朱雀仿宋（构建时按全站实际用字子集化）；英文与数字 → Crimson Pro；兜底 → 方正仿宋_GBK。
    */
   --font-content:
-    "Crimson Pro", "Zhuque Fangsong UI", "ZhuqueFangsong",
+    "Crimson Pro", "Zhuque Fangsong UI",
     /* 备用：方正仿宋_GBK，Windows 下 family 名可能是以下任一形式 */
       "FZFangSong-Z02S",
     "FZFangSong-Z02", "方正仿宋_GBK", "FangSong_GBK", "STFangsong", "FangSong",
