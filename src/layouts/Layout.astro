@@ -1,6 +1,7 @@
 ---
 import ConfigCarrier from "@components/ConfigCarrier.astro";
 import BackToTop from "@components/control/BackToTop.astro";
+import ShortcutHelp from "@components/control/ShortcutHelp.astro";
 import JsonLd from "@components/seo/JsonLd.astro";
 import MusicPlayer from "@components/widget/MusicPlayer.svelte";
 import { ClientRouter } from "astro:transitions";
@@ -214,6 +215,7 @@ const skipToContentLabel = isChineseSite
     <ConfigCarrier />
     <slot />
     <BackToTop />
+    <ShortcutHelp />
 
     
     {musicPlayerConfig.enable && <MusicPlayer client:idle transition:persist />}

@@ -1,0 +1,58 @@
+---
+const shortcuts = [
+	{ keys: ["T"], desc: "展开 / 收起目录（文章页）" },
+	{ keys: ["M"], desc: "播放 / 暂停背景音乐" },
+	{ keys: ["C"], desc: "切换主题配色（朱砂 / 群青 / 绛紫）" },
+	{ keys: ["←", "→"], desc: "跳转上一篇 / 下一篇（文章页）" },
+	{ keys: ["?"], desc: "打开 / 关闭此快捷键说明" },
+	{ keys: ["Esc"], desc: "关闭当前弹窗或面板" },
+];
+---
+
+<div
+	id="shortcut-help-modal"
+	class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="shortcut-help-title"
+>
+	<div
+		id="shortcut-help-card"
+		class="w-full max-w-md rounded-2xl border border-white/15 p-6 shadow-2xl text-90"
+		style="background: var(--display-panel-bg); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);"
+	>
+		<div class="flex items-center justify-between mb-4">
+			<h2
+				id="shortcut-help-title"
+				class="text-lg font-bold text-90 relative pl-3 before:content-[''] before:w-1 before:h-4 before:rounded-md before:bg-(--primary) before:absolute before:left-0 before:top-1/2 before:-translate-y-1/2 m-0"
+			>
+				键盘快捷键
+			</h2>
+			<button
+				id="shortcut-help-close"
+				type="button"
+				class="btn-plain w-8 h-8 rounded-lg text-75 hover:text-(--primary-text) cursor-pointer"
+				aria-label="关闭快捷键说明"
+			>
+				✕
+			</button>
+		</div>
+
+		<ul class="space-y-2.5 text-sm">
+			{
+				shortcuts.map((item) => (
+					<li class="flex items-center justify-between gap-4 py-1.5 border-b border-white/8 last:border-none">
+						<span class="text-75">{item.desc}</span>
+						<span class="flex items-center gap-1 shrink-0">
+							{item.keys.map((k) => (
+								<kbd class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-md border border-white/15 bg-white/8 text-xs font-mono text-(--primary-text)">
+									{k}
+								</kbd>
+							))}
+						</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</div>

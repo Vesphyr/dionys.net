@@ -774,6 +774,7 @@
           </button>
 
           <button
+            id="music-play-btn"
             class="btn-plain w-9 h-9 rounded-lg shrink-0"
             aria-label={isPlaying
               ? i18n(Key.musicPlayerPause)

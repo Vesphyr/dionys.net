@@ -1,6 +1,7 @@
 import { initCustomScrollbar } from "./layout-runtime/katex-scrollbar";
 import { initFancybox, checkKatex } from "./layout-runtime/fancybox-runtime";
 import { initializePanelManager } from "./panel-init";
+import { initKeyboardShortcuts } from "./keyboard-shortcuts";
 
 function runOnDocumentReady(callback: () => void | Promise<void>) {
   if (document.readyState === "loading") {
@@ -32,6 +33,7 @@ declare global {
 }
 
 void initializePanelManager();
+initKeyboardShortcuts();
 
 function reinitPageFeatures() {
   scheduleIdleTask(() => {
