@@ -97,41 +97,21 @@ const mainContentClass = `
 >
   <slot slot="head" name="head" />
 
-  {isPostPage && (
-    <>
-      <div
-        id="reading-progress"
-        class="fixed top-0 left-0 right-0 z-[100] h-1 transition-all duration-150 pointer-events-none"
-        style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--link-hover));"
-        aria-hidden="true"
-      ></div>
-      <script is:inline>
-        (function () {
-          const progress = document.getElementById("reading-progress");
-          if (!progress) return;
-          // 清除上一页遗留的监听器（View Transitions 下 is:inline 每次导航都重新执行）
-          if (window.__readingProgressCleanup) {
-            window.__readingProgressCleanup();
-          }
-          const updateProgress = () => {
-            const scrollTop = window.scrollY;
-            const scrollHeight =
-              document.documentElement.scrollHeight - window.innerHeight;
-            const percent =
-              scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-            progress.style.width = `${percent}%`;
-          };
-          window.addEventListener("scroll", updateProgress, { passive: true });
-          window.addEventListener("resize", updateProgress);
-          updateProgress();
-          window.__readingProgressCleanup = () => {
-            window.removeEventListener("scroll", updateProgress);
-            window.removeEventListener("resize", updateProgress);
-          };
-        })();
-      </script>
-    </>
-  )}
+  <div
+    id="reading-progress-track"
+    class="fixed top-0 left-0 right-0 z-[100] h-[3px] pointer-events-none"
+    style="background: color-mix(in oklch, var(--primary) 18%, transparent);"
+    aria-hidden="true"
+  >
+    <div
+      id="reading-progress"
+      class="h-full transition-[width] duration-150"
+      style="width: 0%; background: linear-gradient(90deg, var(--primary), var(--link-hover));"
+    ></div>
+  </div>
+  <script>
+    import "../scripts/reading-progress.ts";
+  </script>
 
   <div
     id="top-row"
@@ -147,9 +127,7 @@ const mainContentClass = `
   </div>
 
   <div id="main-content-shell" class="relative w-full z-30 pointer-events-none">
-    <div
-      class={`relative ${isPostPage ? "max-w-[90rem]" : "max-w-(--page-width)"} mx-auto pointer-events-auto`}
-    >
+    <div class="relative max-w-(--page-width) mx-auto pointer-events-auto">
       <div
         id="main-grid"
         class={`w-full left-0 right-0 grid ${gridCols} grid-rows-none md:grid-rows-[auto] md:items-start mx-auto gap-8 px-1 md:px-4 ${!mobileShowSidebar || !hasMobileDrawerComponents ? "mobile-no-sidebar" : ""}`}

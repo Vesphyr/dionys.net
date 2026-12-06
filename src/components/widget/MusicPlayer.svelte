@@ -25,7 +25,7 @@
   const SKIP_FAILURE_THRESHOLD = 3;
 
   let isPlaying = false;
-  let isHidden = false;
+  let isHidden = true;
   let showPlaylist = false;
   let currentTime = 0;
   let duration = 0;
@@ -497,7 +497,7 @@
 
   onMount(() => {
     const cleanups: Array<() => void> = [];
-    isHidden = false;
+    isHidden = true;
     if (audio) {
       audio.volume = DEFAULT_AUDIO_VOLUME;
     }
@@ -591,6 +591,7 @@
   >
     <div
       class="orb-player rounded-xl flex items-center justify-center"
+      class:is-playing={isPlaying}
       class:opacity-0={!isHidden}
       class:scale-0={!isHidden}
       class:pointer-events-none={!isHidden}
@@ -605,30 +606,20 @@
       tabindex="0"
       aria-label={i18n(Key.musicPlayerShow)}
     >
+      <span class="orb-ripples" aria-hidden="true">
+        <span class="orb-ripple orb-ripple-1"></span>
+        <span class="orb-ripple orb-ripple-2"></span>
+        <span class="orb-ripple orb-ripple-3"></span>
+      </span>
       {#if isLoading}
         <Icon
           icon="material-symbols:progress-activity"
-          class="hidden-player-icon text-(--primary) text-3xl"
+          class="orb-core-icon text-(--primary) text-3xl"
         />
-      {:else if isPlaying}
-        <div class="flex space-x-1 items-center">
-          <div
-            class="hidden-player-bar w-1 h-5 rounded-full"
-            style="animation-delay: 0s; animation-duration: 1.4s;"
-          ></div>
-          <div
-            class="hidden-player-bar w-1 h-6 rounded-full"
-            style="animation-delay: 0.3s; animation-duration: 1.8s;"
-          ></div>
-          <div
-            class="hidden-player-bar w-1 h-4 rounded-full"
-            style="animation-delay: 0.6s; animation-duration: 1.2s;"
-          ></div>
-        </div>
       {:else}
         <Icon
           icon="material-symbols:music-note"
-          class="hidden-player-icon text-(--primary) text-3xl"
+          class="orb-core-icon text-(--primary) text-[1.65rem]"
         />
       {/if}
     </div>

@@ -10,12 +10,13 @@
 @media (min-width: 1536px) {
   #main-grid[data-is-post-page="true"] {
     grid-template-columns: minmax(0, 1fr) var(--reading-column) minmax(0, 1fr);
+    gap: 2rem;
   }
 
   #main-grid[data-is-post-page="true"] #left-sidebar-column {
     grid-column: 1 / 2;
-    justify-self: end;
-    max-width: 17rem;
+    justify-self: stretch;
+    max-width: 100%;
   }
 
   #main-grid[data-is-post-page="true"] #main-content {
