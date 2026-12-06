@@ -27,8 +27,7 @@ $$\Large V = \frac{NOI}{r_{\!f} + r_{\!p} - g} + U$$
 
 <div class="property-calculator card-base not-content my-8 overflow-hidden rounded-2xl border border-white/10 bg-black/30 p-5 shadow-lg shadow-black/20 backdrop-blur">
   <div class="mb-5">
-    <h3 class="text-xl font-bold text-white/90">房产价值试算</h3>
-    <p class="mt-2 text-sm text-white/60">输入参数后结果实时更新。</p>
+    <p class="text-sm text-white/60">输入参数后结果实时更新。</p>
   </div>
 
   <div class="grid gap-4 md:grid-cols-2">

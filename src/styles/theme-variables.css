@@ -75,10 +75,10 @@
   --control-surface-opacity: 0.85;
   --toc-expand-bg: var(--card-bg);
   --toc-expand-bg-hover: var(--btn-plain-bg-hover);
-  --btn-plain-bg-hover: #573f51;
-  --btn-plain-bg-active: #4f394a;
-  --btn-card-bg-hover: #5f4159;
-  --btn-card-bg-active: #4a3445;
+  --btn-plain-bg-hover: #422d3e;
+  --btn-plain-bg-active: #372533;
+  --btn-card-bg-hover: #473142;
+  --btn-card-bg-active: #352331;
   --deep-text: #ffffff;
   /* 文字层级：正文纯白（卡片上 9.7:1）；次级 0.90（8.2:1）、三级 0.88（7.9:1）、
      元信息 0.89（8.1:1）—— 全部 ≥7:1（AAA）。白字 α 下限 0.81（卡片）/0.87（浮层），
