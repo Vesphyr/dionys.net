@@ -80,63 +80,68 @@
   </div>
 </div>
 
-<style lang="stylus">
-  #display-setting
-    padding 0 !important
-    overflow hidden
+<style>
+  #display-setting {
+    padding: 0 !important;
+    overflow: hidden;
+  }
 
-    .display-setting-surface
-      background var(--panel-bg)
-      border 1px solid var(--display-panel-border)
-      border-radius inherit
-      box-shadow var(--shadow-lg)
-      padding 1rem
+  #display-setting .display-setting-surface {
+    background: var(--panel-bg);
+    border: 1px solid var(--display-panel-border);
+    border-radius: inherit;
+    box-shadow: var(--shadow-lg);
+    padding: 1rem;
+  }
 
-  .color-bar-container
-    padding 0.25rem
+  .color-bar-container {
+    padding: 0.25rem;
+  }
 
-  .color-bar
-    display flex
-    height 2.5rem
-    border-radius 0.5rem
-    overflow hidden
+  .color-bar {
+    display: flex;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
 
-  .color-segment
-    flex 1 1 0
-    height 100%
-    border none
-    padding 0
-    cursor pointer
-    position relative
-    display flex
-    align-items center
-    justify-content center
-    box-sizing border-box
+  .color-segment {
+    flex: 1 1 0;
+    height: 100%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
 
-    // 背景由 .site-backdrop 提供（与 body::before 同一份声明），此处不再叠任何
-    // 额外光效——否则色条就不是网站背景本身了。
+  .color-segment::after {
+    content: "";
+    position: absolute;
+    bottom: 0.3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 0.4rem solid transparent;
+    border-right: 0.4rem solid transparent;
+    border-bottom: 0.5rem solid #ffffff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
 
-    &::after
-      content ''
-      position absolute
-      bottom 0.3rem
-      left 50%
-      transform translateX(-50%)
-      width 0
-      height 0
-      border-left 0.4rem solid transparent
-      border-right 0.4rem solid transparent
-      border-bottom 0.5rem solid #ffffff
-      opacity 0
-      transition opacity 0.2s ease
+  .color-segment.selected::after {
+    opacity: 1;
+  }
 
-    &.selected::after
-      opacity 1
-
-    .color-name
-      font-size 0.875rem
-      font-weight 500
-      color rgba(255, 255, 255, 0.9)
-      text-shadow 0 1px 2px rgba(0, 0, 0, 0.3)
-      z-index 1
+  .color-segment .color-name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    z-index: 1;
+  }
 </style>

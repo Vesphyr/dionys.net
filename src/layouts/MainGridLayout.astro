@@ -2,6 +2,7 @@
 import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
+import { Icon } from "astro-icon/components";
 import type { MarkdownHeading } from "astro";
 import { widgetManager } from "../utils/widget-manager";
 import Layout from "./Layout.astro";
@@ -127,12 +128,30 @@ const mainContentClass = `
   </div>
 
   <div id="main-content-shell" class="relative w-full z-30 pointer-events-none">
-    <div class="relative max-w-(--page-width) mx-auto pointer-events-auto">
+    <div
+      class={`relative ${isPostPage ? "max-w-[96rem]" : "max-w-(--page-width)"} mx-auto pointer-events-auto`}
+    >
+      {
+        isPostPage && desktopShowLeftSidebar && (
+          <button
+            id="toc-expand-btn"
+            type="button"
+            class="toc-expand-btn is-visible hidden lg:inline-flex items-center gap-1.5 px-3.5 h-10 rounded-xl fixed left-6 top-24 z-40 cursor-pointer"
+            aria-label="展开目录"
+            aria-expanded="false"
+            title="展开目录"
+          >
+            <Icon name="material-symbols:toc-rounded" class="text-xl" />
+            <span class="text-sm font-medium">目录</span>
+          </button>
+        )
+      }
       <div
         id="main-grid"
         class={`w-full left-0 right-0 grid ${gridCols} grid-rows-none md:grid-rows-[auto] md:items-start mx-auto gap-8 px-1 md:px-4 ${!mobileShowSidebar || !hasMobileDrawerComponents ? "mobile-no-sidebar" : ""}`}
         data-layout-mode="list"
         data-is-post-page={isPostPage ? "true" : "false"}
+        data-toc-collapsed={isPostPage ? "true" : undefined}
       >
         {
           (mobileShowSidebar ||

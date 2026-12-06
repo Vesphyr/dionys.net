@@ -24,6 +24,8 @@
    从"同一块页面背景"退化成"压缩版背景"。关闭态仍保留缩小动画。 */
 #display-setting:not(.float-panel-closed) {
   transform: none;
+  will-change: auto;
+  backface-visibility: visible;
 }
 
 #display-setting.float-panel-closed {
