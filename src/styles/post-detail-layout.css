@@ -23,6 +23,14 @@
   opacity: 0.86;
 }
 
+/* 封面图：宽度收敛到正文行宽（44rem ≈ 704px）并居中，
+   不再撑满整个阅读栏，避免图片又大又高、压住标题与正文。 */
+#post-cover {
+  width: 100%;
+  max-width: var(--reading-measure);
+  margin-inline: auto;
+}
+
 .post-article-title {
   font-size: clamp(1.9rem, 2.4vw, 2.5rem);
   line-height: 1.35;
