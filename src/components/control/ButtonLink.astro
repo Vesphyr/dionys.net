@@ -36,8 +36,9 @@ const { badge, url, label } = Astro.props;
 				badge !== undefined && badge !== null && badge !== "" && (
 					<span
 						class="transition px-2 h-7 ml-4 min-w-8 rounded-lg text-[13px] font-bold
-                    text-(--deep-text)!
-                    bg-(--primary)!
+                    text-(--primary-text)
+                    bg-(--btn-regular-bg)
+                    border border-white/12
                     flex items-center justify-center"
 					>
 						{badge}

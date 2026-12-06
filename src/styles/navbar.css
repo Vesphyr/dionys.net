@@ -170,12 +170,10 @@
   letter-spacing: 0.08em;
   background: linear-gradient(
     135deg,
-    #6d1f4f 0%,
-    #a11f2f 24%,
-    #c9a227 48%,
-    #d9b53a 63%,
-    #c9952f 78%,
-    #a02a2d 100%
+    #f7ead1 0%,
+    #e9cd8b 45%,
+    #d6af5c 78%,
+    #f2e2be 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
