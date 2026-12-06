@@ -43,7 +43,7 @@
 
 <div
   id="display-setting"
-  class="float-panel float-panel-closed absolute transition-all w-72 right-4 px-4 py-4"
+  class="float-panel float-panel-closed absolute transition-opacity w-72 right-4 px-4 py-4"
   style="border-radius: var(--radius-large);"
 >
   <div class="display-setting-surface">

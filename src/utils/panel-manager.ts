@@ -17,17 +17,15 @@ class PanelManager {
       }
       panel.classList.remove("float-panel-closed");
       panel.style.opacity = "0";
-      panel.style.transform = "scale(0.95) translateY(-10px)";
+      panel.style.transform = "";
       panel.style.pointerEvents = "none";
       panel.offsetHeight;
-      panel.style.transition = `all ${this.duration}ms ease-out`;
+      panel.style.transition = `opacity ${this.duration}ms ease-out`;
       requestAnimationFrame(() => {
         panel.style.opacity = "1";
-        panel.style.transform = "scale(1) translateY(0)";
         panel.style.pointerEvents = "auto";
         setTimeout(() => {
           panel.style.transition = "";
-          panel.style.transform = "";
           resolve();
         }, this.duration);
       });
@@ -45,15 +43,13 @@ class PanelManager {
         resolve();
         return;
       }
-      panel.style.transition = `all ${this.duration}ms ease-out`;
+      panel.style.transition = `opacity ${this.duration}ms ease-out`;
       panel.style.pointerEvents = "none";
       panel.style.opacity = "0";
-      panel.style.transform = "scale(0.95) translateY(-10px)";
       setTimeout(() => {
         panel.classList.add("float-panel-closed");
         panel.style.transition = "";
         panel.style.opacity = "";
-        panel.style.transform = "";
         panel.style.pointerEvents = "";
         resolve();
       }, this.duration);
