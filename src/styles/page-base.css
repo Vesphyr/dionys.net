@@ -73,7 +73,7 @@ body::before,
      背景，而不是被压缩成元素尺寸。body::before 本身铺满视口，效果不变。 */
   background-attachment: fixed;
   background-blend-mode:
-    normal, normal, normal, normal, soft-light, normal, normal, normal;
+    normal, normal, normal, normal, soft-light, soft-light, normal, normal;
 }
 
 body::before {
