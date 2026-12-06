@@ -10,6 +10,7 @@ import PostMetadata from "../../components/PostMeta.astro";
 import { siteConfig } from "../../config";
 import { getFileDirFromPath } from "../../utils/url-utils";
 import PostNavigation from "./PostNavigation.astro";
+import GiscusComments from "./GiscusComments.astro";
 interface Props {
     entry: CollectionEntry<"posts">;
     headings?: MarkdownHeading[];
@@ -143,6 +144,8 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 		prevSlug={entry.data.prevSlug}
 		prevTitle={entry.data.prevTitle}
 	/>
+
+	<GiscusComments />
 	</div>
 </MainGridLayout>
 
