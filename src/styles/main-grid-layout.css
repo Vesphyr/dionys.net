@@ -67,7 +67,7 @@
     #left-sidebar-column {
     grid-column: 1 / 2;
     justify-self: end;
-    max-width: 15rem;
+    max-width: 16rem;
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
