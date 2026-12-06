@@ -73,6 +73,8 @@
   --control-surface-border: var(--line-divider);
   --control-surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   --control-surface-opacity: 0.85;
+  --toc-expand-bg: var(--card-bg);
+  --toc-expand-bg-hover: var(--btn-plain-bg-hover);
   --btn-plain-bg-hover: #573f51;
   --btn-plain-bg-active: #4f394a;
   --btn-card-bg-hover: #5f4159;
@@ -199,6 +201,8 @@
       0 0 / 80px 80px;
     --card-bg: oklch(0.325 0.046 var(--hue));
     --card-bg-transparent: oklch(0.325 0.046 var(--hue) / 0.88);
+    --toc-expand-bg: oklch(0.36 0.05 var(--hue));
+    --toc-expand-bg-hover: oklch(0.39 0.052 var(--hue));
     --btn-content: #ffffff;
     --btn-regular-bg: oklch(0.31 0.042 var(--hue));
     --btn-regular-bg-active: oklch(0.28 0.038 var(--hue));

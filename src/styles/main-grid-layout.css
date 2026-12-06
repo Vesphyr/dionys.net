@@ -9,8 +9,7 @@
 
 .toc-expand-btn {
   color: var(--primary);
-  background: var(--card-bg);
-  background: oklch(0.36 0.05 var(--hue));
+  background: var(--toc-expand-bg);
   border: 1px solid var(--line-divider);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   opacity: 0;
@@ -29,8 +28,7 @@
 }
 
 .toc-expand-btn.is-visible:hover {
-  background: var(--btn-plain-bg-hover);
-  background: oklch(0.39 0.052 var(--hue));
+  background: var(--toc-expand-bg-hover);
   opacity: 1;
   transform: translateY(-2px);
 }
