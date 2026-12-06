@@ -44,11 +44,7 @@
 <div
   id="display-setting"
   class="float-panel float-panel-closed absolute transition-all w-72 right-4 px-4 py-4"
-  style="
-    border: 1px solid var(--display-panel-border);
-    box-shadow: var(--display-panel-shadow);
-    border-radius: var(--radius-large);
-  "
+  style="border-radius: var(--radius-large);"
 >
   <div class="display-setting-surface">
     <div class="flex flex-row gap-2 mb-3 items-center justify-between">
@@ -87,10 +83,7 @@
   }
 
   #display-setting .display-setting-surface {
-    background: var(--panel-bg);
-    border: 1px solid var(--display-panel-border);
     border-radius: inherit;
-    box-shadow: var(--shadow-lg);
     padding: 1rem;
   }
 
@@ -103,6 +96,7 @@
     height: 2.5rem;
     border-radius: 0.5rem;
     overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .color-segment {

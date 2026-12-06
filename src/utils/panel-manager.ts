@@ -11,7 +11,7 @@ class PanelManager {
       if (isThemeTransitioning) {
         panel.classList.remove("float-panel-closed");
         panel.style.opacity = "1";
-        panel.style.transform = "scale(1) translateY(0)";
+        panel.style.transform = "";
         resolve();
         return;
       }
@@ -27,6 +27,7 @@ class PanelManager {
         panel.style.pointerEvents = "auto";
         setTimeout(() => {
           panel.style.transition = "";
+          panel.style.transform = "";
           resolve();
         }, this.duration);
       });
