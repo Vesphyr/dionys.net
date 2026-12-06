@@ -606,21 +606,19 @@
       tabindex="0"
       aria-label={i18n(Key.musicPlayerShow)}
     >
-      <span class="orb-ripples" aria-hidden="true">
-        <span class="orb-ripple orb-ripple-1"></span>
-        <span class="orb-ripple orb-ripple-2"></span>
-        <span class="orb-ripple orb-ripple-3"></span>
-      </span>
       {#if isLoading}
         <Icon
           icon="material-symbols:progress-activity"
-          class="orb-core-icon text-(--primary) text-3xl"
+          class="orb-loading-icon text-(--primary) text-3xl"
         />
       {:else}
-        <Icon
-          icon="material-symbols:music-note"
-          class="orb-core-icon text-(--primary) text-[1.65rem]"
-        />
+        <div class="orb-strings" aria-hidden="true">
+          <span class="orb-string orb-string-1"></span>
+          <span class="orb-string orb-string-2"></span>
+          <span class="orb-string orb-string-3"></span>
+          <span class="orb-string orb-string-4"></span>
+          <span class="orb-string orb-string-5"></span>
+        </div>
       {/if}
     </div>
 
