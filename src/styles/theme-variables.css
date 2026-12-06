@@ -53,11 +53,11 @@
     rgba(88, 92, 168, 0.1),
     transparent 70%
   );
-  /* 生丝/宣纸微粒噪点：极淡的有机织物触感，消除纯 CSS 渐变的平滑塑料感 */
-  --page-bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E")
+  /* 生丝/宣纸微粒噪点：有机织物触感 */
+  --page-bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.09'/%3E%3C/svg%3E")
     0 0 / 160px 160px;
-  /* 宋锦：单一克制的回纹+菱纹暗提花（细古金线，极淡，避免多层纹理互糊） */
-  --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect x='16' y='16' width='64' height='64' fill='none' stroke='%23A8853A' stroke-width='0.55' opacity='0.18'/%3E%3Crect x='28' y='28' width='40' height='40' fill='none' stroke='%23A8853A' stroke-width='0.45' opacity='0.12'/%3E%3Cpath d='M48,37 L59,48 L48,59 L37,48 Z' fill='none' stroke='%23A8853A' stroke-width='0.45' opacity='0.12'/%3E%3Ccircle cx='48' cy='48' r='1.5' fill='%23A8853A' opacity='0.11'/%3E%3C/svg%3E")
+  /* 宋锦：单一克制的回纹+菱纹暗提花（细古金线，清晰可见但不抢正文） */
+  --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect x='16' y='16' width='64' height='64' fill='none' stroke='%23D4B16A' stroke-width='0.75' opacity='0.14'/%3E%3Crect x='28' y='28' width='40' height='40' fill='none' stroke='%23D4B16A' stroke-width='0.6' opacity='0.095'/%3E%3Cpath d='M48,37 L59,48 L48,59 L37,48 Z' fill='none' stroke='%23D4B16A' stroke-width='0.6' opacity='0.105'/%3E%3Ccircle cx='48' cy='48' r='1.6' fill='%23D4B16A' opacity='0.15'/%3E%3C/svg%3E")
     0 0 / 96px 96px;
   --card-bg: #3d2939;
   --card-bg-transparent: rgba(61, 41, 57, 0.88);
@@ -180,22 +180,22 @@
     --page-bg-bottom: oklch(0.235 0.035 var(--hue));
     --page-bg-paper-grain: oklch(0.3 0.045 var(--hue));
     --page-bg-vignette: color-mix(in oklch, black 26%, transparent);
-    --page-bg-glow: oklch(0.5 0.068 var(--hue) / 0.16);
+    --page-bg-glow: oklch(0.5 0.068 var(--hue) / 0.2);
     /* 染斑随 --hue 联动邻近色（±22°），三套主题各有独立的深缣晕染层次 */
     --page-bg-dye-warm: radial-gradient(
       ellipse 70% 55% at 18% 22%,
-      oklch(0.46 0.068 calc(var(--hue) + 22) / 0.13),
+      oklch(0.46 0.068 calc(var(--hue) + 22) / 0.18),
       transparent 68%
     );
     --page-bg-dye-cool: radial-gradient(
       ellipse 68% 58% at 82% 76%,
-      oklch(0.42 0.065 calc(var(--hue) - 22) / 0.14),
+      oklch(0.42 0.065 calc(var(--hue) - 22) / 0.19),
       transparent 70%
     );
-    --page-bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.055'/%3E%3C/svg%3E")
+    --page-bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.09'/%3E%3C/svg%3E")
       0 0 / 160px 160px;
-    /* 宋锦：单一克制的回纹+菱纹暗提花（细古金线，极淡） */
-    --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect x='16' y='16' width='64' height='64' fill='none' stroke='%23A8853A' stroke-width='0.55' opacity='0.18'/%3E%3Crect x='28' y='28' width='40' height='40' fill='none' stroke='%23A8853A' stroke-width='0.45' opacity='0.12'/%3E%3Cpath d='M48,37 L59,48 L48,59 L37,48 Z' fill='none' stroke='%23A8853A' stroke-width='0.45' opacity='0.12'/%3E%3Ccircle cx='48' cy='48' r='1.5' fill='%23A8853A' opacity='0.11'/%3E%3C/svg%3E")
+    /* 宋锦：单一克制的回纹+菱纹暗提花（细古金线，清晰可见但不抢正文） */
+    --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Crect x='16' y='16' width='64' height='64' fill='none' stroke='%23D4B16A' stroke-width='0.75' opacity='0.14'/%3E%3Crect x='28' y='28' width='40' height='40' fill='none' stroke='%23D4B16A' stroke-width='0.6' opacity='0.095'/%3E%3Cpath d='M48,37 L59,48 L48,59 L37,48 Z' fill='none' stroke='%23D4B16A' stroke-width='0.6' opacity='0.105'/%3E%3Ccircle cx='48' cy='48' r='1.6' fill='%23D4B16A' opacity='0.15'/%3E%3C/svg%3E")
       0 0 / 96px 96px;
     --card-bg: oklch(0.325 0.046 var(--hue));
     --card-bg-transparent: oklch(0.325 0.046 var(--hue) / 0.88);
