@@ -591,7 +591,6 @@
   >
     <div
       class="orb-player rounded-xl flex items-center justify-center"
-      class:is-playing={isPlaying}
       class:opacity-0={!isHidden}
       class:scale-0={!isHidden}
       class:pointer-events-none={!isHidden}
@@ -609,15 +608,22 @@
       {#if isLoading}
         <Icon
           icon="material-symbols:progress-activity"
-          class="orb-loading-icon text-(--primary) text-3xl"
+          class="hidden-player-icon text-(--primary) text-3xl"
         />
       {:else}
-        <div class="orb-strings" aria-hidden="true">
-          <span class="orb-string orb-string-1"></span>
-          <span class="orb-string orb-string-2"></span>
-          <span class="orb-string orb-string-3"></span>
-          <span class="orb-string orb-string-4"></span>
-          <span class="orb-string orb-string-5"></span>
+        <div class="flex space-x-1 items-center" aria-hidden="true">
+          <div
+            class="hidden-player-bar w-1 h-5 rounded-full"
+            style="animation-delay: 0s; animation-duration: 2.2s;"
+          ></div>
+          <div
+            class="hidden-player-bar w-1 h-6 rounded-full"
+            style="animation-delay: 0.45s; animation-duration: 2.8s;"
+          ></div>
+          <div
+            class="hidden-player-bar w-1 h-4 rounded-full"
+            style="animation-delay: 0.9s; animation-duration: 2s;"
+          ></div>
         </div>
       {/if}
     </div>

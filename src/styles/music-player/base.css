@@ -26,17 +26,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
   color: var(--primary);
   background: var(--card-bg);
   border: 1px solid var(--line-divider);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-  opacity: 0.88;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  opacity: 0.85;
   cursor: pointer;
   transition:
     opacity 0.3s ease,
-    transform 0.3s ease,
-    border-color 0.3s ease;
+    transform 0.3s ease;
 }
 
 .orb-player::before {
@@ -45,117 +43,25 @@
 
 .orb-player:hover {
   background: var(--btn-plain-bg-hover);
-  border-color: color-mix(in oklch, var(--primary) 36%, transparent);
   opacity: 1;
   transform: translateY(-2px);
 }
 
-.orb-strings {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  height: 28px;
-  pointer-events: none;
-}
-
-.orb-string {
-  display: block;
-  width: 2.5px;
-  border-radius: 9999px;
-  background: linear-gradient(
-    180deg,
-    var(--primary-text) 0%,
-    var(--primary) 55%,
-    color-mix(in oklch, var(--primary) 45%, transparent) 100%
-  );
+.hidden-player-bar {
+  background: var(--primary);
   transform-origin: center;
-  will-change: transform, opacity;
-  box-shadow: 0 0 6px color-mix(in oklch, var(--primary) 26%, transparent);
-  animation: orb-string-idle 3.6s ease-in-out infinite;
+  animation: eq-bar 2.4s ease-in-out infinite;
 }
 
-.orb-string-1 {
-  height: 13px;
-  animation-duration: 3.4s;
-  animation-delay: 0s;
-}
-
-.orb-string-2 {
-  height: 21px;
-  animation-duration: 4s;
-  animation-delay: 0.45s;
-}
-
-.orb-string-3 {
-  height: 27px;
-  animation-duration: 3.6s;
-  animation-delay: 0.9s;
-}
-
-.orb-string-4 {
-  height: 19px;
-  animation-duration: 4.3s;
-  animation-delay: 0.3s;
-}
-
-.orb-string-5 {
-  height: 14px;
-  animation-duration: 3.8s;
-  animation-delay: 0.75s;
-}
-
-.orb-player.is-playing .orb-string {
-  box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 42%, transparent);
-  animation-name: orb-string-play;
-}
-
-.orb-player.is-playing .orb-string-1 {
-  animation-duration: 1.9s;
-  animation-delay: 0s;
-}
-
-.orb-player.is-playing .orb-string-2 {
-  animation-duration: 2.3s;
-  animation-delay: 0.35s;
-}
-
-.orb-player.is-playing .orb-string-3 {
-  animation-duration: 1.75s;
-  animation-delay: 0.7s;
-}
-
-.orb-player.is-playing .orb-string-4 {
-  animation-duration: 2.4s;
-  animation-delay: 0.2s;
-}
-
-.orb-player.is-playing .orb-string-5 {
-  animation-duration: 2.1s;
-  animation-delay: 0.55s;
-}
-
-@keyframes orb-string-idle {
+@keyframes eq-bar {
   0%,
   100% {
-    transform: scaleY(0.58);
-    opacity: 0.65;
-  }
-  50% {
-    transform: scaleY(0.84);
-    opacity: 0.9;
-  }
-}
-
-@keyframes orb-string-play {
-  0%,
-  100% {
-    transform: scaleY(0.32);
-    opacity: 0.68;
+    transform: scaleY(0.35);
+    opacity: 1;
   }
   50% {
     transform: scaleY(1);
-    opacity: 1;
+    opacity: 0.45;
   }
 }
 
@@ -221,7 +127,7 @@
     transition-duration: 0.01ms !important;
   }
 
-  .orb-string {
+  .hidden-player-bar {
     animation: none !important;
   }
 
