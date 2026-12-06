@@ -7,6 +7,22 @@
   gap: 1rem;
 }
 
+@media (min-width: 1536px) {
+  #main-grid[data-is-post-page="true"] {
+    grid-template-columns: minmax(0, 1fr) var(--reading-column) minmax(0, 1fr);
+  }
+
+  #main-grid[data-is-post-page="true"] #left-sidebar-column {
+    grid-column: 1 / 2;
+    justify-self: end;
+    max-width: 17rem;
+  }
+
+  #main-grid[data-is-post-page="true"] #main-content {
+    grid-column: 2 / 3;
+  }
+}
+
 @media (max-width: 1023px) {
   #main-grid,
   #main-grid > * {

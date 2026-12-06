@@ -586,7 +586,7 @@
 
   <div
     bind:this={playerRoot}
-    class="music-player fixed bottom-8 right-6 z-50 transition-all duration-300 ease-in-out"
+    class="music-player fixed bottom-8 right-4 z-50 transition-all duration-300 ease-in-out"
     class:hidden-mode={isHidden}
   >
     <div
@@ -819,7 +819,7 @@
     {#if showPlaylist}
       <div
         bind:this={playlistPanel}
-        class="playlist-panel animate-slide-up float-panel fixed bottom-19 right-6 w-72 max-h-96 overflow-hidden z-50"
+        class="playlist-panel animate-slide-up float-panel fixed bottom-19 right-4 w-72 max-h-96 overflow-hidden z-50"
         style="background: var(--display-panel-bg); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border-radius: var(--radius-large);"
       >
         <div

@@ -4,8 +4,10 @@ import { Icon } from "astro-icon/components";
 
 <button
 	id="back-to-top-btn"
-	class="back-to-top-btn"
+	class="back-to-top-btn is-hidden"
 	aria-label="Back to top"
+	aria-hidden="true"
+	tabindex="-1"
 >
 	<Icon name="material-symbols:arrow-upward-rounded" class="text-3xl" />
 </button>
@@ -40,6 +42,12 @@ import { Icon } from "astro-icon/components";
 		transform: translateY(-2px);
 	}
 
+	.back-to-top-btn.is-hidden {
+		opacity: 0;
+		pointer-events: none;
+		transform: translateY(8px);
+	}
+
 	@media (max-width: 768px) {
 		.back-to-top-btn {
 			left: 1rem;
@@ -59,20 +67,34 @@ import { Icon } from "astro-icon/components";
 
 <script>
 	import { registerPageScript } from "../../scripts/page-lifecycle.ts";
+	const SCROLL_THRESHOLD = 300;
 	class BackToTop {
 	    private btn: HTMLElement | null;
 	    private handleClick = () => {
 	        window.scrollTo({ top: 0, behavior: "smooth" });
 	    };
+	    private handleScroll = () => {
+	        this.updateVisibility();
+	    };
 	    constructor() {
 	        this.btn = document.getElementById("back-to-top-btn");
 	        this.init();
 	    }
+	    private updateVisibility() {
+	        if (!this.btn) return;
+	        const visible = window.scrollY > SCROLL_THRESHOLD;
+	        this.btn.classList.toggle("is-hidden", !visible);
+	        this.btn.setAttribute("aria-hidden", String(!visible));
+	        this.btn.tabIndex = visible ? 0 : -1;
+	    }
 	    private init() {
+	        this.updateVisibility();
 	        this.btn?.addEventListener("click", this.handleClick);
+	        window.addEventListener("scroll", this.handleScroll, { passive: true });
 	    }
 	    destroy() {
 	        this.btn?.removeEventListener("click", this.handleClick);
+	        window.removeEventListener("scroll", this.handleScroll);
 	    }
 	}
 	registerPageScript("back-to-top", {

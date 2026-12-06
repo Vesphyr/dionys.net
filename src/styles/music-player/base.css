@@ -66,8 +66,8 @@
 }
 
 .music-player {
-  max-width: 18rem;
-  width: 18rem;
+  max-width: 17rem;
+  width: 17rem;
   user-select: none;
   --mobile-player-width: 72dvw;
 }
@@ -87,7 +87,7 @@
 }
 
 .expanded-player {
-  width: 18rem;
+  width: 17rem;
   position: absolute;
   bottom: 0;
   right: 0;
