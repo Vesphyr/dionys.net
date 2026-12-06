@@ -8,10 +8,11 @@
 }
 
 .toc-expand-btn {
-  color: var(--text-main);
+  color: var(--primary);
   background: var(--card-bg);
+  background: oklch(0.44 0.055 var(--hue));
   border: 1px solid var(--line-divider);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   opacity: 0;
   pointer-events: none;
   transform: translateX(-8px);
@@ -22,13 +23,14 @@
 }
 
 .toc-expand-btn.is-visible {
-  opacity: 0.85;
+  opacity: 0.9;
   pointer-events: auto;
   transform: translateX(0);
 }
 
 .toc-expand-btn.is-visible:hover {
   background: var(--btn-plain-bg-hover);
+  background: oklch(0.47 0.058 var(--hue));
   opacity: 1;
   transform: translateY(-2px);
 }
