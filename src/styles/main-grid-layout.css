@@ -10,9 +10,8 @@
 .toc-expand-btn {
   color: var(--text-main);
   background: var(--card-bg);
-  background: color-mix(in oklch, var(--card-bg) 88%, white 12%);
-  border: 1px solid color-mix(in oklch, white 12%, transparent);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  border: 1px solid var(--line-divider);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   opacity: 0;
   pointer-events: none;
   transform: translateX(-8px);
@@ -23,14 +22,13 @@
 }
 
 .toc-expand-btn.is-visible {
-  opacity: var(--control-surface-opacity);
+  opacity: 0.85;
   pointer-events: auto;
   transform: translateX(0);
 }
 
 .toc-expand-btn.is-visible:hover {
-  background: var(--control-surface-bg-hover);
-  background: color-mix(in oklch, var(--card-bg) 82%, white 18%);
+  background: var(--btn-plain-bg-hover);
   opacity: 1;
   transform: translateY(-2px);
 }

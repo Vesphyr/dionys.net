@@ -96,7 +96,6 @@
     height: 2.5rem;
     border-radius: 0.5rem;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .color-segment {
