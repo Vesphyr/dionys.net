@@ -45,23 +45,24 @@ body::before,
   background:
     /* 1. 顶光：让页面有明确光源方向 */
     var(--page-bg-toplight),
-    /* 2. 顶部辉光：把视线拉到内容起点 */
-    radial-gradient(ellipse 80% 50% at 50% 0%, var(--page-bg-glow), transparent),
-    /* 3–4. 染斑：冷暖各一团，制造"手工染色不均"的呼吸感 */
+    /* 2. 中轴柔光：宽屏下把视线温和聚拢到正文区 */
+    radial-gradient(
+        ellipse 68% 46% at 50% 8%,
+        var(--page-bg-glow),
+        transparent 72%
+      ),
+    /* 3–4. 邻近色染斑：随主题色相联动，营造丝帛手工晕染层次 */
     var(--page-bg-dye-warm),
     var(--page-bg-dye-cool),
-    /* 5. 龟背纹（宋锦底纹） */ var(--page-bg-tortoise),
-    /* 6–7. 缎面亮带 / 暗带（经纬） */ var(--page-bg-satin),
-    var(--page-bg-satin-secondary),
-    /* 8. 回纹提花 */ var(--page-bg-brocade),
-    /* 9. 珍珠点（织物质感） */ var(--page-bg-pearl),
-    /* 10. 暗角：四周压沉，聚焦中央 */
+    /* 5. 生丝微粒噪点：消除渐变塑料感 */ var(--page-bg-grain),
+    /* 6. 宋锦暗提花 */ var(--page-bg-brocade),
+    /* 7. 暗角：四周自然压沉，突出中轴内容 */
     radial-gradient(
-        ellipse 120% 90% at 50% 50%,
-        transparent 55%,
+        ellipse 105% 88% at 50% 45%,
+        transparent 48%,
         var(--page-bg-vignette) 100%
       ),
-    /* 11. 底色纵向渐变 */
+    /* 8. 深缣底色纵向渐变 */
     linear-gradient(
         180deg,
         var(--page-bg-top) 0%,
@@ -72,8 +73,7 @@ body::before,
      背景，而不是被压缩成元素尺寸。body::before 本身铺满视口，效果不变。 */
   background-attachment: fixed;
   background-blend-mode:
-    normal, normal, normal, normal, soft-light, soft-light, soft-light,
-    soft-light, soft-light, normal, normal;
+    normal, normal, normal, normal, soft-light, soft-light, normal, normal;
 }
 
 body::before {
