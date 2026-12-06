@@ -77,7 +77,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 
 			<div
 				class:list={[
-					"post-card-excerpt transition text-100 font-bold text-lg leading-8 mb-1 pr-0 md:pr-8 max-w-(--reading-measure)",
+					"post-card-excerpt transition text-100 leading-8 mb-1 pr-0 md:pr-8 max-w-(--reading-measure)",
 					{ "line-clamp-3 md:line-clamp-2": !description },
 				]}
 			>
@@ -107,7 +107,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 					<ImageWrapper
 						src={image}
 						basePath={getFileDirFromPath(entry.filePath || "")}
-						alt="Cover Image of the Post"
+						alt={title}
 						class="w-full h-full"
 						blur={!priority}
 						loading={priority ? "eager" : "lazy"}
@@ -180,7 +180,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 		line-height: 1.8;
 		font-weight: 430;
 		color: color-mix(in oklch, currentColor 72%, transparent);
-		text-wrap: pretty;
+		text-wrap: wrap;
 		max-width: 42rem;
 	}
 
