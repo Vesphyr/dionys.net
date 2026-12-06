@@ -209,6 +209,8 @@
 
   .table-wrapper {
     @apply w-full overflow-x-auto m-0 rounded-(--radius-large);
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     -webkit-overflow-scrolling: touch;
 
     &::-webkit-scrollbar {
@@ -232,43 +234,59 @@
   }
 
   table {
-    @apply w-full border-separate m-0 bg-[var(--card-bg)];
+    @apply w-full border-separate m-0;
+    background: transparent;
     border-spacing: 0;
-
     border: none;
-    border-radius: var(--radius-large);
-
-    overflow: hidden;
   }
 
   th,
   td {
-    @apply px-4 py-3 whitespace-nowrap;
+    padding: 0.8rem 1.15rem;
     border: none;
-    transition: none;
+    white-space: normal;
+    word-break: break-word;
+    vertical-align: middle;
+  }
+
+  th:first-child,
+  td:first-child {
+    white-space: nowrap;
   }
 
   th {
-    background-color: var(--btn-regular-bg);
-    color: var(--btn-content);
+    background: color-mix(
+      in oklch,
+      var(--primary) 10%,
+      rgba(255, 255, 255, 0.03)
+    );
+    color: var(--primary-text);
+    font-size: 0.9375rem;
     font-weight: 600;
+    letter-spacing: 0.03em;
     text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
 
-  tr:last-child td {
+  tbody td {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  tbody tr:last-child td {
     border-bottom: none;
   }
-  th:last-child,
-  td:last-child {
-    border-right: none;
+
+  tbody tr:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.025);
   }
 
-  tr:nth-child(even) {
-    background-color: var(--codeblock-bg);
-  }
-  tr:hover td {
-    background-color: var(--btn-plain-bg-hover);
-    transition: none;
+  tbody tr:hover td {
+    background-color: color-mix(
+      in oklch,
+      var(--primary) 7%,
+      rgba(255, 255, 255, 0.03)
+    );
+    transition: background-color 0.15s ease;
   }
 
   .katex-display {
