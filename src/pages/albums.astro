@@ -31,7 +31,7 @@ const albumsData = await scanAlbums();
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 				{
 					albumsData.map((album) => (
-						<article class="album-card group bg-(--card-bg) rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-(--line-divider)">
+						<article class="album-card group bg-black/15 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 border border-white/10 hover:border-white/20">
 							<a href={`/albums/${album.id}/`} class="block">
 								<div class="aspect-4/3 overflow-hidden bg-white/5">
 									<img

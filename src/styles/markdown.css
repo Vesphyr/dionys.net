@@ -119,6 +119,14 @@
       border-bottom: 1px dashed var(--pigment-ultramarine-strong);
       text-decoration: none;
     }
+
+    &[target="_blank"]::after {
+      content: "↗";
+      font-size: 0.78em;
+      opacity: 0.65;
+      margin-left: 0.18em;
+      vertical-align: 0.1em;
+    }
   }
 
   code {

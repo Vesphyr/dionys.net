@@ -29,7 +29,7 @@ const headingsJson = JSON.stringify(headings);
 		type="button"
 		class="hidden lg:inline-flex items-center gap-0.5 ml-1 px-2 py-1 rounded-lg text-xs font-medium text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
 		aria-label="收起目录"
-		title="收起目录"
+		title="收起目录 (T)"
 	>
 		<Icon name="material-symbols:chevron-left-rounded" class="text-base" />
 		<span>收起</span>
@@ -293,6 +293,7 @@ const headingsJson = JSON.stringify(headings);
 			this.tocItems.forEach((item) => {
 				if (item.classList.contains("active")) {
 					item.setAttribute("aria-current", "location");
+					item.scrollIntoView({ block: "nearest", behavior: "smooth" });
 				} else {
 					item.removeAttribute("aria-current");
 				}

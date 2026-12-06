@@ -137,6 +137,25 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 
 			<slot />
 			<slot name="post-actions" />
+
+			{
+				entry.data.tags && entry.data.tags.length > 0 && (
+					<div
+						class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2 max-w-(--reading-measure)"
+						aria-label="文章标签"
+					>
+						<Icon
+							name="material-symbols:sell-outline"
+							class="text-base text-(--primary) mr-1 shrink-0"
+						/>
+						{entry.data.tags.map((tag: string) => (
+							<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-75">
+								#{tag}
+							</span>
+						))}
+					</div>
+				)
+			}
 		</div>
 	</div>
 
