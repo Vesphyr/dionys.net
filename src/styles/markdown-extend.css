@@ -87,6 +87,15 @@
 
 .custom-md img {
   border-radius: 0.75rem;
+  /* 正文插图收敛到正文行宽并居中，与封面图一致，不再撑满整栏 */
+  max-width: min(100%, var(--reading-measure));
+  height: auto;
+  margin-inline: auto;
+}
+
+.custom-md .md-figure {
+  max-width: var(--reading-measure);
+  margin-inline: auto;
 }
 
 .custom-md hr {
