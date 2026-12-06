@@ -56,40 +56,12 @@ registerPageScript("toc-collapse", {
       applyTocState(true);
     };
 
-    const handleKeydown = (event: KeyboardEvent) => {
-      if (
-        event.key !== "t" ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.altKey ||
-        event.shiftKey
-      ) {
-        return;
-      }
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (window.innerWidth < 1024) return;
-      const nextCollapsed = !getStoredCollapsed();
-      setStoredCollapsed(nextCollapsed);
-      applyTocState(nextCollapsed);
-    };
-
     expandBtn?.addEventListener("click", handleExpand);
     collapseBtn?.addEventListener("click", handleCollapse);
-    document.addEventListener("keydown", handleKeydown);
 
     return () => {
       expandBtn?.removeEventListener("click", handleExpand);
       collapseBtn?.removeEventListener("click", handleCollapse);
-      document.removeEventListener("keydown", handleKeydown);
     };
   },
 });

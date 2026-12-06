@@ -16,7 +16,6 @@ const { nextSlug, nextTitle, prevSlug, prevTitle } = Astro.props;
 	class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full"
 >
 	<a
-		id={nextSlug ? "post-nav-next" : undefined}
 		href={nextSlug ? getPostUrlBySlug(nextSlug) : undefined}
 		class:list={[
 			"w-full font-bold overflow-hidden active:scale-95",
@@ -42,7 +41,6 @@ const { nextSlug, nextTitle, prevSlug, prevTitle } = Astro.props;
 	</a>
 
 	<a
-		id={prevSlug ? "post-nav-prev" : undefined}
 		href={prevSlug ? getPostUrlBySlug(prevSlug) : undefined}
 		class:list={[
 			"w-full font-bold overflow-hidden active:scale-95",
