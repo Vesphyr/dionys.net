@@ -40,7 +40,11 @@
 }
 
 #post-list-container .post-card-shell:hover {
-  border-color: color-mix(in oklch, var(--primary) 35%, rgba(255, 255, 255, 0.14)) !important;
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 35%,
+    rgba(255, 255, 255, 0.14)
+  ) !important;
   background: linear-gradient(
     160deg,
     color-mix(in oklch, var(--card-bg) 48%, transparent) 0%,
@@ -52,7 +56,11 @@
 }
 
 #post-list-container .post-card-shell.is-featured-hero {
-  border-color: color-mix(in oklch, var(--primary) 30%, rgba(255, 255, 255, 0.12)) !important;
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 30%,
+    rgba(255, 255, 255, 0.12)
+  ) !important;
   background: linear-gradient(
     145deg,
     color-mix(in oklch, var(--card-bg) 56%, transparent) 0%,
@@ -64,7 +72,11 @@
 }
 
 #post-list-container .post-card-shell.is-featured-hero:hover {
-  border-color: color-mix(in oklch, var(--primary) 48%, rgba(255, 255, 255, 0.18)) !important;
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 48%,
+    rgba(255, 255, 255, 0.18)
+  ) !important;
 }
 
 #post-list-container .post-card-shell:hover .post-card-title-link {

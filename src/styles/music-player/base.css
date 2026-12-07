@@ -96,7 +96,11 @@
 
 .orb-player:hover {
   background: var(--btn-plain-bg-hover);
-  border-color: color-mix(in oklch, var(--primary) 40%, rgba(255, 255, 255, 0.14));
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 40%,
+    rgba(255, 255, 255, 0.14)
+  );
   opacity: 1;
   transform: translateY(-2px);
 }
