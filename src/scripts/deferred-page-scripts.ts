@@ -12,13 +12,7 @@ type IdleWindow = Window & {
   __cncDeferredPageScriptsInitialized?: boolean;
 };
 
-const deferredPageScripts: DeferredPageScript[] = [
-  {
-    key: "asset-demystification-calculator",
-    selector: ".property-calculator",
-    load: () => import("./asset-demystification-calculator.ts"),
-  },
-];
+const deferredPageScripts: DeferredPageScript[] = [];
 
 const idleWindow = window as IdleWindow;
 
