@@ -6,88 +6,141 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 	<div
 		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
 	>
-		<div class="card-base z-10 px-9 py-6 relative w-full">
-				<h1 class="sr-only">关于</h1>
+		<div class="card-base z-10 px-6 md:px-9 py-6 relative w-full">
+			<h1 class="sr-only">关于</h1>
 
-			
 			<section class="about-section reading-measure">
 				<h2 class="about-section-title">关于本站</h2>
 				<div class="about-content">
-					<p>本意是创建一个属于我自己的静态博客网站，采用 Astro 架构，Cloudflare Pages 托管，全站按 WCAG AAA 的标准进行修改。</p>
-					<p>网站背景视觉上以深缣丝帛与宋锦回纹暗提花铺底。三款主题色——<strong>朱砂</strong>、<strong>群青</strong>、<strong>绛紫</strong>，均按传统颜料色阶搭配。</p>
-					<p>侧栏有本人 B 站、知乎、QQ 空间、Steam 的联系方式，页脚有 RSS / Atom 订阅。右下角音乐播放器收录十二首古风纯音乐。</p>
+					<p>
+						这里是属于我自己的数字自留地，用来安放资产拆解、路上见闻，以及一些单纯因为喜欢而写下的文字。全站基于
+						Astro 构建，托管在 Cloudflare Pages 上，只保留阅读、归档、相册和评论这些最贴近写作本身的东西。
+					</p>
+					<p>
+						视觉上以深缣丝帛与宋锦回纹暗提花铺底，右上角可在<strong>朱砂</strong>、<strong>群青</strong>、<strong>绛紫</strong>三套传统颜料配色间随时切换；左侧栏留有我的
+						B 站、知乎、QQ 空间与 Steam 主页，页脚附有 RSS 与 Atom 订阅，右下角收着十二首循环播放的古风纯音乐。
+					</p>
 				</div>
 			</section>
 
-			
 			<section class="about-section reading-measure">
-				<h2 class="about-section-title">名称头像</h2>
+				<h2 class="about-section-title">为什么叫 Dionys</h2>
 				<div class="about-content">
-					<h3 class="about-subtitle">名称</h3>
-					<p>酒神狄俄尼索斯远非单纯掌管宴饮的边缘神祇，而是古希腊神话中最复杂、最形而上的核心存在。他从古希腊城邦秩序的颠覆者，一路演变为希腊化时代的密教救世主，甚至在罗马帝国时期成为早期基督教最强劲的竞争对手。</p>
-					<h4 class="about-topic">“外来的”本土神与“他者性”</h4>
-					<p>传统古希腊叙事常将狄俄尼索斯描绘为从东方传入的外来神，荷马与赫西俄德的贵族史诗也刻意将他边缘化。但迈锡尼线形文字 B 的破译证明，他早在青铜时代就是希腊本土神。古希腊人之所以在意识形态上将他塑造成“外来者”，是因为他代表着主流文明无法接纳的“他者性”。如果说阿波罗代表城邦赖以生存的理性、节制与森严的等级边界（男女、主奴、人神、文明与野蛮），狄俄尼索斯就代表着边界的溶解与瓦解。他并非世俗意义上解放底层的革命者——在《酒神的女信徒》中，抗拒他的国王彭透斯被撕碎，臣服他的狂女也在丧失理智中亲手杀死了自己的骨肉。酒神仪式并不能在现实政治中提高女性或奴隶的地位，它提供的是一种“本体论上的平等”：在迷狂中暂时剥离一切社会标签，让人回归纯粹、未被分类的原始生命状态。</p>
-					<h4 class="about-topic">酒的隐喻与城邦的驯服</h4>
-					<p>这种力量之所以寄托于葡萄酒，是因为酿酒过程本身就是受难与重生的隐喻：葡萄被割裂、碾碎、封入黑暗的地下陶罐发酵，最终转化为带有热力、能改变心智的“液态之火”。古希腊人饮酒必按比例兑水，本质上就是用阿波罗式的理性去调和狄俄尼索斯式的混沌。同理，古希腊人深知极端理性会导致精神枯竭与集体失控，因此选择将“神圣的疯狂”制度化。公元前 6 世纪，雅典建立城市酒神节，将原本在山野间失控的女性秘密狂欢收编为城邦公共戏剧。演员戴上面具成为“他者”，观众在悲喜剧的冲突与僭越中宣泄情绪、质疑神明，实现亚里士多德所说的“净化”（Catharsis）。定期、受控地“疯一下”，成了理性社会维持运转的安全阀。</p>
-					<h4 class="about-topic">密教救赎与基督的镜像</h4>
-					<p>随着古典城邦瓦解，个体焦虑加剧，无视凡人死后归宿的传统奥林波斯宗教逐渐失效，以酒神为核心的俄尔普斯密教应运而生。在该教派的创世神话中，宙斯之子扎格柔斯（第一代酒神）被泰坦神族撕碎吞食，宙斯用雷霆将泰坦化为灰烬，并借扎格柔斯残留的心脏孕育出新生的狄俄尼索斯。人类正诞生于泰坦的灰烬，因此兼具双重属性：肉体是堕落暴力的“泰坦之罪”（原罪），灵魂则封存着“酒神的神圣火花”。作为万神殿中唯一亲历过背叛、碎尸、坠入冥府并复活的神祇，狄俄尼索斯打破了不死诸神与凡人的隔阂，成为带领灵魂通过修行摆脱轮回、跨越死亡的救世主。</p>
-					<p>到了罗马帝国时期，巴克斯（酒神）崇拜与新生的基督教在神学叙事上呈现出惊人的镜像重合：至高神与凡间女子的血统、受难死而复活的经历、变水为酒的神迹、“食肉饮血”的圣餐逻辑，以及原罪与个人灵魂救赎的框架。这种同构性源于地中海世界共同的文化土壤与心理诉求，却令早期基督教教父大为惊骇，只能将其解释为魔鬼预先制造的“仿冒品”。君士坦丁大帝之后，基督教成为罗马国教，酒神在政治上退场，直到千余年后才被尼采以哲学概念重新唤醒。</p>
-					<p>归根结底，狄俄尼索斯始终站在已知与未知的边界上。古希腊人既无法消灭他，也不敢彻底拥抱他，只能借他的庇护允许自己暂时卸下“正常人”的铠甲，在体验过边界瓦解的战栗与狂喜后，第二天清晨醒来，继续面对世俗的生活。</p>
-					<h3 class="about-subtitle">头像</h3>
-					<p>聊起剧情向 Galgame 里的男主角，大致能分成两类：一种是方便玩家代入的“摄像头”或受剧情推着走的工具人，哪怕把男主直接换成玩家自己，故事也照样转得下去；另一种则是整部剧本的灵魂齿轮，别说是让玩家代入了，就算随便塞个废萌作品里的老好人男主进去，剧情都得当场卡死。后者的故事往往更有棱角，只要剧本底子不差，讨论度向来居高不下。晓WORKS 旗下的高分名作《淑女同萌！》（Hello Lady!），正是靠着男主角“成田真理”撑起全场的典型代表。</p>
-					<p>故事的舞台设在专门培养“天赋”精英的天河至尊学园。站在学园金字塔尖、被称为“皇冠”的是四位性格迥异的少女：高贵律己的首席女王音无朔、温柔热心的男装千金桂木空子、粗野直爽的暴力少女赤人珠绪，以及冷静毒舌的策士鹰崎エル。表面上看，这是一出少女们对抗与合作并存的王道学园剧，但在欢脱的日常底下，实则涌动着阴暗的势力与男主角熊熊燃烧的复仇之火。</p>
-					<p>游戏本篇对四位女主的攻略顺序设了严格的剧情锁，引导玩家由表及里去剥开黑幕。前两条路线主要负责铺开世界观、交代设定并穿插日常，后两条路线才真正切入内核，把藏得极深的幕后真相翻出来。如果没有前面的层层铺垫，打到结局时很难猜透那个令人吃惊的黑幕。官方宣传时主打“致敬莎士比亚”，实际通下来，除了莎翁戏剧的古典悲剧感，那股浓烈的爱恨纠葛还颇有几分《呼啸山庄》的味道。</p>
-					<p>这部作品最让人念念不忘的，无疑是男主成田真理。他绝非废萌里常见的“无口暖男”，整部游戏更像是专门为他搭好的舞台。像极了莎翁笔下的哈姆雷特，他为了复仇甘愿化身恶鬼，心底却又死死守着一条绝不逾越的正义底线。这种被复仇烈火焚烧却依然自持的克制，正是黑色悲剧最耐人寻味的地方。</p>
-					<p>与此同时，他还是个十足的“名言制造机”和果决的理智派。他把个人意志看作人类挑战停滞、懒惰、不幸乃至罪孽的“至高宝石”，因此公开与学园“只让少数精英掌握意志”的理念唱反调，哪怕世界充满矛盾与不相容，他也依然热爱并接纳这种变化。当最终直面黑幕时，他没有半点拖泥带水，瞬间就能做出判断并贯彻到底，这份清醒与狠劲相当令人折服。</p>
-					<img
-						src="/images/about/avatar-004.webp"
-						alt="成田真理，被复仇烧着的那一面"
-						class="about-img"
-						width="1280"
-						height="720"
-						loading="lazy"
-						decoding="async"
-					/>
-					<p>可就是这么一个背负血海深仇的狠角色，在日常篇里却是个反套路的“人形自走大骚包”与双关意义上的“完美绅士”。大多数 Galgame 习惯让配角犯傻、男主负责吐槽，到了这里却完全反了过来——为了追求心中“一生不变的信仰”，成田真理敢面不改色地向初次见面的女孩伸出双手，常人羞于启齿的虎狼之词张口就来，事后还能搬出一套冠冕堂皇、滴水不漏的歪理为自己开脱，硬生生把自己活成了全剧最大的吐槽靶子。这种一边为复仇而活、一边又毫不掩饰对美好事物的喜爱、笑看人生的洒脱，不仅让日常戏码彻底告别了枯燥，也把人物衬托得格外鲜活。</p>
-					<img
-						src="/images/about/avatar-005.webp"
-						alt="月下执手"
-						class="about-img"
-						width="1280"
-						height="720"
-						loading="lazy"
-						decoding="async"
-					/>
-					<p>在音画演出上，制作组对男主也毫不吝惜。要知道，绝大多数 Galgame 男主都是没脸、没 CG、没声音的“三无人员”，就连《樱之诗》这样的殿堂级作品也没能免俗。而成田真理不仅有独立立绘和专属 CG，还配上了极其出彩的全程语音。无论是日常耍宝时的骚气十足、战斗时的沉着冷静，还是绝境中的奋力一呼，声优的演绎都把角色盘活了，对喜欢以第三人称旁观视角看故事的玩家来说绝对是顶级享受。再加上游戏里那首极抓耳的 BGM《命运》，视听氛围拉得很满。</p>
-					<p>总归来说，《淑女同萌！》是一部要萌有萌、要深度有深度的上乘佳作，算得上“优秀之上，神作未满”。它没有让第一人称主角沦为剧情的附庸，而是用成田真理这个魅力拉满的灵魂人物，把鸡飞狗跳的校园喜剧和冷冽震撼的复仇剧糅在了一起。就像一千个人眼中有一千个哈姆雷特，每个打通这部作品的玩家，大概都能在成田真理身上品出不一样的滋味。</p>
+					<p>
+						<strong>Dionys</strong> 取自古希腊神话中的酒神狄俄尼索斯（Dionysus）。在奥林匹斯十二主神里，他大概是最格格不入、却也最耐人寻味的一位——既没有宙斯的威权，也没有阿波罗那样周正节制的太阳光环。
+					</p>
+
+					<h3 class="about-topic">被刻意视作“外来者”的本土神</h3>
+					<p>
+						古典史诗常把狄俄尼索斯描绘成从东方游荡而来的异域神明，仿佛他的狂热与失序本不属于希腊文明。然而迈锡尼线形文字 B
+						的破译证明，早在青铜时代他就是希腊本土敬奉的神祇。人们之所以在叙事上将他推向“外部”，是因为他象征着主流秩序最忌惮的“他者性”。如果说阿波罗守护的是理性、尺度与不可逾越的身份边界，狄俄尼索斯带来的则是边界的消融——在酒神的狂迷之中，君王与奴隶、文明与荒野的标签暂时剥落，人得以退回到未经规训的原始生命状态。
+					</p>
+
+					<h3 class="about-topic">葡萄的受难，与城邦的驯服</h3>
+					<p>
+						将这份力量寄托于葡萄酒并非偶然。葡萄必须经历割裂、碾碎、在黑暗的地窖中静默发酵，才能化作唤醒心智的“液态之火”——这本身就是受难与重生的隐喻。古希腊人深知纯粹的狂热会吞噬理智，因而饮酒必按比例兑水；同样，雅典人在公元前
+						6 世纪设立城市酒神节，把山野间的秘密狂欢收编进城邦公共戏剧。台上的悲喜剧允许人们借面具僭越常理、释放恐惧与哀怜，最终在落幕时完成净化，好让理性社会在第二天清晨继续安稳运转。
+					</p>
+
+					<h3 class="about-topic">死亡、救赎与清醒之间的余地</h3>
+					<p>
+						在奥林匹斯诸神普遍冷眼旁观凡人命运时，俄尔普斯密教中的狄俄尼索斯却亲历过背叛、撕裂、坠入冥府与再度降生。这种“破碎后重塑”的神话原型，使他跨越了神与凡人的鸿沟，甚至在后世地中海世界的救赎叙事里留下深深的回响。取名
+						<strong>Dionys</strong>，并不是推崇无节制的放纵，而是提醒自己：在讲究效率、秩序与算计的日常之外，始终保留一小块允许直觉、迷醉与真诚表达的角落。
+					</p>
 				</div>
 			</section>
 
+			<section class="about-section reading-measure">
+				<h2 class="about-section-title">关于头像：成田真理</h2>
+				<div class="about-content">
+					<p>
+						头像出自剧情向 Galgame《淑女同萌！》（<em>Hello Lady!</em>）的男主角<strong>成田真理</strong>。在多数同类作品里，男主角往往只是方便玩家代入的“摄像头”，换谁上场故事都能照转；而成田真理恰恰相反，他是整部剧本真正咬合所有齿轮的灵魂人物。
+					</p>
+					<p>
+						故事发生在专才云集的天河至尊学园。表面上是四位性格迥异的少女“皇冠”之间的交锋与日常，暗处却盘踞着庞大的黑幕与男主烧了多年的复仇之火。就像莎翁笔下的哈姆雷特，他甘愿为了复仇走入阴影，心底却死死攥着一条绝不妥协的正义底线；这种明知代价、仍旧清醒而克制的狠劲，让整部作品在王道校园之外多了一层冷冽的悲剧质感。
+					</p>
+
+					<figure class="about-figure">
+						<img
+							src="/images/about/avatar-004.webp"
+							alt="成田真理，被复仇烧着的那一面"
+							class="about-img"
+							width="1280"
+							height="720"
+							loading="lazy"
+							decoding="async"
+						/>
+						<figcaption class="about-figcaption">
+							被复仇烈火灼烧、却依然自持的那一面
+						</figcaption>
+					</figure>
+
+					<p>
+						更难得的是他身上极具张力的反差。别的作品习惯让配角插科打诨、主角负责吐槽，这里却反过来——回到日常里的成田真理，是个顶着一张帅脸却张口就来虎狼之词、事后还能搬出一套滴水不漏的歪理替自己辩护的“完美绅士”。这种一边背负沉重过往、一边毫不掩饰对美好事物热爱的洒脱，让沉重的复仇线完全不显枯燥。
+					</p>
+
+					<figure class="about-figure">
+						<img
+							src="/images/about/avatar-005.webp"
+							alt="月下执手"
+							class="about-img"
+							width="1280"
+							height="720"
+							loading="lazy"
+							decoding="async"
+						/>
+						<figcaption class="about-figcaption">
+							月下执手
+						</figcaption>
+					</figure>
+
+					<p>
+						再加上立绘、专属 CG 与全语音演出，配乐《命运》一响起，他几乎成了少数能让人用第三人称旁观视角彻底记住的 Galgame 男主。用他作头像，大抵也是喜欢这份“看透世事却不失炽热，行事果决又守住底线”的气质。
+					</p>
+				</div>
+			</section>
 		</div>
 	</div>
 </MainGridLayout>
 
 <style>
 	.about-section {
-		margin-bottom: 2rem;
-		padding-bottom: 2rem;
+		margin-bottom: 2.5rem;
+		padding-bottom: 2.25rem;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
 	.about-section:last-child {
 		margin-bottom: 0;
 		padding-bottom: 0;
+		border-bottom: none;
 	}
 
 	.about-section-title {
-		font-size: 1.5rem;
+		position: relative;
+		padding-left: 0.9rem;
+		font-size: 1.4rem;
 		font-weight: 600;
 		color: var(--text-main);
-		margin-bottom: 1rem;
+		margin-bottom: 1.15rem;
+		line-height: 1.4;
+	}
+
+	.about-section-title::before {
+		content: "";
+		position: absolute;
+		left: 0;
+		top: 50%;
+		transform: translateY(-50%);
+		width: 0.25rem;
+		height: 1.1rem;
+		border-radius: 999px;
+		background: var(--primary);
 	}
 
 	@media (min-width: 768px) {
 		.about-section-title {
-			font-size: 2.1rem;
+			font-size: 1.6rem;
 		}
 	}
 
@@ -106,8 +159,6 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 		}
 	}
 
-	/* 与文章页 .custom-md 的段落节奏一致（1.15rem），
-	   避免关于页读起来比正文更挤。 */
 	.about-content p {
 		margin-bottom: 1.15rem;
 	}
@@ -116,40 +167,35 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 		margin-bottom: 0;
 	}
 
-	/* 正文里的加粗是「小标题」用法（他者性 / 制度化驯服 / 密教镜像 三条），
-	   只提亮到纯白、不改字号，靠明度差把段落结构显出来 */
 	.about-content strong {
 		color: var(--text-main);
+	}
+
+	.about-topic {
+		font-size: 1.05rem;
+		font-weight: 600;
+		line-height: 1.6;
+		color: var(--primary-text);
+		margin: 1.85rem 0 0.6rem;
+	}
+
+	.about-figure {
+		margin: 1.6rem 0;
 	}
 
 	.about-img {
 		display: block;
 		width: 100%;
 		height: auto;
-		margin: 1.25rem 0;
-		border-radius: 0.5rem;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		border-radius: 0.75rem;
+		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
 	}
 
-	/* 「名称头像」一节下的两个子题：比 h3 低两档，只做分组，不抢标题 */
-	.about-subtitle {
-		font-size: 1.15rem;
-		font-weight: 600;
-		color: var(--text-main);
-		margin: 2rem 0 0.75rem;
-	}
-
-	.about-subtitle:first-child {
-		margin-top: 0;
-	}
-
-	/* 「名称」下的三条并列论点。用 h5 是为了给读屏器一层结构，
-	   视觉上压回正文字号，只靠纯白与上下留白充当小标题。 */
-	.about-topic {
-		font-size: inherit;
-		font-weight: 600;
+	.about-figcaption {
+		margin-top: 0.55rem;
+		text-align: center;
+		font-size: 0.875rem;
 		line-height: 1.6;
-		color: var(--text-main);
-		margin: 1.75rem 0 0.5rem;
+		color: rgba(255, 255, 255, 0.68);
 	}
 </style>
