@@ -23,6 +23,13 @@ const getLocalizedName = (name: string): string => {
 };
 const children = link.children?.map((child) => typeof child === "number" ? LinkPresets[child] : child) ?? [];
 const hasChildren = children.length > 0;
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const targetPath = !link.external ? (url(link.url).replace(/\/+$/, "") || "/") : "";
+const isActive =
+	!link.external &&
+	(targetPath === "/"
+		? currentPath === "/"
+		: currentPath === targetPath || currentPath.startsWith(`${targetPath}/`));
 ---
 
 <div class:list={["dropdown-container group", className]} data-dropdown>
@@ -90,10 +97,14 @@ const hasChildren = children.length > 0;
 		) : (
 			<a
 				aria-label={link.name}
+				aria-current={isActive ? "page" : undefined}
 				href={link.external ? link.url : url(link.url)}
 				target={link.external ? "_blank" : null}
 				rel={link.external ? "noopener noreferrer" : null}
-				class="btn-plain scale-animation rounded-lg h-11 font-bold w-11 lg:w-auto lg:px-5 active:scale-95 flex items-center justify-center lg:justify-start whitespace-nowrap"
+				class:list={[
+					"navbar-nav-link btn-plain scale-animation rounded-lg h-11 font-bold w-11 lg:w-auto lg:px-5 active:scale-95 flex items-center justify-center lg:justify-start whitespace-nowrap",
+					{ "is-active": isActive },
+				]}
 			>
 					{link.icon && (
 						<Icon

@@ -38,11 +38,65 @@
 }
 
 .orb-player::before {
-  content: none;
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 0.95rem;
+  border: 1px solid color-mix(in oklch, var(--primary) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.orb-player.playing::before {
+  animation: orb-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes orb-pulse {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.orb-now-playing {
+  position: absolute;
+  right: calc(100% + 0.65rem);
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  padding: 0.38rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  line-height: 1;
+  color: var(--text-main);
+  background: var(--display-panel-bg, var(--card-bg));
+  border: 1px solid color-mix(in oklch, white 12%, transparent);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+
+.orb-player:hover .orb-now-playing {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
 
 .orb-player:hover {
   background: var(--btn-plain-bg-hover);
+  border-color: color-mix(in oklch, var(--primary) 40%, rgba(255, 255, 255, 0.14));
   opacity: 1;
   transform: translateY(-2px);
 }

@@ -18,15 +18,13 @@ const { page } = Astro.props;
 >
 	{
 		page.data.map((entry, index) => (
-			<>
-				{index > 0 && <div class="post-divider"></div>}
-				<PostCard
-					entry={entry}
-					priority={index === 0}
-					class:list="onload-animation"
-					style={`--i: ${index}; --interval: 50ms;`}
-				/>
-			</>
+			<PostCard
+				entry={entry}
+				priority={index === 0}
+				featured={index === 0 && Boolean(entry.data.pinned)}
+				class:list="onload-animation"
+				style={`--i: ${index}; --interval: 50ms;`}
+			/>
 		))
 	}
 </div>

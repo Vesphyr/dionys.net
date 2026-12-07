@@ -591,6 +591,7 @@
   >
     <div
       class="orb-player rounded-xl flex items-center justify-center"
+      class:playing={isPlaying && !isLoading}
       class:opacity-0={!isHidden}
       class:scale-0={!isHidden}
       class:pointer-events-none={!isHidden}
@@ -605,6 +606,12 @@
       tabindex="0"
       aria-label={i18n(Key.musicPlayerShow)}
     >
+      {#if currentSong.title}
+        <span class="orb-now-playing hidden md:inline-flex items-center gap-1.5" aria-hidden="true">
+          <span class="w-1.5 h-1.5 rounded-full bg-(--primary)"></span>
+          <span class="truncate max-w-[10rem]">{currentSong.title}</span>
+        </span>
+      {/if}
       {#if isLoading}
         <Icon
           icon="material-symbols:progress-activity"

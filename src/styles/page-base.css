@@ -29,11 +29,12 @@ body {
   scrollbar-width: none;
   -ms-overflow-style: none;
   font-weight: 450;
+  font-variant-numeric: tabular-nums;
   position: relative;
   letter-spacing: 0.008em;
   line-height: 1.7;
   color: var(--text-main);
-  transition: color 0.15s ease;
+  transition: color 0.25s ease;
 }
 
 /* 站点背景的唯一来源：整页（body::before）与「主题色」演示色条共用这一份

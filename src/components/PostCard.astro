@@ -11,21 +11,23 @@ interface Props {
 	entry: CollectionEntry<"posts">;
 	style?: string;
 	priority?: boolean;
+	featured?: boolean;
 }
 
-const { entry, style, priority = false } = Astro.props;
+const { entry, style, priority = false, featured = false } = Astro.props;
 const className = Astro.props.class;
 const { title, published, updated, category, image, description, pinned } =
 	entry.data;
 const url = getPostUrl(entry);
 const hasCover = image !== undefined && image !== null && image !== "";
-const coverWidth = "28%";
+const coverWidth = featured ? "36%" : "28%";
 const { remarkPluginFrontmatter } = await render(entry);
 ---
 
 <div
 	class:list={[
 		"card-base post-card-shell flex flex-col w-full rounded-(--radius-large) overflow-hidden relative",
+		{ "is-featured-hero": featured },
 		className,
 	]}
 	style={style}
@@ -42,14 +44,22 @@ const { remarkPluginFrontmatter } = await render(entry);
 				},
 			]}
 		>
+			{
+				featured && (
+					<div class="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-(--primary)/35 bg-(--primary)/12 px-2.5 py-0.5 text-xs font-medium tracking-wider text-(--primary-text)">
+						<Icon name="material-symbols:keep" class="text-sm text-(--primary)" />
+						<span>置顶精选</span>
+					</div>
+				)
+			}
 			<h2 class="m-0">
 			<a
 				href={url}
-				class="post-card-title-link w-full block font-black mb-3 text-3xl text-100"
+				class="post-card-title-link w-full block font-black mb-3 text-3xl text-100 transition-colors duration-200"
 			>
 				<span class="inline-flex items-center gap-2 w-full">
 					{
-						pinned && (
+						pinned && !featured && (
 							<Icon
 								name="material-symbols:keep"
 								class="inline text-(--primary) text-2xl -translate-y-0.5 flex-shrink-0"
@@ -91,13 +101,13 @@ const { remarkPluginFrontmatter } = await render(entry);
 					href={url}
 					aria-label={title}
 					class:list={[
-						"group post-card-cover",
+						"group post-card-cover ring-1 ring-inset ring-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.32)]",
 						"max-h-[28vh] md:max-h-none mx-4 mt-4 -mb-1 md:mb-0 md:mx-0 md:mt-0",
 						"md:w-(--coverWidth) relative md:absolute md:top-4 md:bottom-4 md:right-4 rounded-xl overflow-hidden active:scale-95",
 					]}
 					style="aspect-ratio: 16/9;"
 				>
-					<div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/18 group-active:bg-black/28 transition" />
+					<div class="absolute pointer-events-none z-10 w-full h-full bg-gradient-to-t from-black/25 via-transparent to-white/[0.04] group-hover:bg-black/15 group-active:bg-black/28 transition" />
 					<div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
 						<Icon
 							name="material-symbols:chevron-right-rounded"
@@ -108,7 +118,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 						src={image}
 						basePath={getFileDirFromPath(entry.filePath || "")}
 						alt={title}
-						class="w-full h-full"
+						class="post-card-cover-img w-full h-full transition-transform duration-500 ease-out"
 						blur={!priority}
 						loading={priority ? "eager" : "lazy"}
 						fetchpriority={priority ? "high" : "auto"}

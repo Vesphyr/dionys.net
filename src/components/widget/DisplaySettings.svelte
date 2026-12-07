@@ -11,10 +11,13 @@
   // 色相与颜料体系一致：朱砂 32、群青 272、绛紫（骨螺紫）335——
   // 第三档必须与 config.themeColor.hue 相等，否则选中态永远不亮。
   const colorOptions = [
-    { hue: 32, name: "朱砂" },
-    { hue: 272, name: "群青" },
-    { hue: 335, name: "绛紫" },
+    { hue: 32, name: "朱砂", alias: "丹鼎赤", swatch: "#df7966" },
+    { hue: 272, name: "群青", alias: "石青蓝", swatch: "#7e92e2" },
+    { hue: 335, name: "绛紫", alias: "骨螺紫", swatch: "#ce79bc" },
   ];
+
+  $: activeOption =
+    colorOptions.find((option) => option.hue === hueUI) ?? colorOptions[2];
 
   let hueUI = 0;
   let defaultHueUI = 0;
@@ -64,13 +67,18 @@
             class:selected={hueUI === option.hue}
             style={`--hue: ${option.hue};`}
             on:click={() => applyHue(option.hue)}
-            aria-label={option.name}
-            title={option.name}
+            aria-label={`${option.name}（${option.alias}）`}
+            title={`${option.name} · ${option.alias}`}
             type="button"
           >
+            <span class="color-dot" style={`background: ${option.swatch};`}></span>
             <span class="color-name">{option.name}</span>
           </button>
         {/each}
+      </div>
+      <div class="mt-2.5 flex items-center justify-between px-1 text-xs text-white/75">
+        <span>当前颜料：<strong class="text-white font-semibold">{activeOption.name}</strong></span>
+        <span class="tracking-wider opacity-80">{activeOption.alias}</span>
       </div>
     </div>
   </div>
@@ -108,7 +116,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 0.35rem;
     box-sizing: border-box;
+    transition: filter 0.2s ease;
+  }
+
+  .color-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
   }
 
   .color-segment::after {

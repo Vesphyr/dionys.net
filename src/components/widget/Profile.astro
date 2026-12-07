@@ -5,44 +5,44 @@ import { url } from "../../utils/url-utils";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 ---
 
-<div class="card-base content-panel-card p-3">
-  <a
-    aria-label="Go to About Page"
-    href={url("/about/")}
-    class="group block relative mx-auto mt-1 mb-3
-       w-[168px] h-[168px] overflow-hidden rounded-xl border border-[#c9a861]/30 shadow-[0_6px_20px_rgba(0,0,0,0.28)] active:scale-95"
-  >
-    <div
-      class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-        w-full h-full z-50 flex items-center justify-center rounded-xl"
+<div class="card-base content-panel-card profile-lacquer-card p-3.5">
+  <div class="relative mx-auto mt-1 mb-3.5 w-[176px] h-[176px] p-1 rounded-2xl border border-[#c9a861]/35 bg-gradient-to-b from-[#c9a861]/15 to-transparent shadow-[0_0_28px_-6px_rgba(201,168,97,0.32)]">
+    <a
+      aria-label="Go to About Page"
+      href={url("/about/")}
+      class="group block relative w-full h-full overflow-hidden rounded-xl border border-[#c9a861]/45 shadow-[0_6px_20px_rgba(0,0,0,0.35)] active:scale-95 transition-transform duration-200"
     >
-      <Icon
-        name="material-symbols:badge-outline"
-        class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl"
+      <div
+        class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
+          w-full h-full z-50 flex items-center justify-center rounded-xl"
+      >
+        <Icon
+          name="material-symbols:badge-outline"
+          class="transition opacity-0 scale-90 group-hover:scale-100 group-hover:opacity-100 text-white text-5xl"
+        />
+      </div>
+      <ImageWrapper
+        src={profileConfig.avatar || ""}
+        alt="Profile Image of the Author"
+        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        width={300}
+        height={300}
+        aspectRatio="1/1"
       />
-    </div>
-    <ImageWrapper
-      src={profileConfig.avatar || ""}
-      alt="Profile Image of the Author"
-      class="w-full h-full object-cover"
-      width={300}
-      height={300}
-      aspectRatio="1/1"
-    />
-  </a>
+    </a>
+  </div>
   <div class="px-2">
     <div
-      class="font-bold text-xl text-center mb-1 transition"
+      class="font-bold text-xl tracking-[0.06em] text-center mb-1.5 transition"
       style="color: var(--text-main);"
     >
       {profileConfig.name}
     </div>
-    <div class="h-1 w-5 bg-(--primary) mx-auto rounded-full mb-3 transition">
+    <div class="h-0.5 w-8 bg-gradient-to-r from-transparent via-(--primary) to-transparent mx-auto rounded-full mb-3 transition">
     </div>
 
     <div
-      class="text-[1.05rem] leading-relaxed text-center font-medium mb-1 transition whitespace-pre-line"
-      style="color: var(--text-main);"
+      class="relative mx-auto mb-3.5 max-w-[15rem] border-y border-white/10 py-2.5 text-[0.98rem] leading-relaxed text-center font-normal italic transition whitespace-pre-line text-white/88"
     >
       <span class="block">{profileConfig.bio}</span>
     </div>

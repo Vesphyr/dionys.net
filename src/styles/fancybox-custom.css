@@ -1,8 +1,10 @@
 .fancybox__container {
-  --fancybox-bg: rgba(0, 0, 0, 0.9);
+  --fancybox-bg: rgba(12, 8, 12, 0.88);
   --fancybox-thumbs-width: 64px;
   --fancybox-thumbs-ratio: 1;
   --fancybox-thumbs-border-radius: 8px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .fancybox__toolbar {
