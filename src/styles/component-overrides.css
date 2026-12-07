@@ -427,6 +427,15 @@
   color: var(--navbar-foreground) !important;
 }
 
+#navbar[data-scrolled="true"] > div {
+  background: color-mix(in oklch, var(--page-bg) 78%, transparent) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  border-radius: 0 0 1rem 1rem !important;
+  border-bottom: 1px solid color-mix(in oklch, white 10%, transparent) !important;
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.65) !important;
+}
+
 /* WCAG AAA 2.5.5 目标尺寸 ≥44×44px：图标按钮视觉保持小巧，
    ::before 隐形扩展命中区域。伪元素属于元素自身，扩展区可点击。 */
 .btn-plain {

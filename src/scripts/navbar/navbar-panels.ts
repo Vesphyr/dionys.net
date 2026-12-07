@@ -40,6 +40,18 @@ registerPageScript("navbar-interactions", {
 
     wirePanelButton("display-settings-switch", "display-setting", cleanups);
 
+    const navbar = document.getElementById("navbar");
+    if (navbar) {
+      const updateScrolledState = () => {
+        navbar.dataset.scrolled = window.scrollY > 18 ? "true" : "false";
+      };
+      updateScrolledState();
+      window.addEventListener("scroll", updateScrolledState, { passive: true });
+      cleanups.push(() =>
+        window.removeEventListener("scroll", updateScrolledState),
+      );
+    }
+
     return () => {
       cleanups.forEach((cleanup) => cleanup());
     };

@@ -167,7 +167,13 @@
   blockquote {
     @apply not-italic border-transparent relative;
     font-weight: inherit;
-    padding-left: 1.2rem;
+    padding: 0.75rem 1.15rem 0.75rem 1.35rem;
+    border-radius: 0 0.75rem 0.75rem 0;
+    background: color-mix(
+      in oklch,
+      var(--pigment-ultramarine-wash) 75%,
+      transparent
+    );
     color: color-mix(in oklch, currentColor 90%, transparent);
 
     /* 引用 = 转述他人之声，用群青色条标记（装饰档 3.7:1） */

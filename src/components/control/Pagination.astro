@@ -50,8 +50,21 @@ const getPageUrl = (p: number) => {
 };
 const previousPageUrl = page.url.prev ? url(page.url.prev) : undefined;
 const nextPageUrl = page.url.next ? url(page.url.next) : undefined;
+const isSinglePage = page.lastPage <= 1;
 ---
 
+{
+	isSinglePage ? (
+		<div
+			class:list={[className, "flex items-center justify-center gap-4 py-3"]}
+			style={style}
+			aria-hidden="true"
+		>
+			<span class="h-px w-16 bg-gradient-to-r from-transparent to-white/15"></span>
+			<span class="h-2 w-2 rotate-45 rounded-[2px] border border-(--primary)/60 bg-(--primary)/25"></span>
+			<span class="h-px w-16 bg-gradient-to-l from-transparent to-white/15"></span>
+		</div>
+	) : (
 <nav
 	class:list={[className, "flex flex-row gap-3 justify-center"]}
 	style={style}
@@ -82,7 +95,7 @@ const nextPageUrl = page.url.next ? url(page.url.next) : undefined;
 		)
 	}
 	<div
-		class="bg-(--card-bg) flex flex-row rounded-lg items-center text-white font-bold"
+		class="bg-(--card-bg) flex flex-row rounded-lg items-center text-white font-bold tabular-nums"
 	>
 		{
 			pages.map((p) => {
@@ -139,3 +152,5 @@ const nextPageUrl = page.url.next ? url(page.url.next) : undefined;
 		)
 	}
 </nav>
+	)
+}

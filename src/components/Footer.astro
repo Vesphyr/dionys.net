@@ -6,27 +6,30 @@ const currentYear = new Date().getFullYear();
 
 
 <div
-	class="transition my-10 mx-32"
+	class="transition my-8 mx-auto w-2/3 max-w-md h-px bg-gradient-to-r from-transparent via-white/12 to-transparent"
 >
 </div>
 
 <div
 	class="transition rounded-2xl mb-12 flex flex-col items-center justify-center px-6"
 >
-	<div class="transition text-50 text-[13px] leading-6 text-center">
-		<div class="mb-2">
+	<div class="transition text-50 text-[13px] leading-6 text-center tabular-nums">
+		<div class="mb-2 tracking-wide">
 			&copy; <span>{currentYear}</span>
-			{profileConfig.name}. All Rights Reserved. /
+			{profileConfig.name}. All Rights Reserved.
+			<span class="mx-1.5 opacity-45">·</span>
 			<a
 				class="transition link text-(--primary-text) font-medium"
 				href={url("rss.xml")}
 				>RSS</a
-			> /
+			>
+			<span class="mx-1 opacity-40">/</span>
 			<a
 				class="transition link text-(--primary-text) font-medium"
 				href={url("atom.xml")}
 				>Atom</a
-			> /
+			>
+			<span class="mx-1 opacity-40">/</span>
 			<a
 				class="transition link text-(--primary-text) font-medium"
 				href={url("sitemap-index.xml")}>Sitemap</a
