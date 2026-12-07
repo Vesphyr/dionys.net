@@ -44,14 +44,6 @@ const { remarkPluginFrontmatter } = await render(entry);
 				},
 			]}
 		>
-			{
-				featured && (
-					<div class="mb-2.5 inline-flex self-start w-fit items-center gap-1.5 rounded-full border border-(--primary)/35 bg-(--primary)/12 px-3 py-0.5 text-xs font-medium tracking-wider text-(--primary-text)">
-						<Icon name="material-symbols:keep" class="text-sm text-(--primary)" />
-						<span>置顶精选</span>
-					</div>
-				)
-			}
 			<h2 class="m-0">
 			<a
 				href={url}
@@ -59,7 +51,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 			>
 				<span class="inline-flex items-center gap-2 w-full">
 					{
-						pinned && !featured && (
+						pinned && (
 							<Icon
 								name="material-symbols:keep"
 								class="inline text-(--primary) text-2xl -translate-y-0.5 flex-shrink-0"

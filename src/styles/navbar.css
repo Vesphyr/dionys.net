@@ -37,10 +37,10 @@
 #navbar .navbar-nav-link.is-active::after {
   content: "";
   position: absolute;
-  bottom: 0.28rem;
+  bottom: 0.25rem;
   left: 50%;
   transform: translateX(-50%);
-  width: 1.15rem;
+  width: calc(100% - 2rem);
   height: 2px;
   border-radius: 999px;
   background: var(--primary);
