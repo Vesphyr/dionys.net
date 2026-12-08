@@ -13,15 +13,15 @@ const SITE_TIMEZONE = 8;
 export const siteConfig: SiteConfig = {
   title: "Dionys",
   subtitle:
-    "Dionys 的自留地：资产拆解、路上见闻，还有纯粹因为喜欢而写下的东西。",
+    "Dionys 的自留地：路上见闻、摄影光影，还有纯粹因为喜欢而写下的东西。",
   siteURL: "https://dionys.net/",
   siteStartDate: "2026-03-04",
   keywords: [
     "\u535A\u5BA2",
-    "\u6295\u8D44",
-    "\u623F\u4EA7",
     "\u6E38\u8BB0",
+    "\u6444\u5F71",
     "\u52A8\u753B",
+    "\u968F\u7B14",
     "Astro",
   ],
   timeZone: SITE_TIMEZONE,

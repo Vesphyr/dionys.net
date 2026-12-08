@@ -87,6 +87,15 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 						}
 					</div>
 				</div>
+				<button
+					type="button"
+					data-copy-post-link
+					class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-0.5 text-xs text-75 hover:border-(--primary)/45 hover:text-(--primary-text) transition-colors cursor-pointer"
+					aria-label="复制文章链接"
+				>
+					<Icon name="material-symbols:link-rounded" class="text-sm text-(--primary)" />
+					<span data-copy-post-link-text>复制链接</span>
+				</button>
 			</div>
 
 			<div class="relative onload-animation">
@@ -173,3 +182,38 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 <style is:global>
 	@import "../../styles/post-detail-layout.css";
 </style>
+
+<script>
+	import { registerPageScript } from "../../scripts/page-lifecycle.ts";
+
+	registerPageScript("post-copy-link", {
+		shouldRun() {
+			return document.querySelector("[data-copy-post-link]") !== null;
+		},
+		init() {
+			const button = document.querySelector<HTMLButtonElement>("[data-copy-post-link]");
+			const label = button?.querySelector<HTMLElement>("[data-copy-post-link-text]");
+			if (!button || !label) return;
+
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			const handleClick = async () => {
+				try {
+					await navigator.clipboard.writeText(window.location.href);
+					label.textContent = "已复制";
+					clearTimeout(timer);
+					timer = setTimeout(() => {
+						label.textContent = "复制链接";
+					}, 2000);
+				} catch {
+					label.textContent = "复制失败";
+				}
+			};
+
+			button.addEventListener("click", handleClick);
+			return () => {
+				clearTimeout(timer);
+				button.removeEventListener("click", handleClick);
+			};
+		},
+	});
+</script>

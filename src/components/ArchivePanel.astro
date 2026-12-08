@@ -60,15 +60,31 @@ function normalizeCategory(category: string | null | undefined) {
 
 <div
   id="archive-panel"
-  class="card-base px-8 py-6"
+  class="card-base px-5 md:px-8 py-6"
   data-post-count-label={postCountLabel}
   data-posts-count-label={postsCountLabel}
 >
+  <div
+    data-archive-filter-bar
+    class="hidden mb-5 flex items-center justify-between gap-3 rounded-xl border border-(--primary)/30 bg-(--primary)/10 px-4 py-2.5 text-sm"
+  >
+    <div class="flex items-center gap-2 text-90">
+      <span class="text-60">{isChineseSite ? "当前筛选：" : "Filtered by:"}</span>
+      <span data-archive-filter-label class="font-bold text-(--primary-text)"></span>
+    </div>
+    <a
+      href="/archive/"
+      class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-xs text-85 hover:border-(--primary)/50 hover:text-(--primary-text) transition-colors"
+    >
+      <span>{isChineseSite ? "查看全部" : "Show all"}</span>
+      <span aria-hidden="true">&times;</span>
+    </a>
+  </div>
   {
     groups.map((group) => (
       <section data-archive-group data-year={String(group.year)} class="mb-4 last:mb-0">
         <div class="flex flex-row w-full items-center h-16 border-b border-white/8 mb-2 pb-1">
-          <h2 class="w-[15%] md:w-[10%] transition text-3xl font-black tracking-tight tabular-nums text-right text-90 m-0">
+          <h2 class="w-[20%] min-w-[3.75rem] md:w-[10%] transition text-2xl md:text-3xl font-black tracking-tight tabular-nums text-right text-90 m-0">
             {group.year}
           </h2>
           <div class="w-[15%] md:w-[10%]">
@@ -100,7 +116,7 @@ function normalizeCategory(category: string | null | undefined) {
                 data-uncategorized={isUncategorized ? "true" : "false"}
               >
                 <div class="flex flex-row justify-start items-center min-h-11 md:h-full">
-                  <div class="w-[15%] md:w-[10%] transition text-sm text-right text-50 tabular-nums">
+                  <div class="w-[20%] min-w-[3.75rem] md:w-[10%] transition text-sm text-right text-50 tabular-nums">
                     {formatDate(post.data.published)}
                   </div>
 

@@ -5,6 +5,8 @@ const ARCHIVE_GROUP_SELECTOR = "[data-archive-group]";
 const ARCHIVE_POST_SELECTOR = "[data-archive-post]";
 const ARCHIVE_COUNT_SELECTOR = "[data-archive-count]";
 const ARCHIVE_EMPTY_SELECTOR = "[data-archive-empty]";
+const ARCHIVE_FILTER_BAR_SELECTOR = "[data-archive-filter-bar]";
+const ARCHIVE_FILTER_LABEL_SELECTOR = "[data-archive-filter-label]";
 
 function getCountText(count: number, singular: string, plural: string) {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -61,6 +63,9 @@ function restoreArchivePanel(panel: HTMLElement) {
   });
 
   emptyState?.classList.add("hidden");
+  panel
+    .querySelector<HTMLElement>(ARCHIVE_FILTER_BAR_SELECTOR)
+    ?.classList.add("hidden");
 }
 
 registerPageScript("archive-panel", {
@@ -132,6 +137,21 @@ registerPageScript("archive-panel", {
     });
 
     emptyState?.classList.toggle("hidden", visibleGroupCount > 0);
+
+    const filterBar = panel.querySelector<HTMLElement>(
+      ARCHIVE_FILTER_BAR_SELECTOR,
+    );
+    const filterLabel = panel.querySelector<HTMLElement>(
+      ARCHIVE_FILTER_LABEL_SELECTOR,
+    );
+    if (filterBar && filterLabel) {
+      const labels = [...selectedCategories];
+      if (showUncategorized) {
+        labels.push("未分类");
+      }
+      filterLabel.textContent = labels.join(" / ");
+      filterBar.classList.remove("hidden");
+    }
 
     return () => {
       restoreArchivePanel(panel);
