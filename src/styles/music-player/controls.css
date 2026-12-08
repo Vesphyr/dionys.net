@@ -44,7 +44,6 @@
 
   .music-player button:hover:not(:disabled),
   .music-player [role="button"]:hover,
-  .progress-bar:hover,
   .playlist-item:hover {
     transform: translateY(-1px) scale(1.03);
   }
@@ -54,7 +53,7 @@
     color: var(--primary);
   }
 
-  .progress-bar:hover {
+  .progress-bar:hover .progress-track {
     box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent);
   }
 

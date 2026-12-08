@@ -37,6 +37,8 @@
   let autoplayFailed = false;
   let willAutoPlay = false;
   let playlistLoaded = false;
+  let isDraggingProgress = false;
+  let pendingSeekTime: number | null = null;
 
   let currentSong: Song = createSong({
     title: i18n(Key.musicPlayerLoading),
@@ -421,6 +423,16 @@
       }
       currentSong.duration = duration;
     }
+    if (pendingSeekTime !== null && audio && audio.readyState >= 1) {
+      const effectiveDuration =
+        Number.isFinite(audio.duration) && audio.duration > 0
+          ? audio.duration
+          : duration;
+      const clamped = Math.min(Math.max(pendingSeekTime, 0), effectiveDuration);
+      audio.currentTime = clamped;
+      currentTime = clamped;
+      pendingSeekTime = null;
+    }
   }
 
   function handleLoadError() {
@@ -475,17 +487,52 @@
     showError = false;
   }
 
-  function setProgress(event: MouseEvent) {
-    if (!audio || !progressBar || duration <= 0) return;
+  function seekToClientX(clientX: number) {
+    if (!audio || !progressBar) return;
+    const effectiveDuration =
+      Number.isFinite(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : duration;
+    if (!Number.isFinite(effectiveDuration) || effectiveDuration <= 0) return;
 
     const rect = progressBar.getBoundingClientRect();
-    const percent = Math.min(
-      Math.max((event.clientX - rect.left) / rect.width, 0),
-      1,
-    );
-    const newTime = percent * duration;
-    audio.currentTime = newTime;
+    if (rect.width <= 0) return;
+
+    const percent = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+    const newTime = percent * effectiveDuration;
     currentTime = newTime;
+
+    if (audio.readyState >= 1) {
+      audio.currentTime = newTime;
+      pendingSeekTime = null;
+    } else {
+      pendingSeekTime = newTime;
+    }
+  }
+
+  function setProgress(event: MouseEvent) {
+    seekToClientX(event.clientX);
+  }
+
+  function handleProgressPointerDown(event: PointerEvent) {
+    if (event.button !== 0) return;
+    isDraggingProgress = true;
+    seekToClientX(event.clientX);
+
+    const onPointerMove = (moveEvent: PointerEvent) => {
+      seekToClientX(moveEvent.clientX);
+    };
+
+    const onPointerUp = () => {
+      isDraggingProgress = false;
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+    };
+
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
   }
 
   function formatTime(seconds: number): string {
@@ -555,9 +602,12 @@
   on:play={() => (isPlaying = true)}
   on:playing={markAudioReady}
   on:pause={handleAudioPause}
-  on:timeupdate={() => (currentTime = audio.currentTime)}
+  on:timeupdate={() => {
+    if (!isDraggingProgress) currentTime = audio.currentTime;
+  }}
   on:ended={handleAudioEnded}
   on:error={handleLoadError}
+  on:loadedmetadata={handleLoadSuccess}
   on:loadeddata={handleLoadSuccess}
   on:canplay={markAudioReady}
   on:waiting={handleAudioWaiting}
@@ -702,9 +752,10 @@
 
         <div class="progress-section mb-3">
           <div
-            class="progress-bar flex-1 h-1.5 bg-(--btn-regular-bg) rounded-full cursor-pointer"
+            class="progress-bar group relative flex-1 py-2.5 -my-2.5 cursor-pointer select-none touch-none"
             bind:this={progressBar}
-            on:click={setProgress}
+            on:pointerdown|stopPropagation={handleProgressPointerDown}
+            on:click|stopPropagation={setProgress}
             on:keydown={(e) => {
               const SEEK_STEP_SECONDS = 5;
               let newTime: number | null = null;
@@ -744,12 +795,18 @@
             aria-valuemax="100"
             aria-valuenow={duration > 0 ? (currentTime / duration) * 100 : 0}
           >
-            <div
-              class="h-full bg-(--primary) rounded-full transition-all duration-100"
-              style="width: {duration > 0
-                ? (currentTime / duration) * 100
-                : 0}%"
-            ></div>
+            <div class="progress-track relative w-full h-1.5 bg-(--btn-regular-bg) rounded-full overflow-visible">
+              <div
+                class="h-full bg-(--primary) rounded-full transition-[width] duration-75 relative"
+                style="width: {duration > 0
+                  ? (currentTime / duration) * 100
+                  : 0}%"
+              >
+                <span
+                  class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                ></span>
+              </div>
+            </div>
           </div>
         </div>
 
