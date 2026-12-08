@@ -851,7 +851,7 @@
                   : 0}%"
               >
                 <span
-                  class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rotate-45 rounded-[1px] border border-[#c9a861] bg-[#fff7e6] shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow opacity-0 group-hover:opacity-100 transition-opacity"
                 ></span>
               </div>
             </div>
