@@ -94,5 +94,93 @@
     "pic": "/music/cover/475465399.jpg",
     "url": "/music/475465399.m4a",
     "duration": 143615
+  },
+  {
+    "id": 204457078,
+    "name": "Stellaris Suite - Creation & Beyond",
+    "artist": "Andreas Waldetoft",
+    "pic": "/music/cover/204457078.jpg",
+    "url": "/music/204457078.m4a",
+    "duration": 510670
+  },
+  {
+    "id": 204537714,
+    "name": "HOI4 main the meallies",
+    "artist": "Andreas Waldetoft",
+    "pic": "/music/cover/204537714.jpg",
+    "url": "/music/204537714.m4a",
+    "duration": 352650
+  },
+  {
+    "id": 297499290,
+    "name": "Peaceful Warrior",
+    "artist": "Artur Tokhtash",
+    "pic": "/music/cover/297499290.jpg",
+    "url": "/music/297499290.m4a",
+    "duration": 191840
+  },
+  {
+    "id": 297499305,
+    "name": "The Expentance",
+    "artist": "Artur Tokhtash",
+    "pic": "/music/cover/297499305.jpg",
+    "url": "/music/297499305.m4a",
+    "duration": 133900
+  },
+  {
+    "id": 264123237,
+    "name": "Glow Me",
+    "artist": "Magdy Haddad",
+    "pic": "/music/cover/264123237.jpg",
+    "url": "/music/264123237.m4a",
+    "duration": 127270
+  },
+  {
+    "id": 213656009,
+    "name": "The Awakened",
+    "artist": "Paradox Interactive",
+    "pic": "/music/cover/213656009.jpg",
+    "url": "/music/213656009.m4a",
+    "duration": 393710
+  },
+  {
+    "id": 107892445,
+    "name": "Ride forth victoriously",
+    "artist": "Paradox Interactive / Andreas Waldetoft",
+    "pic": "/music/cover/107892445.jpg",
+    "url": "/music/107892445.m4a",
+    "duration": 214540
+  },
+  {
+    "id": 107892450,
+    "name": "The stonemasons",
+    "artist": "Paradox Interactive / Andreas Waldetoft",
+    "pic": "/music/cover/107892450.jpg",
+    "url": "/music/107892450.m4a",
+    "duration": 232360
+  },
+  {
+    "id": 203151756,
+    "name": "Rome (The Medieval Era)",
+    "artist": "Roland Rizzo",
+    "pic": "/music/cover/203151756.jpg",
+    "url": "/music/203151756.m4a",
+    "duration": 218780
+  },
+  {
+    "id": 5002166,
+    "name": "Fleeing from the War",
+    "artist": "伟大的卫国战争",
+    "pic": "/music/cover/5002166.jpg",
+    "url": "/music/5002166.m4a",
+    "duration": 185740
+  },
+  {
+    "id": 391531545,
+    "name": "居夏而夏",
+    "artist": "静享音乐",
+    "pic": "/music/cover/391531545.jpg",
+    "url": "/music/391531545.m4a",
+    "duration": 207750
   }
 ]
