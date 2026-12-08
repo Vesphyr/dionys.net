@@ -746,8 +746,7 @@
       >
         <div class="flex items-center gap-3 mb-3">
           <div
-            class="cover-container relative w-13 h-13 rounded-full overflow-hidden shrink-0 ring-1 ring-white/15"
-            class:playing-glow={isPlaying && !isLoading}
+            class="cover-container relative w-13 h-13 rounded-full overflow-hidden shrink-0"
           >
             {#if currentSong.cover}
               <img

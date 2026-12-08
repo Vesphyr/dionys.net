@@ -152,10 +152,6 @@
   box-sizing: border-box;
 }
 
-.cover-container.playing-glow {
-  box-shadow: 0 0 18px -2px color-mix(in oklch, var(--primary) 55%, transparent);
-}
-
 .cover-container img {
   animation: spin-continuous 3s linear infinite paused;
   animation-play-state: paused;
