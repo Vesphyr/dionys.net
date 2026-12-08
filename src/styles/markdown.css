@@ -164,6 +164,34 @@
     }
   }
 
+  hr {
+    position: relative;
+    border: none;
+    height: 1px;
+    margin: 2.25rem auto;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(201, 168, 97, 0.35) 25%,
+      rgba(201, 168, 97, 0.55) 50%,
+      rgba(201, 168, 97, 0.35) 75%,
+      transparent 100%
+    );
+    overflow: visible;
+  }
+
+  hr::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--page-bg);
+    border: 1px solid rgba(201, 168, 97, 0.75);
+  }
+
   blockquote {
     @apply not-italic border-transparent relative;
     font-weight: inherit;

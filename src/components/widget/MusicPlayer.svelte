@@ -742,7 +742,7 @@
     >
       <div
         class="expanded-player-surface p-3"
-        style="background: var(--panel-bg); border: 1px solid var(--display-panel-border); box-shadow: var(--shadow-lg); border-radius: inherit;"
+        style="background: var(--panel-bg); border: 1px solid rgba(201, 168, 97, 0.24); box-shadow: var(--shadow-lg); border-radius: inherit;"
       >
         <div class="flex items-center gap-3 mb-3">
           <div
@@ -851,7 +851,7 @@
                   : 0}%"
               >
                 <span
-                  class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white shadow opacity-0 group-hover:opacity-100 transition-opacity"
+                  class="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2.5 h-2.5 rotate-45 rounded-[1px] border border-[#c9a861] bg-[#fff7e6] shadow opacity-0 group-hover:opacity-100 transition-opacity"
                 ></span>
               </div>
             </div>
@@ -965,7 +965,7 @@
       >
         <div
           class="playlist-panel-surface"
-          style="background: var(--panel-bg); border: 1px solid var(--display-panel-border); box-shadow: var(--shadow-lg); border-radius: inherit; overflow: hidden;"
+          style="background: var(--panel-bg); border: 1px solid rgba(201, 168, 97, 0.24); box-shadow: var(--shadow-lg); border-radius: inherit; overflow: hidden;"
         >
           <div
             class="playlist-header flex items-center justify-between p-4 border-b border-(--line-divider)"

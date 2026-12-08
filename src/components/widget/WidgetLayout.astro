@@ -25,8 +25,8 @@ const className = Astro.props.class;
     name && (
       <div
         class="font-bold transition text-lg leading-6 text-90 relative ml-8 mt-4 mb-2 flex items-center gap-2
-        before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
-        before:absolute before:left-[-16px] before:top-[5.5px]"
+        before:w-2 before:h-2 before:rotate-45 before:rounded-[1px] before:bg-[#c9a861]/85 before:ring-2 before:ring-[#c9a861]/25
+        before:absolute before:left-[-17px] before:top-[8px]"
       >
         {name}
         <slot name="title-icon" />
@@ -63,14 +63,14 @@ const className = Astro.props.class;
   }
 
   widget-layout.sidebar-lacquer-widget {
-    border: 1px solid color-mix(in oklch, white 7%, transparent) !important;
+    border: 1px solid rgba(201, 168, 97, 0.16) !important;
     background: linear-gradient(
       160deg,
       color-mix(in oklch, var(--card-bg) 28%, transparent) 0%,
       color-mix(in oklch, var(--page-bg-bottom) 20%, transparent) 100%
     ) !important;
     box-shadow:
-      inset 0 1px 0 color-mix(in oklch, white 6%, transparent),
+      inset 0 1px 0 rgba(201, 168, 97, 0.12),
       0 8px 24px -16px rgba(0, 0, 0, 0.5) !important;
   }
 

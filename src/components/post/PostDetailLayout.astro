@@ -109,20 +109,13 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 				</h1>
 			</div>
 
-			<div class="onload-animation">
+			<div class="onload-animation border-b border-[#c9a861]/25 pb-5 mb-6">
 				<PostMetadata
-					className="mb-5"
+					className="mb-1"
 					published={entry.data.published}
 					updated={entry.data.updated}
 					category={entry.data.category || undefined}
 				/>
-				{
-					(!entry.data.image ||
-						(entry.data.image &&
-							!siteConfig.showCoverInContent)) && (
-							<div class="mt-4 mb-5" />
-						)
-				}
 			</div>
 
 			{
