@@ -1,5 +1,11 @@
 type MusicAudioErrorCode = "BAD_REQUEST" | "NOT_FOUND";
 
+const SECURITY_HEADERS: Record<string, string> = {
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+};
+
 function json(
   data: unknown,
   status = 200,
@@ -9,6 +15,7 @@ function json(
     status,
     headers: {
       "content-type": "application/json; charset=utf-8",
+      ...SECURITY_HEADERS,
       ...headers,
     },
   });
@@ -82,6 +89,7 @@ async function handleAudioRequest(context: RequestContext): Promise<Response> {
       headers: {
         location: staticUrl.pathname,
         "cache-control": "public, max-age=3600",
+        ...SECURITY_HEADERS,
       },
     });
   } catch (error) {

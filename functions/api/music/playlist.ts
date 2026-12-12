@@ -20,6 +20,9 @@ export const onRequestGet = (context: { request: Request }) => {
     "content-type": "application/json; charset=utf-8",
     "cache-control":
       "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "strict-transport-security": "max-age=31536000; includeSubDomains",
     etag,
   };
 
