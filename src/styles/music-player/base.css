@@ -111,6 +111,11 @@
   animation: eq-bar 2.4s ease-in-out infinite;
 }
 
+.hidden-player-bar.is-paused {
+  animation-play-state: paused;
+  opacity: 0.65;
+}
+
 @keyframes eq-bar {
   0%,
   100% {

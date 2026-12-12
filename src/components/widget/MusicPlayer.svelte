@@ -3,10 +3,20 @@
   // 离线注册播放器用到的 16 个图标（构建期从 @iconify-json 提取，见
   // scripts/extract-music-icons.py），避免运行时请求 api.iconify.design。
   import "./music-icons";
+  import "../../styles/music-player.css";
   import { onMount, tick } from "svelte";
   import { musicPlayerConfig } from "../../config";
   import Key from "../../i18n/i18nKey";
   import { i18n } from "../../i18n/translation";
+  import {
+    bindMediaSessionHandlers,
+    cancelAudioFade,
+    fadeAudioVolume,
+    loadPersistedPlayerState,
+    savePersistedPlayerState,
+    updateMediaSessionMetadata,
+    updateMediaSessionPlaybackState,
+  } from "../../scripts/music-player/audio-controller";
   import { fetchLocalPlaylistSongs } from "../../scripts/music-player/player-meting";
   import {
     bindAutoplayRecovery,
@@ -18,6 +28,8 @@
     getAssetPath,
     type Song,
   } from "../../scripts/music-player/player-types";
+  import MusicMiniToggle from "./MusicMiniToggle.svelte";
+  import MusicPlaylistDrawer from "./MusicPlaylistDrawer.svelte";
 
   let playlistEndpoint = musicPlayerConfig.playlistEndpoint;
   const DEFAULT_AUDIO_VOLUME = 0.8;
@@ -42,6 +54,8 @@
   let volume = DEFAULT_AUDIO_VOLUME;
   let isMuted = false;
   let previousVolume = DEFAULT_AUDIO_VOLUME;
+  let userPaused = false;
+  let lastSavedTime = 0;
   const VOLUME_STORAGE_KEY = "dionys:music-volume";
 
   let currentSong: Song = createSong({
@@ -55,8 +69,7 @@
   let audio: HTMLAudioElement;
   let progressBar: HTMLElement;
   let playerRoot: HTMLDivElement;
-  let playlistPanel: HTMLDivElement;
-  let playlistCloseButton: HTMLButtonElement;
+  let playlistPanel: HTMLElement | undefined;
   let songTitleViewport: HTMLDivElement;
   let songTitleText: HTMLSpanElement;
   let shouldScrollSongTitle = false;
@@ -188,8 +201,22 @@
       });
 
       if (playlist.length > 0) {
-        willAutoPlay = true;
-        loadSong(playlist[0]);
+        const savedState = loadPersistedPlayerState();
+        const savedIndex =
+          savedState.songId !== undefined
+            ? playlist.findIndex((s) => s.id === savedState.songId)
+            : -1;
+        currentIndex = savedIndex >= 0 ? savedIndex : 0;
+        if (
+          savedIndex >= 0 &&
+          typeof savedState.currentTime === "number" &&
+          Number.isFinite(savedState.currentTime) &&
+          savedState.currentTime > 2
+        ) {
+          pendingSeekTime = savedState.currentTime;
+        }
+        willAutoPlay = !userPaused;
+        loadSong(playlist[currentIndex]);
         return true;
       } else {
         setPlayerFallback(i18n(Key.musicPlayerErrorEmpty));
@@ -284,12 +311,29 @@
       // as "unmute" instead of pausing.
       if (audio.muted) {
         audio.muted = false;
+        if (!isMuted && volume > 0) {
+          fadeAudioVolume(audio, 0, volume, 240);
+        }
         return;
       }
-      audio.pause();
+      userPaused = true;
+      savePersistedPlayerState({
+        songId: currentSong.id,
+        currentTime: Math.floor(currentTime),
+        userPaused: true,
+      });
+      if (!audio.muted && volume > 0) {
+        fadeAudioVolume(audio, audio.volume, 0, 220, () => {
+          audio?.pause();
+          if (audio) audio.volume = volume;
+        });
+      } else {
+        audio.pause();
+      }
       return;
     }
 
+    userPaused = false;
     playCurrentAudio();
   }
 
@@ -299,11 +343,6 @@
     }
 
     showPlaylist = !showPlaylist;
-    if (showPlaylist) {
-      tick().then(() => {
-        playlistCloseButton?.focus();
-      });
-    }
   }
 
   function toggleHidden() {
@@ -322,16 +361,15 @@
       // 随机播放 → 循环播放
       isShuffled = false;
       isRepeating = 2;
-      return;
-    }
-    if (isRepeating === 2) {
+    } else if (isRepeating === 2) {
       // 循环播放 → 单曲循环
       isRepeating = 1;
-      return;
+    } else {
+      // 单曲循环 → 随机播放
+      isShuffled = true;
+      isRepeating = 2;
     }
-    // 单曲循环 → 随机播放
-    isShuffled = true;
-    isRepeating = 2;
+    savePersistedPlayerState({ isShuffled, isRepeating });
   }
 
   function previousSong() {
@@ -389,17 +427,25 @@
 
     clearTimeout(skipTimeout);
     skipTimeout = undefined;
+    cancelAudioFade();
 
     if (audio) {
+      audio.volume = volume;
       audio.pause();
       audio.currentTime = 0;
     }
 
     currentSong = { ...song };
     currentTime = 0;
+    lastSavedTime = 0;
     duration = song.duration ?? 0;
     clearAudioLoadTimeout();
     clearLoadSongTimeout();
+    updateMediaSessionMetadata(song, getAssetPath);
+    savePersistedPlayerState({
+      songId: song.id,
+      currentTime: pendingSeekTime ? Math.floor(pendingSeekTime) : 0,
+    });
 
     if (song.url) {
       const shouldStartPlayback = willAutoPlay || isPlaying;
@@ -455,10 +501,34 @@
     startAudioLoadTimeout();
   }
 
+  function handleAudioPlay() {
+    isPlaying = true;
+    userPaused = false;
+    updateMediaSessionPlaybackState(true);
+    savePersistedPlayerState({ songId: currentSong.id, userPaused: false });
+    if (audio && !audio.muted && !isMuted && volume > 0) {
+      fadeAudioVolume(audio, 0, volume, 240);
+    }
+  }
+
   function handleAudioPause() {
     clearAudioLoadTimeout();
     isLoading = false;
     isPlaying = false;
+    updateMediaSessionPlaybackState(false);
+  }
+
+  function handleTimeUpdate() {
+    if (!audio) return;
+    if (!isDraggingProgress) currentTime = audio.currentTime;
+    const wholeSeconds = Math.floor(audio.currentTime);
+    if (Math.abs(wholeSeconds - lastSavedTime) >= 2) {
+      lastSavedTime = wholeSeconds;
+      savePersistedPlayerState({
+        songId: currentSong.id,
+        currentTime: wholeSeconds,
+      });
+    }
   }
 
   function handleAudioEnded() {
@@ -547,6 +617,7 @@
   }
 
   function applyVolume(nextVolume: number) {
+    cancelAudioFade();
     const clamped = Math.min(Math.max(nextVolume, 0), 1);
     volume = clamped;
     isMuted = clamped === 0;
@@ -581,6 +652,16 @@
   onMount(() => {
     const cleanups: Array<() => void> = [];
     isHidden = true;
+    const persisted = loadPersistedPlayerState();
+    if (typeof persisted.isShuffled === "boolean") {
+      isShuffled = persisted.isShuffled;
+    }
+    if (persisted.isRepeating === 1 || persisted.isRepeating === 2) {
+      isRepeating = persisted.isRepeating;
+    }
+    if (typeof persisted.userPaused === "boolean") {
+      userPaused = persisted.userPaused;
+    }
     try {
       const saved = Number(localStorage.getItem(VOLUME_STORAGE_KEY));
       if (Number.isFinite(saved) && saved >= 0 && saved <= 1) {
@@ -607,7 +688,12 @@
         onRecovered: () => {
           autoplayFailed = false;
           // Unmute now that the play() succeeded inside a user gesture.
-          if (audio) audio.muted = false;
+          if (audio) {
+            audio.muted = isMuted;
+            if (!isMuted && volume > 0) {
+              fadeAudioVolume(audio, 0, volume, 240);
+            }
+          }
         },
         onRecoveryFailed: () => {
           // A transient play() rejection (still buffering) is the common case
@@ -627,6 +713,26 @@
       }),
     );
 
+    cleanups.push(
+      bindMediaSessionHandlers({
+        onPlay: () => {
+          if (!isPlaying) togglePlay();
+        },
+        onPause: () => {
+          if (isPlaying) togglePlay();
+        },
+        onPrevious: previousSong,
+        onNext: () => nextSong(true),
+        onSeekTo: (time) => {
+          if (audio && duration > 0) {
+            const clamped = Math.min(Math.max(time, 0), duration);
+            audio.currentTime = clamped;
+            currentTime = clamped;
+          }
+        },
+      }),
+    );
+
     scheduleInitialPlaylistLoad({
       enabled: musicPlayerConfig.enable,
       isMobileViewport: window.innerWidth < 768,
@@ -634,6 +740,7 @@
     });
 
     return () => {
+      cancelAudioFade();
       clearAudioLoadTimeout();
       clearLoadSongTimeout();
       clearTimeout(skipTimeout);
@@ -645,13 +752,11 @@
 
 <audio
   bind:this={audio}
-  src={getAssetPath(currentSong.url)}
-  on:play={() => (isPlaying = true)}
+  src={currentSong.url ? getAssetPath(currentSong.url) : undefined}
+  on:play={handleAudioPlay}
   on:playing={markAudioReady}
   on:pause={handleAudioPause}
-  on:timeupdate={() => {
-    if (!isDraggingProgress) currentTime = audio.currentTime;
-  }}
+  on:timeupdate={handleTimeUpdate}
   on:ended={handleAudioEnded}
   on:error={handleLoadError}
   on:loadedmetadata={handleLoadSuccess}
@@ -659,7 +764,7 @@
   on:canplay={markAudioReady}
   on:waiting={handleAudioWaiting}
   on:stalled={handleAudioWaiting}
-  preload="auto"
+  preload={currentSong.url ? "auto" : "none"}
 ></audio>
 
 {#if musicPlayerConfig.enable}
@@ -687,51 +792,14 @@
     style="bottom: calc(2rem + env(safe-area-inset-bottom, 0px));"
     class:hidden-mode={isHidden}
   >
-    <div
-      class="orb-player rounded-xl flex items-center justify-center"
-      class:playing={isPlaying && !isLoading}
-      class:opacity-0={!isHidden}
-      class:scale-0={!isHidden}
-      class:pointer-events-none={!isHidden}
-      on:click={toggleHidden}
-      on:keydown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          toggleHidden();
-        }
-      }}
-      role="button"
-      tabindex="0"
-      aria-label={i18n(Key.musicPlayerShow)}
-    >
-      {#if currentSong.title}
-        <span class="orb-now-playing hidden md:inline-flex items-center gap-1.5" aria-hidden="true">
-          <span class="w-1.5 h-1.5 rounded-full bg-(--primary)"></span>
-          <span class="truncate max-w-[10rem]">{currentSong.title}</span>
-        </span>
-      {/if}
-      {#if isLoading}
-        <Icon
-          icon="material-symbols:progress-activity"
-          class="hidden-player-icon text-(--primary) text-3xl"
-        />
-      {:else}
-        <div class="flex space-x-1 items-center" aria-hidden="true">
-          <div
-            class="hidden-player-bar w-1 h-5 rounded-full"
-            style="animation-delay: 0s; animation-duration: 2.2s;"
-          ></div>
-          <div
-            class="hidden-player-bar w-1 h-6 rounded-full"
-            style="animation-delay: 0.45s; animation-duration: 2.8s;"
-          ></div>
-          <div
-            class="hidden-player-bar w-1 h-4 rounded-full"
-            style="animation-delay: 0.9s; animation-duration: 2s;"
-          ></div>
-        </div>
-      {/if}
-    </div>
+    <MusicMiniToggle
+      {isHidden}
+      {isPlaying}
+      {isLoading}
+      songTitle={currentSong.title}
+      ariaLabel={i18n(Key.musicPlayerShow)}
+      onToggle={toggleHidden}
+    />
 
     <div
       class="expanded-player card-base rounded-2xl transition-all duration-500 ease-in-out overflow-hidden"
@@ -956,126 +1024,19 @@
       </div>
     </div>
 
-    {#if showPlaylist}
-      <div
-        bind:this={playlistPanel}
-        class="playlist-panel animate-slide-up float-panel fixed bottom-19 right-4 w-72 max-h-96 overflow-hidden z-50"
-        style="background: var(--display-panel-bg); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border-radius: var(--radius-large);"
-      >
-        <div
-          class="playlist-panel-surface"
-          style="background: var(--panel-bg); border: 1px solid rgba(201, 168, 97, 0.24); box-shadow: var(--shadow-lg); border-radius: inherit; overflow: hidden;"
-        >
-          <div
-            class="playlist-header flex items-center justify-between p-4 border-b border-(--line-divider)"
-          >
-            <h3 class="text-lg font-semibold text-90">
-              {i18n(Key.musicPlayerPlaylist)}
-            </h3>
-            <button
-              bind:this={playlistCloseButton}
-              class="btn-plain w-8 h-8 rounded-lg"
-              aria-label="Close playlist"
-              on:click={togglePlaylist}
-            >
-              <Icon icon="material-symbols:close" class="text-lg" />
-            </button>
-          </div>
-
-          <div class="playlist-content overflow-y-auto max-h-80 hide-scrollbar">
-            {#each playlist as song, index}
-              <div
-                class="playlist-item flex items-center gap-3 p-3 transition-colors"
-                class:hover:bg-(--btn-plain-bg-hover)={!brokenSongs.has(
-                  song.id,
-                )}
-                class:cursor-pointer={!brokenSongs.has(song.id)}
-                class:opacity-40={brokenSongs.has(song.id)}
-                class:bg-(--btn-plain-bg-hover)={index === currentIndex}
-                class:text-[var(--primary)]={index === currentIndex}
-                on:click={() => !brokenSongs.has(song.id) && playSong(index)}
-                on:keydown={(e) => {
-                  if (
-                    !brokenSongs.has(song.id) &&
-                    (e.key === "Enter" || e.key === " ")
-                  ) {
-                    e.preventDefault();
-                    playSong(index);
-                  }
-                }}
-                role="button"
-                tabindex={brokenSongs.has(song.id) ? -1 : 0}
-                aria-label={brokenSongs.has(song.id)
-                  ? `${song.title} - unplayable`
-                  : `Play ${song.title} - ${song.artist}`}
-                aria-disabled={brokenSongs.has(song.id)}
-              >
-                <div class="w-6 h-6 flex items-center justify-center">
-                  {#if brokenSongs.has(song.id)}
-                    <Icon
-                      icon="material-symbols:block"
-                      class="text-(--content-meta) text-base"
-                    />
-                  {:else if index === currentIndex && isPlaying}
-                    <Icon
-                      icon="material-symbols:graphic-eq"
-                      class="text-(--primary)"
-                    />
-                  {:else if index === currentIndex}
-                    <Icon
-                      icon="material-symbols:pause"
-                      class="text-(--primary)"
-                    />
-                  {:else}
-                    <span class="text-sm text-(--content-meta)"
-                      >{index + 1}</span
-                    >
-                  {/if}
-                </div>
-
-                <div
-                  class="w-10 h-10 rounded-lg overflow-hidden bg-(--btn-regular-bg) shrink-0"
-                >
-                  <img
-                    src={getAssetPath(song.cover)}
-                    alt={song.title}
-                    loading="lazy"
-                    decoding="async"
-                    class="w-full h-full object-cover"
-                  />
-                </div>
-
-                <div class="flex-1 min-w-0">
-                  <div
-                    class="font-medium truncate"
-                    class:text-[var(--primary)]={index === currentIndex}
-                    class:text-90={index !== currentIndex}
-                  >
-                    {song.title}
-                  </div>
-                  <div
-                    class="text-sm text-(--content-meta) truncate"
-                    class:text-[var(--primary)]={index === currentIndex}
-                  >
-                    {song.artist}
-                  </div>
-                </div>
-              </div>
-            {:else}
-              <div class="p-4 text-sm leading-6 text-(--content-meta)">
-                <div class="font-medium text-90">
-                  {i18n(Key.musicPlayerUnavailable)}
-                </div>
-                <div>{i18n(Key.musicPlayerRetryLater)}</div>
-              </div>
-            {/each}
-          </div>
-        </div>
-      </div>
-    {/if}
+    <MusicPlaylistDrawer
+      bind:panelRef={playlistPanel}
+      show={showPlaylist}
+      {playlist}
+      {currentIndex}
+      {isPlaying}
+      {brokenSongs}
+      titleLabel={i18n(Key.musicPlayerPlaylist)}
+      unavailableLabel={i18n(Key.musicPlayerUnavailable)}
+      retryLaterLabel={i18n(Key.musicPlayerRetryLater)}
+      {getAssetPath}
+      onClose={togglePlaylist}
+      onSelect={(index) => playSong(index)}
+    />
   </div>
-
-  <style>
-    @import "../../styles/music-player.css";
-  </style>
 {/if}
