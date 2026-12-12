@@ -1,4 +1,4 @@
-import type { APIRoute } from "astro";
+import type { APIRoute, MarkdownHeading } from "astro";
 import { render } from "astro:content";
 import { getSortedPosts } from "../utils/content-utils";
 import { getPostUrl } from "../utils/url-utils";
@@ -43,8 +43,8 @@ export const GET: APIRoute = async () => {
         tags: post.data.tags || [],
         published: post.data.published.toISOString().slice(0, 10),
         headings: headings
-          .filter((h) => h.depth <= 3)
-          .map((h) => ({
+          .filter((h: MarkdownHeading) => h.depth <= 3)
+          .map((h: MarkdownHeading) => ({
             text: h.text.replace(/\s*#+\s*$/, ""),
             slug: h.slug,
           })),
