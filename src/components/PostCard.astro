@@ -20,7 +20,7 @@ const { title, published, updated, category, image, description, pinned } =
 	entry.data;
 const url = getPostUrl(entry);
 const hasCover = image !== undefined && image !== null && image !== "";
-const coverWidth = featured ? "36%" : "28%";
+const coverWidth = "28%";
 const { remarkPluginFrontmatter } = await render(entry);
 ---
 
