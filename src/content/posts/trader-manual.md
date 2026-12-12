@@ -2,7 +2,6 @@
 title: 交易者手册
 published: 2026-12-12
 description: 过滤高频杂波与冗余指标，构建从价格行为、市场结构、量价威科夫、机构/低滞后指标到行为金融与 1R 风控的闭环实战交易体系。
-image: "/assets/posts/trader-manual/chart03_fib.png"
 tags: [交易, 价格行为, 威科夫, 风控, 交易系统]
 category: 交易笔记
 ---
