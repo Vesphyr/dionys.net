@@ -93,6 +93,50 @@
     &:hover .anchor {
       @apply opacity-100;
     }
+
+    .heading-anchor-copy {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 0.45rem;
+      padding: 0 0.35rem;
+      border: none;
+      border-radius: 0.35rem;
+      background: transparent;
+      color: var(--primary-text);
+      font-size: 0.8em;
+      font-weight: 500;
+      line-height: 1.2;
+      opacity: 0;
+      cursor: pointer;
+      vertical-align: baseline;
+      transition:
+        opacity 0.16s ease,
+        background-color 0.16s ease,
+        color 0.16s ease;
+    }
+
+    &:hover .heading-anchor-copy,
+    .heading-anchor-copy:focus-visible,
+    .heading-anchor-copy[data-copied="true"] {
+      opacity: 0.85;
+    }
+
+    .heading-anchor-copy:hover {
+      opacity: 1;
+      background: var(--btn-plain-bg-hover);
+    }
+
+    .heading-anchor-copy[data-copied="true"] {
+      color: var(--primary);
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none) {
+    :is(h2, h3) .heading-anchor-copy {
+      opacity: 0.45;
+    }
   }
 
   mark {
@@ -393,4 +437,12 @@
   font-size: 0.9rem;
   line-height: 1.7;
   color: rgba(255, 255, 255, 0.78);
+}
+
+.mobile-toc summary::-webkit-details-marker {
+  display: none;
+}
+
+.mobile-toc[open] .mobile-toc-chevron {
+  transform: rotate(180deg);
 }

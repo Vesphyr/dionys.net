@@ -19,6 +19,12 @@ interface Props {
     remarkPluginFrontmatter: any;
 }
 const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } = Astro.props;
+const minHeadingDepth =
+	headings.length > 0 ? Math.min(...headings.map((h) => h.depth)) : 2;
+const maxMobileTocDepth = minHeadingDepth + siteConfig.toc.depth - 1;
+const mobileTocHeadings = headings.filter(
+	(h) => h.depth <= maxMobileTocDepth,
+);
 ---
 
 <MainGridLayout
@@ -119,6 +125,44 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 			</div>
 
 			{
+				mobileTocHeadings.length > 0 && (
+					<details class="mobile-toc lg:hidden mb-6 rounded-xl border border-[#c9a861]/22 bg-white/[0.03] overflow-hidden onload-animation">
+						<summary class="flex items-center justify-between px-4 py-3 text-sm font-semibold text-90 cursor-pointer select-none list-none">
+							<span class="inline-flex items-center gap-2">
+								<Icon
+									name="material-symbols:toc-rounded"
+									class="text-base text-(--primary)"
+								/>
+								<span>文章目录</span>
+								<span class="text-xs font-normal text-50">
+									（{mobileTocHeadings.length} 节）
+								</span>
+							</span>
+							<Icon
+								name="material-symbols:expand-more-rounded"
+								class="mobile-toc-chevron text-lg text-50 transition-transform duration-200"
+							/>
+						</summary>
+						<nav
+							aria-label="移动端文章目录"
+							class="border-t border-white/8 px-3 py-2 max-h-72 overflow-y-auto space-y-0.5"
+						>
+							{mobileTocHeadings.map((h) => (
+								<a
+									href={`#${h.slug}`}
+									data-mobile-toc-link
+									class="block rounded-lg py-1.5 pr-2 text-sm text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition-colors truncate"
+									style={`padding-left: ${0.65 + (h.depth - minHeadingDepth) * 0.85}rem;`}
+								>
+									{h.text.replace(/\s*#+\s*$/, "")}
+								</a>
+							))}
+						</nav>
+					</details>
+				)
+			}
+
+			{
 				entry.data.image && siteConfig.showCoverInContent && (
 					<>
 						<div class="mt-4" />
@@ -206,6 +250,79 @@ const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } =
 			return () => {
 				clearTimeout(timer);
 				button.removeEventListener("click", handleClick);
+			};
+		},
+	});
+
+	registerPageScript("post-heading-anchors", {
+		shouldRun() {
+			return document.querySelector(".markdown-content") !== null;
+		},
+		init() {
+			const container = document.querySelector(".markdown-content");
+			if (!container) return;
+
+			const cleanups: Array<() => void> = [];
+			const headingEls = container.querySelectorAll<HTMLElement>(
+				"h2[id], h3[id]",
+			);
+
+			headingEls.forEach((heading) => {
+				if (heading.querySelector(".heading-anchor-copy")) return;
+				const id = heading.id;
+				if (!id) return;
+
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "heading-anchor-copy";
+				btn.textContent = "#";
+				btn.setAttribute("aria-label", "复制该章节链接");
+				btn.title = "复制章节链接";
+
+				let resetTimer: ReturnType<typeof setTimeout> | undefined;
+				const onClick = async (event: MouseEvent) => {
+					event.preventDefault();
+					const targetUrl = `${window.location.origin}${window.location.pathname}#${id}`;
+					try {
+						await navigator.clipboard.writeText(targetUrl);
+						window.history.replaceState(null, "", `#${id}`);
+						btn.textContent = "✓";
+						btn.dataset.copied = "true";
+						clearTimeout(resetTimer);
+						resetTimer = setTimeout(() => {
+							btn.textContent = "#";
+							delete btn.dataset.copied;
+						}, 1800);
+					} catch {
+						window.location.hash = id;
+					}
+				};
+
+				btn.addEventListener("click", onClick);
+				heading.appendChild(btn);
+				cleanups.push(() => {
+					clearTimeout(resetTimer);
+					btn.removeEventListener("click", onClick);
+					btn.remove();
+				});
+			});
+
+			const mobileToc = document.querySelector<HTMLDetailsElement>(".mobile-toc");
+			if (mobileToc) {
+				const onTocClick = (event: MouseEvent) => {
+					const link = (event.target as Element | null)?.closest(
+						"[data-mobile-toc-link]",
+					);
+					if (link) {
+						mobileToc.open = false;
+					}
+				};
+				mobileToc.addEventListener("click", onTocClick);
+				cleanups.push(() => mobileToc.removeEventListener("click", onTocClick));
+			}
+
+			return () => {
+				cleanups.forEach((fn) => fn());
 			};
 		},
 	});

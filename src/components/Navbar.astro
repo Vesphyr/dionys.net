@@ -9,6 +9,7 @@ import { url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 import DropdownMenu from "./widget/DropdownMenu.astro";
+import SearchModal from "./widget/SearchModal.svelte";
 
 const className = Astro.props.class;
 const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "";
@@ -129,6 +130,25 @@ const themeColorLabel = i18n(I18nKey.themeColor);
         }
       </div>
 
+      <button
+        type="button"
+        id="navbar-search-btn"
+        aria-label="站内搜索"
+        title="搜索 (Ctrl+K)"
+        class="btn-plain scale-animation rounded-full h-8 lg:h-9 px-2.5 lg:px-3 active:scale-90 flex items-center justify-center gap-1.5 border border-white/10 bg-white/[0.04] hover:border-white/20 cursor-pointer"
+      >
+        <Icon
+          name="material-symbols:search-rounded"
+          class="navbar-action-icon mobile-nav-link-icon text-[1rem] lg:text-[1.15rem]"
+        />
+        <span
+          class="hidden md:inline text-[0.7rem] text-50 tracking-wider select-none"
+          aria-hidden="true"
+        >
+          ⌘K
+        </span>
+      </button>
+
       {
         !siteConfig.themeColor.fixed && (
           <button
@@ -153,7 +173,8 @@ const themeColorLabel = i18n(I18nKey.themeColor);
         )
       }
     </div>
-    <DisplaySettings client:load />
+    <DisplaySettings client:idle />
+    <SearchModal client:idle />
   </div>
 </nav>
 
