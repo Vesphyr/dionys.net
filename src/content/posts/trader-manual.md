@@ -195,7 +195,7 @@ VRVP（Visible Range Volume Profile）将成交量横向绘制在价格纵轴上
 2. **价值区边界（VAH / VAL）**：覆盖约 70% 成交量的上下沿，价格跌破 VAH 或收回 VAL 往往触发回归中轴或趋势加速。
 3. **筹码真空区（LVN，低量节点）**：成交极其稀疏的价格断层，价格一旦放量切入真空区，因缺乏套牢盘阻力，往往会瞬间极速穿越，是极佳的波段加速区与止盈目标参考。
 
-![BTC/USDT 4H 真实行情：VWAP 机构成本基准与 VRVP 横向筹码峰（POC 控制点）](/assets/posts/trader-manual/chart08_vrvp_vwap.webp)
+![美股 SPY 实盘图解：VWAP 机构成本基准与偏离均值回归（来源：TrendSpider）](/assets/posts/trader-manual/chart08_vrvp_vwap.webp)
 
 ### （四）平均真实波幅（ATR）：风控与仓位的游标卡尺
 
