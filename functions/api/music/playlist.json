@@ -182,5 +182,69 @@
     "pic": "/music/cover/297499305.jpg",
     "url": "/music/297499305.m4a",
     "duration": 133900
+  },
+  {
+    "id": 900000001,
+    "name": "醉渔唱晚（古琴）",
+    "artist": "传统古琴",
+    "pic": "/music/cover/900000001.jpg",
+    "url": "/music/900000001.m4a",
+    "duration": 286990
+  },
+  {
+    "id": 900000002,
+    "name": "阳关三叠（古琴）",
+    "artist": "传统古琴",
+    "pic": "/music/cover/900000002.jpg",
+    "url": "/music/900000002.m4a",
+    "duration": 350120
+  },
+  {
+    "id": 900000003,
+    "name": "Clair de Lune（月光）",
+    "artist": "Claude Debussy",
+    "pic": "/music/cover/900000003.jpg",
+    "url": "/music/900000003.m4a",
+    "duration": 304110
+  },
+  {
+    "id": 900000004,
+    "name": "Gymnopédie No. 1",
+    "artist": "Erik Satie · Kevin MacLeod",
+    "pic": "/music/cover/900000004.jpg",
+    "url": "/music/900000004.m4a",
+    "duration": 187110
+  },
+  {
+    "id": 900000005,
+    "name": "Nocturne Op. 9 No. 2（夜曲）",
+    "artist": "Frédéric Chopin · Frank Levy",
+    "pic": "/music/cover/900000005.jpg",
+    "url": "/music/900000005.m4a",
+    "duration": 271480
+  },
+  {
+    "id": 900000006,
+    "name": "Cello Suite No. 1 - Prelude",
+    "artist": "J.S. Bach · John Michel",
+    "pic": "/music/cover/900000006.jpg",
+    "url": "/music/900000006.m4a",
+    "duration": 130300
+  },
+  {
+    "id": 900000007,
+    "name": "Première Arabesque（阿拉伯风格曲）",
+    "artist": "Claude Debussy · Patrizia Prati",
+    "pic": "/music/cover/900000007.jpg",
+    "url": "/music/900000007.m4a",
+    "duration": 293020
+  },
+  {
+    "id": 900000008,
+    "name": "Moonlight Sonata - I. Adagio",
+    "artist": "Ludwig van Beethoven",
+    "pic": "/music/cover/900000008.jpg",
+    "url": "/music/900000008.m4a",
+    "duration": 335790
   }
 ]
