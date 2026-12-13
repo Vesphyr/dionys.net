@@ -1,5 +1,13 @@
 [
   {
+    "id": 264123237,
+    "name": "Glow Me",
+    "artist": "Magdy Haddad",
+    "pic": "/music/cover/264123237.jpg",
+    "url": "/music/264123237.m4a",
+    "duration": 127270
+  },
+  {
     "id": 391531545,
     "name": "居夏而夏",
     "artist": "静享音乐",
@@ -158,14 +166,6 @@
     "pic": "/music/cover/5002166.jpg",
     "url": "/music/5002166.m4a",
     "duration": 185740
-  },
-  {
-    "id": 264123237,
-    "name": "Glow Me",
-    "artist": "Magdy Haddad",
-    "pic": "/music/cover/264123237.jpg",
-    "url": "/music/264123237.m4a",
-    "duration": 127270
   },
   {
     "id": 297499290,
