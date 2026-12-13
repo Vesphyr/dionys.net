@@ -47,7 +47,7 @@ K 线图以时间为横轴、价格为纵轴：每根 K 线对应一个时间段
    - （5）突破后缩量回踩突破位不破：原阻力成功转化为支撑，突破有效，趋势易延续。
    - （6）突破后快速放量回到区间内：典型的假突破（2B 陷阱），极易引发反向剧烈波动。
 
-![六大经典多根 K 线反转组合形态与成交量配合图谱](/assets/posts/trader-manual/chart13_candlestick_patterns.webp)
+![多根 K 线量价实战四大核心场景：高位滞涨反转、低位放量反攻、盘整真突破回踩与假突破 2B 陷阱](/assets/posts/trader-manual/chart13_candlestick_patterns-v2.webp)
 
 ### （三）进阶视角：位置重于形态
 
