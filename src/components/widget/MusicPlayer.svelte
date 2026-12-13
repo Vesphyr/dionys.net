@@ -201,22 +201,10 @@
       });
 
       if (playlist.length > 0) {
-        const savedState = loadPersistedPlayerState();
-        const savedIndex =
-          savedState.songId !== undefined
-            ? playlist.findIndex((s) => s.id === savedState.songId)
-            : -1;
-        currentIndex = savedIndex >= 0 ? savedIndex : 0;
-        if (
-          savedIndex >= 0 &&
-          typeof savedState.currentTime === "number" &&
-          Number.isFinite(savedState.currentTime) &&
-          savedState.currentTime > 2
-        ) {
-          pendingSeekTime = savedState.currentTime;
-        }
-        willAutoPlay = !userPaused;
-        loadSong(playlist[currentIndex]);
+        currentIndex = 0;
+        pendingSeekTime = null;
+        willAutoPlay = true;
+        loadSong(playlist[0]);
         return true;
       } else {
         setPlayerFallback(i18n(Key.musicPlayerErrorEmpty));
