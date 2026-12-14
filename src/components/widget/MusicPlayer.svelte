@@ -1,14 +1,9 @@
 <script lang="ts">
-  import Icon from "@iconify/svelte";
+  import Icon from "../misc/Icon.svelte";
   // 离线注册播放器用到的 16 个图标（构建期从 @iconify-json 提取，见
-  // scripts/extract-music-icons.py），避免运行时请求 api.iconify.design。
-  import "./music-icons";
-  import "../../styles/music-player.css";
+  // scripts/extract-music-icons.py），避免运行时请求 api.iconify.design。  import "../../styles/music-player.css";
   import { onMount, tick } from "svelte";
-  import { musicPlayerConfig } from "../../config";
-  import Key from "../../i18n/i18nKey";
-  import { i18n } from "../../i18n/translation";
-  import {
+  import { musicPlayerConfig } from "../../config";  import {
     bindMediaSessionHandlers,
     cancelAudioFade,
     fadeAudioVolume,
@@ -55,8 +50,8 @@
   let lastSavedTime = 0;
 
   let currentSong: Song = createSong({
-    title: i18n(Key.musicPlayerLoading),
-    artist: i18n(Key.unknownArtist),
+    title: "加载中...",
+    artist: "未知艺术家",
   });
   let playlist: Song[] = [];
   let currentIndex = 0;
@@ -106,7 +101,7 @@
 
   function setPlayerFallback(
     title: string,
-    artist = i18n(Key.musicPlayerRetryLater),
+    artist = "该歌曲暂未提供离线版本，请稍后重试",
   ) {
     clearAudioLoadTimeout();
     currentSong = createSong({ title, artist });
@@ -135,7 +130,7 @@
     audioLoadTimeout = setTimeout(() => {
       if (!isLoading || currentSong.url !== loadingSongUrl) return;
       handlePlaybackFailure(
-        `${i18n(Key.musicPlayerErrorSong)} - ${currentSong.title}`,
+        `${"当前歌曲加载失败，正在尝试下一首"} - ${currentSong.title}`,
         true,
       );
     }, AUDIO_LOAD_TIMEOUT_MS);
@@ -164,7 +159,7 @@
 
     if (canSkip) {
       showErrorMessage(
-        `${i18n(Key.musicPlayerSkipSong)} - ${currentSong.title}`,
+        `${"无法播放，已跳过"} - ${currentSong.title}`,
       );
       skipTimeout = setTimeout(() => {
         skipTimeout = undefined;
@@ -174,7 +169,7 @@
     }
 
     if (failedPlaybackAttempts > SKIP_FAILURE_THRESHOLD) {
-      showErrorMessage(i18n(Key.musicPlayerSkipMultiple));
+      showErrorMessage("多首歌曲无法播放，请稍后重试");
     } else {
       showErrorMessage(message);
     }
@@ -184,7 +179,7 @@
 
   async function fetchMetingPlaylist(): Promise<boolean> {
     if (!playlistEndpoint) {
-      setPlayerFallback(i18n(Key.musicPlayerUnavailable));
+      setPlayerFallback("音乐暂不可用");
       return false;
     }
 
@@ -192,8 +187,8 @@
     try {
       playlist = await fetchLocalPlaylistSongs({
         endpoint: playlistEndpoint,
-        unknownSongLabel: i18n(Key.unknownSong),
-        unknownArtistLabel: i18n(Key.unknownArtist),
+        unknownSongLabel: "未知歌曲",
+        unknownArtistLabel: "未知艺术家",
       });
 
       if (playlist.length > 0) {
@@ -203,12 +198,12 @@
         loadSong(playlist[0]);
         return true;
       } else {
-        setPlayerFallback(i18n(Key.musicPlayerErrorEmpty));
-        showErrorMessage(i18n(Key.musicPlayerErrorEmpty));
+        setPlayerFallback("播放列表中没有可用歌曲");
+        showErrorMessage("播放列表中没有可用歌曲");
       }
     } catch (_error) {
-      setPlayerFallback(i18n(Key.musicPlayerUnavailable));
-      showErrorMessage(i18n(Key.musicPlayerErrorPlaylist));
+      setPlayerFallback("音乐暂不可用");
+      showErrorMessage("获取播放列表失败");
       isLoading = false;
     } finally {
       if (playlist.length === 0) isLoading = false;
@@ -228,8 +223,8 @@
 
   function playCurrentAudio() {
     if (!audio || !currentSong.url) {
-      setPlayerFallback(i18n(Key.musicPlayerUnavailable));
-      showErrorMessage(i18n(Key.musicPlayerRetryLater));
+      setPlayerFallback("音乐暂不可用");
+      showErrorMessage("该歌曲暂未提供离线版本，请稍后重试");
       return;
     }
 
@@ -260,7 +255,7 @@
           isLoading = false;
           clearAudioLoadTimeout();
         } else {
-          handlePlaybackFailure(i18n(Key.musicPlayerRetryLater), false);
+          handlePlaybackFailure("该歌曲暂未提供离线版本，请稍后重试", false);
         }
       });
     };
@@ -472,7 +467,7 @@
 
     const shouldContinue = isPlaying || willAutoPlay;
     handlePlaybackFailure(
-      `${i18n(Key.musicPlayerErrorSong)} - ${currentSong.title}`,
+      `${"当前歌曲加载失败，正在尝试下一首"} - ${currentSong.title}`,
       shouldContinue,
     );
   }
@@ -734,7 +729,7 @@
       {isPlaying}
       {isLoading}
       songTitle={currentSong.title}
-      ariaLabel={i18n(Key.musicPlayerShow)}
+      ariaLabel={"显示音乐播放器"}
       onToggle={toggleHidden}
     />
 
@@ -756,7 +751,7 @@
             {#if currentSong.cover}
               <img
                 src={getAssetPath(currentSong.cover)}
-                alt={i18n(Key.musicPlayerCover)}
+                alt={"封面"}
                 decoding="async"
                 class="w-full h-full object-cover transition-transform duration-300"
                 class:spinning={isPlaying && !isLoading}
@@ -793,9 +788,9 @@
           <div class="flex items-center gap-1">
             <button
               class="btn-plain w-7 h-7 rounded-lg flex items-center justify-center"
-              aria-label={i18n(Key.musicPlayerHide)}
+              aria-label={"隐藏音乐播放器"}
               on:click={toggleHidden}
-              title={i18n(Key.musicPlayerHide)}
+              title={"隐藏音乐播放器"}
             >
               <Icon icon="material-symbols:visibility-off" class="text-base" />
             </button>
@@ -842,7 +837,7 @@
             }}
             role="slider"
             tabindex="0"
-            aria-label={i18n(Key.musicPlayerProgress)}
+            aria-label={"播放进度"}
             aria-valuemin="0"
             aria-valuemax="100"
             aria-valuenow={duration > 0 ? (currentTime / duration) * 100 : 0}
@@ -866,10 +861,10 @@
           <button
             class="btn-plain w-9 h-9 rounded-lg shrink-0"
             aria-label={isShuffled
-              ? i18n(Key.musicPlayerShuffle)
+              ? "随机播放"
               : isRepeating === 1
-                ? i18n(Key.musicPlayerRepeatOne)
-                : i18n(Key.musicPlayerRepeat)}
+                ? "单曲循环"
+                : "列表循环"}
             on:click|stopPropagation={toggleRepeat}
           >
             {#if isShuffled}
@@ -884,7 +879,7 @@
           <button
             class="btn-plain w-9 h-9 rounded-lg shrink-0"
             on:click={previousSong}
-            aria-label={i18n(Key.musicPlayerPrevious)}
+            aria-label={"上一首"}
             disabled={playlist.length <= 1}
           >
             <Icon icon="material-symbols:skip-previous" class="text-lg" />
@@ -893,8 +888,8 @@
           <button
             class="btn-plain w-9 h-9 rounded-lg shrink-0"
             aria-label={isPlaying
-              ? i18n(Key.musicPlayerPause)
-              : i18n(Key.musicPlayerPlay)}
+              ? "暂停"
+              : "播放"}
             disabled={isLoading}
             on:click|stopPropagation={togglePlay}
           >
@@ -909,7 +904,7 @@
 
           <button
             class="btn-plain w-9 h-9 rounded-lg shrink-0"
-            aria-label={i18n(Key.musicPlayerNext)}
+            aria-label={"下一首"}
             on:click={() => nextSong()}
             disabled={playlist.length <= 1}
           >
@@ -918,9 +913,9 @@
 
           <button
             class="btn-plain w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-            aria-label={i18n(Key.musicPlayerPlaylist)}
+            aria-label={"播放列表"}
             on:click={togglePlaylist}
-            title={i18n(Key.musicPlayerPlaylist)}
+            title={"播放列表"}
           >
             <Icon icon="material-symbols:queue-music" class="text-base" />
           </button>
@@ -935,9 +930,9 @@
       {currentIndex}
       {isPlaying}
       {brokenSongs}
-      titleLabel={i18n(Key.musicPlayerPlaylist)}
-      unavailableLabel={i18n(Key.musicPlayerUnavailable)}
-      retryLaterLabel={i18n(Key.musicPlayerRetryLater)}
+      titleLabel={"播放列表"}
+      unavailableLabel={"音乐暂不可用"}
+      retryLaterLabel={"该歌曲暂未提供离线版本，请稍后重试"}
       {getAssetPath}
       onClose={togglePlaylist}
       onSelect={(index) => playSong(index)}

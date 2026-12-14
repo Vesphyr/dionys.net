@@ -1,15 +1,12 @@
----
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
-import MainGridLayout from "../layouts/MainGridLayout.astro";
+---import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { scanAlbums } from "../utils/album-scanner";
 
 const albumsData = await scanAlbums();
 ---
 
 <MainGridLayout
-	title={i18n(I18nKey.albums)}
-	description={i18n(I18nKey.albumsSubtitle)}
+	title={"相册"}
+	description={"记录生活中的美好瞬间"}
 >
 	<div
 		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
@@ -21,10 +18,10 @@ const albumsData = await scanAlbums();
                   before:w-1 before:h-8 before:rounded-md before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:-left-4"
 				>
-					{i18n(I18nKey.albums)}
+					{"相册"}
 				</h1>
 				<p class="text-[1.125rem] text-60 leading-8 max-w-(--reading-measure)">
-					{i18n(I18nKey.albumsSubtitle)}
+					{"记录生活中的美好瞬间"}
 				</p>
 			</header>
 
@@ -56,14 +53,7 @@ const albumsData = await scanAlbums();
 									<div class="flex items-center justify-between text-sm text-50 tabular-nums pt-2 border-t border-white/8">
 										<div class="flex items-center gap-4">
 											<span>
-												{album.photos.length}{" "}
-												{album.photos.length > 1
-													? i18n(
-															I18nKey.albumsPhotosCount,
-														)
-													: i18n(
-															I18nKey.albumsPhotoCount,
-														)}
+												{album.photos.length} 张照片
 											</span>
 											{album.location && (
 												<span class="flex items-center gap-1">
@@ -114,9 +104,9 @@ const albumsData = await scanAlbums();
 							</svg>
 						</div>
 						<h2 class="text-lg font-medium text-90 mb-2">
-							{i18n(I18nKey.albumsEmpty)}
+							{"暂无内容"}
 						</h2>
-						<p class="text-60">{i18n(I18nKey.albumsEmptyDesc)}</p>
+						<p class="text-60">{"还没有创建任何相册，去添加一些珍贵回忆吧。"}</p>
 					</div>
 				)
 			}

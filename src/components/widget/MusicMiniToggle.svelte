@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from "@iconify/svelte";
+  import Icon from "../misc/Icon.svelte";
 
   export let isHidden = true;
   export let isPlaying = false;

@@ -2,12 +2,9 @@ import sitemap from "@astrojs/sitemap";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-import icon from "astro-icon";
 import rehypeComponents from "rehype-components";
-import rehypeKatex from "rehype-katex";
 import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive";
-import remarkMath from "remark-math";
 import remarkSectionize from "remark-sectionize";
 import { siteConfig } from "./src/config.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
@@ -33,7 +30,6 @@ export default defineConfig({
         concurrency: 4,
     },
     integrations: [
-        icon(),
         svelte({
             preprocess: vitePreprocess(),
         }),
@@ -52,7 +48,6 @@ export default defineConfig({
     ],
     markdown: {
         remarkPlugins: [
-            remarkMath,
             remarkContent,
             remarkFixGithubAdmonitions,
             remarkDirective,
@@ -60,7 +55,6 @@ export default defineConfig({
             parseDirectiveNode,
         ],
         rehypePlugins: [
-            rehypeKatex,
             [
                 rehypeExternalLinks,
                 {
@@ -107,10 +101,6 @@ export default defineConfig({
                                 return "vendor-svelte";
                             if (id.includes("fancyapps"))
                                 return "vendor-fancybox";
-                            if (id.includes("katex"))
-                                return "vendor-katex";
-                            if (id.includes("iconify"))
-                                return "vendor-iconify";
                         }
                     },
                     entryFileNames: "assets/[name].[hash].js",
@@ -128,7 +118,6 @@ export default defineConfig({
         },
         optimizeDeps: {
             include: ["@fancyapps/ui", "svelte"],
-            exclude: ["katex"],
         },
     },
 });

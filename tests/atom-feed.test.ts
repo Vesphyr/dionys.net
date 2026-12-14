@@ -25,29 +25,22 @@ test("wrapInCdata splits nested CDATA terminators safely", () => {
   assert.equal(wrapInCdata("before ]]> after"), "before ]]]]><![CDATA[> after");
 });
 
-test("renderFeedMarkdown preserves author HTML and renders KaTeX", () => {
+test("renderFeedMarkdown preserves author HTML", () => {
   const html = renderFeedMarkdown(`
 <div id="btc-main-chart" style="height:240px"></div>
-
-Inline math $\\sqrt{t}$ and block math:
-
-$$x^2 + y^2 = z^2$$
 `);
 
   assert.match(html, /<div id="btc-main-chart" style="height:240px"><\/div>/);
-  assert.match(html, /class="katex"/);
   assert.doesNotMatch(html, /&lt;div id="btc-main-chart"/);
-  assert.doesNotMatch(html, /\$\$x\^2/);
 });
 
-test("renderFeedMarkdown does not treat currency amounts as inline math", () => {
+test("renderFeedMarkdown preserves currency amounts", () => {
   const html = renderFeedMarkdown(
     "| Horizon | Price |\n| --- | --- |\n| 30 days | $71,861 |\n| 60 days | $60,933 |",
   );
 
   assert.match(html, /\$71,861/);
   assert.match(html, /\$60,933/);
-  assert.doesNotMatch(html, /class="katex"/);
 });
 
 test("renderFeedMarkdown strips script tags and inline event handlers", () => {

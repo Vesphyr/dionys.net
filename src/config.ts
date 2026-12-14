@@ -38,7 +38,6 @@ export const siteConfig: SiteConfig = {
   },
 
   showCoverInContent: true,
-  generateOgImages: true,
   favicon: [],
 };
 
@@ -47,12 +46,12 @@ export const navBarConfig: NavBarConfig = {
     LinkPreset.Home,
     LinkPreset.Archive,
     {
-      name: "\u76F8\u518C",
+      name: "相册",
       url: "/albums/",
       icon: "material-symbols:photo-library",
     },
     {
-      name: "\u5173\u4E8E",
+      name: "关于",
       url: "/about/",
       // 与首页/归档/相册保持同一套实心图标（此前是 person-outline，
       // 四个并排时只有它是描边，笔画重量差一半）
@@ -64,7 +63,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
   avatar: "assets/images/avatar.webp",
   name: "Dionys",
-  bio: "\u884C\u8DEF\u96BE\uFF01\u884C\u8DEF\u96BE\uFF01\u591A\u6B67\u8DEF\uFF0C\u4ECA\u5B89\u5728\uFF1F\n\u957F\u98CE\u7834\u6D6A\u4F1A\u6709\u65F6\uFF0C\u76F4\u6302\u4E91\u5E06\u6D4E\u6CA7\u6D77\u3002",
+  bio: "行路难！行路难！多歧路，今安在？\n长风破浪会有时，直挂云帆济沧海。",
   links: [
     {
       name: "Bilibili",
@@ -72,7 +71,7 @@ export const profileConfig: ProfileConfig = {
       url: "https://space.bilibili.com/432268688",
     },
     {
-      name: "\u77E5\u4E4E",
+      name: "知乎",
       icon: "simple-icons:zhihu",
       url: "https://www.zhihu.com/people/80-57-6-25",
     },

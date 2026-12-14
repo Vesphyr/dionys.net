@@ -1,7 +1,4 @@
-<script lang="ts">
-  import I18nKey from "@i18n/i18nKey";
-  import { i18n } from "@i18n/translation";
-  import { getDefaultHue, getHueUI, setHueUI } from "@utils/setting-utils";
+<script lang="ts">  import { getDefaultHue, getHueUI, setHueUI } from "@utils/setting-utils";
   import { onMount } from "svelte";
 
   // 色条背景不是另画的色卡，而是直接复用站点背景本身（.site-backdrop 与
@@ -56,7 +53,7 @@
           before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
           before:absolute before:-left-3 before:top-[0.33rem]"
       >
-        {i18n(I18nKey.themeColor)}
+        {"主题色"}
       </div>
     </div>
     <div class="color-bar-container">

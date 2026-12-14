@@ -1,9 +1,6 @@
 ---
 import { siteConfig } from "@/config";
-import type { PostForList } from "@utils/content-utils";
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
-
+import type { PostForList } from "@utils/content-utils";
 interface Props {
   sortedPosts: PostForList[];
 }
@@ -35,8 +32,8 @@ const isChineseSite = (siteConfig.lang || "").toLowerCase().startsWith("zh");
 const emptyStateText = isChineseSite
   ? "\u5f53\u524d\u7b5b\u9009\u6761\u4ef6\u4e0b\u6682\u65e0\u6587\u7ae0"
   : "No posts match the current filter.";
-const postCountLabel = i18n(I18nKey.postCount);
-const postsCountLabel = i18n(I18nKey.postsCount);
+const postCountLabel = "篇文章";
+const postsCountLabel = "篇文章";
 
 function formatDate(date: Date) {
   const month = (date.getMonth() + 1).toString().padStart(2, "0");

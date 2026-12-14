@@ -2,11 +2,6 @@ import type { Fancybox as FancyboxType } from "@fancyapps/ui";
 let fancyboxSelectors: string[] = [];
 let Fancybox: typeof FancyboxType | null = null;
 type FancyboxBind = (selector: string, options?: unknown) => void;
-export function checkKatex(): void {
-  if (document.querySelector(".katex")) {
-    void import("katex/dist/katex.css");
-  }
-}
 export async function initFancybox(): Promise<void> {
   const albumImagesSelector =
     ".custom-md img, #post-cover img, .moment-images img";

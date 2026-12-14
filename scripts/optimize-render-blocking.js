@@ -12,7 +12,6 @@ const CORE_CSS = new Set([
   "transition",
 ]);
 const REMOVABLE_CSS = new Set([
-  "vendor-katex",
   "vendor-fancybox",
   "fancybox-custom",
   // Redundant font @font-face chunks. All @font-face rules are served as a single
@@ -231,28 +230,6 @@ async function removeDuplicateCss(cssManifest) {
     console.log(`Removed ${removed} duplicate CSS file(s) from /_astro/`);
   }
 }
-async function repairKatexCssAssetPaths() {
-  const assetsDir = path.join(distDir, "assets");
-  try {
-    const files = await fs.readdir(assetsDir);
-    for (const file of files) {
-      if (!file.startsWith("vendor-katex") || !file.endsWith(".css")) {
-        continue;
-      }
-      const cssPath = path.join(assetsDir, file);
-      const css = await fs.readFile(cssPath, "utf-8");
-      const fixedCss = css.replace(
-        /url\((['"]?)\/assets\/(KaTeX_[^)'"\\]+)\1\)/g,
-        (_match, quote, assetName) =>
-          `url(${quote}/_astro/${assetName}${quote})`,
-      );
-      if (fixedCss !== css) {
-        await fs.writeFile(cssPath, fixedCss, "utf-8");
-        console.log(`Repaired KaTeX font paths: assets/${file}`);
-      }
-    }
-  } catch {}
-}
 async function findHtmlFiles(dir) {
   const files = [];
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -275,6 +252,5 @@ async function optimizeAll() {
     await optimizeHtmlFile(file, cssManifest);
   }
   await removeDuplicateCss(cssManifest);
-  await repairKatexCssAssetPaths();
 }
 await optimizeAll();

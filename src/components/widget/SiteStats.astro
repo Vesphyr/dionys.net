@@ -1,9 +1,6 @@
 ---
-import { Icon } from "astro-icon/components";
-import { siteConfig } from "../../config";
-import I18nKey from "../../i18n/i18nKey";
-import { i18n } from "../../i18n/translation";
-import { getSortedPosts } from "../../utils/content-utils";
+import Icon from "../misc/Icon.astro";
+import { siteConfig } from "../../config";import { getSortedPosts } from "../../utils/content-utils";
 import { getRunningDays } from "../../utils/date-utils";
 import WidgetLayout from "./WidgetLayout.astro";
 
@@ -48,20 +45,20 @@ function formatNumber(num: number): string {
 const stats = [
   {
     icon: "material-symbols:article-outline",
-    label: i18n(I18nKey.siteStatsPostCount),
+    label: "文章",
     value: posts.length,
   },
   {
     icon: "material-symbols:text-ad-outline-rounded",
-    label: i18n(I18nKey.siteStatsTotalWords),
+    label: "字数",
     value: totalWords,
     formatted: true,
   },
   {
     icon: "material-symbols:calendar-clock-outline",
-    label: i18n(I18nKey.siteStatsRunningDays),
+    label: "运行天数",
     value: initialRunningDays,
-    suffix: i18n(I18nKey.siteStatsDays).replace("{days}", ""),
+    suffix: "{days} 天".replace("{days}", ""),
     dynamic: true,
     id: "running-days",
   },
@@ -69,7 +66,7 @@ const stats = [
 ---
 
 <WidgetLayout
-  name={i18n(I18nKey.siteStats)}
+  name={"站点统计"}
   id="site-stats"
   class={className}
   style={style}

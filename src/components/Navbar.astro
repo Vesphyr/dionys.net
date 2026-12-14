@@ -1,15 +1,11 @@
 ---
-import { Icon } from "astro-icon/components";
+import Icon from "./misc/Icon.astro";
 import { navBarConfig, siteConfig } from "../config";
-import { LinkPresets } from "../constants/link-presets";
-import I18nKey from "../i18n/i18nKey";
-import { i18n } from "../i18n/translation";
-import { LinkPreset, type NavBarLink } from "../types/config";
+import { LinkPresets } from "../constants/link-presets";import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 import DropdownMenu from "./widget/DropdownMenu.astro";
-import SearchModal from "./widget/SearchModal.svelte";
 
 const className = Astro.props.class;
 const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "";
@@ -29,14 +25,9 @@ const iconSrc = siteConfig.navbarTitle?.icon ?? "";
 const hasNavbarLogo = Boolean(logoSrc);
 const hasNavbarIcon = Boolean(iconSrc);
 const navbarBrandText = siteConfig.navbarTitle?.text || siteConfig.title;
-const isChineseSite = (siteConfig.lang || "").toLowerCase().startsWith("zh");
-const primaryNavigationLabel = isChineseSite
-  ? "\u4e3b\u5bfc\u822a"
-  : "Primary navigation";
-const displaySettingsLabel = isChineseSite
-  ? "\u663e\u793a\u8bbe\u7f6e"
-  : "Display settings";
-const themeColorLabel = i18n(I18nKey.themeColor);
+const primaryNavigationLabel = "主导航";
+const displaySettingsLabel = "显示设置";
+const themeColorLabel = "主题色";
 ---
 
 <nav
@@ -130,19 +121,6 @@ const themeColorLabel = i18n(I18nKey.themeColor);
         }
       </div>
 
-      <button
-        type="button"
-        id="navbar-search-btn"
-        aria-label="站内搜索"
-        title="站内搜索 (Ctrl+K)"
-        class="btn-plain scale-animation rounded-full w-8 h-8 lg:w-9 lg:h-9 active:scale-90 flex items-center justify-center border border-white/10 bg-white/[0.04] hover:border-white/20 cursor-pointer"
-      >
-        <Icon
-          name="material-symbols:search-rounded"
-          class="navbar-action-icon mobile-nav-link-icon text-[1rem] lg:text-[1.15rem]"
-        />
-      </button>
-
       {
         !siteConfig.themeColor.fixed && (
           <button
@@ -168,7 +146,6 @@ const themeColorLabel = i18n(I18nKey.themeColor);
       }
     </div>
     <DisplaySettings client:idle />
-    <SearchModal client:idle />
   </div>
 </nav>
 

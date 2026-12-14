@@ -1,7 +1,4 @@
-import { type CollectionEntry, getCollection } from "astro:content";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import { getCategoryUrl, getPostUrl } from "@utils/url-utils";
+import { type CollectionEntry, getCollection } from "astro:content";import { getCategoryUrl, getPostUrl } from "@utils/url-utils";
 import { assignAdjacentPosts, sortPosts } from "./post-sort.js";
 async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
   const allBlogPosts = await getCollection(
@@ -45,7 +42,7 @@ export async function getCategoryList(): Promise<Category[]> {
   } = {};
   allBlogPosts.forEach((post: CollectionEntry<"posts">) => {
     if (!post.data.category) {
-      const uncategorizedKey = i18n(I18nKey.uncategorized);
+      const uncategorizedKey = "未分类";
       count[uncategorizedKey] = count[uncategorizedKey]
         ? count[uncategorizedKey] + 1
         : 1;

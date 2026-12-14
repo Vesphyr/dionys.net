@@ -1,7 +1,4 @@
-import type { CollectionEntry } from "astro:content";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import { getCanonicalPostSlug } from "@utils/post-routes.js";
+import type { CollectionEntry } from "astro:content";import { getCanonicalPostSlug } from "@utils/post-routes.js";
 
 function removeFileExtension(id: string): string {
   return id.replace(/\.(md|mdx|markdown)$/i, "");
@@ -37,7 +34,7 @@ export function getCategoryUrl(category: string | null): string {
   if (
     !category ||
     category.trim() === "" ||
-    category.trim().toLowerCase() === i18n(I18nKey.uncategorized).toLowerCase()
+    category.trim().toLowerCase() === "未分类".toLowerCase()
   ) {
     return url("/archive/?uncategorized=true");
   }

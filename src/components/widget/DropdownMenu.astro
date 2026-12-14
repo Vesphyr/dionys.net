@@ -1,25 +1,22 @@
 ---
-import { Icon } from "astro-icon/components";
-import { LinkPresets } from "../../constants/link-presets";
-import I18nKey from "../../i18n/i18nKey";
-import { i18n } from "../../i18n/translation";
-import type { NavBarLink } from "../../types/config";
+import Icon from "../misc/Icon.astro";
+import { LinkPresets } from "../../constants/link-presets";import type { NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 interface Props {
     link: NavBarLink;
     class?: string;
 }
 const { link, class: className } = Astro.props;
-const navTitleMap: Record<string, I18nKey> = {
-    Links: I18nKey.navLinks,
-    My: I18nKey.navMy,
-    About: I18nKey.navAbout,
-    Others: I18nKey.navOthers,
-    Diary: I18nKey.diary,
-    Gallery: I18nKey.albums,
+const navTitleMap: Record<string, string> = {
+    Links: "友链",
+    My: "我的",
+    About: "关于",
+    Others: "其他",
+    Diary: "日记",
+    Gallery: "相册",
 };
 const getLocalizedName = (name: string): string => {
-    return name in navTitleMap ? i18n(navTitleMap[name]) : name;
+    return navTitleMap[name] ?? name;
 };
 const children = link.children?.map((child) => typeof child === "number" ? LinkPresets[child] : child) ?? [];
 const hasChildren = children.length > 0;

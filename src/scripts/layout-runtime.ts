@@ -1,5 +1,4 @@
-import { initCustomScrollbar } from "./layout-runtime/katex-scrollbar";
-import { initFancybox, checkKatex } from "./layout-runtime/fancybox-runtime";
+import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initializePanelManager } from "./panel-init";
 
 function runOnDocumentReady(callback: () => void | Promise<void>) {
@@ -37,8 +36,6 @@ function reinitPageFeatures() {
   scheduleIdleTask(() => {
     void initFancybox();
   });
-  scheduleIdleTask(initCustomScrollbar);
-  checkKatex();
 }
 
 // ClientRouter re-executes module scripts on every in-site navigation, so

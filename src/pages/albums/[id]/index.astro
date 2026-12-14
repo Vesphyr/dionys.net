@@ -1,7 +1,4 @@
----
-import I18nKey from "../../../i18n/i18nKey";
-import { i18n } from "../../../i18n/translation";
-import MainGridLayout from "../../../layouts/MainGridLayout.astro";
+---import MainGridLayout from "../../../layouts/MainGridLayout.astro";
 import type { AlbumGroup, Photo } from "../../../types/album";
 import { scanAlbums } from "../../../utils/album-scanner";
 
@@ -51,7 +48,7 @@ const galleryName = `album-${album.id}`;
 							stroke-width="2"
 							d="M15 19l-7-7 7-7"></path>
 					</svg>
-					{i18n(I18nKey.albumsBackToList)}
+					{"返回相册列表"}
 				</a>
 			</div>
 
@@ -71,8 +68,8 @@ const galleryName = `album-${album.id}`;
 						>{album.photos.length}
 						{
 							album.photos.length > 1
-								? i18n(I18nKey.albumsPhotosCount)
-								: i18n(I18nKey.albumsPhotoCount)
+								? "张照片"
+								: "张照片"
 						}</span
 					>
 					<time

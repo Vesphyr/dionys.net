@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from "@iconify/svelte";
+  import Icon from "../misc/Icon.svelte";
   import { tick } from "svelte";
   import type { Song } from "../../scripts/music-player/player-types";
 
