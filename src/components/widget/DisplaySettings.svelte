@@ -13,9 +13,6 @@
     { hue: 335, name: "绛紫", alias: "骨螺紫", swatch: "#ce79bc" },
   ];
 
-  $: activeOption =
-    colorOptions.find((option) => option.hue === hueUI) ?? colorOptions[2];
-
   let hueUI = 0;
   let defaultHueUI = 0;
   let isMounted = false;
@@ -72,10 +69,6 @@
             <span class="color-name">{option.name}</span>
           </button>
         {/each}
-      </div>
-      <div class="mt-2.5 flex items-center justify-between px-1 text-xs text-white/75">
-        <span>当前颜料：<strong class="text-white font-semibold">{activeOption.name}</strong></span>
-        <span class="tracking-wider opacity-80">{activeOption.alias}</span>
       </div>
     </div>
   </div>
