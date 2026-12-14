@@ -1,4 +1,4 @@
-import type { CollectionEntry } from "astro:content";import { getCanonicalPostSlug } from "@utils/post-routes.js";
+import type { CollectionEntry } from "astro:content";import { getCanonicalPostSlug } from "@utils/post-routes";
 
 function removeFileExtension(id: string): string {
   return id.replace(/\.(md|mdx|markdown)$/i, "");

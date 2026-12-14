@@ -1,11 +1,26 @@
-function toTimestamp(value) {
+export type PostLike = {
+  id: string;
+  data: {
+    title?: string;
+    published: Date | string;
+    pinned?: boolean;
+    priority?: number;
+    prevSlug?: string;
+    prevTitle?: string;
+    nextSlug?: string;
+    nextTitle?: string;
+  };
+};
+
+function toTimestamp(value: Date | string): number {
   if (value instanceof Date) {
     return value.getTime();
   }
   const timestamp = new Date(value).getTime();
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
-export function comparePostOrder(left, right) {
+
+export function comparePostOrder(left: PostLike, right: PostLike): number {
   if (left.data.pinned && !right.data.pinned) return -1;
   if (!left.data.pinned && right.data.pinned) return 1;
   if (left.data.pinned && right.data.pinned) {
@@ -28,10 +43,12 @@ export function comparePostOrder(left, right) {
   }
   return 0;
 }
-export function sortPosts(posts) {
+
+export function sortPosts<T extends PostLike>(posts: T[]): T[] {
   return [...posts].sort(comparePostOrder);
 }
-export function assignAdjacentPosts(posts) {
+
+export function assignAdjacentPosts<T extends PostLike>(posts: T[]): T[] {
   for (let index = 0; index < posts.length; index += 1) {
     const current = posts[index];
     const previous = posts[index + 1];

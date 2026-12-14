@@ -75,8 +75,7 @@
   ul,
   ol,
   blockquote,
-  .table-wrapper,
-  .katex-display {
+  .table-wrapper {
     margin-top: 1.15rem;
     margin-bottom: 1.15rem;
   }
@@ -377,43 +376,6 @@
       rgba(255, 255, 255, 0.03)
     );
     transition: background-color 0.15s ease;
-  }
-
-  .katex-display {
-    @apply w-full overflow-x-auto overflow-y-hidden box-border my-4;
-    padding-bottom: 6px;
-    padding-top: 0.5rem;
-    -webkit-overflow-scrolling: touch;
-
-    &::-webkit-scrollbar {
-      height: 6px;
-      width: 6px;
-    }
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    &::-webkit-scrollbar-thumb {
-      background: var(--scrollbar-bg);
-      border-radius: 4px;
-    }
-    &::-webkit-scrollbar-thumb:hover {
-      background: var(--scrollbar-bg-hover);
-    }
-    &::-webkit-scrollbar-thumb:active {
-      background: var(--scrollbar-bg-active);
-    }
-  }
-
-  .katex-display > .katex {
-    display: block;
-    width: fit-content;
-    min-width: calc(100% - 2px);
-  }
-
-  .katex-display > .katex:has(.tag) > .katex-html {
-    display: block;
-    padding-right: 3rem;
-    box-sizing: border-box;
   }
 
   img {

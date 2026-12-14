@@ -4,7 +4,7 @@ import {
   getAliasPostSlug,
   getAllPostSlugs,
   getPermalinkPostSlug,
-} from "../../src/utils/post-routes.js";
+} from "../../src/utils/post-routes.ts";
 
 const MARKDOWN_EXTENSIONS = new Set([".md", ".mdx", ".markdown"]);
 const FRONTMATTER_PATTERN = /^---\r?\n([\s\S]*?)\r?\n---/;

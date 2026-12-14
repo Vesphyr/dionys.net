@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   getAllPostSlugs,
   getCanonicalPostSlug,
-} from "../src/utils/post-routes.js";
+} from "../src/utils/post-routes.ts";
 
 test("getCanonicalPostSlug prefers permalink over alias and default slug", () => {
   const post = {

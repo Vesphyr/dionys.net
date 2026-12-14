@@ -4,7 +4,7 @@ import {
   assignAdjacentPosts,
   comparePostOrder,
   sortPosts,
-} from "../src/utils/post-sort.js";
+} from "../src/utils/post-sort.ts";
 
 function createPost({
   id,

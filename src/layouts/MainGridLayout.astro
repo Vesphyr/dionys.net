@@ -25,7 +25,6 @@ interface Props {
   description?: string;
   lang?: string;
   setOGTypeArticle?: boolean;
-  postSlug?: string;
   canonicalUrl?: string;
   headings?: MarkdownHeading[];
   isPostPage?: boolean;
@@ -36,7 +35,6 @@ const {
   description,
   lang,
   setOGTypeArticle,
-  postSlug,
   canonicalUrl,
   headings = [],
   isPostPage = false,
@@ -92,7 +90,6 @@ const mainContentClass = `
   description={description}
   lang={lang}
   setOGTypeArticle={setOGTypeArticle}
-  postSlug={postSlug}
   canonicalUrl={canonicalUrl}
   noindex={noindex}
 >

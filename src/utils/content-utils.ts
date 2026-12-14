@@ -1,5 +1,5 @@
 import { type CollectionEntry, getCollection } from "astro:content";import { getCategoryUrl, getPostUrl } from "@utils/url-utils";
-import { assignAdjacentPosts, sortPosts } from "./post-sort.js";
+import { assignAdjacentPosts, sortPosts } from "./post-sort";
 async function getRawSortedPosts(): Promise<CollectionEntry<"posts">[]> {
   const allBlogPosts = await getCollection(
     "posts",
