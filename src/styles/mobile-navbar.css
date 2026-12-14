@@ -75,7 +75,16 @@
     white-space: nowrap !important;
   }
 
-  .mobile-display-settings,
+  .mobile-display-settings {
+    width: auto !important;
+    min-width: max-content !important;
+    height: 2.35rem !important;
+    padding-inline: 0.52rem !important;
+    gap: 0.32rem !important;
+    flex: 0 0 auto;
+    white-space: nowrap !important;
+  }
+
   .theme-switch-wrap {
     width: 2.35rem !important;
     height: 2.35rem !important;
