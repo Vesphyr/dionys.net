@@ -7,9 +7,9 @@
   // 暗角全部是同一套值，不会出现"演示色偏亮/偏暗"。
   // 色相与颜料体系一致：朱砂 32（默认）、群青 272、绛紫（骨螺紫）335。
   const colorOptions = [
-    { hue: 32, name: "朱砂", alias: "丹鼎赤", swatch: "#df7966" },
-    { hue: 272, name: "群青", alias: "石青蓝", swatch: "#7e92e2" },
-    { hue: 335, name: "绛紫", alias: "骨螺紫", swatch: "#ce79bc" },
+    { hue: 32, name: "朱砂", alias: "丹鼎赤" },
+    { hue: 272, name: "群青", alias: "石青蓝" },
+    { hue: 335, name: "绛紫", alias: "骨螺紫" },
   ];
 
   let hueUI = 0;
@@ -64,7 +64,6 @@
             title={`${option.name} · ${option.alias}`}
             type="button"
           >
-            <span class="color-dot" style={`background: ${option.swatch};`}></span>
             <span class="color-name">{option.name}</span>
           </button>
         {/each}
@@ -108,21 +107,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
     box-sizing: border-box;
     transition: filter 0.2s ease, box-shadow 0.2s ease;
   }
 
   .color-segment.selected {
     box-shadow: inset 0 0 0 1px rgba(230, 200, 130, 0.5);
-  }
-
-  .color-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
-    flex-shrink: 0;
   }
 
   .color-segment::after {

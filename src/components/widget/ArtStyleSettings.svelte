@@ -9,50 +9,12 @@
   const styleOptions: Array<{
     id: ArtStyleId;
     name: string;
-    subtitle: string;
-    preview: string;
-    accent: string;
   }> = [
-    {
-      id: "gothic",
-      name: "哥特主义",
-      subtitle: "尖拱花窗 · 午夜石板",
-      preview:
-        "linear-gradient(135deg, #211529 0%, #120e1a 55%, #09070d 100%)",
-      accent: "#d15b6d",
-    },
-    {
-      id: "baroque",
-      name: "巴洛克",
-      subtitle: "剧场聚光 · 鎏金丝绒",
-      preview:
-        "linear-gradient(135deg, #321812 0%, #150a09 55%, #080404 100%)",
-      accent: "#e2b254",
-    },
-    {
-      id: "romanticism",
-      name: "浪漫主义",
-      subtitle: "风暴雾海 · 破云暮光",
-      preview:
-        "linear-gradient(135deg, #27374d 0%, #141e2c 58%, #0a1018 100%)",
-      accent: "#e0a764",
-    },
-    {
-      id: "art-nouveau",
-      name: "新艺术运动",
-      subtitle: "祖母绿底 · 穆夏藤蔓",
-      preview:
-        "linear-gradient(135deg, #163329 0%, #0d1d17 58%, #07100d 100%)",
-      accent: "#dfb86e",
-    },
-    {
-      id: "song",
-      name: "宋画水墨",
-      subtitle: "熟宣留白 · 淡墨远山",
-      preview:
-        "linear-gradient(135deg, #f5efe2 0%, #e7decb 60%, #d7ccb6 100%)",
-      accent: "#a83226",
-    },
+    { id: "gothic", name: "哥特主义" },
+    { id: "baroque", name: "巴洛克" },
+    { id: "romanticism", name: "浪漫主义" },
+    { id: "art-nouveau", name: "新艺术运动" },
+    { id: "song", name: "宋画水墨" },
   ];
 
   let activeStyle: ArtStyleId = "gothic";
@@ -93,20 +55,7 @@
           class:selected={activeStyle === option.id}
           on:click={() => applyStyle(option.id)}
         >
-          <span
-            class="style-swatch"
-            style={`background: ${option.preview};`}
-            aria-hidden="true"
-          >
-            <span
-              class="style-swatch-dot"
-              style={`background: ${option.accent};`}
-            ></span>
-          </span>
-          <span class="style-copy">
-            <span class="style-name">{option.name}</span>
-            <span class="style-subtitle">{option.subtitle}</span>
-          </span>
+          <span class="style-name">{option.name}</span>
           {#if activeStyle === option.id}
             <span class="style-check" aria-hidden="true"></span>
           {/if}
@@ -139,8 +88,9 @@
     width: 100%;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.7rem;
-    padding: 0.5rem 0.65rem;
+    padding: 0.62rem 0.85rem;
     border-radius: 0.65rem;
     border: 1px solid rgba(201, 168, 97, 0.14);
     background: rgba(255, 255, 255, 0.03);
@@ -162,46 +112,11 @@
     border-color: color-mix(in oklch, var(--primary) 55%, rgba(201, 168, 97, 0.45));
   }
 
-  .style-swatch {
-    position: relative;
-    width: 2.15rem;
-    height: 2.15rem;
-    border-radius: 0.5rem;
-    border: 1px solid rgba(201, 168, 97, 0.35);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  }
-
-  .style-swatch-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.22);
-  }
-
-  .style-copy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    flex: 1;
-  }
-
   .style-name {
     font-size: 0.94rem;
     font-weight: 600;
-    line-height: 1.25;
+    line-height: 1.3;
     color: var(--text-main);
-  }
-
-  .style-subtitle {
-    font-size: 0.74rem;
-    line-height: 1.35;
-    color: var(--text-secondary);
-    opacity: 0.78;
-    margin-top: 0.1rem;
   }
 
   .style-check {
