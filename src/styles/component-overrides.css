@@ -12,11 +12,11 @@
 
   .card-base {
     @apply rounded-(--radius-large) overflow-hidden;
-    /* 卡片刻意不画底：全站只有「页面」这一层材质，内容直接落在缣帛纹理上，
-       卡片只靠间距与圆角分隔，不做浮起。 */
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
+    /* 默认透明底，允许具体漆面卡片（.post-card-shell / .profile-lacquer-card / .sidebar-lacquer-widget）
+       按需覆写背景与鎏金描边，不再用 layered !important 锁死。 */
+    background: transparent;
+    border: none;
+    box-shadow: none;
     contain: layout style;
   }
 
