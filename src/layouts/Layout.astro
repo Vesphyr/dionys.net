@@ -150,7 +150,7 @@ const skipToContentLabel = "跳转到正文";
       } catch (_e) {}
       const hue = storedHue || configHue;
       document.documentElement.style.setProperty("--hue", hue);
-      const validStyles = ["gothic", "baroque", "romanticism", "art-nouveau", "song"];
+      const validStyles = ["gothic", "baroque", "romanticism", "art-nouveau"];
       const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "gothic";
       document.documentElement.setAttribute("data-art-style", artStyle);
       (function () {
@@ -186,7 +186,6 @@ const skipToContentLabel = "跳转到正文";
           "baroque",
           "romanticism",
           "art-nouveau",
-          "song",
         ]);
         const artStyle =
           storedArtStyle && validStyles.has(storedArtStyle)

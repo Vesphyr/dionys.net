@@ -101,11 +101,6 @@ export function initGoldDustBackground(): void {
     lastTime = now;
 
     const style = readCurrentArtStyle();
-    if (style === "song") {
-      ctx.clearRect(0, 0, width, height);
-      return;
-    }
-
     const baseRgb = getBaseDustRgbForStyle(style);
     const accentRgb = getAccentRgbForHue(readCurrentHue());
     ctx.clearRect(0, 0, width, height);
@@ -153,14 +148,7 @@ export function initGoldDustBackground(): void {
   };
 
   const tick = (now: number) => {
-    if (
-      document.hidden ||
-      reducedMotionQuery.matches ||
-      readCurrentArtStyle() === "song"
-    ) {
-      if (readCurrentArtStyle() === "song") {
-        ctx.clearRect(0, 0, width, height);
-      }
+    if (document.hidden || reducedMotionQuery.matches) {
       stop();
       return;
     }
@@ -171,10 +159,6 @@ export function initGoldDustBackground(): void {
   const start = () => {
     stop();
     lastTime = 0;
-    if (readCurrentArtStyle() === "song") {
-      ctx.clearRect(0, 0, width, height);
-      return;
-    }
     if (reducedMotionQuery.matches) {
       renderFrame(performance.now(), false);
       return;

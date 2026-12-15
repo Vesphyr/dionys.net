@@ -3,15 +3,13 @@ const DEFAULT_HUE = 32;
 /* 键名带版本：改默认色相时旧缓存会永久覆盖新默认值，升级键名即失效 */
 const HUE_STORAGE_KEY = "hue-v3";
 
-export type ArtStyleId =
-  "gothic" | "baroque" | "romanticism" | "art-nouveau" | "song";
+export type ArtStyleId = "gothic" | "baroque" | "romanticism" | "art-nouveau";
 
 export const VALID_ART_STYLES: readonly ArtStyleId[] = [
   "gothic",
   "baroque",
   "romanticism",
   "art-nouveau",
-  "song",
 ] as const;
 
 export const DEFAULT_ART_STYLE: ArtStyleId = "gothic";

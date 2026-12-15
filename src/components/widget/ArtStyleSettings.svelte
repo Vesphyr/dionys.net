@@ -9,12 +9,32 @@
   const styleOptions: Array<{
     id: ArtStyleId;
     name: string;
+    backdrop: string;
   }> = [
-    { id: "gothic", name: "哥特主义" },
-    { id: "baroque", name: "巴洛克" },
-    { id: "romanticism", name: "浪漫主义" },
-    { id: "art-nouveau", name: "新艺术运动" },
-    { id: "song", name: "宋画水墨" },
+    {
+      id: "gothic",
+      name: "哥特主义",
+      backdrop:
+        "linear-gradient(155deg, #22182d 0%, #120e1a 60%, #09070d 100%)",
+    },
+    {
+      id: "baroque",
+      name: "巴洛克",
+      backdrop:
+        "linear-gradient(155deg, #351a14 0%, #170b0a 60%, #080404 100%)",
+    },
+    {
+      id: "romanticism",
+      name: "浪漫主义",
+      backdrop:
+        "linear-gradient(155deg, #27384e 0%, #141e2c 60%, #0a1018 100%)",
+    },
+    {
+      id: "art-nouveau",
+      name: "新艺术运动",
+      backdrop:
+        "linear-gradient(155deg, #17362b 0%, #0d1d17 60%, #07100d 100%)",
+    },
   ];
 
   let activeStyle: ArtStyleId = "gothic";
@@ -32,7 +52,7 @@
 
 <div
   id="art-style-setting"
-  class="float-panel float-panel-closed absolute transition-opacity w-72 right-4 px-4 py-4"
+  class="float-panel float-panel-closed absolute transition-opacity w-[22rem] max-w-[calc(100vw-2rem)] right-4 px-4 py-4"
   style="border-radius: var(--radius-large);"
 >
   <div class="art-style-surface">
@@ -45,22 +65,23 @@
         美术风格
       </div>
     </div>
-    <div class="style-list" role="radiogroup" aria-label="选择网站美术风格">
-      {#each styleOptions as option}
-        <button
-          type="button"
-          role="radio"
-          aria-checked={activeStyle === option.id}
-          class="style-option"
-          class:selected={activeStyle === option.id}
-          on:click={() => applyStyle(option.id)}
-        >
-          <span class="style-name">{option.name}</span>
-          {#if activeStyle === option.id}
-            <span class="style-check" aria-hidden="true"></span>
-          {/if}
-        </button>
-      {/each}
+    <div class="style-bar-container">
+      <div class="style-bar" role="radiogroup" aria-label="选择网站美术风格">
+        {#each styleOptions as option}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={activeStyle === option.id}
+            class="style-segment"
+            class:selected={activeStyle === option.id}
+            style={`background: ${option.backdrop};`}
+            on:click={() => applyStyle(option.id)}
+            title={option.name}
+          >
+            <span class="style-name">{option.name}</span>
+          </button>
+        {/each}
+      </div>
     </div>
   </div>
 </div>
@@ -78,53 +99,69 @@
     box-shadow: inset 0 1px 0 rgba(201, 168, 97, 0.14);
   }
 
-  .style-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
+  .style-bar-container {
+    padding: 0.25rem;
   }
 
-  .style-option {
-    width: 100%;
+  .style-bar {
+    display: flex;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(201, 168, 97, 0.22);
+  }
+
+  .style-segment {
+    flex: 1 1 auto;
+    height: 100%;
+    border: none;
+    padding: 0 0.45rem;
+    cursor: pointer;
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.7rem;
-    padding: 0.62rem 0.85rem;
-    border-radius: 0.65rem;
-    border: 1px solid rgba(201, 168, 97, 0.14);
-    background: rgba(255, 255, 255, 0.03);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      border-color 0.2s ease,
-      transform 0.15s ease;
+    justify-content: center;
+    box-sizing: border-box;
+    white-space: nowrap;
+    transition: filter 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .style-option:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(201, 168, 97, 0.36);
+  .style-segment + .style-segment {
+    border-left: 1px solid rgba(201, 168, 97, 0.14);
   }
 
-  .style-option.selected {
-    background: color-mix(in oklch, var(--primary) 16%, transparent);
-    border-color: color-mix(in oklch, var(--primary) 55%, rgba(201, 168, 97, 0.45));
+  .style-segment:hover {
+    filter: brightness(1.16);
   }
 
-  .style-name {
-    font-size: 0.94rem;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--text-main);
+  .style-segment.selected {
+    box-shadow: inset 0 0 0 1px rgba(230, 200, 130, 0.5);
   }
 
-  .style-check {
-    width: 0.48rem;
-    height: 0.48rem;
-    border-radius: 999px;
-    background: var(--primary);
-    box-shadow: 0 0 10px var(--primary);
-    flex-shrink: 0;
+  .style-segment::after {
+    content: "";
+    position: absolute;
+    bottom: 0.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 0.36rem solid transparent;
+    border-right: 0.36rem solid transparent;
+    border-bottom: 0.42rem solid #ffffff;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .style-segment.selected::after {
+    opacity: 1;
+  }
+
+  .style-segment .style-name {
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+    z-index: 1;
   }
 </style>

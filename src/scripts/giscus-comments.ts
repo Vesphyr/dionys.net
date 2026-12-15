@@ -25,9 +25,6 @@ function getCurrentHue(): number {
 }
 
 function getThemeUrl(): string {
-  if (document.documentElement.getAttribute("data-art-style") === "song") {
-    return "light";
-  }
   return `https://dionys.net/css/giscus-${getCurrentHue()}.css`;
 }
 
@@ -99,7 +96,7 @@ registerPageScript("giscus-comments", {
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["style", "data-art-style"],
+      attributeFilter: ["style"],
     });
 
     return () => {
