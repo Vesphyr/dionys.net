@@ -735,15 +735,11 @@
 
     <div
       class="expanded-player card-base rounded-2xl transition-all duration-500 ease-in-out overflow-hidden"
-      style="background: var(--display-panel-bg); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);"
       class:opacity-0={isHidden}
       class:scale-95={isHidden}
       class:pointer-events-none={isHidden}
     >
-      <div
-        class="expanded-player-surface p-3"
-        style="background: var(--panel-bg); border: 1px solid rgba(201, 168, 97, 0.24); box-shadow: var(--shadow-lg); border-radius: inherit;"
-      >
+      <div class="expanded-player-surface p-3" style="border-radius: inherit;">
         <div class="flex items-center gap-3 mb-3">
           <div
             class="cover-container relative w-13 h-13 rounded-full overflow-hidden shrink-0"

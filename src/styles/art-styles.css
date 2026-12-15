@@ -7,6 +7,41 @@
    4. art-nouveau  — 新艺术运动（穆夏孔雀光环 · 鞭打藤蔓拱门 · 克里姆特金箔）
    ========================================================================== */
 
+/* ==========================================================================
+   全站统一透光磨砂卡片光学隔离与阅读清晰度增强
+   - 不削弱背景本身（body::before 与 Canvas 保持 100% 视觉冲击力）
+   - 卡片内部通过强磨砂（blur 22–26px）与适度压暗（brightness 0.78–0.82）
+     将文字背后的细锐线条化为柔和光晕，并赋予微弱字底投影，保证长文阅读轻松锐利。
+   ========================================================================== */
+:is(
+  .card-base,
+  #post-list-container .post-card-shell,
+  .profile-lacquer-card,
+  widget-layout.sidebar-lacquer-widget,
+  .post-nav-card
+) {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.42);
+}
+
+/* 长文/整页阅读面板：更柔和的光学磨砂，确保万字长文零视觉干扰 */
+:is(#post-container.post-article-card, .about-page-card, #archive-panel) {
+  backdrop-filter: blur(26px) saturate(128%) brightness(0.76) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(128%) brightness(0.76) !important;
+}
+
+/* 嵌套在相册外层玻璃内的单张相册卡片：使用更轻透的内层玻璃，避免双层叠暗发实 */
+.albums-page-card .album-card {
+  background: rgba(12, 12, 16, 0.34) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+/* 控件按钮（导航风格按钮、社交图标、返回按钮等）统一采用轻透磨砂 */
+.profile-social-btn {
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+}
+
 /* 浮层面板磨砂底色 */
 #art-style-setting {
   background: transparent !important;
@@ -45,7 +80,7 @@ html[data-art-style="gothic"] {
   --btn-regular-bg: #1a1426;
   --btn-plain-bg-hover: #281f38;
   --btn-plain-bg-active: #15101f;
-  --control-surface-bg: rgba(22, 16, 32, 0.82);
+  --control-surface-bg: rgba(20, 14, 30, 0.72);
   --control-surface-border: rgba(214, 194, 162, 0.44);
 }
 
@@ -84,22 +119,24 @@ html[data-art-style="gothic"] #navbar .navbar-brand-text {
 
 html[data-art-style="gothic"]
   :is(
+    .card-base,
     #post-list-container .post-card-shell,
+    #post-list-container .post-card-shell.is-featured-hero,
     .profile-lacquer-card,
     widget-layout.sidebar-lacquer-widget,
-    .album-card
+    .post-nav-card
   ) {
   border-radius: 0.4rem !important;
   background: linear-gradient(
     168deg,
-    rgba(22, 16, 33, 0.72) 0%,
-    rgba(10, 8, 17, 0.7) 100%
+    rgba(19, 14, 29, 0.68) 0%,
+    rgba(9, 7, 16, 0.66) 100%
   ) !important;
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(132%) brightness(0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(132%) brightness(0.8);
   border: 1px solid rgba(214, 194, 162, 0.42) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(9, 7, 15, 0.7),
+    inset 0 0 0 3px rgba(9, 7, 15, 0.68),
     inset 0 0 0 4px rgba(214, 194, 162, 0.2),
     0 20px 44px -18px rgba(0, 0, 0, 0.94) !important;
 }
@@ -152,7 +189,7 @@ html[data-art-style="baroque"] {
   --btn-regular-bg: #24110f;
   --btn-plain-bg-hover: #361a16;
   --btn-plain-bg-active: #1b0c0b;
-  --control-surface-bg: rgba(30, 14, 12, 0.84);
+  --control-surface-bg: rgba(28, 12, 11, 0.72);
   --control-surface-border: rgba(236, 192, 98, 0.52);
 }
 
@@ -194,21 +231,23 @@ html[data-art-style="baroque"] #navbar .navbar-brand-text {
 
 html[data-art-style="baroque"]
   :is(
+    .card-base,
     #post-list-container .post-card-shell,
+    #post-list-container .post-card-shell.is-featured-hero,
     .profile-lacquer-card,
     widget-layout.sidebar-lacquer-widget,
-    .album-card
+    .post-nav-card
   ) {
   background: linear-gradient(
     152deg,
-    rgba(42, 18, 16, 0.74) 0%,
-    rgba(16, 7, 7, 0.72) 100%
+    rgba(36, 15, 14, 0.7) 0%,
+    rgba(14, 6, 6, 0.68) 100%
   ) !important;
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
   border: 1px solid rgba(238, 194, 98, 0.56) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(10, 4, 4, 0.72),
+    inset 0 0 0 3px rgba(10, 4, 4, 0.7),
     inset 0 0 0 4px rgba(236, 190, 92, 0.3),
     0 24px 48px -16px rgba(0, 0, 0, 0.96) !important;
 }
@@ -280,7 +319,7 @@ html[data-art-style="romanticism"] {
   --btn-regular-bg: #182538;
   --btn-plain-bg-hover: #243650;
   --btn-plain-bg-active: #131d2c;
-  --control-surface-bg: rgba(22, 34, 52, 0.78);
+  --control-surface-bg: rgba(20, 31, 48, 0.7);
   --control-surface-border: rgba(234, 188, 124, 0.42);
 }
 
@@ -315,18 +354,20 @@ html[data-art-style="romanticism"] #navbar .navbar-brand-text {
 
 html[data-art-style="romanticism"]
   :is(
+    .card-base,
     #post-list-container .post-card-shell,
+    #post-list-container .post-card-shell.is-featured-hero,
     .profile-lacquer-card,
     widget-layout.sidebar-lacquer-widget,
-    .album-card
+    .post-nav-card
   ) {
   background: linear-gradient(
     162deg,
-    rgba(24, 38, 56, 0.66) 0%,
-    rgba(11, 18, 29, 0.64) 100%
+    rgba(20, 32, 48, 0.66) 0%,
+    rgba(10, 16, 26, 0.64) 100%
   ) !important;
-  backdrop-filter: blur(16px) saturate(145%);
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
   border: 1px solid rgba(234, 190, 128, 0.36) !important;
   box-shadow:
     inset 0 1px 0 rgba(252, 218, 162, 0.28),
@@ -367,7 +408,7 @@ html[data-art-style="art-nouveau"] {
   --btn-regular-bg: #112a21;
   --btn-plain-bg-hover: #1b3f33;
   --btn-plain-bg-active: #0d211a;
-  --control-surface-bg: rgba(15, 36, 29, 0.8);
+  --control-surface-bg: rgba(13, 33, 26, 0.72);
   --control-surface-border: rgba(232, 196, 112, 0.46);
 }
 
@@ -406,19 +447,21 @@ html[data-art-style="art-nouveau"] #navbar .navbar-brand-text {
 
 html[data-art-style="art-nouveau"]
   :is(
+    .card-base,
     #post-list-container .post-card-shell,
+    #post-list-container .post-card-shell.is-featured-hero,
     .profile-lacquer-card,
     widget-layout.sidebar-lacquer-widget,
-    .album-card
+    .post-nav-card
   ) {
   border-radius: 1.5rem !important;
   background: linear-gradient(
     160deg,
-    rgba(16, 40, 32, 0.68) 0%,
-    rgba(8, 20, 16, 0.66) 100%
+    rgba(13, 34, 27, 0.68) 0%,
+    rgba(7, 18, 14, 0.66) 100%
   ) !important;
-  backdrop-filter: blur(14px) saturate(145%);
-  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
+  -webkit-backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
   border: 1px solid rgba(232, 196, 114, 0.48) !important;
   box-shadow:
     inset 0 1px 0 rgba(246, 216, 144, 0.28),
