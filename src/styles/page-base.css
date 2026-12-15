@@ -37,52 +37,64 @@ body {
   transition: color 0.25s ease;
 }
 
-/* 站点背景的唯一来源：整页（body::before）与「主题色」演示色条共用这一份
-   声明，任何纹理/光位/明暗调整都会同时作用于两处，不存在"看起来像"的问题。
-   色条只需在元素上覆写 --hue，即可得到该色相对应的同一个背景
-   （色相相关的 token 在 .site-backdrop 上重新声明，见 theme-variables.css）。 */
+/* 站点背景的唯一来源：玄漆透底 + 顶部主题柔光 + 大尺幅宋锦暗提花 + 暗角。
+   整页（body::before）与「主题色」演示色条共用这一份声明；
+   边角细微洒金玄笺叠在 body::after 上，通过径向遮罩只在外缘和上角呼吸，不干扰正文阅读。 */
 body::before,
 .site-backdrop {
   background:
-    /* 1. 顶光：让页面有明确光源方向 */
+    /* 1. 顶光：模拟书房上方柔和光线 */
     var(--page-bg-toplight),
-    /* 2. 中轴柔光：宽屏下把视线温和聚拢到正文区 */
+    /* 2. 顶部中轴主题光晕：给玄漆底色一点温润血气 */
     radial-gradient(
-        ellipse 68% 46% at 50% 8%,
+        ellipse 62% 36% at 50% 0%,
         var(--page-bg-glow),
         transparent 72%
       ),
-    /* 3–4. 邻近色染斑：随主题色相联动，营造丝帛手工晕染层次 */
-    var(--page-bg-dye-warm),
-    var(--page-bg-dye-cool),
-    /* 5. 生丝微粒噪点：消除渐变塑料感 */ var(--page-bg-grain),
-    /* 6. 宋锦暗提花 */ var(--page-bg-brocade),
-    /* 7. 暗角：四周自然压沉，突出中轴内容 */
+    /* 3. 大尺幅宋锦暗提花 */ var(--page-bg-brocade),
+    /* 4. 四周轻暗角：把视线收拢到中轴阅读区 */
     radial-gradient(
-        ellipse 105% 88% at 50% 45%,
-        transparent 48%,
+        ellipse 100% 85% at 50% 45%,
+        transparent 46%,
         var(--page-bg-vignette) 100%
       ),
-    /* 8. 深缣底色纵向渐变 */
+    /* 5. 玄漆底色纵向微渐变 */
     linear-gradient(
         180deg,
         var(--page-bg-top) 0%,
-        var(--page-bg) 52%,
+        var(--page-bg) 48%,
         var(--page-bg-bottom) 100%
       );
-  /* 固定到视口：任何使用这份背景的元素（如主题色色条）都按 1:1 裁剪同一块
-     背景，而不是被压缩成元素尺寸。body::before 本身铺满视口，效果不变。 */
   background-attachment: fixed;
-  background-blend-mode:
-    normal, normal, normal, normal, soft-light, soft-light, normal, normal;
 }
 
 body::before {
   content: "";
   position: fixed;
   inset: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+  background: var(--page-bg-goldleaf);
+  -webkit-mask-image: radial-gradient(
+    ellipse 58% 72% at 50% 54%,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.25) 56%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 58% 72% at 50% 54%,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.25) 56%,
+    rgba(0, 0, 0, 0.92) 100%
+  );
 }
 
 body

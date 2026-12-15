@@ -95,6 +95,7 @@
     height: 2.5rem;
     border-radius: 0.5rem;
     overflow: hidden;
+    border: 1px solid rgba(201, 168, 97, 0.22);
   }
 
   .color-segment {
@@ -109,7 +110,11 @@
     justify-content: center;
     gap: 0.35rem;
     box-sizing: border-box;
-    transition: filter 0.2s ease;
+    transition: filter 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .color-segment.selected {
+    box-shadow: inset 0 0 0 1px rgba(230, 200, 130, 0.5);
   }
 
   .color-dot {

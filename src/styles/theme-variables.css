@@ -16,7 +16,7 @@
    强调色采用传统颜料体系：骨螺紫（品牌，h335）/ 群青（信息与链接，h272）/
    朱砂（警示与强调，h32）。每个颜料给出三档明度 + 色块版——
    明度门槛由背景亮度决定（3:1 装饰 L≥0.63 / 4.5:1 大字 L≥0.73 / 7:1 正文 L≥0.84）。 */
-/* 默认回退：sRGB 十六进制近似（hue=32 朱砂），供不支持 oklch/color-mix 的旧浏览器使用 */
+/* 默认回退：sRGB 十六进制近似（hue=32 玄漆透朱），供不支持 oklch/color-mix 的旧浏览器使用 */
 :root {
   --radius-large: 1rem;
   /* WCAG AAA 1.4.8「视觉呈现」：中文文本块每行 ≤40 字。
@@ -28,56 +28,43 @@
   /* JS（setting-utils.ts）运行前的默认值；正常情况会被内联脚本覆盖 */
   --hue: 32;
   --primary: #df7966;
-  --page-bg: #32201b;
-  --page-bg-top: #3c261f;
-  --page-bg-bottom: #271814;
-  --page-bg-vignette: rgba(0, 0, 0, 0.26);
-  --page-bg-glow: rgba(146, 98, 134, 0.14);
-  /* 顶光：模拟上方光源，让页面"有顶"，是深色界面显层次最省成本的一层。
-     强度上限受对比度约束：页顶是全页最亮处，叠上柔和顶光后白字依然远高于 7:1。 */
+  --page-bg: #140f0f;
+  --page-bg-top: #1b1312;
+  --page-bg-bottom: #0c0909;
+  --page-bg-vignette: rgba(0, 0, 0, 0.42);
+  --page-bg-glow: rgba(168, 66, 52, 0.16);
+  /* 顶光：模拟书房上方柔和光源，让玄漆界面有空间纵深。 */
   --page-bg-toplight: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.035) 0,
-    rgba(255, 255, 255, 0.01) 90px,
-    transparent 240px
+    rgba(235, 200, 150, 0.04) 0,
+    rgba(255, 255, 255, 0.01) 96px,
+    transparent 260px
   );
-  /* 染斑：缣帛染色不会均匀，两团极淡的冷暖偏移给"呼吸感" */
-  --page-bg-dye-warm: radial-gradient(
-    ellipse 70% 55% at 18% 22%,
-    rgba(168, 92, 128, 0.09),
-    transparent 68%
-  );
-  --page-bg-dye-cool: radial-gradient(
-    ellipse 68% 58% at 82% 76%,
-    rgba(88, 92, 168, 0.1),
-    transparent 70%
-  );
-  /* 生丝/宣纸微粒噪点：有机织物触感 */
-  --page-bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.09'/%3E%3C/svg%3E")
-    0 0 / 160px 160px;
-  /* 宋锦：回纹+菱纹提花（细古金线，极淡） */
-  --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect x='12' y='12' width='56' height='56' fill='none' stroke='%23A8853A' stroke-width='0.6' opacity='0.3'/%3E%3Crect x='22' y='22' width='36' height='36' fill='none' stroke='%23A8853A' stroke-width='0.5' opacity='0.2'/%3E%3Cpath d='M40,31 L49,40 L40,49 L31,40 Z' fill='none' stroke='%23A8853A' stroke-width='0.5' opacity='0.2'/%3E%3Ccircle cx='40' cy='40' r='1.6' fill='%23A8853A' opacity='0.18'/%3E%3C/svg%3E")
-    0 0 / 80px 80px;
-  --card-bg: #3d2939;
-  --card-bg-transparent: rgba(61, 41, 57, 0.88);
+  /* 洒金玄笺：手工捶打金箔碎屑，仅在页面外缘与上角微光浮现（由 body::after 遮罩控制） */
+  --page-bg-goldleaf: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='%23E6C478'%3E%3Cpolygon points='28,34 36,31 39,37 30,40' opacity='0.58'/%3E%3Cpolygon points='84,18 89,16 91,20 86,21' opacity='0.34'/%3E%3Cpolygon points='154,48 159,45 161,51 155,52' opacity='0.28'/%3E%3Cpolygon points='248,26 257,23 259,29 250,31' opacity='0.48'/%3E%3Cpolygon points='316,58 323,55 326,62 318,64' opacity='0.62'/%3E%3Cpolygon points='46,112 52,110 53,115 47,116' opacity='0.42'/%3E%3Cpolygon points='124,96 128,94 129,98 125,99' opacity='0.24'/%3E%3Cpolygon points='284,132 293,128 295,135 286,137' opacity='0.52'/%3E%3Cpolygon points='338,168 344,166 346,171 339,173' opacity='0.38'/%3E%3Cpolygon points='22,208 31,204 33,212 24,214' opacity='0.55'/%3E%3Cpolygon points='72,262 77,260 79,264 73,266' opacity='0.32'/%3E%3Cpolygon points='196,240 200,238 202,242 197,243' opacity='0.22'/%3E%3Cpolygon points='308,256 318,251 320,259 310,261' opacity='0.58'/%3E%3Cpolygon points='42,324 50,321 52,327 44,329' opacity='0.46'/%3E%3Cpolygon points='148,334 153,332 154,336 149,337' opacity='0.26'/%3E%3Cpolygon points='266,318 273,315 275,321 268,323' opacity='0.44'/%3E%3Cpolygon points='332,336 338,334 340,339 333,340' opacity='0.5'/%3E%3Ccircle cx='62' cy='68' r='1.3' opacity='0.52'/%3E%3Ccircle cx='18' cy='152' r='1.1' opacity='0.4'/%3E%3Ccircle cx='106' cy='188' r='1' opacity='0.24'/%3E%3Ccircle cx='222' cy='84' r='1.2' opacity='0.3'/%3E%3Ccircle cx='344' cy='96' r='1.4' opacity='0.56'/%3E%3Ccircle cx='298' cy='198' r='1.1' opacity='0.36'/%3E%3Ccircle cx='348' cy='292' r='1.3' opacity='0.48'/%3E%3Ccircle cx='16' cy='286' r='1.2' opacity='0.42'/%3E%3Ccircle cx='96' cy='312' r='1.1' opacity='0.3'/%3E%3Ccircle cx='234' cy='298' r='1' opacity='0.26'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 360px 360px;
+  /* 宋锦大尺幅暗提花（120px 四叶菱格古金细线，极淡克制） */
+  --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23C9A861'%3E%3Cpath d='M60,8 L112,60 L60,112 L8,60 Z' stroke-width='0.55' opacity='0.18'/%3E%3Cpath d='M60,24 L96,60 L60,96 L24,60 Z' stroke-width='0.45' opacity='0.14'/%3E%3Cpath d='M60,40 Q70,50 80,60 Q70,70 60,80 Q50,70 40,60 Q50,50 60,40 Z' stroke-width='0.5' opacity='0.16'/%3E%3Ccircle cx='60' cy='60' r='3.2' stroke-width='0.5' opacity='0.16'/%3E%3Ccircle cx='60' cy='60' r='1.1' fill='%23C9A861' opacity='0.18'/%3E%3Cpath d='M0,0 L16,0 M0,0 L0,16 M120,0 L104,0 M120,0 L120,16 M0,120 L16,120 M0,120 L0,104 M120,120 L104,120 M120,120 L120,104' stroke-width='0.5' opacity='0.12'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 120px 120px;
+  --card-bg: #221918;
+  --card-bg-transparent: rgba(34, 25, 24, 0.9);
   --btn-content: #ffffff;
-  --btn-regular-bg: #392736;
-  --btn-regular-bg-active: #32212f;
-  --btn-regular-bg-hover: #453041;
-  /* 控件面色（回到顶部按钮 + 侧栏社交图标共用）：一块比页面略亮的实色面、
-     1px 发丝描边、轻投影，常态 85% 透明度让它"退后"，悬停回 1 并提亮。
-     两处只差尺寸，面本身不许各改各的——要改就改这四个值。 */
+  --btn-regular-bg: #211817;
+  --btn-regular-bg-active: #1a1312;
+  --btn-regular-bg-hover: #2c201e;
+  /* 控件面色（回到顶部按钮 + 侧栏社交图标 + 导航主题色按钮共用）：
+     深漆实面配细鎏金发丝描边，常态微收，悬停提亮。 */
   --control-surface-bg: var(--card-bg);
   --control-surface-bg-hover: var(--btn-plain-bg-hover);
-  --control-surface-border: var(--line-divider);
-  --control-surface-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  --control-surface-opacity: 0.85;
+  --control-surface-border: rgba(201, 168, 97, 0.28);
+  --control-surface-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  --control-surface-opacity: 0.9;
   --toc-expand-bg: var(--card-bg);
   --toc-expand-bg-hover: var(--btn-plain-bg-hover);
-  --btn-plain-bg-hover: #422d3e;
-  --btn-plain-bg-active: #372533;
-  --btn-card-bg-hover: #473142;
-  --btn-card-bg-active: #352331;
+  --btn-plain-bg-hover: #2c201e;
+  --btn-plain-bg-active: #1f1615;
+  --btn-card-bg-hover: #2e2220;
+  --btn-card-bg-active: #1d1514;
   --deep-text: #ffffff;
   /* 文字层级：正文纯白（卡片上 9.7:1）；次级 0.90（8.2:1）、三级 0.88（7.9:1）、
      元信息 0.89（8.1:1）—— 全部 ≥7:1（AAA）。白字 α 下限 0.81（卡片）/0.87（浮层），
@@ -172,52 +159,36 @@
 @supports (color: oklch(0% 0 0)) {
   :root,
   .site-backdrop {
-    --primary: oklch(0.79 0.12 var(--hue));
-    --page-bg: oklch(0.275 0.04 var(--hue));
-    --page-bg-top: oklch(0.31 0.044 var(--hue));
-    --page-bg-bottom: oklch(0.235 0.035 var(--hue));
-    --page-bg-vignette: color-mix(in oklch, black 26%, transparent);
-    --page-bg-glow: oklch(0.5 0.068 var(--hue) / 0.2);
-    /* 染斑随 --hue 联动邻近色（±22°），三套主题各有独立的深缣晕染层次 */
-    --page-bg-dye-warm: radial-gradient(
-      ellipse 70% 55% at 18% 22%,
-      oklch(0.46 0.068 calc(var(--hue) + 22) / 0.18),
-      transparent 68%
-    );
-    --page-bg-dye-cool: radial-gradient(
-      ellipse 68% 58% at 82% 76%,
-      oklch(0.42 0.065 calc(var(--hue) - 22) / 0.19),
-      transparent 70%
-    );
-    --page-bg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.09'/%3E%3C/svg%3E")
-      0 0 / 160px 160px;
-    /* 宋锦：回纹+菱纹提花（细古金线，极淡） */
-    --page-bg-brocade: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Crect x='12' y='12' width='56' height='56' fill='none' stroke='%23A8853A' stroke-width='0.6' opacity='0.3'/%3E%3Crect x='22' y='22' width='36' height='36' fill='none' stroke='%23A8853A' stroke-width='0.5' opacity='0.2'/%3E%3Cpath d='M40,31 L49,40 L40,49 L31,40 Z' fill='none' stroke='%23A8853A' stroke-width='0.5' opacity='0.2'/%3E%3Ccircle cx='40' cy='40' r='1.6' fill='%23A8853A' opacity='0.18'/%3E%3C/svg%3E")
-      0 0 / 80px 80px;
-    --card-bg: oklch(0.325 0.046 var(--hue));
-    --card-bg-transparent: oklch(0.325 0.046 var(--hue) / 0.88);
-    --toc-expand-bg: oklch(0.36 0.05 var(--hue));
-    --toc-expand-bg-hover: oklch(0.39 0.052 var(--hue));
+    --primary: oklch(0.75 0.14 var(--hue));
+    /* 玄漆透底：压低底色明度与彩度，彻底消除朱砂发褐发泥感，
+       同时让三套颜料成为玄黑大漆上三种不同的温润光韵。 */
+    --page-bg: oklch(0.165 0.015 var(--hue));
+    --page-bg-top: oklch(0.195 0.022 var(--hue));
+    --page-bg-bottom: oklch(0.135 0.011 var(--hue));
+    --page-bg-vignette: color-mix(in oklch, black 42%, transparent);
+    --page-bg-glow: oklch(0.38 0.088 var(--hue) / 0.24);
+    --card-bg: oklch(0.225 0.02 var(--hue));
+    --card-bg-transparent: oklch(0.225 0.02 var(--hue) / 0.9);
+    --toc-expand-bg: oklch(0.25 0.024 var(--hue));
+    --toc-expand-bg-hover: oklch(0.285 0.028 var(--hue));
     --btn-content: #ffffff;
-    --btn-regular-bg: oklch(0.31 0.042 var(--hue));
-    --btn-regular-bg-active: oklch(0.28 0.038 var(--hue));
-    --btn-regular-bg-hover: oklch(0.345 0.048 var(--hue));
-    --btn-plain-bg-hover: oklch(0.34 0.045 var(--hue));
-    --btn-plain-bg-active: oklch(0.31 0.04 var(--hue));
-    --btn-card-bg-hover: oklch(0.36 0.048 var(--hue));
-    --btn-card-bg-active: oklch(0.305 0.042 var(--hue));
+    --btn-regular-bg: oklch(0.21 0.018 var(--hue));
+    --btn-regular-bg-active: oklch(0.185 0.016 var(--hue));
+    --btn-regular-bg-hover: oklch(0.255 0.024 var(--hue));
+    --btn-plain-bg-hover: oklch(0.25 0.024 var(--hue));
+    --btn-plain-bg-active: oklch(0.205 0.018 var(--hue));
+    --btn-card-bg-hover: oklch(0.265 0.024 var(--hue));
+    --btn-card-bg-active: oklch(0.2 0.018 var(--hue));
     --deep-text: #ffffff;
-    --primary-text: oklch(0.96 0.045 var(--hue));
-    /* 选区强调色跟随主题色相：三个主题各得一色，且色相任意取值时白字仍 ≥7:1。
-       L 0.42 / C 0.15 下白字对选区为 8.8–9.2:1（WCAG 1.4.6 AAA 门槛 7:1），
-       全色相扫描最低 7.03:1。 */
+    --primary-text: oklch(0.95 0.05 var(--hue));
+    /* 选区强调色跟随主题色相：白字对比度 > 8.5:1（WCAG AAA） */
     --selection-bg: oklch(0.42 0.15 var(--hue));
-    --codeblock-bg: oklch(0.2 0.024 var(--hue));
-    --codeblock-topbar-bg: oklch(0.17 0.02 var(--hue));
+    --codeblock-bg: oklch(0.145 0.014 var(--hue));
+    --codeblock-topbar-bg: oklch(0.125 0.012 var(--hue));
     --link-underline: oklch(0.678 0.12 272);
     --link-hover: oklch(0.786 0.095 272);
     --link-active: oklch(0.66 0.14 272);
-    --float-panel-bg: oklch(0.34 0.038 var(--hue));
-    --display-panel-bg: oklch(0.34 0.038 var(--hue) / 0.88);
+    --float-panel-bg: oklch(0.24 0.022 var(--hue));
+    --display-panel-bg: oklch(0.24 0.022 var(--hue) / 0.92);
   }
 }

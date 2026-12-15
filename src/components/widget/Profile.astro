@@ -101,3 +101,45 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
     });
   });
 </script>
+
+<style>
+  .profile-lacquer-card {
+    position: relative;
+    border: 1px solid rgba(201, 168, 97, 0.24) !important;
+    background: linear-gradient(
+      160deg,
+      color-mix(in oklch, var(--card-bg) 82%, transparent) 0%,
+      color-mix(in oklch, var(--page-bg-bottom) 68%, transparent) 100%
+    ) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(201, 168, 97, 0.16),
+      0 12px 30px -16px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  .profile-lacquer-card::before,
+  .profile-lacquer-card::after {
+    content: "";
+    position: absolute;
+    width: 0.65rem;
+    height: 0.65rem;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0.6;
+  }
+
+  .profile-lacquer-card::before {
+    top: 0.45rem;
+    left: 0.45rem;
+    border-top: 1px solid rgba(201, 168, 97, 0.72);
+    border-left: 1px solid rgba(201, 168, 97, 0.72);
+    border-top-left-radius: 0.2rem;
+  }
+
+  .profile-lacquer-card::after {
+    right: 0.45rem;
+    bottom: 0.45rem;
+    border-right: 1px solid rgba(201, 168, 97, 0.72);
+    border-bottom: 1px solid rgba(201, 168, 97, 0.72);
+    border-bottom-right-radius: 0.2rem;
+  }
+</style>
