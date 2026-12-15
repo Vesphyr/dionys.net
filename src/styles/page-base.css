@@ -193,14 +193,8 @@ body::-webkit-scrollbar {
   gap: 1.75rem;
 }
 
-.post-card-item {
-  content-visibility: auto;
-  contain-intrinsic-size: 0 200px;
-}
-
 .custom-md {
-  content-visibility: auto;
-  contain-intrinsic-size: 0 500px;
+  content-visibility: visible;
 }
 
 .overflow-auto,

@@ -12,12 +12,10 @@
 
   .card-base {
     @apply rounded-(--radius-large) overflow-hidden;
-    /* 默认透明底，允许具体漆面卡片（.post-card-shell / .profile-lacquer-card / .sidebar-lacquer-widget）
-       按需覆写背景与鎏金描边，不再用 layered !important 锁死。 */
+    /* 默认透明底，允许具体漆面/磨砂卡片覆写背景与边框；不设 contain: layout 以免阻断 backdrop-filter 采样背景画布。 */
     background: transparent;
     border: none;
     box-shadow: none;
-    contain: layout style;
   }
 
   h1,
