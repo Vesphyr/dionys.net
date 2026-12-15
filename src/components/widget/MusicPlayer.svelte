@@ -710,7 +710,7 @@
         <button
           on:click={hideError}
           class="text-white/80 hover:text-white transition-colors"
-          aria-label="Close"
+          aria-label="关闭"
         >
           <Icon icon="material-symbols:close" class="text-lg" />
         </button>

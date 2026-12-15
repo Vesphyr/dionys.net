@@ -68,13 +68,13 @@ const isSinglePage = page.lastPage <= 1;
 <nav
 	class:list={[className, "flex flex-row gap-3 justify-center"]}
 	style={style}
-	aria-label="Pagination"
+	aria-label="分页导航"
 >
 	{
 		previousPageUrl ? (
 			<a
 				href={previousPageUrl}
-				aria-label="Previous Page"
+				aria-label="上一页"
 				class="btn-card overflow-hidden rounded-lg text-(--primary-text) w-11 h-11"
 			>
 				<Icon
@@ -131,7 +131,7 @@ const isSinglePage = page.lastPage <= 1;
 		nextPageUrl ? (
 			<a
 				href={nextPageUrl}
-				aria-label="Next Page"
+				aria-label="下一页"
 				class="btn-card overflow-hidden rounded-lg text-(--primary-text) w-11 h-11"
 			>
 				<Icon

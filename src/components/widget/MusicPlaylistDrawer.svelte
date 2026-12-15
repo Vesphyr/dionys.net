@@ -49,7 +49,7 @@
         <button
           bind:this={closeButton}
           class="btn-plain w-8 h-8 rounded-lg"
-          aria-label="Close playlist"
+          aria-label="关闭播放列表"
           on:click={onClose}
         >
           <Icon icon="material-symbols:close" class="text-lg" />
