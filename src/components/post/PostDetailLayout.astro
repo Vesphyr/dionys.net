@@ -84,7 +84,7 @@ const mobileTocHeadings = headings.filter(
 				<button
 					type="button"
 					data-copy-post-link
-					class="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-3 py-0.5 text-xs text-75 hover:border-(--primary)/45 hover:text-(--primary-text) transition-colors cursor-pointer"
+					class="ml-auto profile-social-btn rounded-lg px-3 py-1 gap-1.5 text-xs font-medium cursor-pointer"
 					aria-label="复制文章链接"
 				>
 					<Icon name="material-symbols:link-rounded" class="text-sm text-(--primary)" />
@@ -159,7 +159,7 @@ const mobileTocHeadings = headings.filter(
 							src={entry.data.image}
 							alt={entry.data.title}
 							basePath={getFileDirFromPath(entry.filePath || "")}
-							class="mb-8 rounded-xl banner-container onload-animation"
+							class="mb-8 rounded-xl banner-container onload-animation ring-1 ring-[#c9a861]/24 shadow-[0_14px_36px_-14px_rgba(0,0,0,0.65)]"
 							sizes="(max-width: 1023px) 92vw, 1000px"
 							loading="eager"
 							fetchpriority="high"

@@ -85,14 +85,7 @@
     white-space: nowrap !important;
   }
 
-  .theme-switch-wrap {
-    width: 2.35rem !important;
-    height: 2.35rem !important;
-    flex: 0 0 2.35rem;
-  }
-
-  .mobile-nav-link-icon,
-  .navbar-actions .theme-switch-glyph {
+  .mobile-nav-link-icon {
     font-size: 1.12rem !important;
   }
 
@@ -102,11 +95,6 @@
     font-size: 0.875rem !important;
     line-height: 1 !important;
     font-weight: 650 !important;
-  }
-
-  .theme-switch-btn {
-    min-width: 2.35rem;
-    min-height: 2.35rem;
   }
 
   #main-grid {

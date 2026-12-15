@@ -3,14 +3,11 @@ let fancyboxSelectors: string[] = [];
 let Fancybox: typeof FancyboxType | null = null;
 type FancyboxBind = (selector: string, options?: unknown) => void;
 export async function initFancybox(): Promise<void> {
-  const albumImagesSelector =
-    ".custom-md img, #post-cover img, .moment-images img";
-  const albumLinksSelector = ".moment-images a[data-fancybox]";
-  const singleFancyboxSelector = "[data-fancybox]:not(.moment-images a)";
+  const articleImagesSelector = ".custom-md img, #post-cover img";
+  const gallerySelector = "[data-fancybox]";
   const hasImages =
-    document.querySelector(albumImagesSelector) ||
-    document.querySelector(albumLinksSelector) ||
-    document.querySelector(singleFancyboxSelector);
+    document.querySelector(articleImagesSelector) ||
+    document.querySelector(gallerySelector);
   if (!hasImages) return;
   if (!Fancybox) {
     const mod = await import("@fancyapps/ui");
@@ -56,7 +53,7 @@ export async function initFancybox(): Promise<void> {
     Panzoom: { maxScale: 3, minScale: 1 },
     caption: false,
   };
-  bindFancybox(albumImagesSelector, {
+  bindFancybox(articleImagesSelector, {
     ...commonConfig,
     groupAll: true,
     Carousel: {
@@ -64,14 +61,7 @@ export async function initFancybox(): Promise<void> {
       preload: 2,
     },
   });
-  fancyboxSelectors.push(albumImagesSelector);
-  bindFancybox(albumLinksSelector, {
-    ...commonConfig,
-    source: (el: HTMLElement) => {
-      return el.getAttribute("data-src") || el.getAttribute("href");
-    },
-  });
-  fancyboxSelectors.push(albumLinksSelector);
-  bindFancybox(singleFancyboxSelector, commonConfig);
-  fancyboxSelectors.push(singleFancyboxSelector);
+  fancyboxSelectors.push(articleImagesSelector);
+  bindFancybox(gallerySelector, commonConfig);
+  fancyboxSelectors.push(gallerySelector);
 }

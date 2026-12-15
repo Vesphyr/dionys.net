@@ -31,7 +31,6 @@
   --page-bg: #31202e;
   --page-bg-top: #3b2737;
   --page-bg-bottom: #261824;
-  --page-bg-paper-grain: #382534;
   --page-bg-vignette: rgba(0, 0, 0, 0.26);
   --page-bg-glow: rgba(146, 98, 134, 0.14);
   /* 顶光：模拟上方光源，让页面"有顶"，是深色界面显层次最省成本的一层。
@@ -148,7 +147,6 @@
   --selection-bg: #7b226d;
   --codeblock-bg: #1e1620;
   --codeblock-topbar-bg: #171119;
-  --license-block-bg: #392736;
   --link-underline: #7e92e2;
   --link-hover: #a4b6f7;
   --link-active: #788de3;
@@ -166,7 +164,6 @@
   --display-panel-border: rgba(255, 255, 255, 0.12);
   --display-panel-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
   --navbar-foreground: var(--deep-text);
-  --navbar-overlay-foreground: #ffffff;
 }
 
 /* 支持 oklch / color-mix 的现代浏览器使用精确的感知均匀配色。
@@ -180,7 +177,6 @@
     --page-bg: oklch(0.275 0.04 var(--hue));
     --page-bg-top: oklch(0.31 0.044 var(--hue));
     --page-bg-bottom: oklch(0.235 0.035 var(--hue));
-    --page-bg-paper-grain: oklch(0.3 0.045 var(--hue));
     --page-bg-vignette: color-mix(in oklch, black 26%, transparent);
     --page-bg-glow: oklch(0.5 0.068 var(--hue) / 0.2);
     /* 染斑随 --hue 联动邻近色（±22°），三套主题各有独立的深缣晕染层次 */
@@ -211,7 +207,6 @@
     --btn-plain-bg-active: oklch(0.31 0.04 var(--hue));
     --btn-card-bg-hover: oklch(0.36 0.048 var(--hue));
     --btn-card-bg-active: oklch(0.305 0.042 var(--hue));
-    --license-block-bg: oklch(0.31 0.042 var(--hue));
     --deep-text: #ffffff;
     --primary-text: oklch(0.96 0.045 var(--hue));
     /* 选区强调色跟随主题色相：三个主题各得一色，且色相任意取值时白字仍 ≥7:1。
@@ -225,6 +220,5 @@
     --link-active: oklch(0.66 0.14 272);
     --float-panel-bg: oklch(0.34 0.038 var(--hue));
     --display-panel-bg: oklch(0.34 0.038 var(--hue) / 0.88);
-    --navbar-overlay-foreground: #ffffff;
   }
 }

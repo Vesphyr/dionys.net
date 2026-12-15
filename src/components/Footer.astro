@@ -4,36 +4,35 @@ import { url } from "../utils/url-utils";
 const currentYear = new Date().getFullYear();
 ---
 
-
 <div
-	class="transition my-8 mx-auto w-2/3 max-w-md h-px bg-gradient-to-r from-transparent via-white/12 to-transparent"
+	class="transition my-8 mx-auto w-2/3 max-w-md h-px bg-gradient-to-r from-transparent via-[#c9a861]/35 to-transparent"
 >
 </div>
 
-<div
+<footer
 	class="transition rounded-2xl mb-12 flex flex-col items-center justify-center px-6"
 >
 	<div class="transition text-50 text-[13px] leading-6 text-center tabular-nums">
 		<div class="mb-2 tracking-wide">
 			&copy; <span>{currentYear}</span>
-			{profileConfig.name}. All Rights Reserved.
-			<span class="mx-1.5 opacity-45">·</span>
+			<span class="text-[#e2c687]/90 font-medium">{profileConfig.name}</span>
+			<span class="mx-2 opacity-40">·</span>
 			<a
 				class="transition link text-(--primary-text) font-medium"
 				href={url("rss.xml")}
 				>RSS</a
 			>
-			<span class="mx-1 opacity-40">/</span>
+			<span class="mx-1 opacity-35">/</span>
 			<a
 				class="transition link text-(--primary-text) font-medium"
 				href={url("atom.xml")}
 				>Atom</a
 			>
-			<span class="mx-1 opacity-40">/</span>
+			<span class="mx-1 opacity-35">/</span>
 			<a
 				class="transition link text-(--primary-text) font-medium"
-				href={url("sitemap-index.xml")}>Sitemap</a
+				href={url("sitemap-index.xml")}>站点地图</a
 			>
 		</div>
 	</div>
-</div>
+</footer>

@@ -83,6 +83,8 @@
   #display-setting .display-setting-surface {
     border-radius: inherit;
     padding: 1rem;
+    border: 1px solid rgba(201, 168, 97, 0.24);
+    box-shadow: inset 0 1px 0 rgba(201, 168, 97, 0.14);
   }
 
   .color-bar-container {

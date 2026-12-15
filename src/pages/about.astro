@@ -2,7 +2,10 @@
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 ---
 
-<MainGridLayout title="关于" description="关于本站，以及站名 Dionys 与头像成田真理的来历">
+<MainGridLayout
+	title="关于"
+	description="关于本站，以及站名 Dionys 与头像成田真理的来历"
+>
 	<div
 		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
 	>
@@ -13,12 +16,14 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 				<h2 class="about-section-title">关于本站</h2>
 				<div class="about-content">
 					<p>
-						这里是属于我自己的数字自留地，用来安放路上见闻、摄影光影，以及一些单纯因为喜欢而写下的文字。全站基于
-						Astro 构建，托管在 Cloudflare Pages 上，只保留阅读、归档、相册和评论这些最贴近写作本身的东西。
+						写这个博客没太宏大的计划，就是想在社交媒体之外留一块干净的地方，放自己的交易笔记、出门走走拍下的照片，还有偶尔兴起想聊聊的作品和角色。站子用
+						Astro 静态生成，挂在 Cloudflare Pages
+						上，功能砍到只剩文章、归档、相册和评论，打开快、不吵人，自己维护起来也省心。
 					</p>
 					<p>
-						视觉上以深缣丝帛与宋锦回纹暗提花铺底，右上角可在<strong>朱砂</strong>、<strong>群青</strong>、<strong>绛紫</strong>三套传统颜料配色间随时切换；左侧栏留有我的
-						B 站、知乎、QQ 空间与 Steam 主页，页脚附有 RSS 与 Atom 订阅，右下角收着二十三首循环播放的纯音乐。
+						底色用了深缣暗纹和一点宋锦提花，右上角可以在<strong>朱砂</strong>、<strong>群青</strong>、<strong>绛紫</strong>三套配色之间切换。左边放了我的
+						B 站、知乎、QQ 空间和 Steam
+						主页，页脚有 RSS 与 Atom 订阅，右下角塞了二十三首我平时看盘或写字时常听的纯音乐，点开就能循环。
 					</p>
 				</div>
 			</section>
@@ -27,25 +32,26 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 				<h2 class="about-section-title">为什么叫 Dionys</h2>
 				<div class="about-content">
 					<p>
-						<strong>Dionys</strong> 取自古希腊神话中的酒神狄俄尼索斯（Dionysus）。在奥林匹斯十二主神里，他大概是最格格不入、却也最耐人寻味的一位——既没有宙斯的威权，也没有阿波罗那样周正节制的太阳光环。
+						<strong>Dionys</strong> 来自古希腊神话里的酒神狄俄尼索斯（Dionysus）。奥林匹斯十二主神里，他大概是最难被放进正经谱系的一位——身上没有宙斯那种居高临下的威压，也和阿波罗的规矩、克制扯不上边。
 					</p>
 
-					<h3 class="about-topic">被刻意视作“外来者”的本土神</h3>
+					<h3 class="about-topic">被写进“外部”的本土神</h3>
 					<p>
-						古典史诗常把狄俄尼索斯描绘成从东方游荡而来的异域神明，仿佛他的狂热与失序本不属于希腊文明。然而迈锡尼线形文字 B
-						的破译证明，早在青铜时代他就是希腊本土敬奉的神祇。人们之所以在叙事上将他推向“外部”，是因为他象征着主流秩序最忌惮的“他者性”。如果说阿波罗守护的是理性、尺度与不可逾越的身份边界，狄俄尼索斯带来的则是边界的消融——在酒神的狂迷之中，君王与奴隶、文明与荒野的标签暂时剥落，人得以退回到未经规训的原始生命状态。
+						很多古典史诗把狄俄尼索斯写成一个从东方游荡进希腊的外来神，好像狂热、醉意与失序天生不属于雅典的理性秩序。但后来迈锡尼线形文字
+						B 的泥板被破译，人们发现早在青铜时代，希腊本土就已经在祭祀他了。古人故意把他放进“异域”叙事里，多半因为主流秩序天然警惕失控。阿波罗代表边界、尺度和分明的位置，狄俄尼索斯恰恰站在边界松动的地方——酒喝到微醺，身份和体面暂时退后，人还能摸到一点没被规训干净的活气。
 					</p>
 
-					<h3 class="about-topic">葡萄的受难，与城邦的驯服</h3>
+					<h3 class="about-topic">发酵、兑水，以及剧场</h3>
 					<p>
-						将这份力量寄托于葡萄酒并非偶然。葡萄必须经历割裂、碾碎、在黑暗的地窖中静默发酵，才能化作唤醒心智的“液态之火”——这本身就是受难与重生的隐喻。古希腊人深知纯粹的狂热会吞噬理智，因而饮酒必按比例兑水；同样，雅典人在公元前
-						6 世纪设立城市酒神节，把山野间的秘密狂欢收编进城邦公共戏剧。台上的悲喜剧允许人们借面具僭越常理、释放恐惧与哀怜，最终在落幕时完成净化，好让理性社会在第二天清晨继续安稳运转。
+						把这份气质交给葡萄酒挺贴切。葡萄得先摘下来、踩碎，关进不见光的地窖里慢慢发酵，最后才能变成带劲的酒液。希腊人也明白纯酒喝多了会伤人，所以宴席上饮酒讲究兑水，把烈度压在清醒和迷醉之间。公元前
+						6 世纪的雅典城市酒神节也是同样的道理：城邦把山野里的秘密祭仪搬进了露天剧场，让人戴上面具演悲剧和喜剧，把平时压着的恐惧、荒唐和悲伤都在戏里吐出来，散场之后，日子照旧安稳往下过。
 					</p>
 
-					<h3 class="about-topic">死亡、救赎与清醒之间的余地</h3>
+					<h3 class="about-topic">留一块清醒之外的余地</h3>
 					<p>
-						在奥林匹斯诸神普遍冷眼旁观凡人命运时，俄尔普斯密教中的狄俄尼索斯却亲历过背叛、撕裂、坠入冥府与再度降生。这种“破碎后重塑”的神话原型，使他跨越了神与凡人的鸿沟，甚至在后世地中海世界的救赎叙事里留下深深的回响。取名
-						<strong>Dionys</strong>，并不是推崇无节制的放纵，而是提醒自己：在讲究效率、秩序与算计的日常之外，始终保留一小块允许直觉、迷醉与真诚表达的角落。
+						奥林匹斯诸神大多隔着云端看凡人受苦，俄尔普斯密教里的狄俄尼索斯却实打实挨过背叛、撕裂，下过冥府又重新活过来。用
+						<strong>Dionys</strong>
+						当站名，倒不是想标榜什么放浪形骸，只是提醒自己：白天盯着 K 线、仓位和各种纪律规矩，总得在生活里留一小块地方，允许直觉、偏爱和说点废话。
 					</p>
 				</div>
 			</section>
@@ -54,10 +60,10 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 				<h2 class="about-section-title">关于头像：成田真理</h2>
 				<div class="about-content">
 					<p>
-						头像出自剧情向 Galgame《淑女同萌！》（<em>Hello Lady!</em>）的男主角<strong>成田真理</strong>。在多数同类作品里，男主角往往只是方便玩家代入的“摄像头”，换谁上场故事都能照转；而成田真理恰恰相反，他是整部剧本真正咬合所有齿轮的灵魂人物。
+						头像用的是 Galgame《淑女同萌！》（<em>Hello Lady!</em>）的男主角<strong>成田真理</strong>。玩过不少同类型作品，大多数男主干的活其实很像摄影机——少说话、好代入，换张脸剧情照样能推下去。成田真理完全反着来，整部剧本的节奏、冲突和气场，几乎全挂在他一个人身上。
 					</p>
 					<p>
-						故事发生在专才云集的天河至尊学园。表面上是四位性格迥异的少女“皇冠”之间的交锋与日常，暗处却盘踞着庞大的黑幕与男主烧了多年的复仇之火。就像莎翁笔下的哈姆雷特，他甘愿为了复仇走入阴影，心底却死死攥着一条绝不妥协的正义底线；这种明知代价、仍旧清醒而克制的狠劲，让整部作品在王道校园之外多了一层冷冽的悲剧质感。
+						舞台设在专才扎堆的天河至尊学园。前半段看着像四位性格各异的“皇冠”少女互相过招的校园日常，往下翻才看到背后缠了多年的黑幕，以及男主心里一直没熄过的复仇火。他身上有股很重的哈姆雷特味儿：愿意为了清算旧账自己走进阴影里，脏活累活照接不误，偏偏骨子里又死守着一条底线不肯退半步。明知道要付什么代价、还照样冷静往下走的那股狠劲，让这故事跳出了普通校园剧的轻飘感。
 					</p>
 
 					<figure class="about-figure">
@@ -71,12 +77,12 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 							decoding="async"
 						/>
 						<figcaption class="about-figcaption">
-							被复仇烈火灼烧、却依然自持的那一面
+							背着旧账往前走，却始终没丢掉分寸的那一面
 						</figcaption>
 					</figure>
 
 					<p>
-						更难得的是他身上极具张力的反差。别的作品习惯让配角插科打诨、主角负责吐槽，这里却反过来——回到日常里的成田真理，是个顶着一张帅脸却张口就来虎狼之词、事后还能搬出一套滴水不漏的歪理替自己辩护的“完美绅士”。这种一边背负沉重过往、一边毫不掩饰对美好事物热爱的洒脱，让沉重的复仇线完全不显枯燥。
+						让我真正记住他的，还是日常与主线之间的反差。别的作品常让配角负责犯傻、主角在旁边干巴巴吐槽，到了这儿全倒过来了——平时逛学园的成田真理顶着一张正经帅脸，张嘴就是各种让人接不住的虎狼之词，被戳穿了还能面不改色地端出一套歪理自圆其说，活脱脱一个厚脸皮“完美绅士”。也正因为有这份混不吝的幽默托底，后面那些沉重的复仇戏才不至于压得人喘不过气。
 					</p>
 
 					<figure class="about-figure">
@@ -89,13 +95,11 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 							loading="lazy"
 							decoding="async"
 						/>
-						<figcaption class="about-figcaption">
-							月下执手
-						</figcaption>
+						<figcaption class="about-figcaption">月下执手</figcaption>
 					</figure>
 
 					<p>
-						再加上立绘、专属 CG 与全语音演出，配乐《命运》一响起，他几乎成了少数能让人用第三人称旁观视角彻底记住的 Galgame 男主。用他作头像，大抵也是喜欢这份“看透世事却不失炽热，行事果决又守住底线”的气质。
+						再加上全语音演出、专属立绘和配乐《命运》一响起来的气场，他成了极少数我愿意跳出代入感、纯当旁观者去欣赏的男主。挂他当头像，图的就是这份通透又带点执拗的劲头：看清世事的底色，手上有分寸，心里还能留着热气。
 					</p>
 				</div>
 			</section>
@@ -107,7 +111,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 	.about-section {
 		margin-bottom: 2.5rem;
 		padding-bottom: 2.25rem;
-		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid rgba(201, 168, 97, 0.18);
 	}
 
 	.about-section:last-child {
@@ -188,7 +192,8 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 		width: 100%;
 		height: auto;
 		border-radius: 0.75rem;
-		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+		border: 1px solid rgba(201, 168, 97, 0.22);
+		box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
 	}
 
 	.about-figcaption {

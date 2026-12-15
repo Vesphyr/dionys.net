@@ -1,4 +1,5 @@
----import MainGridLayout from "../../../layouts/MainGridLayout.astro";
+---
+import MainGridLayout from "../../../layouts/MainGridLayout.astro";
 import type { AlbumGroup, Photo } from "../../../types/album";
 import { scanAlbums } from "../../../utils/album-scanner";
 
@@ -30,17 +31,18 @@ const galleryName = `album-${album.id}`;
 	<div
 		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
 	>
-		<div class="card-base z-10 px-9 py-6 relative w-full">
+		<div class="card-base z-10 px-6 md:px-9 py-6 relative w-full">
 			<div class="mb-6">
 				<a
 					href="/albums/"
-					class="inline-flex items-center gap-2 text-60 hover:text-(--primary-text) transition-colors"
+					class="profile-social-btn inline-flex rounded-lg px-3 py-1.5 gap-1.5 text-sm font-medium"
 				>
 					<svg
 						class="w-4 h-4"
 						fill="none"
 						stroke="currentColor"
 						viewBox="0 0 24 24"
+						aria-hidden="true"
 					>
 						<path
 							stroke-linecap="round"
@@ -48,42 +50,38 @@ const galleryName = `album-${album.id}`;
 							stroke-width="2"
 							d="M15 19l-7-7 7-7"></path>
 					</svg>
-					{"返回相册列表"}
+					返回相册列表
 				</a>
 			</div>
 
-			<header class="mb-8">
-				<h1 class="text-3xl font-bold text-90 mb-3">
+			<header class="mb-8 border-b border-[#c9a861]/22 pb-5">
+				<h1
+					class="text-2xl md:text-3xl font-bold text-90 mb-3 relative pl-4
+                  before:w-1 before:h-7 before:rounded-md before:bg-(--primary)
+                  before:absolute before:top-1/2 before:-translate-y-1/2 before:left-0"
+				>
 					{album.title}
 				</h1>
 
 				{
 					album.description && (
-						<p class="text-60 mb-4 max-w-(--reading-measure)">{album.description}</p>
+						<p class="text-60 mb-4 max-w-(--reading-measure) leading-relaxed">
+							{album.description}
+						</p>
 					)
 				}
 
-				<div class="flex flex-wrap items-center gap-4 text-base text-50">
-					<span
-						>{album.photos.length}
-						{
-							album.photos.length > 1
-								? "张照片"
-								: "张照片"
-						}</span
-					>
-					<time
-						>{
-							new Date(album.date).toLocaleDateString("zh-CN")
-						}</time
-					>
+				<div class="flex flex-wrap items-center gap-4 text-sm text-50 tabular-nums">
+					<span class="text-[#e2c687]/90">{album.photos.length} 张照片</span>
+					<time>{new Date(album.date).toLocaleDateString("zh-CN")}</time>
 					{
 						album.location && (
 							<span class="flex items-center gap-1">
 								<svg
-									class="w-4 h-4"
+									class="w-3.5 h-3.5 text-[#c9a861]"
 									fill="currentColor"
 									viewBox="0 0 20 20"
+									aria-hidden="true"
 								>
 									<path
 										fill-rule="evenodd"
@@ -105,12 +103,16 @@ const galleryName = `album-${album.id}`;
 			>
 				{
 					album.photos.map((photo: Photo, index: number) => (
-						<figure class="photo-item group relative overflow-hidden rounded-lg border border-white/10 bg-black/20 shadow-[0_10px_24px_-14px_rgba(0,0,0,0.65)]">
+						<figure class="photo-item group relative overflow-hidden rounded-xl border border-[#c9a861]/22 bg-black/25 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.7)] hover:border-[#e2c687]/45 transition-colors duration-300">
 							<a
 								href={photo.src}
 								data-src={photo.src}
 								data-fancybox={galleryName}
-								data-caption={photo.alt || album.title}
+								data-caption={
+									photo.description
+										? `${photo.title || photo.alt} — ${photo.description}`
+										: photo.alt || album.title
+								}
 								class="block relative"
 								aria-label={photo.alt || `${album.title} ${index + 1}`}
 							>
@@ -121,9 +123,20 @@ const galleryName = `album-${album.id}`;
 									loading="lazy"
 									onload="this.removeAttribute('loading')"
 								/>
-								<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-3 pb-2.5 pt-6 text-xs text-white/90 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
-									<span class="truncate">{photo.alt || album.title}</span>
-									<span class="tabular-nums opacity-75">#{String(index + 1).padStart(2, "0")}</span>
+								<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
+									<div class="flex items-center justify-between gap-2">
+										<span class="truncate font-medium">
+											{photo.title || photo.alt || album.title}
+										</span>
+										<span class="tabular-nums text-[#e2c687]/85 shrink-0">
+											#{String(index + 1).padStart(2, "0")}
+										</span>
+									</div>
+									{photo.description && (
+										<p class="mt-1 truncate text-[0.72rem] text-white/75 m-0">
+											{photo.description}
+										</p>
+									)}
 								</figcaption>
 							</a>
 						</figure>
@@ -139,22 +152,15 @@ const galleryName = `album-${album.id}`;
 
 	registerPageScript("album-image-preload", {
 		shouldRun() {
-			return (
-				document.querySelector(".moment-images img, .photo-gallery img") !==
-				null
-			);
+			return document.querySelector(".photo-gallery img") !== null;
 		},
 		init() {
-		const albumImages = document.querySelectorAll(
-			".moment-images img, .photo-gallery img",
-		);
-
-		albumImages.forEach((img) => {
-			if (img instanceof HTMLImageElement) {
-				const preloadImg = new Image();
-				preloadImg.src = img.src;
-			}
-		});
+			document.querySelectorAll(".photo-gallery img").forEach((img) => {
+				if (img instanceof HTMLImageElement) {
+					const preloadImg = new Image();
+					preloadImg.src = img.src;
+				}
+			});
 		},
 	});
 </script>
@@ -197,9 +203,5 @@ const galleryName = `album-${album.id}`;
 	.masonry-layout .photo-item {
 		break-inside: avoid;
 		margin-bottom: 1rem;
-	}
-
-	.grid-layout .photo-container {
-		aspect-ratio: 1;
 	}
 </style>

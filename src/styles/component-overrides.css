@@ -1,46 +1,6 @@
 @reference "tailwindcss";
 
 @layer components {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.5s;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    mix-blend-mode: normal;
-  }
-
-  ::view-transition-group(root) {
-    animation-duration: 0.5s;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  ::view-transition-old(root) {
-    animation-name: theme-fade-out;
-    z-index: 2;
-  }
-
-  ::view-transition-new(root) {
-    animation-name: theme-fade-in;
-    z-index: 1;
-  }
-
-  @keyframes theme-fade-out {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-
-  @keyframes theme-fade-in {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
-
   .transition,
   [class*="border"],
   [class*="transition"] {
@@ -48,48 +8,6 @@
       color, background-color, border-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 0.15s;
-  }
-
-  .is-theme-transitioning:not(.use-view-transition) *,
-  .is-theme-transitioning:not(.use-view-transition) *::before,
-  .is-theme-transitioning:not(.use-view-transition) *::after {
-    transition: none !important;
-    animation: none !important;
-  }
-
-  .is-theme-transitioning:not(.use-view-transition) .float-panel,
-  .is-theme-transitioning:not(.use-view-transition) .float-panel *,
-  .is-theme-transitioning:not(.use-view-transition) .music-player,
-  .is-theme-transitioning:not(.use-view-transition) .music-player *,
-  .is-theme-transitioning:not(.use-view-transition) .widget,
-  .is-theme-transitioning:not(.use-view-transition) .widget *,
-  .is-theme-transitioning:not(.use-view-transition) .dropdown-content,
-  .is-theme-transitioning:not(.use-view-transition) .dropdown-content * {
-    transition: none !important;
-    animation: none !important;
-  }
-
-  .is-theme-transitioning:not(.use-view-transition) .post-card,
-  .is-theme-transitioning:not(.use-view-transition) .widget,
-  .is-theme-transitioning:not(.use-view-transition) .float-panel {
-    contain: layout style paint !important;
-  }
-
-  .is-theme-transitioning:not(.use-view-transition) svg use {
-    transition: none;
-    fill: currentColor;
-  }
-
-  .is-theme-transitioning:not(.use-view-transition) #navbar > div {
-    transition: none !important;
-    backdrop-filter: none !important;
-  }
-
-  .is-theme-transitioning .dropdown-content,
-  .is-theme-transitioning .float-panel,
-  .is-theme-transitioning #display-setting {
-    transition: none !important;
-    backdrop-filter: none !important;
   }
 
   .card-base {
@@ -122,18 +40,6 @@
   td,
   strong {
     @apply transition-colors duration-150;
-  }
-
-  .card-shadow {
-    filter: none !important;
-  }
-
-  .is-theme-transitioning .expand-animation::before {
-    transition: transform 75ms ease-out !important;
-  }
-
-  .is-theme-transitioning .btn-plain {
-    transition: color 75ms ease-out !important;
   }
 
   .link {
@@ -273,55 +179,10 @@
     @apply relative;
   }
 
-  .dropdown-menu {
-    @apply absolute top-full left-0 pt-2 opacity-0 invisible pointer-events-none transition-all duration-200 ease-out transform translate-y-[-8px] z-50;
-  }
-
-  .dropdown-container:hover .dropdown-menu,
-  .dropdown-container:focus-within .dropdown-menu {
-    @apply opacity-100 visible pointer-events-auto translate-y-0;
-  }
-
-  .dropdown-container:hover .dropdown-arrow,
-  .dropdown-container:focus-within .dropdown-arrow {
-    @apply rotate-180;
-  }
-
-  .dropdown-content {
-    @apply rounded-(--radius-large) border-none py-2 min-w-48;
-    /* 下拉是浮层，必须有一块看得见的面：此前设为 transparent，
-       而下拉悬在正文之上，没有底就等于文字直接压在内容/图片上。
-       用与设置面板同一档的浮层底色（--float-panel-bg = oklch 0.42）。
-       注：分层 CSS 中"分层 !important"优先于"未分层 !important"，
-       所以这里能盖过下面对 .float-panel 组规则的设定。 */
-    background: var(--float-panel-bg) !important;
-    box-shadow: var(--shadow-lg) !important;
-    backdrop-filter: var(--panel-blur) !important;
-    -webkit-backdrop-filter: var(--panel-blur) !important;
-  }
-
-  .dropdown-item {
-    @apply flex items-center justify-between px-4 py-2.5 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition-colors duration-150 font-medium;
-    color: var(--text-main);
-  }
-
-  .dropdown-item:first-child {
-    @apply rounded-t-[calc(var(--radius-large)-0.5rem)];
-  }
-
-  .dropdown-item:last-child {
-    @apply rounded-b-[calc(var(--radius-large)-0.5rem)];
-  }
-
   @media (max-width: 1023px) {
     .dropdown-container {
       @apply hidden;
     }
-  }
-
-  /* 仅抑制鼠标点击的焦点框；键盘 :focus-visible 由全局焦点环兜底 */
-  .dropdown-item:focus:not(:focus-visible) {
-    @apply outline-none;
   }
 
   .meta-icon {
@@ -379,7 +240,6 @@
 }
 
 .float-panel,
-.dropdown-content,
 #display-setting {
   background: var(--panel-bg) !important;
   backdrop-filter: var(--panel-blur) !important;
