@@ -70,7 +70,7 @@
     gap: 0.32rem !important;
     height: 2.35rem !important;
     min-width: max-content !important;
-    padding-inline: 0.52rem !important;
+    padding-inline: 0.42rem !important;
     flex: 0 0 auto;
     white-space: nowrap !important;
   }
@@ -79,7 +79,7 @@
     width: auto !important;
     min-width: max-content !important;
     height: 2.35rem !important;
-    padding-inline: 0.52rem !important;
+    padding-inline: 0.42rem !important;
     gap: 0.32rem !important;
     flex: 0 0 auto;
     white-space: nowrap !important;
