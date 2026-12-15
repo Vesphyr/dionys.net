@@ -1,4 +1,4 @@
-export type PanelId = "display-setting" | "art-style-setting";
+export type PanelId = "art-style-setting";
 
 class PanelManager {
   private activePanels: Set<PanelId> = new Set();

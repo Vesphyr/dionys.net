@@ -39,8 +39,7 @@ body {
 
 /* 站点背景：玄漆透底 + 书房顶光 + 顶部主题柔光 + 轻暗角；
    动态鎏金星屑由独立固定层 #bg-gold-dust（gold-dust-bg.ts）驱动，跨页持久流动。 */
-body::before,
-.site-backdrop {
+body::before {
   background:
     /* 1. 顶光：模拟书房上方柔和光线 */
     var(--page-bg-toplight),

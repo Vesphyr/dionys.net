@@ -16,13 +16,10 @@
   pointer-events: none;
 }
 
-/* #display-setting 全程不能带 transform / will-change: transform：
-   任何时刻带 transform 都会成为固定背景的包含块，导致打开瞬间或展开过程中
-   色条先显示"压缩版背景"，等动画结束去掉 transform 后才突然跳成真实背景。
-   改用纯透明度淡入淡出，打开第一帧起色条就与整页背景完全一致。 */
-#display-setting,
-#display-setting:not(.float-panel-closed),
-#display-setting.float-panel-closed {
+/* #art-style-setting 采用纯透明度淡入淡出，保持磨砂底色与位置稳定。 */
+#art-style-setting,
+#art-style-setting:not(.float-panel-closed),
+#art-style-setting.float-panel-closed {
   transform: none;
   will-change: opacity;
   backface-visibility: visible;

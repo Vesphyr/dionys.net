@@ -1,31 +1,17 @@
 import { registerPageScript } from "./page-lifecycle.ts";
 
-const VALID_HUES = new Set([32, 272, 335]);
-const DEFAULT_HUE = 32;
-
-function getCurrentHue(): number {
-  const inlineHue = Number.parseInt(
-    document.documentElement.style.getPropertyValue("--hue"),
-    10,
-  );
-  if (VALID_HUES.has(inlineHue)) return inlineHue;
-
-  try {
-    const storedHue = Number.parseInt(localStorage.getItem("hue-v3") || "", 10);
-    if (VALID_HUES.has(storedHue)) return storedHue;
-  } catch {
-    // Ignore storage errors in private browsing.
-  }
-
-  const carrierHue = Number.parseInt(
-    document.getElementById("config-carrier")?.dataset.hue || "",
-    10,
-  );
-  return VALID_HUES.has(carrierHue) ? carrierHue : DEFAULT_HUE;
-}
+const STYLE_GISCUS_HUE: Record<string, number> = {
+  gothic: 335,
+  baroque: 32,
+  romanticism: 272,
+  "art-nouveau": 32,
+};
 
 function getThemeUrl(): string {
-  return `https://dionys.net/css/giscus-${getCurrentHue()}.css`;
+  const style =
+    document.documentElement.getAttribute("data-art-style") || "gothic";
+  const hue = STYLE_GISCUS_HUE[style] ?? 335;
+  return `https://dionys.net/css/giscus-${hue}.css`;
 }
 
 function syncGiscusTheme(): void {
@@ -96,7 +82,7 @@ registerPageScript("giscus-comments", {
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["style"],
+      attributeFilter: ["data-art-style"],
     });
 
     return () => {

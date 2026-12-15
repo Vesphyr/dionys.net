@@ -1,6 +1,6 @@
 import { registerPageScript } from "../page-lifecycle.ts";
 
-type NavbarPanelId = "display-setting" | "art-style-setting";
+type NavbarPanelId = "art-style-setting";
 
 async function togglePanel(panelId: NavbarPanelId) {
   const { panelManager } = await import("../../utils/panel-manager");
@@ -39,7 +39,6 @@ registerPageScript("navbar-interactions", {
     const cleanups: Array<() => void> = [];
 
     wirePanelButton("art-style-switch", "art-style-setting", cleanups);
-    wirePanelButton("display-settings-switch", "display-setting", cleanups);
 
     const navbar = document.getElementById("navbar");
     if (navbar) {

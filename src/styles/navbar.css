@@ -127,7 +127,7 @@
 @media (min-width: 1280px) {
   #navbar .navbar-shell {
     padding-inline: 60px;
-    grid-template-columns: 200px minmax(0, 1fr) minmax(200px, max-content);
+    grid-template-columns: 200px minmax(0, 1fr) 200px;
   }
 
   /* 品牌块撑满 200px 列（与头像同宽），内容居中对齐——
@@ -137,9 +137,9 @@
     justify-content: center;
   }
 
-  /* 右侧操作区容纳「风格」「主题色」双按钮，贴合右侧内容轨对齐。 */
+  /* 右侧「风格」操作区与左侧品牌区关于页面中轴镜像对称。 */
   #navbar .navbar-actions {
     margin-left: 0;
-    justify-self: end;
+    justify-self: center;
   }
 }

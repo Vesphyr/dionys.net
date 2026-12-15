@@ -75,8 +75,7 @@
     white-space: nowrap !important;
   }
 
-  .mobile-art-style,
-  .mobile-display-settings {
+  .mobile-art-style {
     width: auto !important;
     min-width: max-content !important;
     height: 2.35rem !important;
@@ -84,31 +83,6 @@
     gap: 0.32rem !important;
     flex: 0 0 auto;
     white-space: nowrap !important;
-  }
-
-  @media (max-width: 520px) {
-    .navbar-brand-text {
-      font-size: clamp(1.3rem, 4.8vw, 1.65rem) !important;
-    }
-
-    .mobile-nav-link {
-      padding-inline: 0.34rem !important;
-      gap: 0.22rem !important;
-    }
-
-    .mobile-art-style,
-    .mobile-display-settings {
-      width: 2.3rem !important;
-      min-width: 2.3rem !important;
-      height: 2.3rem !important;
-      padding-inline: 0 !important;
-      gap: 0 !important;
-    }
-
-    .mobile-art-style .mobile-nav-label,
-    .mobile-display-settings .mobile-nav-label {
-      display: none !important;
-    }
   }
 
   .mobile-nav-link-icon {

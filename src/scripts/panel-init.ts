@@ -33,10 +33,6 @@ export async function initializePanelManager(): Promise<unknown> {
         if (!layoutWindow.__panelManagerOutsideClickBound) {
           layoutWindow.__panelManagerOutsideClickBound = true;
 
-          setClickOutsideToClose("display-setting", [
-            "display-setting",
-            "display-settings-switch",
-          ]);
           setClickOutsideToClose("art-style-setting", [
             "art-style-setting",
             "art-style-switch",

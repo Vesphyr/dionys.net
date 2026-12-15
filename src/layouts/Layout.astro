@@ -26,7 +26,6 @@ interface Props {
 let { title, description, lang, setOGTypeArticle, noindex } = Astro.props;
 const canonicalUrl = Astro.props.canonicalUrl || Astro.url.toString();
 const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
-const configHue = siteConfig.themeColor.hue;
 let pageTitle: string;
 if (title) {
     pageTitle = `${title} - ${siteConfig.title}`;
@@ -139,17 +138,12 @@ const skipToContentLabel = "跳转到正文";
       is:inline
       define:vars={{
         PAGE_WIDTH,
-        configHue,
       }}
     >
-      let storedHue = null;
       let storedArtStyle = null;
       try {
-        storedHue = localStorage.getItem("hue-v3");
         storedArtStyle = localStorage.getItem("art-style-v1");
       } catch (_e) {}
-      const hue = storedHue || configHue;
-      document.documentElement.style.setProperty("--hue", hue);
       const validStyles = ["gothic", "baroque", "romanticism", "art-nouveau"];
       const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "gothic";
       document.documentElement.setAttribute("data-art-style", artStyle);
@@ -163,7 +157,6 @@ const skipToContentLabel = "跳转到正文";
     </script>
     <style
       define:vars={{
-        configHue,
         "page-width": `${PAGE_WIDTH}rem`,
       }}
     ></style>
@@ -171,16 +164,10 @@ const skipToContentLabel = "跳转到正文";
     <script>
       document.addEventListener("astro:page-load", () => {
         const root = document.documentElement;
-        const carrier = document.getElementById("config-carrier");
-        const defaultHue = carrier?.dataset.hue ?? (root.style.getPropertyValue("--hue") || "32");
-        let storedHue: string | null = null;
         let storedArtStyle: string | null = null;
         try {
-          storedHue = localStorage.getItem("hue-v3");
           storedArtStyle = localStorage.getItem("art-style-v1");
         } catch (_e) {}
-        const hue = storedHue ?? defaultHue;
-        root.style.setProperty("--hue", hue);
         const validStyles = new Set([
           "gothic",
           "baroque",
@@ -243,17 +230,8 @@ const skipToContentLabel = "跳转到正文";
   </body>
 </html>
 
-<style
-  is:global
-  define:vars={{
-    hue: configHue,
-  }}
->
+<style is:global>
   @import "../styles/main.css";
-
-  :root {
-    --hue: var(--hue, ${configHue});
-  }
 
   
   .goog-te-banner-frame,

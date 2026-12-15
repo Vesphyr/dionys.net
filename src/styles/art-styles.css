@@ -1,13 +1,13 @@
 /* ==========================================================================
    四大美术风格体系（data-art-style on <html>）
-   1. gothic       — 哥特主义（尖拱花窗 · 午夜石板）
-   2. baroque      — 巴洛克（剧场聚光 · 鎏金丝绒）
-   3. romanticism  — 浪漫主义（风暴雾海 · 破云暮光）
-   4. art-nouveau  — 新艺术运动（祖母绿底 · 穆夏藤蔓）
-   均与「主题色」（--hue：朱砂 32 / 群青 272 / 绛紫 335）保持联动。
+   每种风格锁定专属最契合配色（含 --hue / --primary / --primary-text / --selection-bg）：
+   1. gothic       — 哥特主义（绯红玫瑰窗 · 午夜石板）
+   2. baroque      — 巴洛克（皇室鎏金 · 深绛丝绒）
+   3. romanticism  — 浪漫主义（破云琥珀 · 风暴群青）
+   4. art-nouveau  — 新艺术运动（穆夏鎏金 · 孔雀祖母绿）
    ========================================================================== */
 
-/* 浮层面板共用的磨砂底色（让 #art-style-setting 与 #display-setting 材质一致） */
+/* 浮层面板磨砂底色 */
 #art-style-setting {
   background: transparent !important;
   backdrop-filter: none !important;
@@ -28,9 +28,13 @@
 }
 
 /* ==========================================================================
-   1. 哥特主义（Gothic）：教堂玫瑰花窗 · 尖顶柳叶拱 · 午夜石板与银金双线框
+   1. 哥特主义（Gothic）：教堂绯红玫瑰花窗 · 尖顶柳叶拱 · 午夜石板与银金双线框
    ========================================================================== */
 html[data-art-style="gothic"] {
+  --hue: 350;
+  --primary: oklch(0.69 0.16 350);
+  --primary-text: oklch(0.92 0.06 350);
+  --selection-bg: oklch(0.42 0.15 350);
   --page-bg: #0c0a12;
   --page-bg-top: #14101d;
   --page-bg-bottom: #06050a;
@@ -49,12 +53,12 @@ html[data-art-style="gothic"] body::before {
   background:
     radial-gradient(
       ellipse 52% 40% at 50% 4%,
-      color-mix(in oklch, var(--primary) 26%, rgba(136, 30, 56, 0.22)),
+      rgba(164, 38, 72, 0.28),
       transparent 70%
     ),
     radial-gradient(
       ellipse 64% 48% at 14% 86%,
-      rgba(74, 38, 114, 0.22),
+      rgba(74, 38, 114, 0.24),
       transparent 72%
     ),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='gL' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23DFC9A4' stop-opacity='0.42'/%3E%3Cstop offset='58%25' stop-color='%23B9A690' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%237A7088' stop-opacity='0.06'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(960,235)' fill='none' stroke='url(%23gL)'%3E%3Ccircle r='290' stroke-width='1.5' opacity='0.6'/%3E%3Ccircle r='264' stroke-width='0.85' opacity='0.48'/%3E%3Ccircle r='165' stroke-width='1.1' opacity='0.52'/%3E%3Ccircle r='72' stroke-width='1' opacity='0.58'/%3E%3Ccircle r='24' stroke-width='0.9' opacity='0.62'/%3E%3Cg stroke-width='0.85' opacity='0.45'%3E%3Cline x1='0' y1='-290' x2='0' y2='290'/%3E%3Cline x1='-290' y1='0' x2='290' y2='0'/%3E%3Cline x1='-205' y1='-205' x2='205' y2='205'/%3E%3Cline x1='205' y1='-205' x2='-205' y2='205'/%3E%3Cline x1='-145' y1='-251' x2='145' y2='251'/%3E%3Cline x1='145' y1='-251' x2='-145' y2='251'/%3E%3Cline x1='-251' y1='-145' x2='251' y2='145'/%3E%3Cline x1='251' y1='-145' x2='-251' y2='145'/%3E%3C/g%3E%3Cg stroke-width='0.9' opacity='0.5'%3E%3Ccircle cx='0' cy='-215' r='26'/%3E%3Ccircle cx='0' cy='215' r='26'/%3E%3Ccircle cx='-215' cy='0' r='26'/%3E%3Ccircle cx='215' cy='0' r='26'/%3E%3Ccircle cx='-152' cy='-152' r='26'/%3E%3Ccircle cx='152' cy='-152' r='26'/%3E%3Ccircle cx='-152' cy='152' r='26'/%3E%3Ccircle cx='152' cy='152' r='26'/%3E%3C/g%3E%3C/g%3E%3Cg fill='none' stroke='url(%23gL)'%3E%3Cpath d='M48,1080 L48,330 Q48,120 228,24 Q408,120 408,330 L408,1080' stroke-width='1.45' opacity='0.56'/%3E%3Cpath d='M72,1080 L72,344 Q72,148 228,58 Q384,148 384,344 L384,1080' stroke-width='0.8' opacity='0.4'/%3E%3Ccircle cx='228' cy='180' r='38' stroke-width='0.9' opacity='0.46'/%3E%3Cpath d='M228,144 L242,180 L228,216 L214,180 Z' stroke-width='0.75' opacity='0.4'/%3E%3Cpath d='M1512,1080 L1512,330 Q1512,120 1692,24 Q1872,120 1872,330 L1872,1080' stroke-width='1.45' opacity='0.56'/%3E%3Cpath d='M1536,1080 L1536,344 Q1536,148 1692,58 Q1848,148 1848,344 L1848,1080' stroke-width='0.8' opacity='0.4'/%3E%3Ccircle cx='1692' cy='180' r='38' stroke-width='0.9' opacity='0.46'/%3E%3Cpath d='M1692,144 L1706,180 L1692,216 L1678,180 Z' stroke-width='0.75' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E")
@@ -104,9 +108,13 @@ html[data-art-style="gothic"]
 }
 
 /* ==========================================================================
-   2. 巴洛克（Baroque）：剧场斜射暖金聚光 · 深绛丝绒 · 华丽双线鎏金雕框
+   2. 巴洛克（Baroque）：皇室鎏金聚光 · 深绛丝绒暗纹 · 华丽双线鎏金雕框
    ========================================================================== */
 html[data-art-style="baroque"] {
+  --hue: 78;
+  --primary: oklch(0.77 0.14 78);
+  --primary-text: oklch(0.94 0.06 82);
+  --selection-bg: oklch(0.42 0.15 32);
   --page-bg: #0b0605;
   --page-bg-top: #180c0a;
   --page-bg-bottom: #050202;
@@ -131,7 +139,7 @@ html[data-art-style="baroque"] body::before {
     ),
     radial-gradient(
       ellipse 58% 46% at 86% 84%,
-      color-mix(in oklch, var(--primary) 24%, rgba(145, 24, 22, 0.22)),
+      rgba(155, 28, 24, 0.26),
       transparent 72%
     ),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23E0B256' stroke-width='0.85' opacity='0.18'%3E%3Cpath d='M110,16 C140,48 172,80 204,110 C172,140 140,172 110,204 C80,172 48,140 16,110 C48,80 80,48 110,16 Z'/%3E%3Cpath d='M110,42 C130,68 152,90 178,110 C152,130 130,152 110,178 C90,152 68,130 42,110 C68,90 90,68 110,42 Z' stroke-width='0.65'/%3E%3Ccircle cx='110' cy='110' r='16'/%3E%3Ccircle cx='110' cy='110' r='4' fill='%23E0B256' opacity='0.4'/%3E%3Cpath d='M0,0 Q36,10 46,46 Q10,36 0,0 Z M220,0 Q184,10 174,46 Q210,36 220,0 Z M0,220 Q36,210 46,174 Q10,184 0,220 Z M220,220 Q184,210 174,174 Q210,184 220,220 Z'/%3E%3C/g%3E%3C/svg%3E")
@@ -189,9 +197,13 @@ html[data-art-style="baroque"]
 }
 
 /* ==========================================================================
-   3. 浪漫主义（Romanticism）：风暴雾海蓝灰 · 破云琥珀暮光 · 雾蓝玻璃卡片
+   3. 浪漫主义（Romanticism）：破云琥珀暮光 · 风暴雾海群青 · 雾蓝玻璃卡片
    ========================================================================== */
 html[data-art-style="romanticism"] {
+  --hue: 68;
+  --primary: oklch(0.76 0.12 68);
+  --primary-text: oklch(0.94 0.05 72);
+  --selection-bg: oklch(0.42 0.12 252);
   --page-bg: #111925;
   --page-bg-top: #1c2838;
   --page-bg-bottom: #090e16;
@@ -256,6 +268,10 @@ html[data-art-style="romanticism"]
    4. 新艺术运动（Art Nouveau · 穆夏/克里姆特）：深祖母绿底 · 鞭打藤蔓曲线 · 柔弧金框
    ========================================================================== */
 html[data-art-style="art-nouveau"] {
+  --hue: 88;
+  --primary: oklch(0.79 0.13 88);
+  --primary-text: oklch(0.95 0.05 90);
+  --selection-bg: oklch(0.39 0.1 160);
   --page-bg: #0b1814;
   --page-bg-top: #122820;
   --page-bg-bottom: #060e0b;
@@ -279,7 +295,7 @@ html[data-art-style="art-nouveau"] body::before {
     ),
     radial-gradient(
       ellipse 54% 46% at 82% 80%,
-      rgba(212, 174, 92, 0.12),
+      rgba(212, 174, 92, 0.14),
       transparent 72%
     ),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23DFBA6E' stroke-linecap='round' opacity='0.28'%3E%3Cpath d='M36,0 C118,220 14,415 92,650 C142,810 42,945 78,1080' stroke-width='2'/%3E%3Cpath d='M68,0 C162,210 54,420 126,655 C172,810 80,945 112,1080' stroke-width='1'/%3E%3Cpath d='M1884,0 C1802,220 1906,415 1828,650 C1778,810 1878,945 1842,1080' stroke-width='2'/%3E%3Cpath d='M1852,0 C1758,210 1866,420 1794,655 C1748,810 1840,945 1808,1080' stroke-width='1'/%3E%3Cpath d='M74,175 C140,122 225,140 256,204 C205,232 128,215 74,175 Z' stroke-width='1.2'/%3E%3Cpath d='M1846,175 C1780,122 1695,140 1664,204 C1715,232 1792,215 1846,175 Z' stroke-width='1.2'/%3E%3Cpath d='M96,490 C152,445 224,462 246,514 C200,536 140,522 96,490 Z' stroke-width='1' opacity='0.75'/%3E%3Cpath d='M1824,490 C1768,445 1696,462 1674,514 C1720,536 1780,522 1824,490 Z' stroke-width='1' opacity='0.75'/%3E%3Cpath d='M108,795 C178,735 262,756 286,820 C232,846 156,830 108,795 Z' stroke-width='1.2'/%3E%3Cpath d='M1812,795 C1742,735 1658,756 1634,820 C1688,846 1764,830 1812,795 Z' stroke-width='1.2'/%3E%3Ccircle cx='185' cy='182' r='6' opacity='0.55'/%3E%3Ccircle cx='1735' cy='182' r='6' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E")

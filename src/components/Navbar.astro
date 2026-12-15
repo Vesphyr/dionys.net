@@ -5,7 +5,6 @@ import { LinkPresets } from "../constants/link-presets";import { LinkPreset, ty
 import { url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import ArtStyleSettings from "./widget/ArtStyleSettings.svelte";
-import DisplaySettings from "./widget/DisplaySettings.svelte";
 import DropdownMenu from "./widget/DropdownMenu.astro";
 
 const className = Astro.props.class;
@@ -29,8 +28,6 @@ const navbarBrandText = siteConfig.navbarTitle?.text || siteConfig.title;
 const primaryNavigationLabel = "主导航";
 const artStyleSettingsLabel = "美术风格设置";
 const artStyleLabel = "风格";
-const displaySettingsLabel = "显示设置";
-const themeColorLabel = "主题色";
 ---
 
 <nav
@@ -129,7 +126,7 @@ const themeColorLabel = "主题色";
         aria-label={artStyleSettingsLabel}
         aria-controls="art-style-setting"
         aria-haspopup="dialog"
-        class="mobile-art-style profile-social-btn rounded-lg h-11 px-3 lg:px-3.5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
+        class="mobile-art-style profile-social-btn rounded-lg h-11 px-3 lg:px-5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
         id="art-style-switch"
         title={artStyleLabel}
       >
@@ -141,31 +138,8 @@ const themeColorLabel = "主题色";
           >{artStyleLabel}</span
         >
       </button>
-
-      {
-        !siteConfig.themeColor.fixed && (
-          <button
-            type="button"
-            aria-label={displaySettingsLabel}
-            aria-controls="display-setting"
-            aria-haspopup="dialog"
-            class="mobile-display-settings profile-social-btn rounded-lg h-11 px-3 lg:px-3.5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
-            id="display-settings-switch"
-            title={themeColorLabel}
-          >
-            <Icon
-              name="material-symbols:palette"
-              class="navbar-action-icon mobile-nav-link-icon text-[1.1rem] shrink-0"
-            />
-            <span class="mobile-nav-label text-[1rem] font-bold leading-none">
-              {themeColorLabel}
-            </span>
-          </button>
-        )
-      }
     </div>
     <ArtStyleSettings client:idle />
-    <DisplaySettings client:idle />
   </div>
 </nav>
 

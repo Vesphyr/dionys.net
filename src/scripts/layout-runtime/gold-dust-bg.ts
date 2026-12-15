@@ -16,30 +16,24 @@ declare global {
   }
 }
 
-const GOLD_RGB = "234, 198, 122";
-
-function getAccentRgbForHue(hue: number): string {
-  if (hue === 272) return "142, 168, 240";
-  if (hue === 335) return "224, 146, 204";
-  return "232, 132, 108";
-}
-
 function readCurrentArtStyle(): string {
   return document.documentElement.getAttribute("data-art-style") || "gothic";
 }
 
-function getBaseDustRgbForStyle(style: string): string {
-  if (style === "gothic") return "218, 200, 168";
-  if (style === "baroque") return "242, 198, 106";
-  if (style === "romanticism") return "230, 184, 128";
-  if (style === "art-nouveau") return "228, 196, 118";
-  return GOLD_RGB;
-}
-
-function readCurrentHue(): number {
-  const raw = document.documentElement.style.getPropertyValue("--hue").trim();
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isFinite(parsed) ? parsed : 32;
+function getDustPaletteForStyle(style: string): {
+  baseRgb: string;
+  accentRgb: string;
+} {
+  if (style === "baroque") {
+    return { baseRgb: "244, 202, 108", accentRgb: "232, 134, 96" };
+  }
+  if (style === "romanticism") {
+    return { baseRgb: "236, 190, 128", accentRgb: "146, 182, 232" };
+  }
+  if (style === "art-nouveau") {
+    return { baseRgb: "228, 196, 118", accentRgb: "136, 204, 166" };
+  }
+  return { baseRgb: "218, 200, 168", accentRgb: "224, 118, 146" };
 }
 
 export function initGoldDustBackground(): void {
@@ -100,9 +94,9 @@ export function initGoldDustBackground(): void {
     const dt = lastTime > 0 ? Math.min((now - lastTime) / 16.667, 2.5) : 1;
     lastTime = now;
 
-    const style = readCurrentArtStyle();
-    const baseRgb = getBaseDustRgbForStyle(style);
-    const accentRgb = getAccentRgbForHue(readCurrentHue());
+    const { baseRgb, accentRgb } = getDustPaletteForStyle(
+      readCurrentArtStyle(),
+    );
     ctx.clearRect(0, 0, width, height);
 
     for (const p of particles) {
