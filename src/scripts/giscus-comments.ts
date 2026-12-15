@@ -1,7 +1,7 @@
 import { registerPageScript } from "./page-lifecycle.ts";
 
 const VALID_HUES = new Set([32, 272, 335]);
-const DEFAULT_HUE = 335;
+const DEFAULT_HUE = 32;
 
 function getCurrentHue(): number {
   const inlineHue = Number.parseInt(
@@ -11,7 +11,7 @@ function getCurrentHue(): number {
   if (VALID_HUES.has(inlineHue)) return inlineHue;
 
   try {
-    const storedHue = Number.parseInt(localStorage.getItem("hue-v2") || "", 10);
+    const storedHue = Number.parseInt(localStorage.getItem("hue-v3") || "", 10);
     if (VALID_HUES.has(storedHue)) return storedHue;
   } catch {
     // Ignore storage errors in private browsing.

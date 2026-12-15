@@ -21,8 +21,8 @@ export const siteConfig: SiteConfig = {
   lang: SITE_LANG,
 
   themeColor: {
-    /* 骨螺紫 h335：传统推罗紫的紫红侧，比原 325（粉紫）更有史料依据 */
-    hue: 335,
+    /* 朱砂 h32（丹鼎赤）作为默认主题色 */
+    hue: 32,
     fixed: false,
   },
 

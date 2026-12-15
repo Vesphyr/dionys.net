@@ -16,7 +16,7 @@
    强调色采用传统颜料体系：骨螺紫（品牌，h335）/ 群青（信息与链接，h272）/
    朱砂（警示与强调，h32）。每个颜料给出三档明度 + 色块版——
    明度门槛由背景亮度决定（3:1 装饰 L≥0.63 / 4.5:1 大字 L≥0.73 / 7:1 正文 L≥0.84）。 */
-/* 默认回退：sRGB 十六进制近似（hue=335），供不支持 oklch/color-mix 的旧浏览器使用 */
+/* 默认回退：sRGB 十六进制近似（hue=32 朱砂），供不支持 oklch/color-mix 的旧浏览器使用 */
 :root {
   --radius-large: 1rem;
   /* WCAG AAA 1.4.8「视觉呈现」：中文文本块每行 ≤40 字。
@@ -26,11 +26,11 @@
   /* 文章卡片默认宽度（目录展开时 62rem / 992px，收起时 68rem / 1088px）。 */
   --reading-column: 62rem;
   /* JS（setting-utils.ts）运行前的默认值；正常情况会被内联脚本覆盖 */
-  --hue: 335;
-  --primary: #ea9dd9;
-  --page-bg: #31202e;
-  --page-bg-top: #3b2737;
-  --page-bg-bottom: #261824;
+  --hue: 32;
+  --primary: #df7966;
+  --page-bg: #32201b;
+  --page-bg-top: #3c261f;
+  --page-bg-bottom: #271814;
   --page-bg-vignette: rgba(0, 0, 0, 0.26);
   --page-bg-glow: rgba(146, 98, 134, 0.14);
   /* 顶光：模拟上方光源，让页面"有顶"，是深色界面显层次最省成本的一层。
@@ -142,9 +142,8 @@
   /* 列表入场动画的公共延时基准；--interval 由 PostPage 按条目下发 */
   --content-delay: 0ms;
   --content-meta: rgba(255, 255, 255, 0.89);
-  /* sRGB 兜底固定为 h335：本分支不支持 oklch，页面底色同样固定在该色相，
-     选区保持一致。现代浏览器走下面 @supports 里的 --hue 动态版本。 */
-  --selection-bg: #7b226d;
+  /* sRGB 兜底固定为 h32（朱砂）：现代浏览器走下面 @supports 里的 --hue 动态版本。 */
+  --selection-bg: #892312;
   --codeblock-bg: #1e1620;
   --codeblock-topbar-bg: #171119;
   --link-underline: #7e92e2;
