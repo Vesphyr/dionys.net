@@ -1,0 +1,525 @@
+/* ==========================================================================
+   五大美术风格体系（data-art-style on <html>）
+   1. gothic       — 哥特主义（尖拱花窗 · 午夜石板）
+   2. baroque      — 巴洛克（剧场聚光 · 鎏金丝绒）
+   3. romanticism  — 浪漫主义（风暴雾海 · 破云暮光）
+   4. art-nouveau  — 新艺术运动（祖母绿底 · 穆夏藤蔓）
+   5. song         — 宋代院体画与水墨山水（熟宣留白 · 淡墨远山）
+   均与「主题色」（--hue：朱砂 32 / 群青 272 / 绛紫 335）保持联动。
+   ========================================================================== */
+
+/* 浮层面板共用的磨砂底色（让 #art-style-setting 与 #display-setting 材质一致） */
+#art-style-setting {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+
+#art-style-setting::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--display-panel-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   1. 哥特主义（Gothic）：教堂玫瑰花窗 · 尖顶柳叶拱 · 午夜石板与银金双线框
+   ========================================================================== */
+html[data-art-style="gothic"] {
+  --page-bg: #0c0a12;
+  --page-bg-top: #14101d;
+  --page-bg-bottom: #06050a;
+  --card-bg: #171320;
+  --card-bg-transparent: rgba(23, 19, 32, 0.92);
+  --float-panel-bg: #1b1625;
+  --display-panel-bg: rgba(27, 22, 37, 0.92);
+  --btn-regular-bg: #1a1524;
+  --btn-plain-bg-hover: #251e32;
+  --btn-plain-bg-active: #16111e;
+  --control-surface-bg: #171320;
+  --control-surface-border: rgba(204, 186, 156, 0.36);
+}
+
+html[data-art-style="gothic"] body::before {
+  background:
+    radial-gradient(
+      ellipse 52% 40% at 50% 4%,
+      color-mix(in oklch, var(--primary) 26%, rgba(136, 30, 56, 0.22)),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 64% 48% at 14% 86%,
+      rgba(74, 38, 114, 0.22),
+      transparent 72%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='gL' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23DFC9A4' stop-opacity='0.42'/%3E%3Cstop offset='58%25' stop-color='%23B9A690' stop-opacity='0.22'/%3E%3Cstop offset='100%25' stop-color='%237A7088' stop-opacity='0.06'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='translate(960,235)' fill='none' stroke='url(%23gL)'%3E%3Ccircle r='290' stroke-width='1.5' opacity='0.6'/%3E%3Ccircle r='264' stroke-width='0.85' opacity='0.48'/%3E%3Ccircle r='165' stroke-width='1.1' opacity='0.52'/%3E%3Ccircle r='72' stroke-width='1' opacity='0.58'/%3E%3Ccircle r='24' stroke-width='0.9' opacity='0.62'/%3E%3Cg stroke-width='0.85' opacity='0.45'%3E%3Cline x1='0' y1='-290' x2='0' y2='290'/%3E%3Cline x1='-290' y1='0' x2='290' y2='0'/%3E%3Cline x1='-205' y1='-205' x2='205' y2='205'/%3E%3Cline x1='205' y1='-205' x2='-205' y2='205'/%3E%3Cline x1='-145' y1='-251' x2='145' y2='251'/%3E%3Cline x1='145' y1='-251' x2='-145' y2='251'/%3E%3Cline x1='-251' y1='-145' x2='251' y2='145'/%3E%3Cline x1='251' y1='-145' x2='-251' y2='145'/%3E%3C/g%3E%3Cg stroke-width='0.9' opacity='0.5'%3E%3Ccircle cx='0' cy='-215' r='26'/%3E%3Ccircle cx='0' cy='215' r='26'/%3E%3Ccircle cx='-215' cy='0' r='26'/%3E%3Ccircle cx='215' cy='0' r='26'/%3E%3Ccircle cx='-152' cy='-152' r='26'/%3E%3Ccircle cx='152' cy='-152' r='26'/%3E%3Ccircle cx='-152' cy='152' r='26'/%3E%3Ccircle cx='152' cy='152' r='26'/%3E%3C/g%3E%3C/g%3E%3Cg fill='none' stroke='url(%23gL)'%3E%3Cpath d='M48,1080 L48,330 Q48,120 228,24 Q408,120 408,330 L408,1080' stroke-width='1.45' opacity='0.56'/%3E%3Cpath d='M72,1080 L72,344 Q72,148 228,58 Q384,148 384,344 L384,1080' stroke-width='0.8' opacity='0.4'/%3E%3Ccircle cx='228' cy='180' r='38' stroke-width='0.9' opacity='0.46'/%3E%3Cpath d='M228,144 L242,180 L228,216 L214,180 Z' stroke-width='0.75' opacity='0.4'/%3E%3Cpath d='M1512,1080 L1512,330 Q1512,120 1692,24 Q1872,120 1872,330 L1872,1080' stroke-width='1.45' opacity='0.56'/%3E%3Cpath d='M1536,1080 L1536,344 Q1536,148 1692,58 Q1848,148 1848,344 L1848,1080' stroke-width='0.8' opacity='0.4'/%3E%3Ccircle cx='1692' cy='180' r='38' stroke-width='0.9' opacity='0.46'/%3E%3Cpath d='M1692,144 L1706,180 L1692,216 L1678,180 Z' stroke-width='0.75' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E")
+      center top / cover no-repeat,
+    linear-gradient(180deg, #14101d 0%, #0c0a12 54%, #06050a 100%);
+  background-attachment: fixed;
+}
+
+html[data-art-style="gothic"] #navbar .navbar-brand-text {
+  background: linear-gradient(135deg, #f6efe4 0%, #dac59f 48%, #a89582 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-art-style="gothic"]
+  :is(
+    #post-list-container .post-card-shell,
+    .profile-lacquer-card,
+    widget-layout.sidebar-lacquer-widget,
+    .album-card
+  ) {
+  border-radius: 0.45rem !important;
+  background: linear-gradient(
+    170deg,
+    rgba(25, 20, 34, 0.9) 0%,
+    rgba(12, 10, 18, 0.88) 100%
+  ) !important;
+  border: 1px solid rgba(202, 184, 152, 0.36) !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(10, 8, 15, 0.76),
+    inset 0 0 0 4px rgba(202, 184, 152, 0.16),
+    0 18px 42px -18px rgba(0, 0, 0, 0.94) !important;
+}
+
+html[data-art-style="gothic"]
+  :is(
+    #post-list-container .post-card-shell::before,
+    #post-list-container .post-card-shell::after,
+    .profile-lacquer-card::before,
+    .profile-lacquer-card::after,
+    .album-card::before,
+    .album-card::after
+  ) {
+  border-radius: 0;
+  border-color: rgba(220, 200, 166, 0.82);
+}
+
+/* ==========================================================================
+   2. 巴洛克（Baroque）：剧场斜射暖金聚光 · 深绛丝绒 · 华丽双线鎏金雕框
+   ========================================================================== */
+html[data-art-style="baroque"] {
+  --page-bg: #0b0605;
+  --page-bg-top: #180c0a;
+  --page-bg-bottom: #050202;
+  --card-bg: #1e100f;
+  --card-bg-transparent: rgba(30, 16, 15, 0.92);
+  --float-panel-bg: #221210;
+  --display-panel-bg: rgba(34, 18, 16, 0.93);
+  --btn-regular-bg: #221210;
+  --btn-plain-bg-hover: #301a16;
+  --btn-plain-bg-active: #1a0d0c;
+  --control-surface-bg: #20110f;
+  --control-surface-border: rgba(226, 182, 92, 0.44);
+}
+
+html[data-art-style="baroque"] body::before {
+  background:
+    radial-gradient(
+      ellipse 56% 52% at 14% 4%,
+      rgba(242, 184, 78, 0.28),
+      rgba(196, 114, 48, 0.1) 42%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 58% 46% at 86% 84%,
+      color-mix(in oklch, var(--primary) 24%, rgba(145, 24, 22, 0.22)),
+      transparent 72%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23E0B256' stroke-width='0.85' opacity='0.18'%3E%3Cpath d='M110,16 C140,48 172,80 204,110 C172,140 140,172 110,204 C80,172 48,140 16,110 C48,80 80,48 110,16 Z'/%3E%3Cpath d='M110,42 C130,68 152,90 178,110 C152,130 130,152 110,178 C90,152 68,130 42,110 C68,90 90,68 110,42 Z' stroke-width='0.65'/%3E%3Ccircle cx='110' cy='110' r='16'/%3E%3Ccircle cx='110' cy='110' r='4' fill='%23E0B256' opacity='0.4'/%3E%3Cpath d='M0,0 Q36,10 46,46 Q10,36 0,0 Z M220,0 Q184,10 174,46 Q210,36 220,0 Z M0,220 Q36,210 46,174 Q10,184 0,220 Z M220,220 Q184,210 174,174 Q210,184 220,220 Z'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 220px 220px repeat,
+    linear-gradient(155deg, #1a0d0b 0%, #0b0605 56%, #040202 100%);
+  background-attachment: fixed;
+}
+
+html[data-art-style="baroque"] #navbar .navbar-brand-text {
+  background: linear-gradient(
+    135deg,
+    #fff1c9 0%,
+    #f1ca72 42%,
+    #c68f34 78%,
+    #fae2a5 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-art-style="baroque"]
+  :is(
+    #post-list-container .post-card-shell,
+    .profile-lacquer-card,
+    widget-layout.sidebar-lacquer-widget,
+    .album-card
+  ) {
+  background: linear-gradient(
+    155deg,
+    rgba(38, 19, 17, 0.92) 0%,
+    rgba(16, 8, 8, 0.9) 100%
+  ) !important;
+  border: 1px solid rgba(232, 186, 94, 0.48) !important;
+  box-shadow:
+    inset 0 0 0 3px rgba(10, 4, 4, 0.78),
+    inset 0 0 0 4px rgba(226, 180, 88, 0.24),
+    0 22px 46px -16px rgba(0, 0, 0, 0.96) !important;
+}
+
+html[data-art-style="baroque"]
+  :is(
+    #post-list-container .post-card-shell::before,
+    #post-list-container .post-card-shell::after,
+    .profile-lacquer-card::before,
+    .profile-lacquer-card::after,
+    .album-card::before,
+    .album-card::after
+  ) {
+  width: 0.95rem;
+  height: 0.95rem;
+  opacity: 0.85;
+  border-width: 1.5px;
+  border-color: rgba(240, 198, 108, 0.9);
+}
+
+/* ==========================================================================
+   3. 浪漫主义（Romanticism）：风暴雾海蓝灰 · 破云琥珀暮光 · 雾蓝玻璃卡片
+   ========================================================================== */
+html[data-art-style="romanticism"] {
+  --page-bg: #111925;
+  --page-bg-top: #1c2838;
+  --page-bg-bottom: #090e16;
+  --card-bg: #192434;
+  --card-bg-transparent: rgba(25, 36, 52, 0.84);
+  --float-panel-bg: #1b2738;
+  --display-panel-bg: rgba(27, 39, 56, 0.9);
+  --btn-regular-bg: #1a2636;
+  --btn-plain-bg-hover: #243449;
+  --btn-plain-bg-active: #151f2d;
+  --control-surface-bg: #192434;
+  --control-surface-border: rgba(224, 178, 114, 0.32);
+}
+
+html[data-art-style="romanticism"] body::before {
+  background:
+    radial-gradient(
+      ellipse 64% 40% at 52% 10%,
+      rgba(232, 172, 98, 0.28),
+      rgba(196, 128, 76, 0.1) 46%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 78% 54% at 18% 82%,
+      rgba(48, 82, 116, 0.36),
+      transparent 72%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='rm1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232c415c' stop-opacity='0.48'/%3E%3Cstop offset='100%25' stop-color='%230b111a' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='rm2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23182536' stop-opacity='0.78'/%3E%3Cstop offset='100%25' stop-color='%23080d14' stop-opacity='0.94'/%3E%3C/linearGradient%3E%3ClinearGradient id='rRim' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23E0A966' stop-opacity='0'/%3E%3Cstop offset='30%25' stop-color='%23F0C78A' stop-opacity='0.42'/%3E%3Cstop offset='72%25' stop-color='%23E0A966' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23E0A966' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,740 C220,660 360,570 570,635 C790,700 960,680 1190,620 C1420,560 1630,625 1920,585 L1920,1080 L0,1080 Z' fill='url(%23rm1)'/%3E%3Cpath d='M0,740 C220,660 360,570 570,635 C790,700 960,680 1190,620 C1420,560 1630,625 1920,585' fill='none' stroke='url(%23rRim)' stroke-width='1.3'/%3E%3Cpath d='M0,860 C260,810 490,885 780,855 C1060,825 1380,770 1660,835 C1790,865 1860,840 1920,850 L1920,1080 L0,1080 Z' fill='url(%23rm2)'/%3E%3C/svg%3E")
+      center bottom / cover no-repeat,
+    linear-gradient(180deg, #1d293a 0%, #111925 52%, #080d15 100%);
+  background-attachment: fixed;
+}
+
+html[data-art-style="romanticism"] #navbar .navbar-brand-text {
+  background: linear-gradient(135deg, #f6ebd9 0%, #e5bc86 48%, #a9bfd6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-art-style="romanticism"]
+  :is(
+    #post-list-container .post-card-shell,
+    .profile-lacquer-card,
+    widget-layout.sidebar-lacquer-widget,
+    .album-card
+  ) {
+  background: linear-gradient(
+    160deg,
+    rgba(28, 41, 58, 0.78) 0%,
+    rgba(13, 20, 31, 0.74) 100%
+  ) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(224, 180, 118, 0.3) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 208, 152, 0.18),
+    0 16px 38px -18px rgba(4, 8, 16, 0.85) !important;
+}
+
+/* ==========================================================================
+   4. 新艺术运动（Art Nouveau · 穆夏/克里姆特）：深祖母绿底 · 鞭打藤蔓曲线 · 柔弧金框
+   ========================================================================== */
+html[data-art-style="art-nouveau"] {
+  --page-bg: #0b1814;
+  --page-bg-top: #122820;
+  --page-bg-bottom: #060e0b;
+  --card-bg: #122620;
+  --card-bg-transparent: rgba(18, 38, 32, 0.88);
+  --float-panel-bg: #152b24;
+  --display-panel-bg: rgba(21, 43, 36, 0.92);
+  --btn-regular-bg: #132821;
+  --btn-plain-bg-hover: #1c3930;
+  --btn-plain-bg-active: #0f201a;
+  --control-surface-bg: #132821;
+  --control-surface-border: rgba(222, 186, 108, 0.38);
+}
+
+html[data-art-style="art-nouveau"] body::before {
+  background:
+    radial-gradient(
+      ellipse 60% 38% at 50% 0%,
+      rgba(56, 134, 102, 0.28),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 54% 46% at 82% 80%,
+      rgba(212, 174, 92, 0.12),
+      transparent 72%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke='%23DFBA6E' stroke-linecap='round' opacity='0.28'%3E%3Cpath d='M36,0 C118,220 14,415 92,650 C142,810 42,945 78,1080' stroke-width='2'/%3E%3Cpath d='M68,0 C162,210 54,420 126,655 C172,810 80,945 112,1080' stroke-width='1'/%3E%3Cpath d='M1884,0 C1802,220 1906,415 1828,650 C1778,810 1878,945 1842,1080' stroke-width='2'/%3E%3Cpath d='M1852,0 C1758,210 1866,420 1794,655 C1748,810 1840,945 1808,1080' stroke-width='1'/%3E%3Cpath d='M74,175 C140,122 225,140 256,204 C205,232 128,215 74,175 Z' stroke-width='1.2'/%3E%3Cpath d='M1846,175 C1780,122 1695,140 1664,204 C1715,232 1792,215 1846,175 Z' stroke-width='1.2'/%3E%3Cpath d='M96,490 C152,445 224,462 246,514 C200,536 140,522 96,490 Z' stroke-width='1' opacity='0.75'/%3E%3Cpath d='M1824,490 C1768,445 1696,462 1674,514 C1720,536 1780,522 1824,490 Z' stroke-width='1' opacity='0.75'/%3E%3Cpath d='M108,795 C178,735 262,756 286,820 C232,846 156,830 108,795 Z' stroke-width='1.2'/%3E%3Cpath d='M1812,795 C1742,735 1658,756 1634,820 C1688,846 1764,830 1812,795 Z' stroke-width='1.2'/%3E%3Ccircle cx='185' cy='182' r='6' opacity='0.55'/%3E%3Ccircle cx='1735' cy='182' r='6' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E")
+      center center / cover no-repeat,
+    linear-gradient(180deg, #122820 0%, #0b1814 55%, #060e0b 100%);
+  background-attachment: fixed;
+}
+
+html[data-art-style="art-nouveau"] #navbar .navbar-brand-text {
+  background: linear-gradient(135deg, #f8edd0 0%, #e0bd6c 52%, #95c6a8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-art-style="art-nouveau"]
+  :is(
+    #post-list-container .post-card-shell,
+    .profile-lacquer-card,
+    widget-layout.sidebar-lacquer-widget,
+    .album-card
+  ) {
+  border-radius: 1.45rem !important;
+  background: linear-gradient(
+    160deg,
+    rgba(19, 41, 34, 0.88) 0%,
+    rgba(10, 22, 18, 0.84) 100%
+  ) !important;
+  border: 1px solid rgba(224, 188, 108, 0.4) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(238, 206, 134, 0.22),
+    0 16px 38px -18px rgba(2, 10, 7, 0.86) !important;
+}
+
+html[data-art-style="art-nouveau"]
+  :is(
+    #post-list-container .post-card-shell::before,
+    #post-list-container .post-card-shell::after,
+    .profile-lacquer-card::before,
+    .profile-lacquer-card::after,
+    .album-card::before,
+    .album-card::after
+  ) {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 0.7rem 0 0 0;
+  border-color: rgba(232, 198, 120, 0.85);
+}
+
+html[data-art-style="art-nouveau"]
+  :is(
+    #post-list-container .post-card-shell::after,
+    .profile-lacquer-card::after,
+    .album-card::after
+  ) {
+  border-radius: 0 0 0.7rem 0;
+}
+
+/* ==========================================================================
+   5. 宋代院体画与水墨山水（Song Dynasty Ink Wash）：
+      全站浅色熟宣纸体系 · 淡墨远山留白 · 传统矿石印泥点缀
+   ========================================================================== */
+html[data-art-style="song"] {
+  color-scheme: light;
+  --primary: oklch(0.48 0.16 var(--hue));
+  --primary-text: oklch(0.42 0.16 var(--hue));
+  --page-bg: #f3ede0;
+  --page-bg-top: #f7f2e7;
+  --page-bg-bottom: #e8decb;
+  --card-bg: #fbf8f1;
+  --card-bg-transparent: rgba(251, 248, 241, 0.92);
+  --float-panel-bg: #faf6ed;
+  --display-panel-bg: rgba(250, 246, 237, 0.95);
+  --text-main: #22201d;
+  --text-secondary: #4a463f;
+  --text-tertiary: #5d584f;
+  --deep-text: #22201d;
+  --btn-content: #22201d;
+  --navbar-foreground: #22201d;
+  --content-meta: #5a554c;
+  --line-divider: rgba(68, 60, 48, 0.14);
+  --line-color: rgba(68, 60, 48, 0.16);
+  --btn-regular-bg: #efe8d8;
+  --btn-regular-bg-hover: #e5dcc8;
+  --btn-regular-bg-active: #dcd1b9;
+  --btn-plain-bg-hover: rgba(68, 60, 48, 0.08);
+  --btn-plain-bg-active: rgba(68, 60, 48, 0.14);
+  --btn-card-bg-hover: #f0e9da;
+  --btn-card-bg-active: #e5dcc9;
+  --control-surface-bg: rgba(252, 249, 242, 0.92);
+  --control-surface-bg-hover: #efe7d6;
+  --control-surface-border: rgba(112, 98, 78, 0.34);
+  --control-surface-shadow: 0 3px 12px rgba(42, 34, 24, 0.08);
+  --control-surface-opacity: 0.96;
+  --toc-expand-bg: #faf6ed;
+  --toc-expand-bg-hover: #efe7d6;
+  --selection-bg: oklch(0.48 0.15 var(--hue));
+  --codeblock-bg: #eee7d7;
+  --codeblock-topbar-bg: #e4dbc7;
+  --link-underline: #2a538f;
+  --link-hover: #1e3f73;
+  --link-active: #1a3560;
+  --pigment-ultramarine-text: #254b82;
+  --pigment-ultramarine-wash: rgba(42, 83, 143, 0.09);
+  --pigment-tyrian-text: #7a2c6b;
+  --pigment-tyrian-wash: rgba(122, 44, 107, 0.09);
+  --pigment-cinnabar-text: #9e2d22;
+  --pigment-cinnabar-wash: rgba(158, 45, 34, 0.09);
+  --shadow-sm: 0 4px 16px rgba(42, 34, 24, 0.1);
+  --shadow-md: 0 8px 24px rgba(42, 34, 24, 0.12);
+  --shadow-lg: 0 14px 36px rgba(42, 34, 24, 0.15);
+}
+
+/* 宋画讲究留白静气：隐藏暗底亮金粒子画布 */
+html[data-art-style="song"] #bg-gold-dust {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+html[data-art-style="song"] body::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23p)' opacity='0.035'/%3E%3C/svg%3E")
+      0 0 / 180px 180px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sm1' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%236A736D' stop-opacity='0.24'/%3E%3Cstop offset='100%25' stop-color='%23F3EDE0' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='sm2' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23434C48' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%23F3EDE0' stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient id='sm3' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232D3432' stop-opacity='0.34'/%3E%3Cstop offset='100%25' stop-color='%23E8DECB' stop-opacity='0.14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,715 C220,610 345,465 550,545 C730,618 890,685 1130,612 C1355,542 1490,410 1715,492 C1815,530 1875,580 1920,565 L1920,1080 L0,1080 Z' fill='url(%23sm1)'/%3E%3Cpath d='M0,825 C195,738 385,692 595,762 C795,828 1015,728 1265,778 C1485,822 1665,668 1920,728 L1920,1080 L0,1080 Z' fill='url(%23sm2)'/%3E%3Cpath d='M0,940 C260,880 480,920 760,960 C1040,1000 1320,890 1620,930 C1770,950 1855,900 1920,915 L1920,1080 L0,1080 Z' fill='url(%23sm3)'/%3E%3C/svg%3E")
+      center bottom / cover no-repeat,
+    linear-gradient(180deg, #f7f2e7 0%, #f1eadb 55%, #e6dcc8 100%);
+  background-attachment: fixed;
+}
+
+html[data-art-style="song"] #navbar .navbar-brand-text {
+  background: linear-gradient(135deg, #23201c 0%, var(--primary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-art-style="song"] #navbar[data-scrolled="true"] > div {
+  background: rgba(247, 242, 231, 0.86) !important;
+  border-bottom: 1px solid rgba(112, 98, 78, 0.2) !important;
+  box-shadow: 0 10px 26px -18px rgba(42, 34, 24, 0.28) !important;
+}
+
+html[data-art-style="song"]
+  :is(
+    #post-list-container .post-card-shell,
+    .profile-lacquer-card,
+    widget-layout.sidebar-lacquer-widget,
+    .album-card
+  ) {
+  background: linear-gradient(
+    165deg,
+    rgba(252, 249, 242, 0.9) 0%,
+    rgba(246, 240, 227, 0.84) 100%
+  ) !important;
+  border: 1px solid rgba(126, 112, 92, 0.3) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 10px 26px -18px rgba(45, 38, 28, 0.24) !important;
+}
+
+html[data-art-style="song"] #post-list-container .post-card-shell:hover {
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 45%,
+    rgba(126, 112, 92, 0.4)
+  ) !important;
+  background: rgba(253, 251, 246, 0.96) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 16px 34px -18px rgba(45, 38, 28, 0.3) !important;
+}
+
+html[data-art-style="song"]
+  :is(
+    #post-list-container .post-card-shell::before,
+    #post-list-container .post-card-shell::after,
+    .profile-lacquer-card::before,
+    .profile-lacquer-card::after,
+    .album-card::before,
+    .album-card::after
+  ) {
+  border-color: rgba(138, 116, 86, 0.55);
+}
+
+html[data-art-style="song"] .profile-lacquer-card .text-white\/88,
+html[data-art-style="song"] .about-figcaption {
+  color: #4a463f !important;
+}
+
+html[data-art-style="song"] .profile-lacquer-card .border-y {
+  border-color: rgba(68, 60, 48, 0.14) !important;
+}
+
+html[data-art-style="song"] .custom-md code {
+  --inline-code-bg: rgba(68, 60, 48, 0.09);
+  --inline-code-color: #22201d;
+}
+
+html[data-art-style="song"] .custom-md .table-wrapper {
+  background: rgba(252, 249, 242, 0.72);
+  border-color: rgba(126, 112, 92, 0.28);
+}
+
+html[data-art-style="song"] .custom-md strong,
+html[data-art-style="song"] .custom-md b {
+  color: #161412;
+  color: var(--primary-text);
+}
+
+html[data-art-style="song"] .expanded-player-surface {
+  background: rgba(250, 246, 237, 0.94) !important;
+  border-color: rgba(126, 112, 92, 0.34) !important;
+  color: #22201d !important;
+}
+
+html[data-art-style="song"] .style-option {
+  background: rgba(68, 60, 48, 0.04);
+  border-color: rgba(112, 98, 78, 0.2);
+}
+
+html[data-art-style="song"] .style-option:hover {
+  background: rgba(68, 60, 48, 0.08);
+}
+
+html[data-art-style="song"] .style-option.selected {
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+}
+
+html[data-art-style="song"] footer .text-\[\#e2c687\]\/90 {
+  color: #5b472b !important;
+}
+
+html[data-art-style="song"] .post-card-cover {
+  --tw-ring-color: rgba(112, 98, 78, 0.25);
+  box-shadow: 0 8px 20px rgba(42, 34, 24, 0.14);
+}
+
+html[data-art-style="song"] #art-style-setting .art-style-surface,
+html[data-art-style="song"] #display-setting .display-setting-surface {
+  border-color: rgba(112, 98, 78, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}

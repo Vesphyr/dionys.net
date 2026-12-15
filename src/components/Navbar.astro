@@ -4,6 +4,7 @@ import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
+import ArtStyleSettings from "./widget/ArtStyleSettings.svelte";
 import DisplaySettings from "./widget/DisplaySettings.svelte";
 import DropdownMenu from "./widget/DropdownMenu.astro";
 
@@ -26,6 +27,8 @@ const hasNavbarLogo = Boolean(logoSrc);
 const hasNavbarIcon = Boolean(iconSrc);
 const navbarBrandText = siteConfig.navbarTitle?.text || siteConfig.title;
 const primaryNavigationLabel = "主导航";
+const artStyleSettingsLabel = "美术风格设置";
+const artStyleLabel = "风格";
 const displaySettingsLabel = "显示设置";
 const themeColorLabel = "主题色";
 ---
@@ -95,7 +98,7 @@ const themeColorLabel = "主题色";
         })
       }
     </div>
-    <div class="navbar-actions flex items-center gap-1">
+    <div class="navbar-actions flex items-center gap-2">
       <div
         class="mobile-navbar-links flex items-center gap-1 shrink-0 lg:hidden"
       >
@@ -121,6 +124,24 @@ const themeColorLabel = "主题色";
         }
       </div>
 
+      <button
+        type="button"
+        aria-label={artStyleSettingsLabel}
+        aria-controls="art-style-setting"
+        aria-haspopup="dialog"
+        class="mobile-art-style profile-social-btn rounded-lg h-11 px-3 lg:px-3.5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
+        id="art-style-switch"
+        title={artStyleLabel}
+      >
+        <Icon
+          name="material-symbols:brush"
+          class="navbar-action-icon mobile-nav-link-icon text-[1.1rem] shrink-0"
+        />
+        <span class="mobile-nav-label text-[1rem] font-bold leading-none"
+          >{artStyleLabel}</span
+        >
+      </button>
+
       {
         !siteConfig.themeColor.fixed && (
           <button
@@ -128,7 +149,7 @@ const themeColorLabel = "主题色";
             aria-label={displaySettingsLabel}
             aria-controls="display-setting"
             aria-haspopup="dialog"
-            class="mobile-display-settings profile-social-btn rounded-lg h-11 px-3 lg:px-5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
+            class="mobile-display-settings profile-social-btn rounded-lg h-11 px-3 lg:px-3.5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
             id="display-settings-switch"
             title={themeColorLabel}
           >
@@ -136,11 +157,14 @@ const themeColorLabel = "主题色";
               name="material-symbols:palette"
               class="navbar-action-icon mobile-nav-link-icon text-[1.1rem] shrink-0"
             />
-            <span class="mobile-nav-label text-[1rem] font-bold leading-none">{themeColorLabel}</span>
+            <span class="mobile-nav-label text-[1rem] font-bold leading-none">
+              {themeColorLabel}
+            </span>
           </button>
         )
       }
     </div>
+    <ArtStyleSettings client:idle />
     <DisplaySettings client:idle />
   </div>
 </nav>

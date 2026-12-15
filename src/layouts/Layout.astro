@@ -47,7 +47,7 @@ const skipToContentLabel = "跳转到正文";
 ---
 
 <!doctype html>
-<html lang={siteLang} class="bg-(--page-bg)">
+<html lang={siteLang} data-art-style="gothic" class="bg-(--page-bg)">
   <head>
     <title>{pageTitle}</title>
     <meta charset="UTF-8" />
@@ -143,9 +143,16 @@ const skipToContentLabel = "跳转到正文";
       }}
     >
       let storedHue = null;
-      try { storedHue = localStorage.getItem("hue-v3"); } catch (_e) {}
+      let storedArtStyle = null;
+      try {
+        storedHue = localStorage.getItem("hue-v3");
+        storedArtStyle = localStorage.getItem("art-style-v1");
+      } catch (_e) {}
       const hue = storedHue || configHue;
       document.documentElement.style.setProperty("--hue", hue);
+      const validStyles = ["gothic", "baroque", "romanticism", "art-nouveau", "song"];
+      const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "gothic";
+      document.documentElement.setAttribute("data-art-style", artStyle);
       (function () {
           function updateViewportHeightVar() {
               document.documentElement.style.setProperty("--vh", `${window.innerHeight * 0.01}px`);
@@ -167,9 +174,25 @@ const skipToContentLabel = "跳转到正文";
         const carrier = document.getElementById("config-carrier");
         const defaultHue = carrier?.dataset.hue ?? (root.style.getPropertyValue("--hue") || "32");
         let storedHue: string | null = null;
-        try { storedHue = localStorage.getItem("hue-v3"); } catch (_e) {}
+        let storedArtStyle: string | null = null;
+        try {
+          storedHue = localStorage.getItem("hue-v3");
+          storedArtStyle = localStorage.getItem("art-style-v1");
+        } catch (_e) {}
         const hue = storedHue ?? defaultHue;
         root.style.setProperty("--hue", hue);
+        const validStyles = new Set([
+          "gothic",
+          "baroque",
+          "romanticism",
+          "art-nouveau",
+          "song",
+        ]);
+        const artStyle =
+          storedArtStyle && validStyles.has(storedArtStyle)
+            ? storedArtStyle
+            : "gothic";
+        root.setAttribute("data-art-style", artStyle);
       });
     </script>
 

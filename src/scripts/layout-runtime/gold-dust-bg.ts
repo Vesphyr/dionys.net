@@ -24,6 +24,18 @@ function getAccentRgbForHue(hue: number): string {
   return "232, 132, 108";
 }
 
+function readCurrentArtStyle(): string {
+  return document.documentElement.getAttribute("data-art-style") || "gothic";
+}
+
+function getBaseDustRgbForStyle(style: string): string {
+  if (style === "gothic") return "218, 200, 168";
+  if (style === "baroque") return "242, 198, 106";
+  if (style === "romanticism") return "230, 184, 128";
+  if (style === "art-nouveau") return "228, 196, 118";
+  return GOLD_RGB;
+}
+
 function readCurrentHue(): number {
   const raw = document.documentElement.style.getPropertyValue("--hue").trim();
   const parsed = Number.parseInt(raw, 10);
@@ -88,6 +100,13 @@ export function initGoldDustBackground(): void {
     const dt = lastTime > 0 ? Math.min((now - lastTime) / 16.667, 2.5) : 1;
     lastTime = now;
 
+    const style = readCurrentArtStyle();
+    if (style === "song") {
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
+
+    const baseRgb = getBaseDustRgbForStyle(style);
     const accentRgb = getAccentRgbForHue(readCurrentHue());
     ctx.clearRect(0, 0, width, height);
 
@@ -99,7 +118,7 @@ export function initGoldDustBackground(): void {
 
       const pulse = 0.65 + 0.35 * Math.sin(now * 0.0012 + p.phase);
       const a = p.alpha * pulse;
-      const rgb = p.isAccent ? accentRgb : GOLD_RGB;
+      const rgb = p.isAccent ? accentRgb : baseRgb;
 
       const tx = p.x - p.vx * p.trail * 2.2;
       const ty = p.y - p.vy * p.trail * 2.2;
@@ -134,7 +153,14 @@ export function initGoldDustBackground(): void {
   };
 
   const tick = (now: number) => {
-    if (document.hidden || reducedMotionQuery.matches) {
+    if (
+      document.hidden ||
+      reducedMotionQuery.matches ||
+      readCurrentArtStyle() === "song"
+    ) {
+      if (readCurrentArtStyle() === "song") {
+        ctx.clearRect(0, 0, width, height);
+      }
       stop();
       return;
     }
@@ -145,6 +171,10 @@ export function initGoldDustBackground(): void {
   const start = () => {
     stop();
     lastTime = 0;
+    if (readCurrentArtStyle() === "song") {
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
     if (reducedMotionQuery.matches) {
       renderFrame(performance.now(), false);
       return;
@@ -178,5 +208,13 @@ export function initGoldDustBackground(): void {
 
   reducedMotionQuery.addEventListener("change", () => {
     start();
+  });
+
+  const styleObserver = new MutationObserver(() => {
+    start();
+  });
+  styleObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-art-style"],
   });
 }
