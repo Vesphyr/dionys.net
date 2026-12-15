@@ -70,7 +70,7 @@ export function fadeAudioVolume(
   audio.volume = startVol;
 
   const step = (now: number) => {
-    const progress = Math.min(1, (now - startTime) / durationMs);
+    const progress = Math.min(1, Math.max(0, (now - startTime) / durationMs));
     audio.volume = startVol + (endVol - startVol) * progress;
     if (progress < 1) {
       activeFadeRaf = requestAnimationFrame(step);

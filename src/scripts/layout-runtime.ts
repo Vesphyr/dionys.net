@@ -1,4 +1,5 @@
 import { initFancybox } from "./layout-runtime/fancybox-runtime";
+import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initializePanelManager } from "./panel-init";
 
 function runOnDocumentReady(callback: () => void | Promise<void>) {
@@ -33,6 +34,7 @@ declare global {
 void initializePanelManager();
 
 function reinitPageFeatures() {
+  initGoldDustBackground();
   scheduleIdleTask(() => {
     void initFancybox();
   });
