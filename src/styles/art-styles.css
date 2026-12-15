@@ -8,10 +8,9 @@
    ========================================================================== */
 
 /* ==========================================================================
-   全站统一透光磨砂卡片光学隔离与阅读清晰度增强
-   - 不削弱背景本身（body::before 与 Canvas 保持 100% 视觉冲击力）
-   - 卡片内部通过强磨砂（blur 22–26px）与适度压暗（brightness 0.78–0.82）
-     将文字背后的细锐线条化为柔和光晕，并赋予微弱字底投影，保证长文阅读轻松锐利。
+   全站统一透明玻璃卡片 + 高清文字可读性保护
+   - 所有卡片统一采用轻透透明底（0.22–0.28 透明度 + 轻柔 4px 柔边，不遮挡、不压暗背景）
+   - 文字依靠高亮纯白层级 + 双层紧贴字底暗晕（text-shadow），既完全看清背后画作，又清晰易读。
    ========================================================================== */
 :is(
   .card-base,
@@ -20,26 +19,28 @@
   widget-layout.sidebar-lacquer-widget,
   .post-nav-card
 ) {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.42);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.92),
+    0 0 10px rgba(0, 0, 0, 0.65);
 }
 
-/* 长文/整页阅读面板：更柔和的光学磨砂，确保万字长文零视觉干扰 */
+/* 长文页面保持透明通透，仅略增至 5px 柔边以减轻万字长文视觉疲劳 */
 :is(#post-container.post-article-card, .about-page-card, #archive-panel) {
-  backdrop-filter: blur(26px) saturate(128%) brightness(0.76) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(128%) brightness(0.76) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
 }
 
-/* 嵌套在相册外层玻璃内的单张相册卡片：使用更轻透的内层玻璃，避免双层叠暗发实 */
+/* 嵌套在相册外层玻璃内的单张相册卡片：更轻透，不叠暗 */
 .albums-page-card .album-card {
-  background: rgba(12, 12, 16, 0.34) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  background: rgba(10, 10, 14, 0.14) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-/* 控件按钮（导航风格按钮、社交图标、返回按钮等）统一采用轻透磨砂 */
+/* 控件按钮（导航风格按钮、社交图标、返回按钮等）统一轻透玻璃 */
 .profile-social-btn {
-  backdrop-filter: blur(14px) saturate(135%);
-  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 /* 浮层面板磨砂底色 */
@@ -74,14 +75,14 @@ html[data-art-style="gothic"] {
   --page-bg-top: #181024;
   --page-bg-bottom: #050409;
   --card-bg: #161120;
-  --card-bg-transparent: rgba(20, 15, 30, 0.72);
+  --card-bg-transparent: rgba(16, 11, 24, 0.3);
   --float-panel-bg: #1b1426;
-  --display-panel-bg: rgba(24, 18, 35, 0.88);
-  --btn-regular-bg: #1a1426;
-  --btn-plain-bg-hover: #281f38;
-  --btn-plain-bg-active: #15101f;
-  --control-surface-bg: rgba(20, 14, 30, 0.72);
-  --control-surface-border: rgba(214, 194, 162, 0.44);
+  --display-panel-bg: rgba(20, 14, 30, 0.72);
+  --btn-regular-bg: rgba(22, 16, 34, 0.42);
+  --btn-plain-bg-hover: rgba(40, 31, 56, 0.56);
+  --btn-plain-bg-active: rgba(21, 16, 31, 0.56);
+  --control-surface-bg: rgba(16, 11, 24, 0.34);
+  --control-surface-border: rgba(214, 194, 162, 0.48);
 }
 
 html[data-art-style="gothic"] body::before {
@@ -129,16 +130,16 @@ html[data-art-style="gothic"]
   border-radius: 0.4rem !important;
   background: linear-gradient(
     168deg,
-    rgba(19, 14, 29, 0.68) 0%,
-    rgba(9, 7, 16, 0.66) 100%
+    rgba(16, 11, 24, 0.28) 0%,
+    rgba(9, 7, 15, 0.22) 100%
   ) !important;
-  backdrop-filter: blur(22px) saturate(132%) brightness(0.8);
-  -webkit-backdrop-filter: blur(22px) saturate(132%) brightness(0.8);
-  border: 1px solid rgba(214, 194, 162, 0.42) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(214, 194, 162, 0.46) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(9, 7, 15, 0.68),
-    inset 0 0 0 4px rgba(214, 194, 162, 0.2),
-    0 20px 44px -18px rgba(0, 0, 0, 0.94) !important;
+    inset 0 0 0 3px rgba(9, 7, 15, 0.38),
+    inset 0 0 0 4px rgba(214, 194, 162, 0.22),
+    0 16px 36px -18px rgba(0, 0, 0, 0.72) !important;
 }
 
 html[data-art-style="gothic"]
@@ -183,14 +184,14 @@ html[data-art-style="baroque"] {
   --page-bg-top: #210d0b;
   --page-bg-bottom: #050202;
   --card-bg: #200f0e;
-  --card-bg-transparent: rgba(28, 12, 11, 0.72);
+  --card-bg-transparent: rgba(28, 12, 11, 0.32);
   --float-panel-bg: #25110f;
-  --display-panel-bg: rgba(34, 15, 14, 0.9);
-  --btn-regular-bg: #24110f;
-  --btn-plain-bg-hover: #361a16;
-  --btn-plain-bg-active: #1b0c0b;
-  --control-surface-bg: rgba(28, 12, 11, 0.72);
-  --control-surface-border: rgba(236, 192, 98, 0.52);
+  --display-panel-bg: rgba(30, 13, 12, 0.74);
+  --btn-regular-bg: rgba(34, 15, 13, 0.44);
+  --btn-plain-bg-hover: rgba(54, 26, 22, 0.56);
+  --btn-plain-bg-active: rgba(27, 12, 11, 0.56);
+  --control-surface-bg: rgba(26, 11, 10, 0.34);
+  --control-surface-border: rgba(236, 192, 98, 0.54);
 }
 
 html[data-art-style="baroque"] body::before {
@@ -240,16 +241,16 @@ html[data-art-style="baroque"]
   ) {
   background: linear-gradient(
     152deg,
-    rgba(36, 15, 14, 0.7) 0%,
-    rgba(14, 6, 6, 0.68) 100%
+    rgba(30, 12, 11, 0.3) 0%,
+    rgba(14, 6, 6, 0.24) 100%
   ) !important;
-  backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
-  -webkit-backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
-  border: 1px solid rgba(238, 194, 98, 0.56) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(238, 194, 98, 0.58) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(10, 4, 4, 0.7),
+    inset 0 0 0 3px rgba(10, 4, 4, 0.38),
     inset 0 0 0 4px rgba(236, 190, 92, 0.3),
-    0 24px 48px -16px rgba(0, 0, 0, 0.96) !important;
+    0 18px 40px -18px rgba(0, 0, 0, 0.74) !important;
 }
 
 html[data-art-style="baroque"]
@@ -313,14 +314,14 @@ html[data-art-style="romanticism"] {
   --page-bg-top: #1d2c42;
   --page-bg-bottom: #080d16;
   --card-bg: #162233;
-  --card-bg-transparent: rgba(18, 28, 43, 0.65);
+  --card-bg-transparent: rgba(16, 26, 40, 0.3);
   --float-panel-bg: #192639;
-  --display-panel-bg: rgba(22, 34, 52, 0.86);
-  --btn-regular-bg: #182538;
-  --btn-plain-bg-hover: #243650;
-  --btn-plain-bg-active: #131d2c;
-  --control-surface-bg: rgba(20, 31, 48, 0.7);
-  --control-surface-border: rgba(234, 188, 124, 0.42);
+  --display-panel-bg: rgba(18, 28, 44, 0.72);
+  --btn-regular-bg: rgba(22, 34, 52, 0.42);
+  --btn-plain-bg-hover: rgba(36, 54, 80, 0.54);
+  --btn-plain-bg-active: rgba(19, 29, 44, 0.54);
+  --control-surface-bg: rgba(16, 26, 40, 0.34);
+  --control-surface-border: rgba(234, 188, 124, 0.46);
 }
 
 html[data-art-style="romanticism"] body::before {
@@ -363,15 +364,15 @@ html[data-art-style="romanticism"]
   ) {
   background: linear-gradient(
     162deg,
-    rgba(20, 32, 48, 0.66) 0%,
-    rgba(10, 16, 26, 0.64) 100%
+    rgba(16, 26, 40, 0.28) 0%,
+    rgba(9, 15, 24, 0.22) 100%
   ) !important;
-  backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
-  -webkit-backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
-  border: 1px solid rgba(234, 190, 128, 0.36) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(234, 190, 128, 0.42) !important;
   box-shadow:
-    inset 0 1px 0 rgba(252, 218, 162, 0.28),
-    0 18px 42px -18px rgba(4, 9, 18, 0.88) !important;
+    inset 0 1px 0 rgba(252, 218, 162, 0.3),
+    0 16px 36px -18px rgba(4, 9, 18, 0.72) !important;
 }
 
 html[data-art-style="romanticism"] #post-list-container .post-card-shell {
@@ -402,14 +403,14 @@ html[data-art-style="art-nouveau"] {
   --page-bg-top: #112d23;
   --page-bg-bottom: #050d0a;
   --card-bg: #0f261e;
-  --card-bg-transparent: rgba(12, 31, 24, 0.68);
+  --card-bg-transparent: rgba(10, 28, 22, 0.3);
   --float-panel-bg: #122d24;
-  --display-panel-bg: rgba(16, 40, 32, 0.88);
-  --btn-regular-bg: #112a21;
-  --btn-plain-bg-hover: #1b3f33;
-  --btn-plain-bg-active: #0d211a;
-  --control-surface-bg: rgba(13, 33, 26, 0.72);
-  --control-surface-border: rgba(232, 196, 112, 0.46);
+  --display-panel-bg: rgba(14, 34, 27, 0.72);
+  --btn-regular-bg: rgba(16, 40, 32, 0.42);
+  --btn-plain-bg-hover: rgba(27, 63, 51, 0.54);
+  --btn-plain-bg-active: rgba(13, 33, 26, 0.54);
+  --control-surface-bg: rgba(10, 28, 22, 0.34);
+  --control-surface-border: rgba(232, 196, 112, 0.5);
 }
 
 html[data-art-style="art-nouveau"] body::before {
@@ -457,15 +458,15 @@ html[data-art-style="art-nouveau"]
   border-radius: 1.5rem !important;
   background: linear-gradient(
     160deg,
-    rgba(13, 34, 27, 0.68) 0%,
-    rgba(7, 18, 14, 0.66) 100%
+    rgba(10, 28, 22, 0.28) 0%,
+    rgba(6, 16, 12, 0.22) 100%
   ) !important;
-  backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
-  -webkit-backdrop-filter: blur(22px) saturate(135%) brightness(0.8);
-  border: 1px solid rgba(232, 196, 114, 0.48) !important;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border: 1px solid rgba(232, 196, 114, 0.5) !important;
   box-shadow:
-    inset 0 1px 0 rgba(246, 216, 144, 0.28),
-    0 18px 42px -18px rgba(2, 12, 8, 0.88) !important;
+    inset 0 1px 0 rgba(246, 216, 144, 0.3),
+    0 16px 36px -18px rgba(2, 12, 8, 0.72) !important;
 }
 
 html[data-art-style="art-nouveau"]
