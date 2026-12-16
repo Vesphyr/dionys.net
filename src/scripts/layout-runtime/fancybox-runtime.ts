@@ -1,7 +1,18 @@
 import type { Fancybox as FancyboxType } from "@fancyapps/ui";
-let fancyboxSelectors: string[] = [];
+
 let Fancybox: typeof FancyboxType | null = null;
-type FancyboxBind = (selector: string, options?: unknown) => void;
+type FancyboxBind = (
+  container: HTMLElement | null,
+  selector: string,
+  options?: unknown,
+) => void;
+
+declare global {
+  interface Window {
+    __fancyboxNavBound?: boolean;
+  }
+}
+
 export async function initFancybox(): Promise<void> {
   const articleImagesSelector = ".custom-md img, #post-cover img";
   const gallerySelector = "[data-fancybox]";
@@ -9,13 +20,22 @@ export async function initFancybox(): Promise<void> {
     document.querySelector(articleImagesSelector) ||
     document.querySelector(gallerySelector);
   if (!hasImages) return;
+
   if (!Fancybox) {
     const mod = await import("@fancyapps/ui");
     Fancybox = mod.Fancybox;
     void import("@fancyapps/ui/dist/fancybox/fancybox.css");
   }
   const fancybox = Fancybox;
-  if (!fancybox || fancyboxSelectors.length > 0) return;
+  if (!fancybox) return;
+
+  if (!window.__fancyboxNavBound) {
+    window.__fancyboxNavBound = true;
+    document.addEventListener("astro:before-preparation", () => {
+      Fancybox?.close();
+    });
+  }
+
   const bindFancybox = fancybox.bind as unknown as FancyboxBind;
   const commonConfig = {
     Thumbs: { autoStart: true, showOnStart: "yes" },
@@ -46,22 +66,24 @@ export async function initFancybox(): Promise<void> {
       ArrowDown: "prev",
       ArrowRight: "next",
       ArrowLeft: "prev",
-    },
+    } as const,
     fitToView: true,
     preload: 3,
     infinite: true,
     Panzoom: { maxScale: 3, minScale: 1 },
     caption: false,
   };
-  bindFancybox(articleImagesSelector, {
+
+  // Astro View Transitions 每次切页都会替换 document.body，需在当前 body 上重新绑定并先解绑防重
+  fancybox.unbind(document.body, articleImagesSelector);
+  bindFancybox(document.body, articleImagesSelector, {
     ...commonConfig,
     groupAll: true,
     Carousel: {
       transition: "slide",
-      preload: 2,
     },
   });
-  fancyboxSelectors.push(articleImagesSelector);
-  bindFancybox(gallerySelector, commonConfig);
-  fancyboxSelectors.push(gallerySelector);
+
+  fancybox.unbind(document.body, gallerySelector);
+  bindFancybox(document.body, gallerySelector, commonConfig);
 }

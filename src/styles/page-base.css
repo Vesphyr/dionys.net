@@ -6,6 +6,7 @@ html {
      尊重用户在浏览器设置里调大的默认字号，rem 全站随之缩放——
      这是 WAI 对根字号的推荐做法（WCAG 1.4.4 的稳健实现）。 */
   font-size: 100%;
+  color-scheme: dark;
   scrollbar-width: none;
   -ms-overflow-style: none;
   background-color: var(--page-bg);

@@ -1,9 +1,9 @@
 <script lang="ts">
   import Icon from "../misc/Icon.svelte";
-  // 离线注册播放器用到的 16 个图标（构建期从 @iconify-json 提取，见
-  // scripts/extract-music-icons.py），避免运行时请求 api.iconify.design。  import "../../styles/music-player.css";
+  import "../../styles/music-player.css";
   import { onMount, tick } from "svelte";
-  import { musicPlayerConfig } from "../../config";  import {
+  import { musicPlayerConfig } from "../../config";
+  import {
     bindMediaSessionHandlers,
     cancelAudioFade,
     fadeAudioVolume,
@@ -68,6 +68,7 @@
   let audioLoadTimeout: ReturnType<typeof setTimeout> | undefined;
   let loadSongTimeout: ReturnType<typeof setTimeout> | undefined;
   let skipTimeout: ReturnType<typeof setTimeout> | undefined;
+  let pendingCanPlayHandler: (() => void) | null = null;
   let failedPlaybackAttempts = 0;
 
   function queueSongTitleMeasure() {
@@ -122,6 +123,13 @@
     if (!loadSongTimeout) return;
     clearTimeout(loadSongTimeout);
     loadSongTimeout = undefined;
+  }
+
+  function clearPendingCanPlay() {
+    if (audio && pendingCanPlayHandler) {
+      audio.removeEventListener("canplay", pendingCanPlayHandler);
+    }
+    pendingCanPlayHandler = null;
   }
 
   function startAudioLoadTimeout() {
@@ -192,10 +200,22 @@
       });
 
       if (playlist.length > 0) {
-        currentIndex = 0;
-        pendingSeekTime = null;
-        willAutoPlay = true;
-        loadSong(playlist[0]);
+        const persisted = loadPersistedPlayerState();
+        const savedIndex =
+          persisted.songId !== undefined
+            ? playlist.findIndex(
+                (song) => String(song.id) === String(persisted.songId),
+              )
+            : -1;
+        currentIndex = savedIndex >= 0 ? savedIndex : 0;
+        pendingSeekTime =
+          savedIndex >= 0 &&
+          typeof persisted.currentTime === "number" &&
+          persisted.currentTime > 0
+            ? persisted.currentTime
+            : null;
+        willAutoPlay = !userPaused;
+        loadSong(playlist[currentIndex]);
         return true;
       } else {
         setPlayerFallback("播放列表中没有可用歌曲");
@@ -269,10 +289,12 @@
     // almost never ready yet, so an immediate play() is rejected with
     // AbortError and the muted-autoplay fallback never starts. Wait for the
     // canplay event, then attempt playback once the data is buffered.
+    clearPendingCanPlay();
     const onCanPlay = () => {
-      audio.removeEventListener("canplay", onCanPlay);
+      clearPendingCanPlay();
       attemptPlayback();
     };
+    pendingCanPlayHandler = onCanPlay;
     audio.addEventListener("canplay", onCanPlay);
   }
 
@@ -405,6 +427,7 @@
     clearTimeout(skipTimeout);
     skipTimeout = undefined;
     cancelAudioFade();
+    clearPendingCanPlay();
 
     if (audio) {
       audio.volume = DEFAULT_AUDIO_VOLUME;
@@ -675,6 +698,7 @@
       cancelAudioFade();
       clearAudioLoadTimeout();
       clearLoadSongTimeout();
+      clearPendingCanPlay();
       clearTimeout(skipTimeout);
       clearTimeout(errorTimer);
       cleanups.forEach((cleanup) => cleanup());

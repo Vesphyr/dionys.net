@@ -4,7 +4,7 @@ function updateReadingProgress(): void {
   const progress = document.getElementById("reading-progress");
   if (!progress) return;
 
-  const scrollTop = window.scrollY;
+  const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
   const scrollHeight =
     document.documentElement.scrollHeight - window.innerHeight;
   const percent =
@@ -19,13 +19,35 @@ registerPageScript("reading-progress", {
     return document.getElementById("reading-progress") !== null;
   },
   init() {
+    let rafId: number | null = null;
+    const scheduleUpdate = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateReadingProgress();
+      });
+    };
+
     updateReadingProgress();
-    window.addEventListener("scroll", updateReadingProgress, { passive: true });
-    window.addEventListener("resize", updateReadingProgress);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("scrollend", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if ("ResizeObserver" in window) {
+      resizeObserver = new ResizeObserver(scheduleUpdate);
+      resizeObserver.observe(document.documentElement);
+    }
 
     return () => {
-      window.removeEventListener("scroll", updateReadingProgress);
-      window.removeEventListener("resize", updateReadingProgress);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("scrollend", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      resizeObserver?.disconnect();
     };
   },
 });

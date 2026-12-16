@@ -8,7 +8,7 @@
   export let currentIndex = 0;
   export let isPlaying = false;
   export let brokenSongs: Set<number> = new Set();
-  export let titleLabel = "Playlist";
+  export let titleLabel = "播放列表";
   export let unavailableLabel = "";
   export let retryLaterLabel = "";
   export let getAssetPath: (path: string) => string = (p) => p;
@@ -33,12 +33,12 @@
 {#if show}
   <div
     bind:this={panelRef}
-    class="playlist-panel animate-slide-up float-panel fixed bottom-19 right-4 w-72 max-h-96 overflow-hidden z-50"
-    style="background: var(--display-panel-bg); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border-radius: var(--radius-large);"
+    class="playlist-panel animate-slide-up fixed right-4 w-72 max-h-96 overflow-hidden z-50 rounded-(--radius-large)"
+    style="bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)); background: var(--display-panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--control-surface-border); box-shadow: var(--shadow-lg);"
   >
     <div
       class="playlist-panel-surface"
-      style="background: var(--panel-bg); border: 1px solid rgba(201, 168, 97, 0.24); box-shadow: var(--shadow-lg); border-radius: inherit; overflow: hidden;"
+      style="border-radius: inherit; overflow: hidden;"
     >
       <div
         class="playlist-header flex items-center justify-between p-4 border-b border-(--line-divider)"
@@ -82,8 +82,8 @@
             role="button"
             tabindex={brokenSongs.has(song.id) ? -1 : 0}
             aria-label={brokenSongs.has(song.id)
-              ? `${song.title} - unplayable`
-              : `Play ${song.title} - ${song.artist}`}
+              ? `${song.title} - 暂不可播放`
+              : `播放 ${song.title} - ${song.artist}`}
             aria-disabled={brokenSongs.has(song.id)}
           >
             <div class="w-6 h-6 flex items-center justify-center">

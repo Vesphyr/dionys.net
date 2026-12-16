@@ -17,15 +17,6 @@ function runOnDocumentReady(callback: () => void | Promise<void>) {
   void callback();
 }
 
-function scheduleIdleTask(task: () => void, timeout = 3000): void {
-  if ("requestIdleCallback" in window) {
-    window.requestIdleCallback(task);
-    return;
-  }
-
-  globalThis.setTimeout(task, timeout);
-}
-
 declare global {
   interface Window {
     __layoutRuntimeBound?: boolean;
@@ -37,9 +28,7 @@ void initializePanelManager();
 function reinitPageFeatures() {
   initGoldDustBackground();
   initArcaneMagic();
-  scheduleIdleTask(() => {
-    void initFancybox();
-  });
+  void initFancybox();
 }
 
 // ClientRouter re-executes module scripts on every in-site navigation, so

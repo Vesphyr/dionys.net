@@ -137,6 +137,14 @@ export function bindMediaSessionHandlers(
   };
 }
 
+function inferImageMimeType(src: string): string | undefined {
+  const clean = src.split("?")[0]?.split("#")[0]?.toLowerCase() ?? "";
+  if (clean.endsWith(".jpg") || clean.endsWith(".jpeg")) return "image/jpeg";
+  if (clean.endsWith(".png")) return "image/png";
+  if (clean.endsWith(".webp")) return "image/webp";
+  return undefined;
+}
+
 export function updateMediaSessionMetadata(
   song: Song,
   resolveAsset: (path: string) => string,
@@ -152,11 +160,13 @@ export function updateMediaSessionMetadata(
   try {
     const artwork = song.cover
       ? [
-          {
-            src: resolveAsset(song.cover),
-            sizes: "512x512",
-            type: "image/webp",
-          },
+          (() => {
+            const resolvedSrc = resolveAsset(song.cover);
+            const mimeType = inferImageMimeType(resolvedSrc);
+            return mimeType
+              ? { src: resolvedSrc, sizes: "512x512", type: mimeType }
+              : { src: resolvedSrc, sizes: "512x512" };
+          })(),
         ]
       : [];
     navigator.mediaSession.metadata = new MediaMetadata({

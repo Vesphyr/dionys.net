@@ -37,6 +37,23 @@ export async function initializePanelManager(): Promise<unknown> {
             "art-style-setting",
             "art-style-switch",
           ]);
+
+          document.addEventListener("keydown", async (event) => {
+            if (event.key !== "Escape" || !panelManager.hasOpenPanel()) return;
+            const panel = document.getElementById("art-style-setting");
+            const active = document.activeElement;
+            const focusInsidePanel = Boolean(
+              panel && active instanceof Node && panel.contains(active),
+            );
+            await panelManager.closePanel("art-style-setting");
+            if (focusInsidePanel) {
+              document.getElementById("art-style-switch")?.focus();
+            }
+          });
+
+          document.addEventListener("astro:after-swap", () => {
+            panelManager.resetOnNavigation();
+          });
         }
 
         return panelManager;

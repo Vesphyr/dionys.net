@@ -39,7 +39,8 @@
     width: var(--mobile-player-width) !important;
     max-width: var(--mobile-player-width) !important;
     right: 1rem !important;
-    /* Sit above the expanded player instead of overlapping it */
-    bottom: 11.5rem !important;
+    top: auto !important;
+    /* Sit directly above the expanded player */
+    bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }

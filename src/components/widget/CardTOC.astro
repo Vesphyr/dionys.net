@@ -58,7 +58,7 @@ const headingsJson = JSON.stringify(headings);
 		display: flex;
 		flex-direction: column;
 		min-height: 0;
-		overflow: visible;
+		overflow: hidden;
 	}
 
 	.card-toc-wrapper {
@@ -71,7 +71,11 @@ const headingsJson = JSON.stringify(headings);
 		flex: 0 1 auto;
 		min-height: 0;
 		overflow-y: auto;
-		max-height: calc(100vh - 12rem);
+		margin-top: 0.35rem;
+		padding-top: 0.4rem;
+		padding-bottom: 1.25rem;
+		border-top: 1px solid rgba(201, 168, 97, 0.16);
+		max-height: calc(100vh - 14rem);
 	}
 
 	.toc-scroll-container::-webkit-scrollbar {
@@ -185,11 +189,22 @@ const headingsJson = JSON.stringify(headings);
 		text: string;
 	}
 
+	function escapeHtml(value: string): string {
+		return value
+			.replace(/&/g, "&amp;")
+			.replace(/</g, "&lt;")
+			.replace(/>/g, "&gt;")
+			.replace(/"/g, "&quot;")
+			.replace(/'/g, "&#39;");
+	}
+
 	class CardTOC {
 		private wrapper: HTMLElement;
+		private scrollContainer: HTMLElement | null;
 		private content: HTMLElement | null;
 		private headings: HTMLElement[] = [];
 		private tocItems: HTMLElement[] = [];
+		private lastActiveId: string | null = null;
 		private readonly handleScroll = () => this.updateActive();
 		private readonly handleResize = () => this.updateActive();
 		private readonly handleClick = (event: Event) => {
@@ -216,6 +231,7 @@ const headingsJson = JSON.stringify(headings);
 
 		constructor(wrapper: HTMLElement) {
 			this.wrapper = wrapper;
+			this.scrollContainer = wrapper.querySelector(".toc-scroll-container");
 			this.content = wrapper.querySelector("[data-card-toc-content]");
 			this.init();
 		}
@@ -270,8 +286,9 @@ const headingsJson = JSON.stringify(headings);
 					badge = '<span class="card-toc-dot-small"></span>';
 				}
 
-				const text = heading.text.replace(/\s*#+\s*$/, "");
-				html += `<div class="card-toc-item" style="padding-left: ${0.5 + indent}rem" data-heading-id="${heading.slug}" role="link" tabindex="0">${badge}<span class="card-toc-text">${text}</span></div>`;
+				const safeText = escapeHtml(heading.text.replace(/\s*#+\s*$/, ""));
+				const safeSlug = escapeHtml(heading.slug);
+				html += `<div class="card-toc-item" style="padding-left: ${0.5 + indent}rem" data-heading-id="${safeSlug}" role="link" tabindex="0">${badge}<span class="card-toc-text">${safeText}</span></div>`;
 			});
 
 			this.render(html);
@@ -290,14 +307,42 @@ const headingsJson = JSON.stringify(headings);
 			if (!this.content || this.headings.length === 0) return;
 			const scrollY = window.scrollY;
 			updateActiveHeading(this.headings, this.tocItems, scrollY, 150);
-			this.tocItems.forEach((item) => {
+
+			let activeItem: HTMLElement | null = null;
+			for (const item of this.tocItems) {
 				if (item.classList.contains("active")) {
 					item.setAttribute("aria-current", "location");
-					item.scrollIntoView({ block: "nearest", behavior: "smooth" });
+					activeItem = item;
 				} else {
 					item.removeAttribute("aria-current");
 				}
-			});
+			}
+
+			if (!activeItem) return;
+			const nextActiveId = activeItem.getAttribute("data-heading-id");
+			if (!nextActiveId || nextActiveId === this.lastActiveId) return;
+			this.lastActiveId = nextActiveId;
+
+			const grid = document.getElementById("main-grid");
+			if (grid?.dataset.tocCollapsed === "true" || !this.scrollContainer) {
+				return;
+			}
+
+			const container = this.scrollContainer;
+			const itemTop = activeItem.offsetTop;
+			const itemBottom = itemTop + activeItem.offsetHeight;
+			const viewTop = container.scrollTop;
+			const viewBottom = viewTop + container.clientHeight;
+			const padding = 24;
+
+			if (itemTop - padding < viewTop) {
+				container.scrollTop = Math.max(0, itemTop - padding);
+			} else if (itemBottom + padding > viewBottom) {
+				container.scrollTop = Math.max(
+					0,
+					itemBottom + padding - container.clientHeight,
+				);
+			}
 		}
 
 		private bindEvents() {

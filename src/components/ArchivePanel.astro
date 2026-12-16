@@ -1,5 +1,6 @@
 ---
-import type { PostForList } from "@utils/content-utils";
+import type { PostForList } from "@utils/content-utils";
+
 interface Props {
   sortedPosts: PostForList[];
 }
@@ -24,7 +25,10 @@ const groups: ArchiveGroup[] = [...groupsByYear.entries()]
   .sort((left, right) => right[0] - left[0])
   .map(([year, yearPosts]) => ({
     year,
-    posts: yearPosts,
+    posts: [...yearPosts].sort(
+      (left, right) =>
+        right.data.published.getTime() - left.data.published.getTime(),
+    ),
   }));
 
 const emptyStateText = "当前筛选条件下暂无文章";
