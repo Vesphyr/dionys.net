@@ -89,7 +89,7 @@
   }
 
   .btn-card {
-    @apply transition-colors duration-150 flex items-center justify-center bg-(--card-bg-transparent) backdrop-blur-md hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active);
+    @apply transition-colors duration-150 flex items-center justify-center bg-(--card-bg-transparent) backdrop-blur-[2px] hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active);
   }
 
   .btn-card.disabled {
@@ -260,9 +260,9 @@
 }
 
 #navbar[data-scrolled="true"] > div {
-  background: color-mix(in oklch, var(--page-bg) 78%, transparent) !important;
-  backdrop-filter: blur(16px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  background: color-mix(in oklch, var(--page-bg) 52%, transparent) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
   border-radius: 0 0 1rem 1rem !important;
   border-bottom: 1px solid color-mix(in oklch, white 10%, transparent) !important;
   box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.65) !important;
