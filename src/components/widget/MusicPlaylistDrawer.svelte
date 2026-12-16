@@ -34,7 +34,7 @@
   <div
     bind:this={panelRef}
     class="playlist-panel animate-slide-up fixed right-4 w-72 max-h-96 overflow-hidden z-50 rounded-(--radius-large)"
-    style="bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)); background: var(--display-panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--control-surface-border); box-shadow: var(--shadow-lg);"
+    style="bottom: calc(12.75rem + env(safe-area-inset-bottom, 0px)); background: var(--display-panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--control-surface-border); box-shadow: var(--shadow-lg);"
   >
     <div
       class="playlist-panel-surface"

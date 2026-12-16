@@ -758,7 +758,7 @@
     />
 
     <div
-      class="expanded-player card-base rounded-2xl transition-all duration-500 ease-in-out overflow-hidden"
+      class="expanded-player rounded-2xl transition-all duration-500 ease-in-out overflow-hidden"
       class:opacity-0={isHidden}
       class:scale-95={isHidden}
       class:pointer-events-none={isHidden}

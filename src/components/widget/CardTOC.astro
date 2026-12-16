@@ -68,12 +68,13 @@ const headingsJson = JSON.stringify(headings);
 	}
 
 	.toc-scroll-container {
+		position: relative;
 		flex: 0 1 auto;
 		min-height: 0;
 		overflow-y: auto;
 		margin-top: 0.35rem;
 		padding-top: 0.4rem;
-		padding-bottom: 1.25rem;
+		padding-bottom: 1.75rem;
 		border-top: 1px solid rgba(201, 168, 97, 0.16);
 		max-height: calc(100vh - 14rem);
 	}
@@ -333,7 +334,7 @@ const headingsJson = JSON.stringify(headings);
 			const itemBottom = itemTop + activeItem.offsetHeight;
 			const viewTop = container.scrollTop;
 			const viewBottom = viewTop + container.clientHeight;
-			const padding = 24;
+			const padding = 28;
 
 			if (itemTop - padding < viewTop) {
 				container.scrollTop = Math.max(0, itemTop - padding);

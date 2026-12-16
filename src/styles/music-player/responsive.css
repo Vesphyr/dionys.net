@@ -40,7 +40,7 @@
     max-width: var(--mobile-player-width) !important;
     right: 1rem !important;
     top: auto !important;
-    /* Sit directly above the expanded player */
-    bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px)) !important;
+    /* Sit directly above the expanded player with clear separation */
+    bottom: calc(11.75rem + env(safe-area-inset-bottom, 0px)) !important;
   }
 }
