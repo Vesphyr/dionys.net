@@ -175,15 +175,36 @@ export function initArcaneMagic(): void {
 
   const sparks: SpellSpark[] = [];
   const ripples: RuneRipple[] = [];
+  let touchStart: { id: number; x: number; y: number; time: number } | null =
+    null;
 
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
+  const resize = (force = false) => {
+    const isMobile = !finePointerQuery.matches || window.innerWidth < 768;
+    const nextW = Math.max(
+      Math.round(canvas.clientWidth || 0),
+      window.innerWidth,
+    );
+    const nextH = Math.max(
+      Math.round(canvas.clientHeight || 0),
+      window.innerHeight,
+    );
+
+    if (
+      !force &&
+      width > 0 &&
+      height > 0 &&
+      isMobile &&
+      Math.abs(nextW - width) < 2 &&
+      nextH <= height + 4
+    ) {
+      return;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+    width = nextW;
+    height = nextH;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
@@ -272,7 +293,46 @@ export function initArcaneMagic(): void {
     rafId = requestAnimationFrame(tick);
   };
 
-  resize();
+  const spawnTapRipple = (x: number, y: number) => {
+    const { primaryRgb, accentRgb } = getMagicPalette(readStyle());
+
+    ripples.push({
+      x,
+      y,
+      life: 0,
+      maxLife: 680,
+      maxRadius: 48,
+      rot: Math.random() * Math.PI,
+      spin: 0.022,
+      primaryRgb,
+      accentRgb,
+    });
+
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+      const speed = 1.0 + Math.random() * 1.9;
+      sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        size: 2.2 + Math.random() * 2.8,
+        life: 0,
+        maxLife: 520 + Math.random() * 320,
+        rgb: i % 2 === 0 ? primaryRgb : accentRgb,
+        star: i % 2 === 0,
+        rot: angle,
+        spin: (Math.random() - 0.5) * 0.12,
+      });
+    }
+
+    if (ripples.length > 6) {
+      ripples.splice(0, ripples.length - 6);
+    }
+    ensureRunning();
+  };
+
+  resize(true);
 
   window.addEventListener(
     "pointermove",
@@ -314,42 +374,40 @@ export function initArcaneMagic(): void {
     "pointerdown",
     (event) => {
       if (reducedMotionQuery.matches) return;
-      const { primaryRgb, accentRgb } = getMagicPalette(readStyle());
-
-      ripples.push({
-        x: event.clientX,
-        y: event.clientY,
-        life: 0,
-        maxLife: 680,
-        maxRadius: 48,
-        rot: Math.random() * Math.PI,
-        spin: 0.022,
-        primaryRgb,
-        accentRgb,
-      });
-
-      for (let i = 0; i < 10; i++) {
-        const angle = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
-        const speed = 1.0 + Math.random() * 1.9;
-        sparks.push({
+      if (event.pointerType === "touch") {
+        touchStart = {
+          id: event.pointerId,
           x: event.clientX,
           y: event.clientY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: 2.2 + Math.random() * 2.8,
-          life: 0,
-          maxLife: 520 + Math.random() * 320,
-          rgb: i % 2 === 0 ? primaryRgb : accentRgb,
-          star: i % 2 === 0,
-          rot: angle,
-          spin: (Math.random() - 0.5) * 0.12,
-        });
+          time: performance.now(),
+        };
+        return;
       }
+      spawnTapRipple(event.clientX, event.clientY);
+    },
+    { passive: true },
+  );
 
-      if (ripples.length > 6) {
-        ripples.splice(0, ripples.length - 6);
+  window.addEventListener(
+    "pointerup",
+    (event) => {
+      if (!touchStart || event.pointerId !== touchStart.id) return;
+      const dx = event.clientX - touchStart.x;
+      const dy = event.clientY - touchStart.y;
+      const elapsed = performance.now() - touchStart.time;
+      touchStart = null;
+      if (reducedMotionQuery.matches) return;
+      if (Math.hypot(dx, dy) < 10 && elapsed < 350) {
+        spawnTapRipple(event.clientX, event.clientY);
       }
-      ensureRunning();
+    },
+    { passive: true },
+  );
+
+  window.addEventListener(
+    "pointercancel",
+    () => {
+      touchStart = null;
     },
     { passive: true },
   );
@@ -357,7 +415,7 @@ export function initArcaneMagic(): void {
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 180);
+    resizeTimer = setTimeout(() => resize(false), 180);
   });
 
   document.addEventListener("visibilitychange", () => {

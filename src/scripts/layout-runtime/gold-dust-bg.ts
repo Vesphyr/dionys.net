@@ -45,6 +45,9 @@ export function initGoldDustBackground(): void {
   const reducedMotionQuery = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   );
+  const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
+  const isMobilePerf = () =>
+    coarsePointerQuery.matches || window.innerWidth < 768;
 
   let width = 0;
   let height = 0;
@@ -53,20 +56,41 @@ export function initGoldDustBackground(): void {
   let rafId: number | null = null;
   let lastTime = 0;
 
-  const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
+  const resize = (force = false): boolean => {
+    const mobile = isMobilePerf();
+    const nextW = Math.max(
+      Math.round(canvas.clientWidth || 0),
+      window.innerWidth,
+    );
+    const nextH = Math.max(
+      Math.round(canvas.clientHeight || 0),
+      window.innerHeight,
+    );
+
+    // 移动端工具栏显隐只改变高度；忽略仅高度变小的 resize，避免背景缩放跳动与重置
+    if (
+      !force &&
+      width > 0 &&
+      height > 0 &&
+      mobile &&
+      Math.abs(nextW - width) < 2 &&
+      nextH <= height + 4
+    ) {
+      return false;
+    }
+
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
+    width = nextW;
+    height = nextH;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     scene.resize(width, height);
+    return true;
   };
 
   const renderFrame = (now: number, advance: boolean) => {
-    const dt = lastTime > 0 ? Math.min((now - lastTime) / 16.667, 2.5) : 1;
+    const dt = lastTime > 0 ? Math.min((now - lastTime) / 16.667, 3) : 1;
     lastTime = now;
 
     ctx.clearRect(0, 0, width, height);
@@ -85,6 +109,15 @@ export function initGoldDustBackground(): void {
       stop();
       return;
     }
+    const minFrameInterval = isMobilePerf() ? 33 : 0;
+    if (
+      minFrameInterval > 0 &&
+      lastTime > 0 &&
+      now - lastTime < minFrameInterval
+    ) {
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
     renderFrame(now, true);
     rafId = requestAnimationFrame(tick);
   };
@@ -101,7 +134,7 @@ export function initGoldDustBackground(): void {
     }
   };
 
-  resize();
+  resize(true);
   renderFrame(performance.now(), false);
   start();
 
@@ -109,8 +142,9 @@ export function initGoldDustBackground(): void {
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
-      resize();
-      renderFrame(performance.now(), false);
+      if (resize(false)) {
+        renderFrame(performance.now(), false);
+      }
     }, 180);
   });
 
