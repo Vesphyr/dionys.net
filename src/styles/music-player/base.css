@@ -28,8 +28,8 @@
   justify-content: center;
   color: var(--primary);
   background: var(--card-bg-transparent);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid var(--control-surface-border);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
   opacity: 0.92;

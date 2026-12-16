@@ -8,9 +8,10 @@
    ========================================================================== */
 
 /* ==========================================================================
-   全站统一透明玻璃卡片 + 高清文字可读性保护
-   - 所有卡片统一采用轻透透明底（0.22–0.28 透明度 + 轻柔 4px 柔边，不遮挡、不压暗背景）
-   - 文字依靠高亮纯白层级 + 双层紧贴字底暗晕（text-shadow），既完全看清背后画作，又清晰易读。
+   全站统一纯透明无磨砂玻璃卡片 + 高清文字可读性保护
+   - 所有卡片彻底移除 backdrop-filter 磨砂模糊（backdrop-filter: none），仅保留极轻透明底
+     （0.10–0.16）与精致描边，背后画作与动态法阵 100% 锐利清晰可见。
+   - 文字依靠高亮纯白层级 + 双层紧贴字底暗晕（text-shadow）保证清晰可读。
    ========================================================================== */
 :is(
   .card-base,
@@ -20,27 +21,27 @@
   .post-nav-card
 ) {
   text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.92),
-    0 0 10px rgba(0, 0, 0, 0.65);
+    0 1px 2px rgba(0, 0, 0, 0.94),
+    0 0 12px rgba(0, 0, 0, 0.72);
 }
 
-/* 长文页面也保持极轻柔玻璃，绝不模糊背景画作 */
+/* 长文页面也彻底去除磨砂模糊，保持清晰透明 */
 :is(#post-container.post-article-card, .about-page-card, #archive-panel) {
-  backdrop-filter: blur(2px) !important;
-  -webkit-backdrop-filter: blur(2px) !important;
-}
-
-/* 嵌套在相册外层玻璃内的单张相册卡片：无额外磨砂，彻底通透 */
-.albums-page-card .album-card {
-  background: rgba(10, 10, 14, 0.1) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-/* 控件按钮（导航风格按钮、社交图标、返回按钮等）统一采用极轻柔玻璃 */
+/* 嵌套在相册外层玻璃内的单张相册卡片：彻底通透无模糊 */
+.albums-page-card .album-card {
+  background: rgba(10, 10, 14, 0.08) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 控件按钮（导航风格按钮、社交图标、返回按钮等）去除模糊，保持通透 */
 .profile-social-btn {
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* 浮层面板磨砂底色 */
@@ -130,16 +131,16 @@ html[data-art-style="gothic"]
   border-radius: 0.4rem !important;
   background: linear-gradient(
     168deg,
-    rgba(16, 11, 24, 0.18) 0%,
-    rgba(9, 7, 15, 0.13) 100%
+    rgba(16, 11, 24, 0.16) 0%,
+    rgba(9, 7, 15, 0.11) 100%
   ) !important;
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(214, 194, 162, 0.46) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(9, 7, 15, 0.26),
+    inset 0 0 0 3px rgba(9, 7, 15, 0.22),
     inset 0 0 0 4px rgba(214, 194, 162, 0.22),
-    0 14px 32px -18px rgba(0, 0, 0, 0.62) !important;
+    0 14px 32px -18px rgba(0, 0, 0, 0.56) !important;
 }
 
 html[data-art-style="gothic"]
@@ -241,16 +242,16 @@ html[data-art-style="baroque"]
   ) {
   background: linear-gradient(
     152deg,
-    rgba(30, 12, 11, 0.2) 0%,
-    rgba(14, 6, 6, 0.14) 100%
+    rgba(30, 12, 11, 0.17) 0%,
+    rgba(14, 6, 6, 0.12) 100%
   ) !important;
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(238, 194, 98, 0.58) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(10, 4, 4, 0.26),
+    inset 0 0 0 3px rgba(10, 4, 4, 0.22),
     inset 0 0 0 4px rgba(236, 190, 92, 0.3),
-    0 16px 36px -18px rgba(0, 0, 0, 0.64) !important;
+    0 16px 36px -18px rgba(0, 0, 0, 0.58) !important;
 }
 
 html[data-art-style="baroque"]
@@ -364,15 +365,15 @@ html[data-art-style="romanticism"]
   ) {
   background: linear-gradient(
     162deg,
-    rgba(16, 26, 40, 0.18) 0%,
-    rgba(9, 15, 24, 0.13) 100%
+    rgba(16, 26, 40, 0.16) 0%,
+    rgba(9, 15, 24, 0.11) 100%
   ) !important;
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(234, 190, 128, 0.42) !important;
   box-shadow:
     inset 0 1px 0 rgba(252, 218, 162, 0.3),
-    0 14px 32px -18px rgba(4, 9, 18, 0.62) !important;
+    0 14px 32px -18px rgba(4, 9, 18, 0.56) !important;
 }
 
 html[data-art-style="romanticism"] #post-list-container .post-card-shell {
@@ -458,15 +459,15 @@ html[data-art-style="art-nouveau"]
   border-radius: 1.5rem !important;
   background: linear-gradient(
     160deg,
-    rgba(10, 28, 22, 0.18) 0%,
-    rgba(6, 16, 12, 0.13) 100%
+    rgba(10, 28, 22, 0.16) 0%,
+    rgba(6, 16, 12, 0.11) 100%
   ) !important;
-  backdrop-filter: blur(1.5px);
-  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1px solid rgba(232, 196, 114, 0.5) !important;
   box-shadow:
     inset 0 1px 0 rgba(246, 216, 144, 0.3),
-    0 14px 32px -18px rgba(2, 12, 8, 0.62) !important;
+    0 14px 32px -18px rgba(2, 12, 8, 0.56) !important;
 }
 
 html[data-art-style="art-nouveau"]

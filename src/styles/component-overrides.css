@@ -89,7 +89,7 @@
   }
 
   .btn-card {
-    @apply transition-colors duration-150 flex items-center justify-center bg-(--card-bg-transparent) backdrop-blur-[2px] hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active);
+    @apply transition-colors duration-150 flex items-center justify-center bg-(--card-bg-transparent) hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active);
   }
 
   .btn-card.disabled {
