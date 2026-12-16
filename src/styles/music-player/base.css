@@ -81,8 +81,8 @@
   background: var(--display-panel-bg, var(--card-bg));
   border: 1px solid color-mix(in oklch, white 12%, transparent);
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -190,6 +190,10 @@
 @media (prefers-reduced-motion: reduce) {
   .orb-player {
     transition-duration: 0.01ms !important;
+  }
+
+  .orb-player.playing::before {
+    animation: none !important;
   }
 
   .hidden-player-bar {

@@ -12,11 +12,10 @@
     serif;
 }
 
-/* 单一固定配色：深缣底色（非纯黑，L≈0.375，白字卡片上 9.7:1）+ 缣帛丝绸纹理。
-   强调色采用传统颜料体系：骨螺紫（品牌，h335）/ 群青（信息与链接，h272）/
-   朱砂（警示与强调，h32）。每个颜料给出三档明度 + 色块版——
-   明度门槛由背景亮度决定（3:1 装饰 L≥0.63 / 4.5:1 大字 L≥0.73 / 7:1 正文 L≥0.84）。 */
-/* 默认回退：sRGB 十六进制近似（hue=32 玄漆透朱），供不支持 oklch/color-mix 的旧浏览器使用 */
+/* 基础色彩与视觉 token：四大美术风格（src/styles/art-styles.css）会按 data-art-style 覆写
+   --hue / --primary / --page-bg* / --card-bg* / --control-surface-* 等变量，此文件仅保留
+   通用排版度量、语义颜料色阶与安全回退默认值。 */
+/* 默认回退：sRGB 十六进制近似，供极早期首绘前与旧浏览器使用 */
 :root {
   --radius-large: 1rem;
   /* WCAG AAA 1.4.8「视觉呈现」：中文文本块每行 ≤40 字。
@@ -46,8 +45,8 @@
   --btn-regular-bg: #211817;
   --btn-regular-bg-active: #1a1312;
   --btn-regular-bg-hover: #2c201e;
-  /* 控件面色（回到顶部按钮 + 侧栏社交图标 + 导航主题色按钮共用）：
-     深漆实面配细鎏金发丝描边，常态微收，悬停提亮。 */
+  /* 控件面色默认值（回到顶部按钮 + 侧栏社交图标 + 导航风格按钮共用）：
+     各美术风格会在 art-styles.css 中按自身色调覆写这组 token。 */
   --control-surface-bg: var(--card-bg);
   --control-surface-bg-hover: var(--btn-plain-bg-hover);
   --control-surface-border: rgba(201, 168, 97, 0.28);
@@ -139,7 +138,6 @@
   --nav-shadow: var(--shadow-sm);
   --nav-radius: var(--radius-std);
   --panel-bg: var(--card-bg-transparent);
-  --panel-blur: blur(20px);
   --display-panel-bg: rgba(67, 48, 63, 0.88);
   --display-panel-border: rgba(255, 255, 255, 0.12);
   --display-panel-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);

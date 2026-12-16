@@ -141,13 +141,14 @@
   border-radius: 1px;
 }
 
-/* 音乐播放器播放态外圈旋转共鸣秘印 */
+/* 音乐播放器播放态外圈呼吸共鸣秘印（与本体及 ::before 同为圆角矩形） */
 .orb-player::after {
   content: "";
   position: absolute;
   inset: -7px;
-  border-radius: 999px;
+  border-radius: 1.05rem;
   border: 1px dashed color-mix(in oklch, var(--primary) 62%, #f0d494 38%);
+  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--primary) 55%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
@@ -155,7 +156,7 @@
 
 .orb-player.playing::after {
   opacity: 0.85;
-  animation: arcane-orbit 14s linear infinite;
+  animation: arcane-twinkle 3.2s ease-in-out infinite;
 }
 
 /* 控件按钮悬停时泛起柔和秘法星辉描边 */

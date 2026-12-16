@@ -12,7 +12,7 @@
 
   .card-base {
     @apply rounded-(--radius-large) overflow-hidden;
-    /* 默认透明底，允许具体漆面/磨砂卡片覆写背景与边框；不设 contain: layout 以免阻断 backdrop-filter 采样背景画布。 */
+    /* 默认透明底，允许各美术风格卡片覆写极轻透明底与精致边框，保持背景画作锐利透出。 */
     background: transparent;
     border: none;
     box-shadow: none;
@@ -82,6 +82,7 @@
     border: none !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 
   .float-panel-closed {
@@ -123,9 +124,8 @@
     color: var(--text-main);
   }
 
-  /* 侧栏社交图标：与「回到顶部」按钮共用同一套控件面色（--control-surface-*，
-     见 theme-variables.css），只差尺寸——那边 4rem 悬浮于页底最暗处，
-     这边 2.5rem 嵌在侧栏。改面就改 token，两处不会再各自漂移。
+  /* 侧栏社交图标、回到顶部与顶栏风格按钮共用同一套控件面色（--control-surface-*），
+     只差尺寸；改面色与边框请直接调整各美术风格下的对应 token。
      不复用 .btn-regular：那套 hover/active 是 @apply 生成的工具类，
      与这里的自定义底色会互相覆盖，不如各管一段。 */
   .profile-social-btn {
@@ -237,32 +237,10 @@
   );
 }
 
-.float-panel {
-  background: var(--panel-bg) !important;
-  backdrop-filter: var(--panel-blur) !important;
-  box-shadow: var(--shadow-lg) !important;
-  border: none !important;
-  transition:
-    background 0.3s ease,
-    backdrop-filter 0.3s ease,
-    box-shadow 0.3s ease !important;
-}
-
-#navbar > div {
-  background: transparent !important;
-  border-radius: 0 !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: none !important;
-  outline: none;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-  color: var(--navbar-foreground) !important;
-}
-
 #navbar[data-scrolled="true"] > div {
-  background: color-mix(in oklch, var(--page-bg) 52%, transparent) !important;
-  backdrop-filter: blur(6px) !important;
-  -webkit-backdrop-filter: blur(6px) !important;
+  background: color-mix(in oklch, var(--page-bg) 76%, transparent) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border-radius: 0 0 1rem 1rem !important;
   border-bottom: 1px solid color-mix(in oklch, white 10%, transparent) !important;
   box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.65) !important;

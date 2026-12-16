@@ -88,3 +88,6 @@ twikoo_version.json
 .workbuddy/
 generated-zhuque-ui-font.css
 tmp-music/
+
+# Generated font CSS
+public/css/font-faces.css

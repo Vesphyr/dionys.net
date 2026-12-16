@@ -59,8 +59,8 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--display-panel-bg);
-  backdrop-filter: blur(8px) saturate(135%);
-  -webkit-backdrop-filter: blur(8px) saturate(135%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   pointer-events: none;
 }
 
@@ -78,7 +78,7 @@ html[data-art-style="gothic"] {
   --card-bg: #161120;
   --card-bg-transparent: rgba(16, 11, 24, 0.2);
   --float-panel-bg: #1b1426;
-  --display-panel-bg: rgba(20, 14, 30, 0.66);
+  --display-panel-bg: rgba(20, 14, 30, 0.84);
   --btn-regular-bg: rgba(22, 16, 34, 0.34);
   --btn-plain-bg-hover: rgba(40, 31, 56, 0.48);
   --btn-plain-bg-active: rgba(21, 16, 31, 0.48);
@@ -167,9 +167,9 @@ html[data-art-style="gothic"] #post-list-container .post-card-shell:hover {
   transform: translateY(-3px);
   border-color: rgba(232, 114, 146, 0.68) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(10, 8, 15, 0.74),
+    inset 0 0 0 3px rgba(9, 7, 15, 0.24),
     inset 0 0 0 4px rgba(232, 114, 146, 0.32),
-    0 24px 48px -18px rgba(0, 0, 0, 0.96),
+    0 22px 44px -18px rgba(0, 0, 0, 0.72),
     0 0 32px -12px rgba(206, 52, 94, 0.52) !important;
 }
 
@@ -187,7 +187,7 @@ html[data-art-style="baroque"] {
   --card-bg: #200f0e;
   --card-bg-transparent: rgba(28, 12, 11, 0.22);
   --float-panel-bg: #25110f;
-  --display-panel-bg: rgba(30, 13, 12, 0.68);
+  --display-panel-bg: rgba(30, 13, 12, 0.84);
   --btn-regular-bg: rgba(34, 15, 13, 0.36);
   --btn-plain-bg-hover: rgba(54, 26, 22, 0.48);
   --btn-plain-bg-active: rgba(27, 12, 11, 0.48);
@@ -286,9 +286,9 @@ html[data-art-style="baroque"] #post-list-container .post-card-shell:hover {
   transform: translateY(-5px);
   border-color: rgba(252, 214, 122, 0.86) !important;
   box-shadow:
-    inset 0 0 0 3px rgba(10, 4, 4, 0.74),
+    inset 0 0 0 3px rgba(10, 4, 4, 0.24),
     inset 0 0 0 4px rgba(252, 214, 122, 0.48),
-    0 28px 54px -16px rgba(0, 0, 0, 0.98),
+    0 24px 48px -16px rgba(0, 0, 0, 0.74),
     0 0 38px -12px rgba(244, 188, 76, 0.5) !important;
 }
 
@@ -317,7 +317,7 @@ html[data-art-style="romanticism"] {
   --card-bg: #162233;
   --card-bg-transparent: rgba(16, 26, 40, 0.2);
   --float-panel-bg: #192639;
-  --display-panel-bg: rgba(18, 28, 44, 0.66);
+  --display-panel-bg: rgba(18, 28, 44, 0.82);
   --btn-regular-bg: rgba(22, 34, 52, 0.34);
   --btn-plain-bg-hover: rgba(36, 54, 80, 0.46);
   --btn-plain-bg-active: rgba(19, 29, 44, 0.46);
@@ -406,7 +406,7 @@ html[data-art-style="art-nouveau"] {
   --card-bg: #0f261e;
   --card-bg-transparent: rgba(10, 28, 22, 0.2);
   --float-panel-bg: #122d24;
-  --display-panel-bg: rgba(14, 34, 27, 0.66);
+  --display-panel-bg: rgba(14, 34, 27, 0.82);
   --btn-regular-bg: rgba(16, 40, 32, 0.34);
   --btn-plain-bg-hover: rgba(27, 63, 51, 0.46);
   --btn-plain-bg-active: rgba(13, 33, 26, 0.46);

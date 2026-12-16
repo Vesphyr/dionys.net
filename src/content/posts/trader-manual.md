@@ -2,6 +2,7 @@
 title: 交易者手册
 published: 2026-12-12
 description: 一份写给自己的实战交易手册：把价格行为、道氏结构、威科夫量价、低滞后工具、心理防线和 1R 仓位风控串成一条可执行的操作链路。
+image: "/assets/posts/trader-manual/cover.webp"
 tags: [交易, 价格行为, 威科夫, 风控, 交易系统]
 category: 交易笔记
 ---

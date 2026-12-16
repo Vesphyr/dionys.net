@@ -10,6 +10,22 @@ export const VALID_ART_STYLES: readonly ArtStyleId[] = [
 export const DEFAULT_ART_STYLE: ArtStyleId = "gothic";
 export const ART_STYLE_STORAGE_KEY = "art-style-v1";
 
+export const ART_STYLE_THEME_COLORS: Record<ArtStyleId, string> = {
+  gothic: "#181024",
+  baroque: "#210d0b",
+  romanticism: "#1d2c42",
+  "art-nouveau": "#112d23",
+};
+
+export function syncThemeColorMeta(style: ArtStyleId): void {
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
+  if (meta) {
+    meta.content = ART_STYLE_THEME_COLORS[style];
+  }
+}
+
 export function isValidArtStyle(
   value: string | null | undefined,
 ): value is ArtStyleId {
@@ -41,4 +57,5 @@ export function setArtStyle(style: ArtStyleId): void {
     // localStorage 不可用时静默降级，不影响视觉反馈
   }
   document.documentElement.setAttribute("data-art-style", nextStyle);
+  syncThemeColorMeta(nextStyle);
 }
