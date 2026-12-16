@@ -54,15 +54,18 @@ export function createGothicScene(): SceneRenderer {
     }));
 
     const wispCount = isMobile ? 6 : 12;
-    wisps = Array.from({ length: wispCount }, () => ({
-      x: rand() * w,
-      y: rand() * h,
-      radius: 90 + rand() * 140,
-      vy: -(0.1 + rand() * 0.18),
-      phase: rand() * Math.PI * 2,
-      amp: 24 + rand() * 44,
-      alpha: 0.035 + rand() * 0.045,
-    }));
+    wisps = Array.from({ length: wispCount }, () => {
+      const radius = 90 + rand() * 140;
+      return {
+        x: rand() * w,
+        y: rand() * (h + radius * 2) - radius,
+        radius,
+        vy: -(0.1 + rand() * 0.18),
+        phase: rand() * Math.PI * 2,
+        amp: 24 + rand() * 44,
+        alpha: 0.035 + rand() * 0.045,
+      };
+    });
   };
 
   const drawRoseWindow = (
@@ -75,7 +78,7 @@ export function createGothicScene(): SceneRenderer {
     const cy = Math.min(h * 0.27, 255);
     const radius = Math.min(w * 0.32, h * 0.44, 380);
     const slowRot = now * 0.000045;
-    const shimmer = 0.8 + 0.2 * Math.sin(now * 0.00065);
+    const shimmer = 0.9 + 0.1 * Math.sin(now * 0.00045);
 
     ctx.save();
     ctx.translate(cx, cy);
@@ -113,7 +116,7 @@ export function createGothicScene(): SceneRenderer {
       const a1 = ((i + 1) / petals) * Math.PI * 2;
       const mid = (a0 + a1) * 0.5;
       const color = STAINED_GLASS_COLORS[i % STAINED_GLASS_COLORS.length];
-      const pulse = 0.7 + 0.3 * Math.sin(now * 0.0009 + i * 0.8);
+      const pulse = 0.85 + 0.15 * Math.sin(now * 0.0005 + i * 0.8);
 
       // 尖瓣彩窗玻璃片
       ctx.beginPath();
@@ -248,7 +251,7 @@ export function createGothicScene(): SceneRenderer {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     for (const s of shafts) {
-      const breath = 0.62 + 0.38 * Math.sin(now * 0.0005 + s.phase);
+      const breath = 0.8 + 0.2 * Math.sin(now * 0.00035 + s.phase);
       const drift = Math.sin(now * 0.00025 + s.phase) * w * 0.025;
       const a = s.alpha * breath;
       const topX = w * 0.5 + s.ox * w * 0.45 + drift * 0.3;
@@ -287,10 +290,10 @@ export function createGothicScene(): SceneRenderer {
     // 缓缓升腾的教堂乳香轻烟
     for (const wisp of wisps) {
       if (advance) {
-        wisp.y =
-          ((wisp.y + wisp.vy * dt + h + wisp.radius * 2) %
-            (h + wisp.radius * 2)) -
-          wisp.radius;
+        wisp.y += wisp.vy * dt;
+        if (wisp.y < -wisp.radius) {
+          wisp.y = h + wisp.radius;
+        }
       }
       const wx = wisp.x + Math.sin(now * 0.00035 + wisp.phase) * wisp.amp;
       const g = ctx.createRadialGradient(

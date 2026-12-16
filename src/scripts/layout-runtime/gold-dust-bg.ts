@@ -102,6 +102,7 @@ export function initGoldDustBackground(): void {
   };
 
   resize();
+  renderFrame(performance.now(), false);
   start();
 
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -109,9 +110,7 @@ export function initGoldDustBackground(): void {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       resize();
-      if (reducedMotionQuery.matches) {
-        renderFrame(performance.now(), false);
-      }
+      renderFrame(performance.now(), false);
     }, 180);
   });
 
@@ -133,6 +132,7 @@ export function initGoldDustBackground(): void {
       currentStyle = nextStyle;
       scene = createSceneForStyle(currentStyle);
       scene.resize(width, height);
+      renderFrame(performance.now(), false);
       start();
     }
   });

@@ -63,7 +63,6 @@ body::before {
         var(--page-bg) 48%,
         var(--page-bg-bottom) 100%
       );
-  background-attachment: fixed;
 }
 
 body::before {
@@ -79,6 +78,8 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 body
