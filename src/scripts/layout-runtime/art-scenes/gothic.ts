@@ -163,15 +163,52 @@ export function createGothicScene(): SceneRenderer {
     }
     ctx.restore();
 
-    // 3. 反向旋转的内层圣殿几何星轮
+    // 3. 反向旋转的内层圣殿几何星轮 + 外环哥特秘法星象法阵
     ctx.save();
     ctx.rotate(-slowRot * 1.4);
-    for (const ring of [0.98, 0.92, 0.58, 0.28, 0.11]) {
+    for (const ring of [1.14, 1.08, 0.98, 0.92, 0.58, 0.28, 0.11]) {
       ctx.beginPath();
       ctx.arc(0, 0, radius * ring, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(226, 204, 166, ${(ring > 0.9 ? 0.52 : 0.36).toFixed(3)})`;
-      ctx.lineWidth = ring > 0.9 ? 1.8 : 1.1;
+      ctx.strokeStyle = `rgba(226, 204, 166, ${(ring > 1.05 ? 0.34 : ring > 0.9 ? 0.52 : 0.36).toFixed(3)})`;
+      ctx.lineWidth = ring > 0.9 && ring < 1.02 ? 1.8 : 1.0;
       ctx.stroke();
+    }
+    // 外环 36 道星盘刻度与六芒秘法星阵
+    ctx.strokeStyle = `rgba(234, 212, 174, ${(0.38 * shimmer).toFixed(3)})`;
+    ctx.lineWidth = 0.85;
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const r0 = radius * (i % 3 === 0 ? 1.06 : 1.09);
+      const r1 = radius * 1.14;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    // 秘法六芒星（双交错三角形）
+    for (let offset = 0; offset < 2; offset++) {
+      ctx.beginPath();
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 + offset * (Math.PI / 3);
+        const x = Math.cos(a) * radius * 1.07;
+        const y = Math.sin(a) * radius * 1.07;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = `rgba(230, 122, 154, ${(0.34 * shimmer).toFixed(3)})`;
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+    }
+    // 四方位新月与星点徽记
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const mx = Math.cos(a) * radius * 1.14;
+      const my = Math.sin(a) * radius * 1.14;
+      ctx.beginPath();
+      ctx.arc(mx, my, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(246, 224, 182, ${(0.72 * shimmer).toFixed(3)})`;
+      ctx.fill();
     }
     // 中心八角尖星
     ctx.beginPath();

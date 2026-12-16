@@ -1,0 +1,187 @@
+/* ==========================================================================
+   魔法秘境视觉元素（Arcane Magic UI & Atmosphere）
+   - 全站交互星尘与点击六芒法阵画布（#arcane-fx）
+   - 头像外环星盘法阵（.avatar-arcane-halo）
+   - 星芒分隔线（.arcane-divider）
+   - 品牌星辉、阅读进度魔杖火花、音乐共鸣秘印、控件柔光
+   ========================================================================== */
+
+#arcane-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+@keyframes arcane-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arcane-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+/* 品牌名右侧微闪烁星辉 */
+#navbar .navbar-brand-text {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+#navbar .navbar-brand-text::after {
+  content: "✦";
+  margin-left: 0.28rem;
+  font-style: normal;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: color-mix(in oklch, var(--primary) 82%, #f7e4b4 18%);
+  -webkit-text-fill-color: color-mix(in oklch, var(--primary) 82%, #f7e4b4 18%);
+  filter: drop-shadow(
+    0 0 6px color-mix(in oklch, var(--primary) 70%, transparent)
+  );
+  animation: arcane-twinkle 3.8s ease-in-out infinite;
+}
+
+/* 头像外环旋转星象法阵（绝不遮挡头像本体） */
+.avatar-arcane-stage {
+  position: relative;
+}
+
+.avatar-arcane-halo {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  color: color-mix(in oklch, var(--primary) 55%, #ebd29a 45%);
+  filter: drop-shadow(
+    0 0 8px color-mix(in oklch, var(--primary) 45%, transparent)
+  );
+  opacity: 0.78;
+  animation: arcane-orbit 38s linear infinite;
+  z-index: 0;
+}
+
+.avatar-arcane-stage > a {
+  z-index: 2;
+}
+
+.profile-lacquer-card:hover .avatar-arcane-halo {
+  opacity: 1;
+  filter: drop-shadow(
+    0 0 12px color-mix(in oklch, var(--primary) 65%, transparent)
+  );
+}
+
+/* 秘法星芒分隔线（个人简介 & 页脚） */
+.arcane-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 6.5rem;
+  margin-inline: auto;
+}
+
+.arcane-divider-wide {
+  width: 66.6667%;
+  max-width: 28rem;
+  gap: 0.85rem;
+}
+
+.arcane-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232, 202, 134, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+.arcane-divider-star {
+  font-size: 0.7rem;
+  line-height: 1;
+  color: color-mix(in oklch, var(--primary) 65%, #f2d99d 35%);
+  text-shadow: 0 0 8px color-mix(in oklch, var(--primary) 75%, transparent);
+  animation: arcane-twinkle 4.4s ease-in-out infinite;
+}
+
+/* 顶部阅读进度条前端的魔杖星火光点 */
+#reading-progress {
+  position: relative;
+  box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 75%, transparent);
+}
+
+#reading-progress::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translateY(-50%) rotate(45deg);
+  background: #fff6dc;
+  box-shadow:
+    0 0 8px 2px color-mix(in oklch, var(--primary) 90%, transparent),
+    0 0 14px 3px rgba(255, 232, 178, 0.7);
+  border-radius: 1px;
+}
+
+/* 音乐播放器播放态外圈旋转共鸣秘印 */
+.orb-player::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in oklch, var(--primary) 62%, #f0d494 38%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.orb-player.playing::after {
+  opacity: 0.85;
+  animation: arcane-orbit 14s linear infinite;
+}
+
+/* 控件按钮悬停时泛起柔和秘法星辉描边 */
+.profile-social-btn:hover {
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 62%,
+    rgba(242, 214, 146, 0.72)
+  );
+  box-shadow:
+    0 0 16px -4px color-mix(in oklch, var(--primary) 60%, transparent),
+    inset 0 1px 0 rgba(255, 236, 190, 0.25);
+}
+
+@media (max-width: 520px) {
+  #navbar .navbar-brand-text::after {
+    display: none;
+  }
+}
+
+/* 尊重系统减弱动态设置 */
+@media (prefers-reduced-motion: reduce) {
+  .avatar-arcane-halo,
+  .arcane-divider-star,
+  #navbar .navbar-brand-text::after,
+  .orb-player.playing::after {
+    animation: none !important;
+  }
+}

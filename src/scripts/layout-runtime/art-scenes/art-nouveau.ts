@@ -118,6 +118,41 @@ export function createArtNouveauScene(): SceneRenderer {
     }
     ctx.restore();
 
+    // 3. 反向旋转的精灵星月法阵环与四角新月徽记
+    ctx.save();
+    ctx.rotate(-rot * 1.6);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 1.12, 0, Math.PI * 2);
+    ctx.setLineDash([6, 8]);
+    ctx.strokeStyle = `rgba(132, 224, 180, ${(0.34 * pulse).toFixed(3)})`;
+    ctx.lineWidth = 1.05;
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2 + Math.PI * 0.25;
+      const sx = Math.cos(a) * radius * 1.12;
+      const sy = Math.sin(a) * radius * 1.12;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(a);
+      // 精灵四角星辉
+      ctx.fillStyle = `rgba(248, 224, 150, ${(0.78 * pulse).toFixed(3)})`;
+      ctx.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const ka = (k / 8) * Math.PI * 2;
+        const kr = k % 2 === 0 ? 11 : 3;
+        const px = Math.cos(ka) * kr;
+        const py = Math.sin(ka) * kr;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
     ctx.restore();
   };
 

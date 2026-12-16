@@ -78,14 +78,92 @@ export function createRomanticismScene(): SceneRenderer {
     dt: number,
     advance: boolean,
   ) => {
-    // 1. 高空星辰与破云新月（弗里德里希夜空）
+    // 1. 高空星辰、银色星座连线与秘法新月光环（弗里德里希星月夜空）
     for (const s of stars) {
       const tw = 0.35 + 0.65 * Math.sin(now * s.speed + s.phase);
-      ctx.fillStyle = `rgba(232, 238, 250, ${(0.55 * tw).toFixed(3)})`;
+      ctx.fillStyle = `rgba(232, 238, 250, ${(0.62 * tw).toFixed(3)})`;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // 柔和星座连线（连接相邻亮星，勾勒雾海上空的星象秘图）
+    ctx.save();
+    ctx.strokeStyle = "rgba(184, 214, 248, 0.14)";
+    ctx.lineWidth = 0.75;
+    for (let i = 0; i < Math.min(stars.length, 24); i++) {
+      for (let j = i + 1; j < Math.min(stars.length, 24); j++) {
+        const dx = stars[i].x - stars[j].x;
+        const dy = stars[i].y - stars[j].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 2200 && d2 < 24000) {
+          ctx.beginPath();
+          ctx.moveTo(stars[i].x, stars[i].y);
+          ctx.lineTo(stars[j].x, stars[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+
+    // 左上夜空秘法弯月与缓慢旋转的月相星环
+    const moonX = w * 0.16;
+    const moonY = h * 0.18;
+    const moonR = Math.min(w, h) * 0.042;
+    const moonBreath = 0.78 + 0.22 * Math.sin(now * 0.0006);
+    ctx.save();
+    ctx.translate(moonX, moonY);
+    const moonAura = ctx.createRadialGradient(
+      0,
+      0,
+      moonR * 0.2,
+      0,
+      0,
+      moonR * 4.2,
+    );
+    moonAura.addColorStop(
+      0,
+      `rgba(255, 232, 182, ${(0.28 * moonBreath).toFixed(3)})`,
+    );
+    moonAura.addColorStop(
+      0.45,
+      `rgba(154, 194, 242, ${(0.12 * moonBreath).toFixed(3)})`,
+    );
+    moonAura.addColorStop(1, "rgba(12, 20, 32, 0)");
+    ctx.fillStyle = moonAura;
+    ctx.beginPath();
+    ctx.arc(0, 0, moonR * 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 旋转月相符文细环
+    ctx.save();
+    ctx.rotate(now * 0.00009);
+    ctx.strokeStyle = `rgba(242, 212, 154, ${(0.34 * moonBreath).toFixed(3)})`;
+    ctx.lineWidth = 0.9;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.arc(0, 0, moonR * 1.95, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(0, 0, moonR * 1.52, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(182, 214, 248, ${(0.26 * moonBreath).toFixed(3)})`;
+    ctx.stroke();
+    ctx.restore();
+
+    // 新月本体（两圆相切弧线）
+    ctx.fillStyle = `rgba(255, 242, 208, ${(0.88 * moonBreath).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, moonR, 0.35, Math.PI * 1.65, false);
+    ctx.quadraticCurveTo(
+      -moonR * 0.22,
+      0,
+      Math.cos(0.35) * moonR,
+      Math.sin(0.35) * moonR,
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
 
     // 2. 透纳式破云琥珀金曦与偶尔掠过远空的风暴微雷光晕
     const sunX = w * (0.56 + 0.03 * Math.sin(now * 0.0002));

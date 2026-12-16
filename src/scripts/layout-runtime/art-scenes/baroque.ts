@@ -107,6 +107,34 @@ export function createBaroqueScene(): SceneRenderer {
       ctx.fill();
     }
 
+    // 2.5. 宫廷黄金炼金星盘法阵（与贝尔尼尼圣光同源缓慢旋动）
+    const sealR = Math.min(w, h) * 0.28;
+    ctx.save();
+    ctx.translate(ox + w * 0.08, oy + h * 0.1);
+    ctx.rotate(now * 0.00008);
+    for (const ratio of [1.0, 0.9, 0.62]) {
+      ctx.beginPath();
+      ctx.arc(0, 0, sealR * ratio, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 224, 136, ${(0.28 * breath).toFixed(3)})`;
+      ctx.lineWidth = ratio === 1 ? 1.4 : 0.9;
+      ctx.stroke();
+    }
+    // 八芒太阳炼金星芒
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const rr = i % 2 === 0 ? sealR * 0.88 : sealR * 0.34;
+      const px = Math.cos(a) * rr;
+      const py = Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = `rgba(252, 212, 118, ${(0.34 * breath).toFixed(3)})`;
+    ctx.lineWidth = 1.05;
+    ctx.stroke();
+    ctx.restore();
+
     // 3. 丝绒底部缓慢游走的鎏金流光带（S 形巴洛克丝带）
     for (let r = 0; r < 2; r++) {
       ctx.beginPath();

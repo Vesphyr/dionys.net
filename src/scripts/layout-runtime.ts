@@ -1,3 +1,4 @@
+import { initArcaneMagic } from "./layout-runtime/arcane-magic";
 import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initializePanelManager } from "./panel-init";
@@ -35,6 +36,7 @@ void initializePanelManager();
 
 function reinitPageFeatures() {
   initGoldDustBackground();
+  initArcaneMagic();
   scheduleIdleTask(() => {
     void initFancybox();
   });
