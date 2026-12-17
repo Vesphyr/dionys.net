@@ -8,32 +8,50 @@
    ========================================================================== */
 
 /* ==========================================================================
-   全站统一纯透明无磨砂玻璃卡片 + 高清文字可读性保护
-   - 所有卡片彻底移除 backdrop-filter 磨砂模糊（backdrop-filter: none），仅保留极轻透明底
-     （0.10–0.16）与精致描边，背后画作与动态法阵 100% 锐利清晰可见。
-   - 文字依靠高亮纯白层级 + 双层紧贴字底暗晕（text-shadow）保证清晰可读。
+   全站统一无卡片杂志编排体系（Editorial Hairline）
+   - 彻底移除所有页面与侧栏的矩形卡片外框、圆角、硬描边与磨砂模糊（backdrop-filter: none），
+     让四大艺术背景画作与动态法阵 100% 连贯呈现。
+   - 文字依靠高亮纯白层级、紧贴字底暗晕（text-shadow）与仅作用于长文区的无边缘羽化衬底保证可读性。
    ========================================================================== */
 :is(
   .card-base,
   #post-list-container .post-card-shell,
   .profile-lacquer-card,
   widget-layout.sidebar-lacquer-widget,
-  .post-nav-card
+  .post-nav-card,
+  .album-card
 ) {
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.94),
     0 0 12px rgba(0, 0, 0, 0.72);
 }
 
-/* 长文页面也彻底去除磨砂模糊，保持清晰透明 */
-:is(#post-container.post-article-card, .about-page-card, #archive-panel) {
+:is(
+  .card-base,
+  #post-list-container .post-card-shell,
+  #post-list-container .post-card-shell.is-featured-hero,
+  .profile-lacquer-card,
+  widget-layout.sidebar-lacquer-widget,
+  .post-nav-card,
+  .albums-page-card .album-card
+) {
+  border-radius: 0 !important;
+  background: transparent !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
-/* 嵌套在相册外层玻璃内的单张相册卡片：彻底通透无模糊 */
-.albums-page-card .album-card {
-  background: rgba(10, 10, 14, 0.08) !important;
+/* 长文、关于与归档页保留无边框羽化暗衬，保证高可读性同时不产生矩形边框 */
+:is(#post-container.post-article-card, .about-page-card, #archive-panel) {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--editorial-scrim) 5%,
+    var(--editorial-scrim) 95%,
+    transparent 100%
+  ) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
@@ -84,6 +102,10 @@ html[data-art-style="gothic"] {
   --btn-plain-bg-active: rgba(21, 16, 31, 0.48);
   --control-surface-bg: rgba(16, 11, 24, 0.22);
   --control-surface-border: rgba(214, 194, 162, 0.48);
+  --editorial-rule: rgba(226, 204, 174, 0.34);
+  --editorial-rule-accent: rgba(232, 114, 146, 0.56);
+  --editorial-scrim: rgba(11, 7, 19, 0.36);
+  --editorial-thumb-border: rgba(226, 204, 174, 0.28);
 }
 
 html[data-art-style="gothic"] body::before {
@@ -118,60 +140,6 @@ html[data-art-style="gothic"] #navbar .navbar-brand-text {
   color: transparent;
 }
 
-html[data-art-style="gothic"]
-  :is(
-    .card-base,
-    #post-list-container .post-card-shell,
-    #post-list-container .post-card-shell.is-featured-hero,
-    .profile-lacquer-card,
-    widget-layout.sidebar-lacquer-widget,
-    .post-nav-card
-  ) {
-  border-radius: 0.4rem !important;
-  background: linear-gradient(
-    168deg,
-    rgba(16, 11, 24, 0.16) 0%,
-    rgba(9, 7, 15, 0.11) 100%
-  ) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(214, 194, 162, 0.46) !important;
-  box-shadow:
-    inset 0 0 0 3px rgba(9, 7, 15, 0.22),
-    inset 0 0 0 4px rgba(214, 194, 162, 0.22),
-    0 14px 32px -18px rgba(0, 0, 0, 0.56) !important;
-}
-
-html[data-art-style="gothic"]
-  :is(
-    #post-list-container .post-card-shell::before,
-    #post-list-container .post-card-shell::after,
-    .profile-lacquer-card::before,
-    .profile-lacquer-card::after,
-    .album-card::before,
-    .album-card::after
-  ) {
-  border-radius: 0;
-  border-color: rgba(232, 210, 172, 0.88);
-}
-
-html[data-art-style="gothic"] #post-list-container .post-card-shell {
-  transition:
-    border-color 0.24s ease,
-    box-shadow 0.24s ease,
-    transform 0.24s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
-}
-
-html[data-art-style="gothic"] #post-list-container .post-card-shell:hover {
-  transform: translateY(-3px);
-  border-color: rgba(232, 114, 146, 0.68) !important;
-  box-shadow:
-    inset 0 0 0 3px rgba(9, 7, 15, 0.24),
-    inset 0 0 0 4px rgba(232, 114, 146, 0.32),
-    0 22px 44px -18px rgba(0, 0, 0, 0.72),
-    0 0 32px -12px rgba(206, 52, 94, 0.52) !important;
-}
-
 /* ==========================================================================
    2. 巴洛克（Baroque）：凡尔赛金殿 · 卡拉瓦乔剧场明暗 · 鎏金卷草天鹅绒
    ========================================================================== */
@@ -192,6 +160,10 @@ html[data-art-style="baroque"] {
   --btn-plain-bg-active: rgba(27, 12, 11, 0.48);
   --control-surface-bg: rgba(26, 11, 10, 0.22);
   --control-surface-border: rgba(236, 192, 98, 0.54);
+  --editorial-rule: rgba(242, 198, 102, 0.44);
+  --editorial-rule-accent: rgba(255, 218, 126, 0.72);
+  --editorial-scrim: rgba(18, 7, 7, 0.38);
+  --editorial-thumb-border: rgba(242, 198, 102, 0.42);
 }
 
 html[data-art-style="baroque"] body::before {
@@ -229,78 +201,6 @@ html[data-art-style="baroque"] #navbar .navbar-brand-text {
   color: transparent;
 }
 
-html[data-art-style="baroque"]
-  :is(
-    .card-base,
-    #post-list-container .post-card-shell,
-    #post-list-container .post-card-shell.is-featured-hero,
-    .profile-lacquer-card,
-    widget-layout.sidebar-lacquer-widget,
-    .post-nav-card
-  ) {
-  background: linear-gradient(
-    152deg,
-    rgba(30, 12, 11, 0.17) 0%,
-    rgba(14, 6, 6, 0.12) 100%
-  ) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(238, 194, 98, 0.58) !important;
-  box-shadow:
-    inset 0 0 0 3px rgba(10, 4, 4, 0.22),
-    inset 0 0 0 4px rgba(236, 190, 92, 0.3),
-    0 16px 36px -18px rgba(0, 0, 0, 0.58) !important;
-}
-
-html[data-art-style="baroque"]
-  :is(
-    #post-list-container .post-card-shell::before,
-    #post-list-container .post-card-shell::after,
-    .profile-lacquer-card::before,
-    .profile-lacquer-card::after,
-    .album-card::before,
-    .album-card::after
-  ) {
-  width: 1.05rem;
-  height: 1.05rem;
-  opacity: 0.9;
-  border-width: 1.5px;
-  border-color: rgba(248, 208, 114, 0.95);
-  transition:
-    width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.36s ease,
-    border-color 0.36s ease;
-}
-
-html[data-art-style="baroque"] #post-list-container .post-card-shell {
-  transition:
-    border-color 0.38s ease,
-    box-shadow 0.38s ease,
-    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-html[data-art-style="baroque"] #post-list-container .post-card-shell:hover {
-  transform: translateY(-5px);
-  border-color: rgba(252, 214, 122, 0.86) !important;
-  box-shadow:
-    inset 0 0 0 3px rgba(10, 4, 4, 0.24),
-    inset 0 0 0 4px rgba(252, 214, 122, 0.48),
-    0 24px 48px -16px rgba(0, 0, 0, 0.74),
-    0 0 38px -12px rgba(244, 188, 76, 0.5) !important;
-}
-
-html[data-art-style="baroque"]
-  #post-list-container
-  .post-card-shell:hover::before,
-html[data-art-style="baroque"]
-  #post-list-container
-  .post-card-shell:hover::after {
-  width: 1.38rem;
-  height: 1.38rem;
-  opacity: 1;
-}
-
 /* ==========================================================================
    3. 浪漫主义（Romanticism）：透纳破云暮光 · 弗里德里希雾海峻岭 · 风暴群青
    ========================================================================== */
@@ -321,6 +221,10 @@ html[data-art-style="romanticism"] {
   --btn-plain-bg-active: rgba(19, 29, 44, 0.46);
   --control-surface-bg: rgba(16, 26, 40, 0.22);
   --control-surface-border: rgba(234, 188, 124, 0.46);
+  --editorial-rule: rgba(236, 194, 132, 0.36);
+  --editorial-rule-accent: rgba(248, 206, 142, 0.58);
+  --editorial-scrim: rgba(11, 18, 29, 0.36);
+  --editorial-thumb-border: rgba(236, 194, 132, 0.32);
 }
 
 html[data-art-style="romanticism"] body::before {
@@ -351,44 +255,6 @@ html[data-art-style="romanticism"] #navbar .navbar-brand-text {
   color: transparent;
 }
 
-html[data-art-style="romanticism"]
-  :is(
-    .card-base,
-    #post-list-container .post-card-shell,
-    #post-list-container .post-card-shell.is-featured-hero,
-    .profile-lacquer-card,
-    widget-layout.sidebar-lacquer-widget,
-    .post-nav-card
-  ) {
-  background: linear-gradient(
-    162deg,
-    rgba(16, 26, 40, 0.16) 0%,
-    rgba(9, 15, 24, 0.11) 100%
-  ) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(234, 190, 128, 0.42) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(252, 218, 162, 0.3),
-    0 14px 32px -18px rgba(4, 9, 18, 0.56) !important;
-}
-
-html[data-art-style="romanticism"] #post-list-container .post-card-shell {
-  transition:
-    border-color 0.46s ease-out,
-    box-shadow 0.46s ease-out,
-    transform 0.46s ease-out !important;
-}
-
-html[data-art-style="romanticism"] #post-list-container .post-card-shell:hover {
-  transform: translateY(-5px);
-  border-color: rgba(248, 206, 142, 0.64) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 228, 178, 0.42),
-    0 24px 50px -18px rgba(4, 10, 22, 0.92),
-    0 0 40px -14px rgba(242, 186, 112, 0.46) !important;
-}
-
 /* ==========================================================================
    4. 新艺术运动（Art Nouveau · 穆夏/克里姆特）：孔雀祖母绿 · 鞭打藤蔓拱门 · 柔弧金框
    ========================================================================== */
@@ -409,6 +275,10 @@ html[data-art-style="art-nouveau"] {
   --btn-plain-bg-active: rgba(13, 33, 26, 0.46);
   --control-surface-bg: rgba(10, 28, 22, 0.22);
   --control-surface-border: rgba(232, 196, 112, 0.5);
+  --editorial-rule: rgba(234, 200, 118, 0.4);
+  --editorial-rule-accent: rgba(116, 212, 166, 0.58);
+  --editorial-scrim: rgba(7, 19, 14, 0.36);
+  --editorial-thumb-border: rgba(234, 200, 118, 0.38);
 }
 
 html[data-art-style="art-nouveau"] body::before {
@@ -441,67 +311,4 @@ html[data-art-style="art-nouveau"] #navbar .navbar-brand-text {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-}
-
-html[data-art-style="art-nouveau"]
-  :is(
-    .card-base,
-    #post-list-container .post-card-shell,
-    #post-list-container .post-card-shell.is-featured-hero,
-    .profile-lacquer-card,
-    widget-layout.sidebar-lacquer-widget,
-    .post-nav-card
-  ) {
-  border-radius: 1.5rem !important;
-  background: linear-gradient(
-    160deg,
-    rgba(10, 28, 22, 0.16) 0%,
-    rgba(6, 16, 12, 0.11) 100%
-  ) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(232, 196, 114, 0.5) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(246, 216, 144, 0.3),
-    0 14px 32px -18px rgba(2, 12, 8, 0.56) !important;
-}
-
-html[data-art-style="art-nouveau"]
-  :is(
-    #post-list-container .post-card-shell::before,
-    #post-list-container .post-card-shell::after,
-    .profile-lacquer-card::before,
-    .profile-lacquer-card::after,
-    .album-card::before,
-    .album-card::after
-  ) {
-  width: 1.15rem;
-  height: 1.15rem;
-  border-radius: 0.8rem 0 0 0;
-  border-color: rgba(242, 208, 128, 0.92);
-}
-
-html[data-art-style="art-nouveau"]
-  :is(
-    #post-list-container .post-card-shell::after,
-    .profile-lacquer-card::after,
-    .album-card::after
-  ) {
-  border-radius: 0 0 0.8rem 0;
-}
-
-html[data-art-style="art-nouveau"] #post-list-container .post-card-shell {
-  transition:
-    border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.42s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-html[data-art-style="art-nouveau"] #post-list-container .post-card-shell:hover {
-  transform: translateY(-4px) scale(1.006);
-  border-color: rgba(246, 212, 128, 0.78) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(252, 226, 156, 0.42),
-    0 24px 48px -18px rgba(2, 14, 9, 0.92),
-    0 0 36px -12px rgba(98, 206, 154, 0.46) !important;
 }

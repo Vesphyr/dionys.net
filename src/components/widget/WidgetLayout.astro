@@ -16,17 +16,16 @@ const className = Astro.props.class;
 <widget-layout
   data-id={id}
   data-is-collapsed={String(isCollapsed)}
-  class:list={["pb-4 card-base sidebar-lacquer-widget", className]}
+  class:list={["pb-3 card-base sidebar-lacquer-widget", className]}
   style={style}
 >
   {
     name && (
       <div
-        class="font-bold transition text-lg leading-6 text-90 relative ml-8 mt-4 mb-2 flex items-center gap-2
-        before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
-        before:absolute before:left-[-16px] before:top-[5.5px]"
+        class="font-semibold transition text-sm tracking-[0.16em] leading-6 text-(--primary-text) relative mx-3 mt-1 mb-2.5 flex items-center gap-2"
       >
-        {name}
+        <span class="text-[0.7rem] opacity-85" aria-hidden="true">✦</span>
+        <span>{name}</span>
         <slot name="title-icon" />
       </div>
     )
@@ -34,7 +33,7 @@ const className = Astro.props.class;
   <div
     id={id}
     class:list={[
-      "collapse-wrapper px-4 overflow-hidden",
+      "collapse-wrapper px-2 overflow-hidden",
       { collapsed: isCollapsed },
     ]}
   >
@@ -42,7 +41,7 @@ const className = Astro.props.class;
   </div>
   {
     isCollapsed && (
-      <div class="expand-btn px-4 -mb-2">
+      <div class="expand-btn px-2 -mb-1">
         <button class="btn-plain rounded-lg w-full h-9">
           <div class="text-(--primary-text) flex items-center justify-center gap-2 -translate-x-2">
             <Icon name="material-symbols:more-horiz" class="text-[1.75rem]" />{" "}
@@ -60,15 +59,23 @@ const className = Astro.props.class;
   }
 
   widget-layout.sidebar-lacquer-widget {
-    border: 1px solid rgba(201, 168, 97, 0.22);
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  widget-layout.sidebar-lacquer-widget:not([data-id="card-toc"])::before {
+    content: "";
+    display: block;
+    height: 1px;
+    margin: 0.35rem 0.75rem 1rem;
     background: linear-gradient(
-      160deg,
-      color-mix(in oklch, var(--card-bg) 70%, transparent) 0%,
-      color-mix(in oklch, var(--page-bg-bottom) 60%, transparent) 100%
+      90deg,
+      transparent,
+      var(--editorial-rule) 22%,
+      var(--editorial-rule) 78%,
+      transparent
     );
-    box-shadow:
-      inset 0 1px 0 rgba(201, 168, 97, 0.14),
-      0 10px 28px -16px rgba(0, 0, 0, 0.68);
   }
 
   :global(widget-layout[data-id="categories"]) {

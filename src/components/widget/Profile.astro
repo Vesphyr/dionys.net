@@ -5,8 +5,8 @@ import { url } from "../../utils/url-utils";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 ---
 
-<div class="card-base content-panel-card profile-lacquer-card p-3.5">
-  <div class="avatar-arcane-stage relative mx-auto mt-3 mb-4 w-[176px] h-[176px] p-1 rounded-2xl border border-[#c9a861]/35 bg-gradient-to-b from-[#c9a861]/15 to-transparent shadow-[0_0_28px_-6px_rgba(201,168,97,0.32)]">
+<div class="card-base content-panel-card profile-lacquer-card py-4 px-2">
+  <div class="avatar-arcane-stage relative mx-auto mt-2 mb-4 w-[136px] h-[136px] p-1 rounded-full border border-[#c9a861]/40 bg-gradient-to-b from-[#c9a861]/12 to-transparent shadow-[0_0_26px_-6px_rgba(201,168,97,0.3)]">
     <svg
       class="avatar-arcane-halo pointer-events-none"
       viewBox="0 0 220 220"
@@ -47,11 +47,11 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
     <a
       aria-label="前往关于页面"
       href={url("/about/")}
-      class="group block relative w-full h-full overflow-hidden rounded-xl border border-[#c9a861]/45 shadow-[0_6px_20px_rgba(0,0,0,0.35)] active:scale-95 transition-transform duration-200"
+      class="group block relative w-full h-full overflow-hidden rounded-full border border-[#c9a861]/55 shadow-[0_6px_20px_rgba(0,0,0,0.42)] active:scale-95 transition-transform duration-200"
     >
       <div
         class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-          w-full h-full z-50 flex items-center justify-center rounded-xl"
+          w-full h-full z-50 flex items-center justify-center rounded-full"
       >
         <Icon
           name="material-symbols:badge-outline"
@@ -82,12 +82,12 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
     </div>
 
     <div
-      class="relative mx-auto mb-3.5 border-y border-white/10 py-2.5 px-1 text-[0.94rem] leading-relaxed text-center font-normal italic transition whitespace-pre-line text-white/88"
+      class="relative mx-auto mb-3.5 py-1.5 px-1 text-[0.92rem] leading-relaxed text-center font-normal italic transition whitespace-pre-line text-white/85"
     >
       <span class="block">{profileConfig.bio}</span>
     </div>
 
-    <div class="flex flex-wrap gap-x-5 gap-y-3 justify-center mb-1">
+    <div class="flex flex-wrap gap-x-4 gap-y-3 justify-center mb-1">
       {
         profileConfig.links.length > 1 &&
           profileConfig.links.map((item) => (
@@ -97,9 +97,9 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
               href={item.url}
               target={item.mobileUrl ? "_self" : "_blank"}
               data-mobile-url={item.mobileUrl}
-              class="profile-social-btn h-10 w-10 rounded-lg active:scale-90"
+              class="profile-social-btn h-9 w-9 rounded-full active:scale-90"
             >
-              <Icon name={item.icon} class="text-[1.5rem]" />
+              <Icon name={item.icon} class="text-[1.25rem]" />
             </a>
           ))
       }
@@ -125,41 +125,8 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
 <style>
   .profile-lacquer-card {
     position: relative;
-    border: 1px solid rgba(201, 168, 97, 0.24);
-    background: linear-gradient(
-      160deg,
-      color-mix(in oklch, var(--card-bg) 70%, transparent) 0%,
-      color-mix(in oklch, var(--page-bg-bottom) 60%, transparent) 100%
-    );
-    box-shadow:
-      inset 0 1px 0 rgba(201, 168, 97, 0.16),
-      0 12px 30px -16px rgba(0, 0, 0, 0.72);
-  }
-
-  .profile-lacquer-card::before,
-  .profile-lacquer-card::after {
-    content: "";
-    position: absolute;
-    width: 0.65rem;
-    height: 0.65rem;
-    pointer-events: none;
-    z-index: 20;
-    opacity: 0.6;
-  }
-
-  .profile-lacquer-card::before {
-    top: 0.45rem;
-    left: 0.45rem;
-    border-top: 1px solid rgba(201, 168, 97, 0.72);
-    border-left: 1px solid rgba(201, 168, 97, 0.72);
-    border-top-left-radius: 0.2rem;
-  }
-
-  .profile-lacquer-card::after {
-    right: 0.45rem;
-    bottom: 0.45rem;
-    border-right: 1px solid rgba(201, 168, 97, 0.72);
-    border-bottom: 1px solid rgba(201, 168, 97, 0.72);
-    border-bottom-right-radius: 0.2rem;
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 </style>

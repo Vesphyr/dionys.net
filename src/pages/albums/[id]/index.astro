@@ -29,13 +29,13 @@ const galleryName = `album-${album.id}`;
 	description={album.description || album.title}
 >
 	<div
-		class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32"
+		class="flex w-full relative min-h-32"
 	>
-		<div class="card-base z-10 px-6 md:px-9 py-6 relative w-full">
+		<div class="card-base z-10 px-4 md:px-6 py-6 relative w-full">
 			<div class="mb-6">
 				<a
 					href="/albums/"
-					class="profile-social-btn inline-flex rounded-lg px-3 py-1.5 gap-1.5 text-sm font-medium"
+					class="profile-social-btn inline-flex rounded-full px-3.5 py-1.5 gap-1.5 text-sm font-medium"
 				>
 					<svg
 						class="w-4 h-4"
@@ -54,7 +54,7 @@ const galleryName = `album-${album.id}`;
 				</a>
 			</div>
 
-			<header class="mb-8 border-b border-[#c9a861]/22 pb-5">
+			<header class="mb-8 border-b border-[color:var(--editorial-rule)] pb-5">
 				<h1
 					class="text-2xl md:text-3xl font-bold text-90 mb-3 relative pl-4
                   before:w-1 before:h-7 before:rounded-md before:bg-(--primary)
@@ -103,7 +103,7 @@ const galleryName = `album-${album.id}`;
 			>
 				{
 					album.photos.map((photo: Photo, index: number) => (
-						<figure class="photo-item group relative overflow-hidden rounded-xl border border-[#c9a861]/22 bg-black/25 shadow-[0_12px_28px_-16px_rgba(0,0,0,0.7)] hover:border-[#e2c687]/45 transition-colors duration-300">
+						<figure class="photo-item group relative overflow-hidden rounded-[4px] border border-[color:var(--editorial-thumb-border)] bg-black/25 shadow-[0_16px_32px_-14px_rgba(0,0,0,0.82)] hover:border-[color:var(--editorial-rule-accent)] transition-colors duration-300">
 							<a
 								href={photo.src}
 								data-src={photo.src}

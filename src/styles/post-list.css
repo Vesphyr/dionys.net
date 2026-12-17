@@ -6,107 +6,74 @@
 #post-list-container.list-mode {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-}
-
-#post-list-container .post-divider {
-  height: 1px;
-  margin-inline: 1.5rem;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.1) 12%,
-    rgba(255, 255, 255, 0.1) 88%,
-    transparent 100%
-  );
-  contain-intrinsic-size: 0 1px;
+  gap: 0;
 }
 
 #post-list-container .post-card-shell {
-  border: 1px solid rgba(201, 168, 97, 0.24) !important;
-  background: linear-gradient(
-    160deg,
-    color-mix(in oklch, var(--card-bg) 82%, transparent) 0%,
-    color-mix(in oklch, var(--page-bg-bottom) 68%, transparent) 100%
+  padding: 1.65rem 0.75rem;
+  border: none !important;
+  box-shadow: none !important;
+  background: radial-gradient(
+    ellipse 88% 85% at 34% 50%,
+    var(--editorial-scrim) 0%,
+    transparent 78%
   ) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(201, 168, 97, 0.16),
-    0 12px 32px -18px rgba(0, 0, 0, 0.72) !important;
-  transition:
-    border-color 0.28s ease,
-    background 0.28s ease,
-    box-shadow 0.28s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-#post-list-container .post-card-shell::before,
-#post-list-container .post-card-shell::after {
+#post-list-container .post-card-shell + .post-card-shell::before {
   content: "";
   position: absolute;
-  width: 0.7rem;
-  height: 0.7rem;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
   pointer-events: none;
-  z-index: 20;
-  opacity: 0.62;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--editorial-rule) 15%,
+    var(--editorial-rule-accent) 50%,
+    var(--editorial-rule) 85%,
+    transparent
+  );
+}
+
+#post-list-container .post-card-shell + .post-card-shell::after {
+  content: "✦";
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.65rem;
+  line-height: 1;
+  color: var(--editorial-rule-accent);
+  pointer-events: none;
+}
+
+#post-list-container .post-card-cover {
+  border: 1px solid var(--editorial-thumb-border);
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.82);
   transition:
-    opacity 0.28s ease,
-    border-color 0.28s ease;
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
-#post-list-container .post-card-shell::before {
-  top: 0.45rem;
-  left: 0.45rem;
-  border-top: 1px solid rgba(201, 168, 97, 0.72);
-  border-left: 1px solid rgba(201, 168, 97, 0.72);
-  border-top-left-radius: 0.2rem;
-}
-
-#post-list-container .post-card-shell::after {
-  right: 0.45rem;
-  bottom: 0.45rem;
-  border-right: 1px solid rgba(201, 168, 97, 0.72);
-  border-bottom: 1px solid rgba(201, 168, 97, 0.72);
-  border-bottom-right-radius: 0.2rem;
-}
-
-#post-list-container .post-card-shell:hover::before,
-#post-list-container .post-card-shell:hover::after {
-  opacity: 0.96;
-  border-color: rgba(230, 200, 130, 0.95);
-}
-
-#post-list-container .post-card-shell:hover {
-  border-color: color-mix(
-    in oklch,
-    var(--primary) 34%,
-    rgba(201, 168, 97, 0.42)
-  ) !important;
+#post-list-container .post-card-shell:hover .post-card-cover {
+  border-color: var(--editorial-rule-accent);
   box-shadow:
-    inset 0 1px 0 rgba(230, 200, 130, 0.22),
-    0 20px 42px -20px rgba(0, 0, 0, 0.84) !important;
-}
-
-#post-list-container .post-card-shell.is-featured-hero {
-  border-color: rgba(201, 168, 97, 0.3) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(230, 200, 130, 0.22),
-    0 22px 46px -22px rgba(0, 0, 0, 0.85) !important;
-}
-
-#post-list-container .post-card-shell.is-featured-hero:hover {
-  border-color: color-mix(
-    in oklch,
-    var(--primary) 42%,
-    rgba(226, 198, 135, 0.45)
-  ) !important;
+    0 20px 42px -14px rgba(0, 0, 0, 0.9),
+    0 0 26px -10px color-mix(in oklch, var(--primary) 42%, transparent);
 }
 
 #post-list-container .post-card-shell:hover .post-card-title-link {
   color: var(--primary-text);
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.96),
+    0 0 18px color-mix(in oklch, var(--primary) 40%, transparent);
 }
 
 #post-list-container .post-card-shell:hover .post-card-cover-img {
-  transform: scale(1.04);
+  transform: scale(1.035);
 }
 
 #post-list-container > :global(*) {
@@ -130,6 +97,10 @@
 }
 
 @media (max-width: 767px) {
+  #post-list-container .post-card-shell {
+    padding: 1.35rem 0.25rem;
+  }
+
   #post-list-container > :global(:first-child) {
     content-visibility: visible;
     contain-intrinsic-size: auto;

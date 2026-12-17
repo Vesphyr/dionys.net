@@ -26,42 +26,34 @@ const { remarkPluginFrontmatter } = await render(entry);
 
 <div
 	class:list={[
-		"card-base post-card-shell flex flex-col w-full rounded-(--radius-large) overflow-hidden relative",
+		"card-base post-card-shell flex flex-col w-full relative",
 		{ "is-featured-hero": featured },
 		className,
 	]}
 	style={style}
 >
 	<div
-		class="post-card-hover flex flex-col-reverse md:flex-col w-full h-full rounded-(--radius-large) overflow-hidden relative"
+		class="post-card-hover flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-4 md:gap-8 w-full relative"
 	>
-		<div
-			class:list={[
-				"post-card-body pl-6 md:pl-10 pr-6 md:pr-4 pt-6 md:pt-8 pb-6 md:pb-7 relative",
-				{
-					"w-full md:pr-10": !hasCover,
-					"w-full md:w-[calc(100%_-_var(--coverWidth)_-_0.75rem)]": hasCover,
-				},
-			]}
-		>
+		<div class="post-card-body flex-1 min-w-0 pr-0 md:pr-2 relative">
 			<h2 class="m-0">
 			<a
 				href={url}
-				class="post-card-title-link w-full block font-black mb-3 text-3xl text-100 transition-colors duration-200"
+				class="post-card-title-link w-full block font-black mb-2 text-2xl md:text-[1.75rem] leading-snug text-100 transition-colors duration-200"
 			>
 				<span class="inline-flex items-center gap-2 w-full">
 					{
 						pinned && (
 							<Icon
 								name="material-symbols:keep"
-								class="inline text-(--primary) text-2xl -translate-y-0.5 flex-shrink-0"
+								class="inline text-(--primary) text-xl -translate-y-0.5 flex-shrink-0"
 							/>
 						)
 					}
 					<span class="flex-shrink min-w-0">{title}</span>
 					<Icon
 						name="material-symbols:chevron-right-rounded"
-						class="post-card-title-arrow text-3xl text-(--primary) flex-shrink-0"
+						class="post-card-title-arrow text-2xl text-(--primary) flex-shrink-0"
 					/>
 				</span>
 			</a>
@@ -72,14 +64,14 @@ const { remarkPluginFrontmatter } = await render(entry);
 				updated={updated}
 				category={category || ""}
 				hideUpdateDate={true}
-				className="mb-4"
+				className="mb-3"
 				words={remarkPluginFrontmatter.words}
 				showWordCount={true}
 			/>
 
 			<div
 				class:list={[
-					"post-card-excerpt transition text-100 leading-8 mb-1 pr-0 md:pr-8 max-w-(--reading-measure)",
+					"post-card-excerpt transition text-100 leading-8 mb-1 max-w-(--reading-measure)",
 					{ "line-clamp-3 md:line-clamp-2": !description },
 				]}
 			>
@@ -93,9 +85,8 @@ const { remarkPluginFrontmatter } = await render(entry);
 					href={url}
 					aria-label={title}
 					class:list={[
-						"group post-card-cover ring-1 ring-inset ring-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.32)]",
-						"max-h-[14rem] md:max-h-none mx-4 mt-4 -mb-1 md:mb-0 md:mx-0 md:mt-0",
-						"md:w-(--coverWidth) relative md:absolute md:top-4 md:bottom-4 md:right-4 rounded-xl overflow-hidden active:scale-95",
+						"group post-card-cover",
+						"w-full max-h-[14rem] md:max-h-none md:w-[268px] lg:w-[292px] md:shrink-0 relative rounded-[4px] overflow-hidden active:scale-95",
 					]}
 					style="aspect-ratio: 16/9;"
 				>
@@ -115,7 +106,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 						loading={priority ? "eager" : "lazy"}
 						fetchpriority={priority ? "high" : "auto"}
 						decoding={priority ? "sync" : "async"}
-						sizes="(max-width: 1023px) 65vw, 20vw"
+						sizes="(max-width: 767px) 92vw, 292px"
 					/>
 				</a>
 			)
@@ -126,24 +117,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 
 <style define:vars={{ coverWidth }}>
 	.post-card-shell {
-		padding-block: 0.25rem;
-		transition: transform 300ms ease-in-out, box-shadow 300ms ease-in-out;
-	}
-
-	.post-card-shell:hover {
-		transform: translateY(-0.25rem);
-		box-shadow: var(--shadow-lg);
-	}
-
-	.post-card-shell:active {
-		transform: translateY(0);
-	}
-
-	@media (max-width: 767px) {
-		.post-card-shell:hover {
-			transform: none;
-			box-shadow: none;
-		}
+		transition: opacity 280ms ease;
 	}
 </style>
 

@@ -11,8 +11,9 @@
   }
 
   .card-base {
-    @apply rounded-(--radius-large) overflow-hidden;
-    /* 默认透明底，允许各美术风格卡片覆写极轻透明底与精致边框，保持背景画作锐利透出。 */
+    /* 无卡片杂志排版：彻底透明无外框与裁切，允许魔法光环与细线自然延展。 */
+    border-radius: 0;
+    overflow: visible;
     background: transparent;
     border: none;
     box-shadow: none;
