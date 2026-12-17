@@ -77,6 +77,7 @@ body::before {
   pointer-events: none;
   transform: translateZ(0);
   backface-visibility: hidden;
+  transition: opacity 420ms ease;
 }
 
 #bg-gold-dust {
@@ -91,6 +92,7 @@ body::before {
   transform: translateZ(0);
   backface-visibility: hidden;
   will-change: transform;
+  transition: opacity 420ms ease;
 }
 
 body

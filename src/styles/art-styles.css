@@ -56,6 +56,23 @@
   -webkit-backdrop-filter: none !important;
 }
 
+/* 长文下滑进入正文阅读态时，柔和压暗静态画作与动态画布（GPU opacity 过渡） */
+html[data-reading-dim="true"] body::before {
+  opacity: 0.42;
+}
+
+html[data-reading-dim="true"] #bg-gold-dust {
+  opacity: 0.36;
+}
+
+:is(
+    #post-container.post-article-card .markdown-content,
+    .about-page-card .about-content
+  )
+  :where(p, li) {
+  color: rgba(247, 241, 232, 0.94);
+}
+
 /* 控件按钮（导航风格按钮、社交图标、返回按钮等）去除模糊，保持通透 */
 .profile-social-btn {
   backdrop-filter: none;
