@@ -20,7 +20,20 @@ declare global {
   interface Window {
     __fancyboxNavBound?: boolean;
     __fancyboxEarlyClickBound?: boolean;
+    __fancyboxWarmupBound?: boolean;
   }
+}
+
+function persistFancyboxStylesheet(): void {
+  document
+    .querySelectorAll<HTMLLinkElement>(
+      'head link[rel="stylesheet"][href*="fancybox"]',
+    )
+    .forEach((link) => {
+      if (!link.hasAttribute("data-astro-transition-persist")) {
+        link.setAttribute("data-astro-transition-persist", "fancybox-css");
+      }
+    });
 }
 
 async function loadFancybox(): Promise<typeof FancyboxType> {
@@ -32,6 +45,7 @@ async function loadFancybox(): Promise<typeof FancyboxType> {
     ])
       .then(([mod]) => {
         Fancybox = mod.Fancybox;
+        persistFancyboxStylesheet();
         return Fancybox;
       })
       .catch((error) => {
@@ -40,6 +54,11 @@ async function loadFancybox(): Promise<typeof FancyboxType> {
       });
   }
   return loadPromise;
+}
+
+export function preloadFancybox(): void {
+  if (Fancybox) return;
+  void loadFancybox().catch(() => {});
 }
 
 const COMMON_FANCYBOX_CONFIG = {
@@ -110,6 +129,60 @@ function bindOnBody(
 }
 
 export function setupFancyboxEarlyClick(): void {
+  if (!window.__fancyboxWarmupBound) {
+    window.__fancyboxWarmupBound = true;
+    const isDetailHref = (anchor: HTMLAnchorElement) => {
+      try {
+        const url = new URL(anchor.href, window.location.origin);
+        return (
+          url.origin === window.location.origin &&
+          /^\/(?:posts|albums)\/.+/.test(url.pathname)
+        );
+      } catch {
+        return false;
+      }
+    };
+
+    const warmFromEvent = (event: Event) => {
+      const anchor =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>(
+              'a[href^="/posts/"], a[href^="/albums/"]',
+            )
+          : null;
+      if (anchor && isDetailHref(anchor)) {
+        preloadFancybox();
+      }
+    };
+
+    document.addEventListener("pointerenter", warmFromEvent, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("focusin", warmFromEvent, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("astro:before-preparation", (event) => {
+      const to = (event as Event & { to?: URL }).to;
+      if (to && /^\/(?:posts|albums)\/.+/.test(to.pathname)) {
+        preloadFancybox();
+      }
+    });
+
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (
+        cb: () => void,
+        opts?: { timeout: number },
+      ) => number;
+    };
+    if (typeof idleWindow.requestIdleCallback === "function") {
+      idleWindow.requestIdleCallback(preloadFancybox, { timeout: 1500 });
+    } else {
+      window.setTimeout(preloadFancybox, 800);
+    }
+  }
+
   if (window.__fancyboxEarlyClickBound) return;
   window.__fancyboxEarlyClickBound = true;
 
@@ -129,8 +202,8 @@ export function setupFancyboxEarlyClick(): void {
 
       void initFancybox().then(() => {
         if (boundBody !== document.body || !target.isConnected) return;
-        const instance = Fancybox?.fromTriggerEl(target);
-        if (instance) return;
+        Fancybox?.fromTriggerEl(target);
+        if (Fancybox?.getInstance()) return;
         replayingClick = true;
         try {
           target.click();
