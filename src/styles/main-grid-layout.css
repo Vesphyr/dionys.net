@@ -5,7 +5,6 @@
 
 #left-sidebar-column {
   gap: 0.25rem;
-  position: relative;
 }
 
 .toc-expand-btn {
@@ -40,11 +39,9 @@
 }
 
 @media (min-width: 1024px) {
-  #main-grid:is(
-      [data-is-post-page="false"],
-      [data-is-post-page="true"][data-toc-collapsed="false"]
-    )
-    #left-sidebar-column {
+  #main-grid[data-is-post-page="false"] #left-sidebar-column {
+    position: sticky;
+    top: 1rem;
     padding-right: 1.5rem;
   }
 
@@ -69,9 +66,14 @@
     );
   }
 
-  #main-grid[data-is-post-page="true"][data-toc-collapsed="true"] {
-    --reading-column: 68rem;
+  /* 文章页始终保持单栏居中，展开/收起目录时正文零水平偏移 */
+  #main-grid[data-is-post-page="true"] {
+    --reading-column: 62rem;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  #main-grid[data-is-post-page="true"] #main-content {
+    grid-column: 1 / -1;
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="true"]
@@ -79,33 +81,32 @@
     display: none;
   }
 
-  #main-grid[data-is-post-page="true"][data-toc-collapsed="true"]
-    #main-content {
-    grid-column: 1 / -1;
-  }
-
-  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"] {
-    grid-template-columns: 16rem minmax(0, 1fr);
+  /* 目录展开时固定停靠在视口左侧：无论页面滚动到哪一处，打开即刻出现在当前视口内 */
+  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #left-sidebar-column {
+    position: fixed;
+    left: max(1.5rem, calc((100vw - 92rem) / 2));
+    top: 5.5rem;
+    width: 15.5rem;
+    max-width: 15.5rem;
+    padding-right: 1.25rem;
+    z-index: 40;
   }
 }
 
-@media (min-width: 1536px) {
-  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"] {
-    --reading-column: 62rem;
-    grid-template-columns: minmax(0, 1fr) var(--reading-column) minmax(0, 1fr);
-    gap: 2rem;
-  }
-
+@media (min-width: 1024px) and (max-width: 1279px) {
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #left-sidebar-column {
-    grid-column: 1 / 2;
-    justify-self: end;
-    max-width: 16rem;
+    background: var(--display-panel-bg);
+    border: 1px solid var(--control-surface-border);
+    border-radius: 0.75rem;
+    padding: 0.75rem 0.5rem 0.5rem;
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.78);
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
-    #main-content {
-    grid-column: 2 / 3;
+    #left-sidebar-column::after {
+    display: none;
   }
 }
 
