@@ -6,7 +6,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
 ---
 
 <div class="card-base content-panel-card profile-lacquer-card py-4 px-2">
-  <div class="avatar-arcane-stage relative mx-auto mt-2 mb-4 w-[136px] h-[136px] p-1 rounded-full border border-[#c9a861]/40 bg-gradient-to-b from-[#c9a861]/12 to-transparent shadow-[0_0_26px_-6px_rgba(201,168,97,0.3)]">
+  <div class="avatar-arcane-stage relative mx-auto mt-3 mb-4 w-[176px] h-[176px] p-1 rounded-2xl border border-[#c9a861]/35 bg-gradient-to-b from-[#c9a861]/15 to-transparent shadow-[0_0_28px_-6px_rgba(201,168,97,0.32)]">
     <svg
       class="avatar-arcane-halo pointer-events-none"
       viewBox="0 0 220 220"
@@ -47,11 +47,11 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
     <a
       aria-label="前往关于页面"
       href={url("/about/")}
-      class="group block relative w-full h-full overflow-hidden rounded-full border border-[#c9a861]/55 shadow-[0_6px_20px_rgba(0,0,0,0.42)] active:scale-95 transition-transform duration-200"
+      class="group block relative w-full h-full overflow-hidden rounded-xl border border-[#c9a861]/45 shadow-[0_6px_20px_rgba(0,0,0,0.35)] active:scale-95 transition-transform duration-200"
     >
       <div
         class="absolute transition pointer-events-none group-hover:bg-black/30 group-active:bg-black/50
-          w-full h-full z-50 flex items-center justify-center rounded-full"
+          w-full h-full z-50 flex items-center justify-center rounded-xl"
       >
         <Icon
           name="material-symbols:badge-outline"
@@ -87,7 +87,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
       <span class="block">{profileConfig.bio}</span>
     </div>
 
-    <div class="flex flex-wrap gap-x-4 gap-y-3 justify-center mb-1">
+    <div class="flex flex-wrap gap-x-5 gap-y-3 justify-center mb-1">
       {
         profileConfig.links.length > 1 &&
           profileConfig.links.map((item) => (
@@ -97,9 +97,9 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
               href={item.url}
               target={item.mobileUrl ? "_self" : "_blank"}
               data-mobile-url={item.mobileUrl}
-              class="profile-social-btn h-9 w-9 rounded-full active:scale-90"
+              class="profile-social-btn h-10 w-10 rounded-lg active:scale-90"
             >
-              <Icon name={item.icon} class="text-[1.25rem]" />
+              <Icon name={item.icon} class="text-[1.5rem]" />
             </a>
           ))
       }
