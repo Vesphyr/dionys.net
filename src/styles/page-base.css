@@ -265,6 +265,11 @@ canvas {
   border-radius: 4px;
 }
 
+#main-content:focus,
+#main-content:focus-visible {
+  outline: none !important;
+}
+
 @media print {
   .no-print,
   #navbar-wrapper,
