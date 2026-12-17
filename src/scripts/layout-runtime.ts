@@ -1,8 +1,5 @@
 import { initArcaneMagic } from "./layout-runtime/arcane-magic";
-import {
-  initFancybox,
-  setupFancyboxEarlyClick,
-} from "./layout-runtime/fancybox-runtime";
+import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initializePanelManager } from "./panel-init";
 
@@ -87,7 +84,7 @@ void initializePanelManager();
 function reinitPageFeatures() {
   initGoldDustBackground();
   initArcaneMagic();
-  void initFancybox();
+  initFancybox();
 }
 
 // ClientRouter re-executes module scripts on every in-site navigation, so
@@ -96,10 +93,7 @@ function reinitPageFeatures() {
 if (!window.__layoutRuntimeBound) {
   window.__layoutRuntimeBound = true;
   bindMobileUrlLinks();
-  setupFancyboxEarlyClick();
-  document.addEventListener("astro:after-swap", () => {
-    void initFancybox();
-  });
+  document.addEventListener("astro:after-swap", initFancybox);
   document.addEventListener("astro:page-load", reinitPageFeatures);
 }
 
