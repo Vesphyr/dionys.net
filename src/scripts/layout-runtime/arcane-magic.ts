@@ -1,4 +1,5 @@
 import type { ArtStyleId } from "../../utils/setting-utils";
+import { drawGlowSprite, getGlowSprite } from "./art-scenes/types";
 
 type SpellSpark = {
   x: number;
@@ -139,13 +140,11 @@ function drawRuneRipple(ctx: CanvasRenderingContext2D, r: RuneRipple): void {
   }
 
   // 中心闪耀星辉
-  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.55);
-  glow.addColorStop(0, `rgba(${r.accentRgb}, ${(alpha * 0.35).toFixed(3)})`);
-  glow.addColorStop(1, `rgba(${r.accentRgb}, 0)`);
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(0, 0, radius * 0.55, 0, Math.PI * 2);
-  ctx.fill();
+  const glowSprite = getGlowSprite(`arcane-glow:${r.accentRgb}`, [
+    [0, `rgba(${r.accentRgb}, 1)`],
+    [1, `rgba(${r.accentRgb}, 0)`],
+  ]);
+  drawGlowSprite(ctx, glowSprite, 0, 0, radius * 0.55, alpha * 0.35);
 
   ctx.restore();
 }
@@ -274,13 +273,11 @@ export function initArcaneMagic(): void {
           `rgba(${s.rgb}, ${(alpha * 0.95).toFixed(3)})`,
         );
       } else {
-        const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, size * 2.6);
-        g.addColorStop(0, `rgba(${s.rgb}, ${(alpha * 0.9).toFixed(3)})`);
-        g.addColorStop(1, `rgba(${s.rgb}, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, size * 2.6, 0, Math.PI * 2);
-        ctx.fill();
+        const sparkSprite = getGlowSprite(`arcane-glow:${s.rgb}`, [
+          [0, `rgba(${s.rgb}, 1)`],
+          [1, `rgba(${s.rgb}, 0)`],
+        ]);
+        drawGlowSprite(ctx, sparkSprite, s.x, s.y, size * 2.6, alpha * 0.9);
       }
     }
 

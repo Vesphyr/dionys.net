@@ -1,4 +1,9 @@
-import { createRng, type SceneRenderer } from "./types";
+import {
+  createRng,
+  drawGlowSprite,
+  getGlowSprite,
+  type SceneRenderer,
+} from "./types";
 
 type StormStar = {
   x: number;
@@ -32,6 +37,7 @@ type CloudPuff = {
 
 export function createRomanticismScene(): SceneRenderer {
   let stars: StormStar[] = [];
+  let constellationEdges: Array<[number, number]> = [];
   let particles: StormParticle[] = [];
   let clouds: CloudPuff[] = [];
 
@@ -46,6 +52,19 @@ export function createRomanticismScene(): SceneRenderer {
       phase: rand() * Math.PI * 2,
       speed: 0.0012 + rand() * 0.0022,
     }));
+
+    constellationEdges = [];
+    const starLimit = Math.min(stars.length, 24);
+    for (let i = 0; i < starLimit; i++) {
+      for (let j = i + 1; j < starLimit; j++) {
+        const dx = stars[i].x - stars[j].x;
+        const dy = stars[i].y - stars[j].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 2200 && d2 < 24000) {
+          constellationEdges.push([i, j]);
+        }
+      }
+    }
 
     clouds = Array.from({ length: isMobile ? 7 : 14 }, (_, i) => ({
       x: rand() * w,
@@ -88,23 +107,18 @@ export function createRomanticismScene(): SceneRenderer {
     }
 
     // 柔和星座连线（连接相邻亮星，勾勒雾海上空的星象秘图）
-    ctx.save();
-    ctx.strokeStyle = "rgba(184, 214, 248, 0.14)";
-    ctx.lineWidth = 0.75;
-    for (let i = 0; i < Math.min(stars.length, 24); i++) {
-      for (let j = i + 1; j < Math.min(stars.length, 24); j++) {
-        const dx = stars[i].x - stars[j].x;
-        const dy = stars[i].y - stars[j].y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 > 2200 && d2 < 24000) {
-          ctx.beginPath();
-          ctx.moveTo(stars[i].x, stars[i].y);
-          ctx.lineTo(stars[j].x, stars[j].y);
-          ctx.stroke();
-        }
+    if (constellationEdges.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(184, 214, 248, 0.14)";
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      for (const [i, j] of constellationEdges) {
+        ctx.moveTo(stars[i].x, stars[i].y);
+        ctx.lineTo(stars[j].x, stars[j].y);
       }
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.restore();
 
     // 左上夜空秘法弯月与缓慢旋转的月相星环
     const moonX = w * 0.16;
@@ -217,6 +231,24 @@ export function createRomanticismScene(): SceneRenderer {
     }
 
     // 3. 缓缓漂移的风暴浓云团
+    const warmCloudSprite = getGlowSprite(
+      "romantic-cloud-warm",
+      [
+        [0, "rgba(244, 178, 108, 1)"],
+        [0.6, "rgba(122, 92, 104, 0.48)"],
+        [1, "rgba(18, 28, 42, 0)"],
+      ],
+      128,
+    );
+    const coolCloudSprite = getGlowSprite(
+      "romantic-cloud-cool",
+      [
+        [0, "rgba(42, 64, 92, 1)"],
+        [0.65, "rgba(22, 34, 52, 0.48)"],
+        [1, "rgba(12, 20, 32, 0)"],
+      ],
+      128,
+    );
     for (const c of clouds) {
       if (advance) {
         c.x += c.vx * dt;
@@ -225,29 +257,14 @@ export function createRomanticismScene(): SceneRenderer {
       ctx.save();
       ctx.translate(c.x, c.y);
       ctx.scale(1, c.ry / c.rx);
-      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, c.rx);
-      if (c.warm) {
-        cg.addColorStop(
-          0,
-          `rgba(244, 178, 108, ${(c.alpha * 1.15).toFixed(3)})`,
-        );
-        cg.addColorStop(
-          0.6,
-          `rgba(122, 92, 104, ${(c.alpha * 0.55).toFixed(3)})`,
-        );
-        cg.addColorStop(1, "rgba(18, 28, 42, 0)");
-      } else {
-        cg.addColorStop(0, `rgba(42, 64, 92, ${(c.alpha * 1.45).toFixed(3)})`);
-        cg.addColorStop(
-          0.65,
-          `rgba(22, 34, 52, ${(c.alpha * 0.7).toFixed(3)})`,
-        );
-        cg.addColorStop(1, "rgba(12, 20, 32, 0)");
-      }
-      ctx.fillStyle = cg;
-      ctx.beginPath();
-      ctx.arc(0, 0, c.rx, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlowSprite(
+        ctx,
+        c.warm ? warmCloudSprite : coolCloudSprite,
+        0,
+        0,
+        c.rx,
+        c.warm ? c.alpha * 1.15 : c.alpha * 1.45,
+      );
       ctx.restore();
     }
   };
@@ -350,7 +367,13 @@ export function createRomanticismScene(): SceneRenderer {
     drawSeaOfFog(ctx, w, h, now);
 
     // 阵风斜掠的银蓝微雨丝与暮光火星
+    const sparkSprite = getGlowSprite("romantic-spark", [
+      [0, "rgba(252, 204, 134, 1)"],
+      [0.4, "rgba(232, 162, 92, 0.34)"],
+      [1, "rgba(232, 162, 92, 0)"],
+    ]);
     const gust = 1 + 0.38 * Math.sin(now * 0.00055);
+    ctx.lineCap = "round";
     for (const p of particles) {
       if (advance) {
         p.x = (p.x + p.vx * gust * dt + w) % w;
@@ -363,26 +386,22 @@ export function createRomanticismScene(): SceneRenderer {
       if (p.kind === 0) {
         const tx = p.x - p.vx * p.len * 0.72;
         const ty = p.y - p.vy * p.len * 0.72;
-        const g = ctx.createLinearGradient(p.x, p.y, tx, ty);
-        g.addColorStop(0, `rgba(196, 222, 250, ${(a * 0.85).toFixed(3)})`);
-        g.addColorStop(1, "rgba(196, 222, 250, 0)");
-        ctx.strokeStyle = g;
+        const mx = (p.x + tx) * 0.5;
+        const my = (p.y + ty) * 0.5;
         ctx.lineWidth = 1.05;
-        ctx.lineCap = "round";
+        ctx.strokeStyle = `rgba(196, 222, 250, ${(a * 0.85).toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(196, 222, 250, ${(a * 0.32).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
         ctx.lineTo(tx, ty);
         ctx.stroke();
       } else {
-        const radius = p.r * 5.2;
-        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
-        halo.addColorStop(0, `rgba(252, 204, 134, ${a.toFixed(3)})`);
-        halo.addColorStop(0.4, `rgba(232, 162, 92, ${(a * 0.34).toFixed(3)})`);
-        halo.addColorStop(1, "rgba(232, 162, 92, 0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowSprite(ctx, sparkSprite, p.x, p.y, p.r * 5.2, a);
       }
     }
   };

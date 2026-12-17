@@ -15,16 +15,19 @@
   border: 1px solid var(--control-surface-border);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateX(-8px);
   transition:
     opacity 0.25s ease,
+    visibility 0.25s ease,
     transform 0.25s ease,
     background-color 0.2s ease;
 }
 
 .toc-expand-btn.is-visible {
   opacity: 0.9;
+  visibility: visible;
   pointer-events: auto;
   transform: translateX(0);
 }

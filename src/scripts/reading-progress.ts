@@ -1,5 +1,7 @@
 import { registerPageScript } from "./page-lifecycle.ts";
 
+let lastPercent = -1;
+
 function updateReadingProgress(): void {
   const progress = document.getElementById("reading-progress");
   if (!progress) return;
@@ -7,11 +9,16 @@ function updateReadingProgress(): void {
   const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
   const scrollHeight =
     document.documentElement.scrollHeight - window.innerHeight;
-  const percent =
+  const rawPercent =
     scrollHeight > 0
       ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100))
       : 0;
-  progress.style.width = `${percent}%`;
+  const percent = Math.round(rawPercent * 100) / 100;
+  if (percent === lastPercent) return;
+  lastPercent = percent;
+
+  progress.style.transform = `translate3d(${percent - 100}%, 0, 0)`;
+  progress.style.opacity = percent > 0.1 ? "1" : "0";
 }
 
 registerPageScript("reading-progress", {
@@ -19,6 +26,7 @@ registerPageScript("reading-progress", {
     return document.getElementById("reading-progress") !== null;
   },
   init() {
+    lastPercent = -1;
     let rafId: number | null = null;
     const scheduleUpdate = () => {
       if (rafId !== null) return;

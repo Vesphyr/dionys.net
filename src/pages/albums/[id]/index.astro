@@ -120,8 +120,8 @@ const galleryName = `album-${album.id}`;
 									src={photo.src}
 									alt={photo.alt}
 									class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
-									loading="lazy"
-									onload="this.removeAttribute('loading')"
+									loading={index < 3 ? "eager" : "lazy"}
+									decoding="async"
 								/>
 								<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
 									<div class="flex items-center justify-between gap-2">
@@ -146,24 +146,6 @@ const galleryName = `album-${album.id}`;
 		</div>
 	</div>
 </MainGridLayout>
-
-<script>
-	import { registerPageScript } from "../../../scripts/page-lifecycle.ts";
-
-	registerPageScript("album-image-preload", {
-		shouldRun() {
-			return document.querySelector(".photo-gallery img") !== null;
-		},
-		init() {
-			document.querySelectorAll(".photo-gallery img").forEach((img) => {
-				if (img instanceof HTMLImageElement) {
-					const preloadImg = new Image();
-					preloadImg.src = img.src;
-				}
-			});
-		},
-	});
-</script>
 
 <style>
 	.grid-layout {

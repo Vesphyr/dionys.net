@@ -29,6 +29,8 @@ function applyTocState(collapsed: boolean): void {
   if (expandBtn) {
     expandBtn.classList.toggle("is-visible", collapsed);
     expandBtn.setAttribute("aria-expanded", String(!collapsed));
+    expandBtn.setAttribute("aria-hidden", String(!collapsed));
+    expandBtn.tabIndex = collapsed ? 0 : -1;
   }
 }
 

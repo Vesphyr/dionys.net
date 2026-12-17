@@ -72,6 +72,7 @@ const headingsJson = JSON.stringify(headings);
 		flex: 0 1 auto;
 		min-height: 0;
 		overflow-y: auto;
+		scroll-behavior: auto;
 		margin-top: 0.35rem;
 		padding-top: 0.4rem;
 		padding-bottom: 1.75rem;
@@ -182,7 +183,7 @@ const headingsJson = JSON.stringify(headings);
 
 <script>
 	import { registerPageScript } from "../../scripts/page-lifecycle.ts";
-	import { getMinLevel, updateActiveHeading } from "../../utils/toc-utils";
+	import { findActiveHeadingIndex, getMinLevel } from "../../utils/toc-utils";
 
 	interface HeadingData {
 		depth: number;
@@ -205,9 +206,16 @@ const headingsJson = JSON.stringify(headings);
 		private content: HTMLElement | null;
 		private headings: HTMLElement[] = [];
 		private tocItems: HTMLElement[] = [];
-		private lastActiveId: string | null = null;
-		private readonly handleScroll = () => this.updateActive();
-		private readonly handleResize = () => this.updateActive();
+		private activeIndex = -1;
+		private rafId: number | null = null;
+		private collapseObserver: MutationObserver | null = null;
+		private readonly scheduleUpdate = () => {
+			if (this.rafId !== null) return;
+			this.rafId = requestAnimationFrame(() => {
+				this.rafId = null;
+				this.updateActive();
+			});
+		};
 		private readonly handleClick = (event: Event) => {
 			const item = (event.target as HTMLElement).closest(".card-toc-item");
 			if (!item) return;
@@ -264,6 +272,7 @@ const headingsJson = JSON.stringify(headings);
 			const maxVisibleDepth = minLevel + depthLevels;
 
 			this.headings = [];
+			this.activeIndex = -1;
 			let html = "";
 			let h1Count = 0;
 
@@ -304,30 +313,49 @@ const headingsJson = JSON.stringify(headings);
 			this.tocItems = Array.from(this.content.querySelectorAll(".card-toc-item"));
 		}
 
-		private updateActive() {
+		private updateActive(forceScroll = false) {
 			if (!this.content || this.headings.length === 0) return;
-			const scrollY = window.scrollY;
-			updateActiveHeading(this.headings, this.tocItems, scrollY, 150);
-
-			let activeItem: HTMLElement | null = null;
-			for (const item of this.tocItems) {
-				if (item.classList.contains("active")) {
-					item.setAttribute("aria-current", "location");
-					activeItem = item;
-				} else {
-					item.removeAttribute("aria-current");
-				}
-			}
-
-			if (!activeItem) return;
-			const nextActiveId = activeItem.getAttribute("data-heading-id");
-			if (!nextActiveId || nextActiveId === this.lastActiveId) return;
-			this.lastActiveId = nextActiveId;
 
 			const grid = document.getElementById("main-grid");
-			if (grid?.dataset.tocCollapsed === "true" || !this.scrollContainer) {
+			if (
+				grid?.dataset.tocCollapsed === "true" ||
+				this.wrapper.getClientRects().length === 0
+			) {
 				return;
 			}
+
+			let nextIndex = findActiveHeadingIndex(this.headings, 150);
+			if (
+				window.scrollY > 0 &&
+				window.scrollY + window.innerHeight >=
+					document.documentElement.scrollHeight - 24
+			) {
+				nextIndex = this.headings.length - 1;
+			}
+
+			const changed = nextIndex !== this.activeIndex;
+			if (changed) {
+				const prevItem =
+					this.activeIndex >= 0 ? this.tocItems[this.activeIndex] : undefined;
+				if (prevItem) {
+					prevItem.classList.remove("active");
+					prevItem.removeAttribute("aria-current");
+				}
+				const nextItem =
+					nextIndex >= 0 ? this.tocItems[nextIndex] : undefined;
+				if (nextItem) {
+					nextItem.classList.add("active");
+					nextItem.setAttribute("aria-current", "location");
+				}
+				this.activeIndex = nextIndex;
+			}
+
+			if ((!changed && !forceScroll) || nextIndex < 0 || !this.scrollContainer) {
+				return;
+			}
+
+			const activeItem = this.tocItems[nextIndex];
+			if (!activeItem) return;
 
 			const container = this.scrollContainer;
 			const itemTop = activeItem.offsetTop;
@@ -347,15 +375,36 @@ const headingsJson = JSON.stringify(headings);
 		}
 
 		private bindEvents() {
-			window.addEventListener("scroll", this.handleScroll, { passive: true });
-			window.addEventListener("resize", this.handleResize, { passive: true });
+			window.addEventListener("scroll", this.scheduleUpdate, { passive: true });
+			window.addEventListener("scrollend", this.scheduleUpdate, { passive: true });
+			window.addEventListener("resize", this.scheduleUpdate, { passive: true });
 			this.content?.addEventListener("click", this.handleClick);
 			this.content?.addEventListener("keydown", this.handleKeydown);
+
+			const grid = document.getElementById("main-grid");
+			if (grid) {
+				this.collapseObserver = new MutationObserver(() => {
+					if (grid.dataset.tocCollapsed === "false") {
+						this.updateActive(true);
+					}
+				});
+				this.collapseObserver.observe(grid, {
+					attributes: true,
+					attributeFilter: ["data-toc-collapsed"],
+				});
+			}
 		}
 
 		destroy() {
-			window.removeEventListener("scroll", this.handleScroll);
-			window.removeEventListener("resize", this.handleResize);
+			if (this.rafId !== null) {
+				cancelAnimationFrame(this.rafId);
+				this.rafId = null;
+			}
+			this.collapseObserver?.disconnect();
+			this.collapseObserver = null;
+			window.removeEventListener("scroll", this.scheduleUpdate);
+			window.removeEventListener("scrollend", this.scheduleUpdate);
+			window.removeEventListener("resize", this.scheduleUpdate);
 			this.content?.removeEventListener("click", this.handleClick);
 			this.content?.removeEventListener("keydown", this.handleKeydown);
 		}

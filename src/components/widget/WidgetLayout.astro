@@ -80,34 +80,3 @@ const className = Astro.props.class;
     height: var(--collapsedHeight);
   }
 </style>
-
-<script>
-  class WidgetLayout extends HTMLElement {
-    connectedCallback() {
-      if (this.dataset.widgetLayoutReady === "true") return;
-      this.dataset.widgetLayoutReady = "true";
-      if (this.dataset.isCollapsed !== "true") return;
-
-      const id = this.dataset.id;
-      if (!id) return;
-
-      const btn = this.querySelector(".expand-btn");
-      const wrapper = this.querySelector(`#${CSS.escape(id)}`);
-      if (!(btn instanceof HTMLElement) || !(wrapper instanceof HTMLElement))
-        return;
-
-      btn.addEventListener(
-        "click",
-        () => {
-          wrapper.classList.remove("collapsed");
-          btn.classList.add("hidden");
-        },
-        { once: true },
-      );
-    }
-  }
-
-  if (!customElements.get("widget-layout")) {
-    customElements.define("widget-layout", WidgetLayout);
-  }
-</script>

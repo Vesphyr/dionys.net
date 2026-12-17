@@ -1,6 +1,15 @@
 import type { Fancybox as FancyboxType } from "@fancyapps/ui";
 
+const ARTICLE_IMAGES_SELECTOR = ".custom-md img, #post-cover img";
+const GALLERY_SELECTOR = "[data-fancybox]";
+const FANCYBOX_CLICK_SELECTOR =
+  "[data-fancybox], .custom-md img, #post-cover img";
+
 let Fancybox: typeof FancyboxType | null = null;
+let loadPromise: Promise<typeof FancyboxType> | null = null;
+let boundBody: HTMLElement | null = null;
+let replayingClick = false;
+
 type FancyboxBind = (
   container: HTMLElement | null,
   selector: string,
@@ -10,24 +19,68 @@ type FancyboxBind = (
 declare global {
   interface Window {
     __fancyboxNavBound?: boolean;
+    __fancyboxEarlyClickBound?: boolean;
   }
 }
 
+async function loadFancybox(): Promise<typeof FancyboxType> {
+  if (Fancybox) return Fancybox;
+  if (!loadPromise) {
+    loadPromise = Promise.all([
+      import("@fancyapps/ui"),
+      import("@fancyapps/ui/dist/fancybox/fancybox.css"),
+    ])
+      .then(([mod]) => {
+        Fancybox = mod.Fancybox;
+        return Fancybox;
+      })
+      .catch((error) => {
+        loadPromise = null;
+        throw error;
+      });
+  }
+  return loadPromise;
+}
+
+export function setupFancyboxEarlyClick(): void {
+  if (window.__fancyboxEarlyClickBound) return;
+  window.__fancyboxEarlyClickBound = true;
+
+  document.addEventListener("click", (event) => {
+    if (replayingClick || boundBody === document.body) return;
+    const target =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>(FANCYBOX_CLICK_SELECTOR)
+        : null;
+    if (!target) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    void initFancybox().then(() => {
+      if (boundBody === document.body && target.isConnected) {
+        replayingClick = true;
+        try {
+          target.click();
+        } finally {
+          replayingClick = false;
+        }
+      }
+    });
+  });
+}
+
 export async function initFancybox(): Promise<void> {
-  const articleImagesSelector = ".custom-md img, #post-cover img";
-  const gallerySelector = "[data-fancybox]";
   const hasImages =
-    document.querySelector(articleImagesSelector) ||
-    document.querySelector(gallerySelector);
+    document.querySelector(ARTICLE_IMAGES_SELECTOR) ||
+    document.querySelector(GALLERY_SELECTOR);
   if (!hasImages) return;
 
-  if (!Fancybox) {
-    const mod = await import("@fancyapps/ui");
-    Fancybox = mod.Fancybox;
-    void import("@fancyapps/ui/dist/fancybox/fancybox.css");
-  }
-  const fancybox = Fancybox;
-  if (!fancybox) return;
+  const targetBody = document.body;
+  if (boundBody === targetBody) return;
+
+  const fancybox = await loadFancybox();
+  if (!fancybox || document.body !== targetBody) return;
 
   if (!window.__fancyboxNavBound) {
     window.__fancyboxNavBound = true;
@@ -75,8 +128,8 @@ export async function initFancybox(): Promise<void> {
   };
 
   // Astro View Transitions 每次切页都会替换 document.body，需在当前 body 上重新绑定并先解绑防重
-  fancybox.unbind(document.body, articleImagesSelector);
-  bindFancybox(document.body, articleImagesSelector, {
+  fancybox.unbind(targetBody, ARTICLE_IMAGES_SELECTOR);
+  bindFancybox(targetBody, ARTICLE_IMAGES_SELECTOR, {
     ...commonConfig,
     groupAll: true,
     Carousel: {
@@ -84,6 +137,7 @@ export async function initFancybox(): Promise<void> {
     },
   });
 
-  fancybox.unbind(document.body, gallerySelector);
-  bindFancybox(document.body, gallerySelector, commonConfig);
+  fancybox.unbind(targetBody, GALLERY_SELECTOR);
+  bindFancybox(targetBody, GALLERY_SELECTOR, commonConfig);
+  boundBody = targetBody;
 }

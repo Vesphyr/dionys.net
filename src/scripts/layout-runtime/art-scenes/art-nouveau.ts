@@ -1,4 +1,9 @@
-import { createRng, type SceneRenderer } from "./types";
+import {
+  createRng,
+  drawGlowSprite,
+  getGlowSprite,
+  type SceneRenderer,
+} from "./types";
 
 type NouveauSprite = {
   x: number;
@@ -208,6 +213,17 @@ export function createArtNouveauScene(): SceneRenderer {
     drawMuchaHalo(ctx, w, h, now);
     drawWhiplashRibbons(ctx, w, h, now);
 
+    const emeraldFirefly = getGlowSprite("nouveau-firefly-emerald", [
+      [0, "rgba(116, 224, 178, 1)"],
+      [0.36, "rgba(116, 224, 178, 0.38)"],
+      [1, "rgba(116, 224, 178, 0)"],
+    ]);
+    const goldFirefly = getGlowSprite("nouveau-firefly-gold", [
+      [0, "rgba(246, 212, 126, 1)"],
+      [0.36, "rgba(246, 212, 126, 0.38)"],
+      [1, "rgba(246, 212, 126, 0)"],
+    ]);
+
     // 8 字曲线飘浮的鎏金花瓣叶片、克里姆特金箔方片与孔雀绿萤火
     for (const p of sprites) {
       if (advance) {
@@ -265,15 +281,14 @@ export function createArtNouveauScene(): SceneRenderer {
         // 祖母绿与鎏金萤火光球
         const radius = p.size * 5.6;
         const isEmerald = p.phase > Math.PI;
-        const rgb = isEmerald ? "116, 224, 178" : "246, 212, 126";
-        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
-        halo.addColorStop(0, `rgba(${rgb}, ${a.toFixed(3)})`);
-        halo.addColorStop(0.36, `rgba(${rgb}, ${(a * 0.38).toFixed(3)})`);
-        halo.addColorStop(1, `rgba(${rgb}, 0)`);
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowSprite(
+          ctx,
+          isEmerald ? emeraldFirefly : goldFirefly,
+          p.x,
+          p.y,
+          radius,
+          a,
+        );
       }
     }
   };

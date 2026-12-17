@@ -55,15 +55,15 @@
   line-height: 1;
   color: color-mix(in oklch, var(--primary) 82%, #f7e4b4 18%);
   -webkit-text-fill-color: color-mix(in oklch, var(--primary) 82%, #f7e4b4 18%);
-  filter: drop-shadow(
-    0 0 6px color-mix(in oklch, var(--primary) 70%, transparent)
-  );
+  text-shadow: 0 0 8px color-mix(in oklch, var(--primary) 75%, transparent);
+  will-change: transform, opacity;
   animation: arcane-twinkle 3.8s ease-in-out infinite;
 }
 
 /* 头像外环旋转星象法阵（绝不遮挡头像本体） */
 .avatar-arcane-stage {
   position: relative;
+  transition: box-shadow 0.35s ease;
 }
 
 .avatar-arcane-halo {
@@ -72,10 +72,8 @@
   width: calc(100% + 28px);
   height: calc(100% + 28px);
   color: color-mix(in oklch, var(--primary) 55%, #ebd29a 45%);
-  filter: drop-shadow(
-    0 0 8px color-mix(in oklch, var(--primary) 45%, transparent)
-  );
   opacity: 0.78;
+  will-change: transform;
   animation: arcane-orbit 38s linear infinite;
   z-index: 0;
 }
@@ -86,9 +84,11 @@
 
 .profile-lacquer-card:hover .avatar-arcane-halo {
   opacity: 1;
-  filter: drop-shadow(
-    0 0 12px color-mix(in oklch, var(--primary) 65%, transparent)
-  );
+}
+
+.profile-lacquer-card:hover .avatar-arcane-stage {
+  box-shadow: 0 0 32px -4px
+    color-mix(in oklch, var(--primary) 42%, rgba(201, 168, 97, 0.38));
 }
 
 /* 秘法星芒分隔线（个人简介 & 页脚） */
@@ -127,8 +127,14 @@
 }
 
 /* 顶部阅读进度条前端的魔杖星火光点 */
+#reading-progress-track {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
 #reading-progress {
   position: relative;
+  will-change: transform;
   box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 75%, transparent);
 }
 

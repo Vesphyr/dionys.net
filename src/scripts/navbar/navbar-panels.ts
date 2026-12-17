@@ -42,14 +42,35 @@ registerPageScript("navbar-interactions", {
 
     const navbar = document.getElementById("navbar");
     if (navbar) {
+      let lastScrolled: boolean | null = null;
+      let rafId: number | null = null;
+
       const updateScrolledState = () => {
-        navbar.dataset.scrolled = window.scrollY > 18 ? "true" : "false";
+        const isScrolled = window.scrollY > 18;
+        if (isScrolled === lastScrolled) return;
+        lastScrolled = isScrolled;
+        navbar.dataset.scrolled = isScrolled ? "true" : "false";
       };
+
+      const scheduleScrolledUpdate = () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          updateScrolledState();
+        });
+      };
+
       updateScrolledState();
-      window.addEventListener("scroll", updateScrolledState, { passive: true });
-      cleanups.push(() =>
-        window.removeEventListener("scroll", updateScrolledState),
-      );
+      window.addEventListener("scroll", scheduleScrolledUpdate, {
+        passive: true,
+      });
+      cleanups.push(() => {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        window.removeEventListener("scroll", scheduleScrolledUpdate);
+      });
     }
 
     return () => {

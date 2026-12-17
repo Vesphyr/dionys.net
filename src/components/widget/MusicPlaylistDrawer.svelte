@@ -25,7 +25,20 @@
       const activeEl = listContainer?.querySelector<HTMLElement>(
         '[data-active-track="true"]',
       );
-      activeEl?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (listContainer && activeEl) {
+        const itemTop = activeEl.offsetTop;
+        const itemBottom = itemTop + activeEl.offsetHeight;
+        const viewTop = listContainer.scrollTop;
+        const viewBottom = viewTop + listContainer.clientHeight;
+        if (itemTop < viewTop) {
+          listContainer.scrollTop = itemTop;
+        } else if (itemBottom > viewBottom) {
+          listContainer.scrollTop = Math.max(
+            0,
+            itemBottom - listContainer.clientHeight,
+          );
+        }
+      }
     });
   }
 </script>
@@ -58,7 +71,8 @@
 
       <div
         bind:this={listContainer}
-        class="playlist-content overflow-y-auto max-h-80 hide-scrollbar"
+        class="playlist-content relative overflow-y-auto max-h-80 hide-scrollbar"
+        style="scroll-behavior: auto;"
       >
         {#each playlist as song, index}
           <div

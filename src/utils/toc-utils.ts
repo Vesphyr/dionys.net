@@ -26,23 +26,39 @@ export function getMinLevel(headings: HeadingLike[]): number {
   return minLevel;
 }
 
+export function findActiveHeadingIndex(
+  headings: HeadingElement[],
+  offsetTop = 150,
+): number {
+  let left = 0;
+  let right = headings.length - 1;
+  let activeIndex = -1;
+
+  while (left <= right) {
+    const mid = (left + right) >> 1;
+    if (headings[mid].getBoundingClientRect().top < offsetTop) {
+      activeIndex = mid;
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+  }
+
+  return activeIndex;
+}
+
 export function updateActiveHeading(
   headings: HeadingElement[],
   tocItems: HTMLElement[],
-  scrollY: number,
+  _scrollY: number,
   offsetTop = 150,
 ): number {
-  let activeIndex = -1;
-  for (let i = 0; i < headings.length; i++) {
-    const heading = headings[i];
-    if (heading.getBoundingClientRect().top + scrollY < scrollY + offsetTop) {
-      activeIndex = i;
-    } else {
-      break;
-    }
-  }
+  const activeIndex = findActiveHeadingIndex(headings, offsetTop);
   tocItems.forEach((item, index) => {
-    item.classList.toggle("active", index === activeIndex);
+    const shouldBeActive = index === activeIndex;
+    if (item.classList.contains("active") !== shouldBeActive) {
+      item.classList.toggle("active", shouldBeActive);
+    }
   });
   return activeIndex;
 }

@@ -1,4 +1,9 @@
-import { createRng, type SceneRenderer } from "./types";
+import {
+  createRng,
+  drawGlowSprite,
+  getGlowSprite,
+  type SceneRenderer,
+} from "./types";
 
 type GothicMote = {
   x: number;
@@ -33,6 +38,41 @@ const STAINED_GLASS_COLORS = [
 export function createGothicScene(): SceneRenderer {
   let motes: GothicMote[] = [];
   let wisps: IncenseWisp[] = [];
+  let cachedPetalRadius = -1;
+  let cachedPetalCtx: CanvasRenderingContext2D | null = null;
+  let cachedPetalGrads: CanvasGradient[] = [];
+
+  const getWispSprite = () =>
+    getGlowSprite(
+      "gothic-wisp",
+      [
+        [0, "rgba(182, 166, 206, 1)"],
+        [1, "rgba(182, 166, 206, 0)"],
+      ],
+      128,
+    );
+
+  const getMoteSprite = (kind: GothicMote["kind"]) => {
+    if (kind === 1) {
+      return getGlowSprite("gothic-mote-ruby", [
+        [0, "rgba(236, 98, 134, 1)"],
+        [0.38, "rgba(236, 98, 134, 0.32)"],
+        [1, "rgba(236, 98, 134, 0)"],
+      ]);
+    }
+    if (kind === 2) {
+      return getGlowSprite("gothic-mote-sapphire", [
+        [0, "rgba(128, 152, 246, 1)"],
+        [0.38, "rgba(128, 152, 246, 0.32)"],
+        [1, "rgba(128, 152, 246, 0)"],
+      ]);
+    }
+    return getGlowSprite("gothic-mote-gold", [
+      [0, "rgba(238, 218, 182, 1)"],
+      [0.38, "rgba(238, 218, 182, 0.32)"],
+      [1, "rgba(238, 218, 182, 0)"],
+    ]);
+  };
 
   const resize = (w: number, h: number) => {
     const isMobile = w < 768;
@@ -109,6 +149,32 @@ export function createGothicScene(): SceneRenderer {
 
     // 2. 十二瓣彩绘玻璃花窗（随时间缓慢流转折射光）
     const petals = 12;
+    if (
+      cachedPetalCtx !== ctx ||
+      Math.abs(radius - cachedPetalRadius) > 0.5 ||
+      cachedPetalGrads.length !== petals
+    ) {
+      cachedPetalCtx = ctx;
+      cachedPetalRadius = radius;
+      cachedPetalGrads = Array.from({ length: petals }, (_, i) => {
+        const a0 = (i / petals) * Math.PI * 2;
+        const a1 = ((i + 1) / petals) * Math.PI * 2;
+        const mid = (a0 + a1) * 0.5;
+        const color = STAINED_GLASS_COLORS[i % STAINED_GLASS_COLORS.length];
+        const pGrad = ctx.createRadialGradient(
+          Math.cos(mid) * radius * 0.5,
+          Math.sin(mid) * radius * 0.5,
+          0,
+          0,
+          0,
+          radius,
+        );
+        pGrad.addColorStop(0, `rgba(${color}, 0.28)`);
+        pGrad.addColorStop(1, `rgba(${color}, 0.07)`);
+        return pGrad;
+      });
+    }
+
     ctx.save();
     ctx.rotate(slowRot);
     for (let i = 0; i < petals; i++) {
@@ -135,18 +201,11 @@ export function createGothicScene(): SceneRenderer {
       );
       ctx.closePath();
 
-      const pGrad = ctx.createRadialGradient(
-        Math.cos(mid) * radius * 0.5,
-        Math.sin(mid) * radius * 0.5,
-        0,
-        0,
-        0,
-        radius,
-      );
-      pGrad.addColorStop(0, `rgba(${color}, ${(0.28 * pulse).toFixed(3)})`);
-      pGrad.addColorStop(1, `rgba(${color}, ${(0.07 * pulse).toFixed(3)})`);
-      ctx.fillStyle = pGrad;
+      const prevAlpha = ctx.globalAlpha;
+      ctx.globalAlpha = prevAlpha * pulse;
+      ctx.fillStyle = cachedPetalGrads[i];
       ctx.fill();
+      ctx.globalAlpha = prevAlpha;
 
       // 铅条与石雕窗棂
       ctx.strokeStyle = `rgba(224, 202, 164, ${(0.38 * shimmer).toFixed(3)})`;
@@ -287,6 +346,8 @@ export function createGothicScene(): SceneRenderer {
     drawRoseWindow(ctx, w, h, now);
     drawVolumetricBeams(ctx, w, h, now);
 
+    const wispSprite = getWispSprite();
+
     // 缓缓升腾的教堂乳香轻烟
     for (const wisp of wisps) {
       if (advance) {
@@ -296,20 +357,7 @@ export function createGothicScene(): SceneRenderer {
         }
       }
       const wx = wisp.x + Math.sin(now * 0.00035 + wisp.phase) * wisp.amp;
-      const g = ctx.createRadialGradient(
-        wx,
-        wisp.y,
-        0,
-        wx,
-        wisp.y,
-        wisp.radius,
-      );
-      g.addColorStop(0, `rgba(182, 166, 206, ${wisp.alpha.toFixed(4)})`);
-      g.addColorStop(1, "rgba(182, 166, 206, 0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(wx, wisp.y, wisp.radius, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlowSprite(ctx, wispSprite, wx, wisp.y, wisp.radius, wisp.alpha);
     }
 
     // 垂直摇曳升腾的圣殿烛尘与十字星芒
@@ -322,22 +370,8 @@ export function createGothicScene(): SceneRenderer {
 
       const pulse = 0.52 + 0.48 * Math.sin(now * p.speed + p.phase);
       const a = p.alpha * pulse;
-      const rgb =
-        p.kind === 1
-          ? "236, 98, 134"
-          : p.kind === 2
-            ? "128, 152, 246"
-            : "238, 218, 182";
-
       const radius = p.r * 4.4;
-      const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
-      halo.addColorStop(0, `rgba(${rgb}, ${a.toFixed(3)})`);
-      halo.addColorStop(0.38, `rgba(${rgb}, ${(a * 0.32).toFixed(3)})`);
-      halo.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-      ctx.fill();
+      drawGlowSprite(ctx, getMoteSprite(p.kind), p.x, p.y, radius, a);
 
       if (p.kind === 3) {
         const arm = p.r * 5.6 * (0.7 + 0.3 * pulse);

@@ -1,4 +1,9 @@
-import { createRng, type SceneRenderer } from "./types";
+import {
+  createRng,
+  drawGlowSprite,
+  getGlowSprite,
+  type SceneRenderer,
+} from "./types";
 
 type GoldLeaf = {
   x: number;
@@ -170,6 +175,25 @@ export function createBaroqueScene(): SceneRenderer {
   ) => {
     drawBerniniGlory(ctx, w, h, now);
 
+    const bokehSprite = getGlowSprite(
+      "baroque-bokeh",
+      [
+        [0, "rgba(255, 214, 118, 1)"],
+        [0.55, "rgba(226, 146, 56, 0.45)"],
+        [1, "rgba(226, 146, 56, 0)"],
+      ],
+      96,
+    );
+    const goldHaloSprite = getGlowSprite("baroque-gold-halo", [
+      [0, "rgba(250, 206, 108, 1)"],
+      [1, "rgba(250, 206, 108, 0)"],
+    ]);
+    const emberSprite = getGlowSprite("baroque-crimson-ember", [
+      [0, "rgba(242, 118, 76, 1)"],
+      [0.45, "rgba(202, 54, 40, 0.32)"],
+      [1, "rgba(202, 54, 40, 0)"],
+    ]);
+
     // 3D 翻面闪烁的巴洛克金箔雨、朱红烛火与暖金散景光斑
     for (const p of leaves) {
       if (advance) {
@@ -185,17 +209,7 @@ export function createBaroqueScene(): SceneRenderer {
         // 剧场深景柔焦暖金烛光散景
         const pulse = 0.65 + 0.35 * Math.sin(now * 0.001 + p.phase);
         const a = p.alpha * pulse;
-        const bokeh = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
-        bokeh.addColorStop(0, `rgba(255, 214, 118, ${a.toFixed(3)})`);
-        bokeh.addColorStop(
-          0.55,
-          `rgba(226, 146, 56, ${(a * 0.45).toFixed(3)})`,
-        );
-        bokeh.addColorStop(1, "rgba(226, 146, 56, 0)");
-        ctx.fillStyle = bokeh;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowSprite(ctx, bokehSprite, p.x, p.y, p.size, a);
         continue;
       }
 
@@ -221,31 +235,10 @@ export function createBaroqueScene(): SceneRenderer {
         ctx.fill();
         ctx.restore();
 
-        const halo = ctx.createRadialGradient(
-          p.x,
-          p.y,
-          0,
-          p.x,
-          p.y,
-          p.size * 2.4,
-        );
-        halo.addColorStop(0, `rgba(250, 206, 108, ${(a * 0.42).toFixed(3)})`);
-        halo.addColorStop(1, "rgba(250, 206, 108, 0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowSprite(ctx, goldHaloSprite, p.x, p.y, p.size * 2.4, a * 0.42);
       } else {
         // 猩红天鹅绒烛火火星
-        const radius = p.size * 2.2;
-        const halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
-        halo.addColorStop(0, `rgba(242, 118, 76, ${a.toFixed(3)})`);
-        halo.addColorStop(0.45, `rgba(202, 54, 40, ${(a * 0.32).toFixed(3)})`);
-        halo.addColorStop(1, "rgba(202, 54, 40, 0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlowSprite(ctx, emberSprite, p.x, p.y, p.size * 2.2, a);
       }
     }
   };

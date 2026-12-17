@@ -70,11 +70,17 @@ import Icon from "../misc/Icon.astro";
 	const SCROLL_THRESHOLD = 300;
 	class BackToTop {
 	    private btn: HTMLElement | null;
+	    private lastVisible: boolean | null = null;
+	    private rafId: number | null = null;
 	    private handleClick = () => {
 	        window.scrollTo({ top: 0, behavior: "smooth" });
 	    };
 	    private handleScroll = () => {
-	        this.updateVisibility();
+	        if (this.rafId !== null) return;
+	        this.rafId = requestAnimationFrame(() => {
+	            this.rafId = null;
+	            this.updateVisibility();
+	        });
 	    };
 	    constructor() {
 	        this.btn = document.getElementById("back-to-top-btn");
@@ -83,6 +89,8 @@ import Icon from "../misc/Icon.astro";
 	    private updateVisibility() {
 	        if (!this.btn) return;
 	        const visible = window.scrollY > SCROLL_THRESHOLD;
+	        if (visible === this.lastVisible) return;
+	        this.lastVisible = visible;
 	        this.btn.classList.toggle("is-hidden", !visible);
 	        this.btn.setAttribute("aria-hidden", String(!visible));
 	        this.btn.tabIndex = visible ? 0 : -1;
@@ -93,6 +101,10 @@ import Icon from "../misc/Icon.astro";
 	        window.addEventListener("scroll", this.handleScroll, { passive: true });
 	    }
 	    destroy() {
+	        if (this.rafId !== null) {
+	            cancelAnimationFrame(this.rafId);
+	            this.rafId = null;
+	        }
 	        this.btn?.removeEventListener("click", this.handleClick);
 	        window.removeEventListener("scroll", this.handleScroll);
 	    }
