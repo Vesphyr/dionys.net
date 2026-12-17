@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -121,7 +122,7 @@ function isCssLink(link) {
     (rel === "preload" && link.getAttribute("as") === "style")
   );
 }
-async function optimizeHtmlFile(htmlPath, cssManifest) {
+async function optimizeHtmlFile(htmlPath, cssManifest, fontHashes) {
   let html;
   try {
     html = await fs.readFile(htmlPath, "utf-8");
@@ -206,6 +207,27 @@ async function optimizeHtmlFile(htmlPath, cssManifest) {
     if (onload) link.setAttribute("onload", onload);
     else link.removeAttribute("onload");
   }
+  if (fontHashes) {
+    for (const link of root.querySelectorAll("link[href]")) {
+      const href = link.getAttribute("href") || "";
+      if (
+        href === "/assets/fonts/ZhuqueFangsong-Regular-UI.woff2" &&
+        fontHashes.uiFontHash
+      ) {
+        link.setAttribute(
+          "href",
+          `/assets/fonts/ZhuqueFangsong-Regular-UI.woff2?v=${fontHashes.uiFontHash}`,
+        );
+        modified = true;
+      } else if (href === "/css/font-faces.css" && fontHashes.fontCssHash) {
+        link.setAttribute(
+          "href",
+          `/css/font-faces.css?v=${fontHashes.fontCssHash}`,
+        );
+        modified = true;
+      }
+    }
+  }
   if (modified) {
     await fs.writeFile(htmlPath, root.toString(), "utf-8");
     console.log(`Optimized: ${path.relative(rootDir, htmlPath)}`);
@@ -243,13 +265,27 @@ async function findHtmlFiles(dir) {
   }
   return files;
 }
+async function hashFilePrefix(filePath) {
+  try {
+    const bytes = await fs.readFile(filePath);
+    return crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 8);
+  } catch {
+    return "";
+  }
+}
 async function optimizeAll() {
   const cssManifest = await buildCssManifest();
   console.log(`Found ${cssManifest.size} CSS files in /assets/`);
+  const fontHashes = {
+    uiFontHash: await hashFilePrefix(
+      path.join(distDir, "assets/fonts/ZhuqueFangsong-Regular-UI.woff2"),
+    ),
+    fontCssHash: await hashFilePrefix(path.join(distDir, "css/font-faces.css")),
+  };
   const htmlFiles = await findHtmlFiles(distDir);
   console.log(`Processing ${htmlFiles.length} HTML files...`);
   for (const file of htmlFiles) {
-    await optimizeHtmlFile(file, cssManifest);
+    await optimizeHtmlFile(file, cssManifest, fontHashes);
   }
   await removeDuplicateCss(cssManifest);
 }
