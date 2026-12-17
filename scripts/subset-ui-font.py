@@ -133,7 +133,7 @@ def main() -> int:
         "@font-face {\n"
         '  font-family: "Zhuque Fangsong UI";\n'
         '  src: url("/assets/fonts/ZhuqueFangsong-Regular-UI.woff2") format("woff2");\n'
-        "  font-weight: 400;\n"
+        "  font-weight: 100 900;\n"
         "  font-style: normal;\n"
         "  font-display: swap;\n"
         "  /* 由 scripts/subset-ui-font.py 按全站实际用字生成，\n"

@@ -1,7 +1,7 @@
 @font-face {
   font-family: "Zhuque Fangsong UI";
   src: url("/assets/fonts/ZhuqueFangsong-Regular-UI.woff2") format("woff2");
-  font-weight: 400;
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
   /* 由 scripts/subset-ui-font.py 按全站实际用字生成，

@@ -10,6 +10,9 @@
       "FZFangSong-Z02S",
     "FZFangSong-Z02", "方正仿宋_GBK", "FangSong_GBK", "STFangsong", "FangSong",
     serif;
+  --font-sans: var(--font-content);
+  --font-serif: var(--font-content);
+  --font-mono: var(--font-content);
 }
 
 /* 基础色彩与视觉 token：四大美术风格（src/styles/art-styles.css）会按 data-art-style 覆写

@@ -74,16 +74,9 @@ const skipToContentLabel = "跳转到正文";
       fetchpriority="low"
       href="/assets/fonts/ZhuqueFangsong-Regular-UI.woff2"
     />
-    {/* 186 条 @font-face 以非阻塞方式挂载：media=print 让浏览器低优先级下载，
-        加载完成后立刻切回 all。不用 load 事件改 rel，因为命中缓存时 load 可能
-        早于内联脚本执行，导致样式表永远挂不上、全站中文退化到兜底字体。 */}
-    <link
-      rel="stylesheet"
-      media="print"
-      onload="this.onload=null;this.media='all'"
-      href="/css/font-faces.css"
-    />
-    <noscript><link rel="stylesheet" href="/css/font-faces.css" /></noscript>
+    {/* 字体声明（4 条 Crimson Pro + 1 条 Zhuque Fangsong UI，约 12KB）直接同步挂载，
+        配合 font-display: swap 既避免首屏阻塞，也杜绝 media="print" onload 竞态导致字体未生效。 */}
+    <link rel="stylesheet" href="/css/font-faces.css" />
     {noindex ? (
         <meta name="robots" content="noindex, follow" />
     ) : (
