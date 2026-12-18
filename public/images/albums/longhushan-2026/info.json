@@ -1,0 +1,63 @@
+{
+  "mode": "external",
+  "title": "鹰潭龙虎山",
+  "description": "江西鹰潭龙虎山原图影像记录（9 张）。",
+  "date": "2026-06-26",
+  "location": "江西鹰潭",
+  "tags": [
+    "旅行",
+    "江西",
+    "鹰潭",
+    "龙虎山"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/longhushan-2026/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/longhushan-2026/01.jpg",
+      "alt": "鹰潭龙虎山 01",
+      "title": "鹰潭龙虎山 · 01"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/02.jpg",
+      "alt": "鹰潭龙虎山 02",
+      "title": "鹰潭龙虎山 · 02"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/03.jpg",
+      "alt": "鹰潭龙虎山 03",
+      "title": "鹰潭龙虎山 · 03"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/04.jpg",
+      "alt": "鹰潭龙虎山 04",
+      "title": "鹰潭龙虎山 · 04"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/05.jpg",
+      "alt": "鹰潭龙虎山 05",
+      "title": "鹰潭龙虎山 · 05"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/06.jpg",
+      "alt": "鹰潭龙虎山 06",
+      "title": "鹰潭龙虎山 · 06"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/07.jpg",
+      "alt": "鹰潭龙虎山 07",
+      "title": "鹰潭龙虎山 · 07"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/08.jpg",
+      "alt": "鹰潭龙虎山 08",
+      "title": "鹰潭龙虎山 · 08"
+    },
+    {
+      "src": "/assets/posts/longhushan-2026/09.jpg",
+      "alt": "鹰潭龙虎山 09",
+      "title": "鹰潭龙虎山 · 09"
+    }
+  ]
+}

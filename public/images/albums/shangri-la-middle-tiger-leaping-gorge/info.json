@@ -1,0 +1,69 @@
+{
+  "mode": "external",
+  "title": "香格里拉：中虎跳峡徒步",
+  "description": "2026/6/13-2026/6/14，茶马客栈—Halfway—中峡旅店两日中虎跳峡徒步实录。",
+  "date": "2026-06-14",
+  "location": "云南香格里拉",
+  "tags": [
+    "旅行",
+    "云南",
+    "香格里拉",
+    "虎跳峡",
+    "徒步"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/01.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 01",
+      "title": "香格里拉：中虎跳峡徒步 · 01"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/02.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 02",
+      "title": "香格里拉：中虎跳峡徒步 · 02"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/03.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 03",
+      "title": "香格里拉：中虎跳峡徒步 · 03"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/04.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 04",
+      "title": "香格里拉：中虎跳峡徒步 · 04"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/05.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 05",
+      "title": "香格里拉：中虎跳峡徒步 · 05"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/06.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 06",
+      "title": "香格里拉：中虎跳峡徒步 · 06"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/07.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 07",
+      "title": "香格里拉：中虎跳峡徒步 · 07"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/08.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 08",
+      "title": "香格里拉：中虎跳峡徒步 · 08"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/09.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 09",
+      "title": "香格里拉：中虎跳峡徒步 · 09"
+    },
+    {
+      "src": "/assets/posts/shangri-la-middle-tiger-leaping-gorge/10.jpg",
+      "alt": "香格里拉：中虎跳峡徒步 10",
+      "title": "香格里拉：中虎跳峡徒步 · 10"
+    }
+  ]
+}

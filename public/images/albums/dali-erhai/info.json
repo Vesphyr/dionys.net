@@ -1,0 +1,63 @@
+{
+  "mode": "external",
+  "title": "大理：崇圣寺三塔与洱海",
+  "description": "2026/6/7-2026/6/9，大理崇圣寺三塔与洱海之行及汛期实况记录。",
+  "date": "2026-06-09",
+  "location": "云南大理",
+  "tags": [
+    "旅行",
+    "云南",
+    "大理",
+    "洱海"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/dali-erhai/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/dali-erhai/01.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 01",
+      "title": "大理：崇圣寺三塔与洱海 · 01"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/02.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 02",
+      "title": "大理：崇圣寺三塔与洱海 · 02"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/03.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 03",
+      "title": "大理：崇圣寺三塔与洱海 · 03"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/04.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 04",
+      "title": "大理：崇圣寺三塔与洱海 · 04"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/05.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 05",
+      "title": "大理：崇圣寺三塔与洱海 · 05"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/06.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 06",
+      "title": "大理：崇圣寺三塔与洱海 · 06"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/07.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 07",
+      "title": "大理：崇圣寺三塔与洱海 · 07"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/08.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 08",
+      "title": "大理：崇圣寺三塔与洱海 · 08"
+    },
+    {
+      "src": "/assets/posts/dali-erhai/09.jpg",
+      "alt": "大理：崇圣寺三塔与洱海 09",
+      "title": "大理：崇圣寺三塔与洱海 · 09"
+    }
+  ]
+}

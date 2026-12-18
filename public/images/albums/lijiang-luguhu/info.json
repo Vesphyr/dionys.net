@@ -1,0 +1,58 @@
+{
+  "mode": "external",
+  "title": "丽江：泸沽湖",
+  "description": "2026/6/10-2026/6/11，泸沽湖环湖与夜拍记录。",
+  "date": "2026-06-11",
+  "location": "云南丽江",
+  "tags": [
+    "旅行",
+    "云南",
+    "丽江",
+    "泸沽湖"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/lijiang-luguhu/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/lijiang-luguhu/01.jpg",
+      "alt": "丽江：泸沽湖 01",
+      "title": "丽江：泸沽湖 · 01"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/02.jpg",
+      "alt": "丽江：泸沽湖 02",
+      "title": "丽江：泸沽湖 · 02"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/03.jpg",
+      "alt": "丽江：泸沽湖 03",
+      "title": "丽江：泸沽湖 · 03"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/04.jpg",
+      "alt": "丽江：泸沽湖 04",
+      "title": "丽江：泸沽湖 · 04"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/05.jpg",
+      "alt": "丽江：泸沽湖 05",
+      "title": "丽江：泸沽湖 · 05"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/06.jpg",
+      "alt": "丽江：泸沽湖 06",
+      "title": "丽江：泸沽湖 · 06"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/07.jpg",
+      "alt": "丽江：泸沽湖 07",
+      "title": "丽江：泸沽湖 · 07"
+    },
+    {
+      "src": "/assets/posts/lijiang-luguhu/08.jpg",
+      "alt": "丽江：泸沽湖 08",
+      "title": "丽江：泸沽湖 · 08"
+    }
+  ]
+}

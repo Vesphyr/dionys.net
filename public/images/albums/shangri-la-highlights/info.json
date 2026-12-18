@@ -1,0 +1,63 @@
+{
+  "mode": "external",
+  "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺",
+  "description": "2026/6/14-2026/6/16，香格里拉龟山公园转经筒、普达措、大经幡与松赞林寺实访评价。",
+  "date": "2026-06-16",
+  "location": "云南香格里拉",
+  "tags": [
+    "旅行",
+    "云南",
+    "香格里拉",
+    "松赞林寺"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/shangri-la-highlights/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/shangri-la-highlights/01.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 01",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 01"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/02.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 02",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 02"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/03.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 03",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 03"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/04.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 04",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 04"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/05.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 05",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 05"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/06.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 06",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 06"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/07.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 07",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 07"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/08.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 08",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 08"
+    },
+    {
+      "src": "/assets/posts/shangri-la-highlights/09.jpg",
+      "alt": "香格里拉：转经筒、普达措、大经幡与松赞林寺 09",
+      "title": "香格里拉：转经筒、普达措、大经幡与松赞林寺 · 09"
+    }
+  ]
+}

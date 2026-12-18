@@ -1,0 +1,62 @@
+{
+  "mode": "external",
+  "title": "成都",
+  "description": "2026/6/18-2026/6/19，成都之行原图影像记录（9 张）。",
+  "date": "2026-06-19",
+  "location": "四川成都",
+  "tags": [
+    "旅行",
+    "四川",
+    "成都"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/chengdu-2026/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/chengdu-2026/01.jpg",
+      "alt": "成都 01",
+      "title": "成都 · 01"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/02.jpg",
+      "alt": "成都 02",
+      "title": "成都 · 02"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/03.jpg",
+      "alt": "成都 03",
+      "title": "成都 · 03"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/04.jpg",
+      "alt": "成都 04",
+      "title": "成都 · 04"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/05.jpg",
+      "alt": "成都 05",
+      "title": "成都 · 05"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/06.jpg",
+      "alt": "成都 06",
+      "title": "成都 · 06"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/07.jpg",
+      "alt": "成都 07",
+      "title": "成都 · 07"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/08.jpg",
+      "alt": "成都 08",
+      "title": "成都 · 08"
+    },
+    {
+      "src": "/assets/posts/chengdu-2026/09.jpg",
+      "alt": "成都 09",
+      "title": "成都 · 09"
+    }
+  ]
+}

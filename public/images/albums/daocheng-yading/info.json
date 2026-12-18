@@ -1,0 +1,93 @@
+{
+  "mode": "external",
+  "title": "稻城亚丁",
+  "description": "2026/6/17，稻城亚丁高海拔徒步记录与连夜乘车赴成都经历。",
+  "date": "2026-06-17",
+  "location": "四川稻城",
+  "tags": [
+    "旅行",
+    "四川",
+    "稻城亚丁",
+    "徒步"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/daocheng-yading/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/daocheng-yading/01.jpg",
+      "alt": "稻城亚丁 01",
+      "title": "稻城亚丁 · 01"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/02.jpg",
+      "alt": "稻城亚丁 02",
+      "title": "稻城亚丁 · 02"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/03.jpg",
+      "alt": "稻城亚丁 03",
+      "title": "稻城亚丁 · 03"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/04.jpg",
+      "alt": "稻城亚丁 04",
+      "title": "稻城亚丁 · 04"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/05.jpg",
+      "alt": "稻城亚丁 05",
+      "title": "稻城亚丁 · 05"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/06.jpg",
+      "alt": "稻城亚丁 06",
+      "title": "稻城亚丁 · 06"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/07.jpg",
+      "alt": "稻城亚丁 07",
+      "title": "稻城亚丁 · 07"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/08.jpg",
+      "alt": "稻城亚丁 08",
+      "title": "稻城亚丁 · 08"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/09.jpg",
+      "alt": "稻城亚丁 09",
+      "title": "稻城亚丁 · 09"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/10.jpg",
+      "alt": "稻城亚丁 10",
+      "title": "稻城亚丁 · 10"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/11.jpg",
+      "alt": "稻城亚丁 11",
+      "title": "稻城亚丁 · 11"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/12.jpg",
+      "alt": "稻城亚丁 12",
+      "title": "稻城亚丁 · 12"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/13.jpg",
+      "alt": "稻城亚丁 13",
+      "title": "稻城亚丁 · 13"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/14.jpg",
+      "alt": "稻城亚丁 14",
+      "title": "稻城亚丁 · 14"
+    },
+    {
+      "src": "/assets/posts/daocheng-yading/15.jpg",
+      "alt": "稻城亚丁 15",
+      "title": "稻城亚丁 · 15"
+    }
+  ]
+}

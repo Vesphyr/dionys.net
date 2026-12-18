@@ -1,0 +1,63 @@
+{
+  "mode": "external",
+  "title": "丽江：玉龙雪山",
+  "description": "2026/6/12，玉龙雪山实地记录与防高反、路线提醒。",
+  "date": "2026-06-12",
+  "location": "云南丽江",
+  "tags": [
+    "旅行",
+    "云南",
+    "丽江",
+    "玉龙雪山"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",
+      "alt": "丽江：玉龙雪山 01",
+      "title": "丽江：玉龙雪山 · 01"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/02.jpg",
+      "alt": "丽江：玉龙雪山 02",
+      "title": "丽江：玉龙雪山 · 02"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/03.jpg",
+      "alt": "丽江：玉龙雪山 03",
+      "title": "丽江：玉龙雪山 · 03"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/04.jpg",
+      "alt": "丽江：玉龙雪山 04",
+      "title": "丽江：玉龙雪山 · 04"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/05.jpg",
+      "alt": "丽江：玉龙雪山 05",
+      "title": "丽江：玉龙雪山 · 05"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/06.jpg",
+      "alt": "丽江：玉龙雪山 06",
+      "title": "丽江：玉龙雪山 · 06"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/07.jpg",
+      "alt": "丽江：玉龙雪山 07",
+      "title": "丽江：玉龙雪山 · 07"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/08.jpg",
+      "alt": "丽江：玉龙雪山 08",
+      "title": "丽江：玉龙雪山 · 08"
+    },
+    {
+      "src": "/assets/posts/lijiang-yulong-snow-mountain/09.jpg",
+      "alt": "丽江：玉龙雪山 09",
+      "title": "丽江：玉龙雪山 · 09"
+    }
+  ]
+}

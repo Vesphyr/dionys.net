@@ -1,0 +1,62 @@
+{
+  "mode": "external",
+  "title": "广州",
+  "description": "广州之行原图影像记录（9 张）。",
+  "date": "2026-06-26",
+  "location": "广州",
+  "tags": [
+    "旅行",
+    "广东",
+    "广州"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/guangzhou-2026/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/guangzhou-2026/01.jpg",
+      "alt": "广州 01",
+      "title": "广州 · 01"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/02.jpg",
+      "alt": "广州 02",
+      "title": "广州 · 02"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/03.jpg",
+      "alt": "广州 03",
+      "title": "广州 · 03"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/04.jpg",
+      "alt": "广州 04",
+      "title": "广州 · 04"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/05.jpg",
+      "alt": "广州 05",
+      "title": "广州 · 05"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/06.jpg",
+      "alt": "广州 06",
+      "title": "广州 · 06"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/07.jpg",
+      "alt": "广州 07",
+      "title": "广州 · 07"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/08.jpg",
+      "alt": "广州 08",
+      "title": "广州 · 08"
+    },
+    {
+      "src": "/assets/posts/guangzhou-2026/09.jpg",
+      "alt": "广州 09",
+      "title": "广州 · 09"
+    }
+  ]
+}

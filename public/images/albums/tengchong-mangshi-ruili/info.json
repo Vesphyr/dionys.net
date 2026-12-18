@@ -1,0 +1,74 @@
+{
+  "mode": "external",
+  "title": "腾冲 | 芒市 | 瑞丽",
+  "description": "2026/6/4-2026/6/6，腾冲、芒市、瑞丽之行：靠近缅甸，别有风情。",
+  "date": "2026-06-06",
+  "location": "云南德宏 / 保山",
+  "tags": [
+    "旅行",
+    "云南",
+    "腾冲",
+    "芒市",
+    "瑞丽"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/tengchong-mangshi-ruili/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/01.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 01",
+      "title": "腾冲 | 芒市 | 瑞丽 · 01"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/02.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 02",
+      "title": "腾冲 | 芒市 | 瑞丽 · 02"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/03.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 03",
+      "title": "腾冲 | 芒市 | 瑞丽 · 03"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/04.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 04",
+      "title": "腾冲 | 芒市 | 瑞丽 · 04"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/05.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 05",
+      "title": "腾冲 | 芒市 | 瑞丽 · 05"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/06.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 06",
+      "title": "腾冲 | 芒市 | 瑞丽 · 06"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/07.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 07",
+      "title": "腾冲 | 芒市 | 瑞丽 · 07"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/08.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 08",
+      "title": "腾冲 | 芒市 | 瑞丽 · 08"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/09.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 09",
+      "title": "腾冲 | 芒市 | 瑞丽 · 09"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/10.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 10",
+      "title": "腾冲 | 芒市 | 瑞丽 · 10"
+    },
+    {
+      "src": "/assets/posts/tengchong-mangshi-ruili/11.jpg",
+      "alt": "腾冲 | 芒市 | 瑞丽 11",
+      "title": "腾冲 | 芒市 | 瑞丽 · 11"
+    }
+  ]
+}

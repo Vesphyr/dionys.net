@@ -1,0 +1,43 @@
+{
+  "mode": "external",
+  "title": "香格里拉：上虎跳峡",
+  "description": "2026/6/13，香格里拉上虎跳峡实地记录。",
+  "date": "2026-06-13",
+  "location": "云南香格里拉",
+  "tags": [
+    "旅行",
+    "云南",
+    "香格里拉",
+    "虎跳峡"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/01.jpg",
+  "photos": [
+    {
+      "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/01.jpg",
+      "alt": "香格里拉：上虎跳峡 01",
+      "title": "香格里拉：上虎跳峡 · 01"
+    },
+    {
+      "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/02.jpg",
+      "alt": "香格里拉：上虎跳峡 02",
+      "title": "香格里拉：上虎跳峡 · 02"
+    },
+    {
+      "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/03.jpg",
+      "alt": "香格里拉：上虎跳峡 03",
+      "title": "香格里拉：上虎跳峡 · 03"
+    },
+    {
+      "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/04.jpg",
+      "alt": "香格里拉：上虎跳峡 04",
+      "title": "香格里拉：上虎跳峡 · 04"
+    },
+    {
+      "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/05.jpg",
+      "alt": "香格里拉：上虎跳峡 05",
+      "title": "香格里拉：上虎跳峡 · 05"
+    }
+  ]
+}
