@@ -21,4 +21,6 @@ category: 游记
 
 ![香格里拉：上虎跳峡 04](/assets/posts/shangri-la-upper-tiger-leaping-gorge/04.jpg)
 
+<video src="/assets/posts/shangri-la-upper-tiger-leaping-gorge/video-01.mp4" controls playsinline preload="metadata"></video>
+
 ![香格里拉：上虎跳峡 05](/assets/posts/shangri-la-upper-tiger-leaping-gorge/05.jpg)

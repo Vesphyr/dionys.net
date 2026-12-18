@@ -13,6 +13,8 @@ category: 游记
 
 ## 影像记录
 
+<video src="/assets/posts/tengchong-mangshi-ruili/video-01.mp4" controls playsinline preload="metadata"></video>
+
 ![腾冲 | 芒市 | 瑞丽 01](/assets/posts/tengchong-mangshi-ruili/01.jpg)
 
 ![腾冲 | 芒市 | 瑞丽 02](/assets/posts/tengchong-mangshi-ruili/02.jpg)

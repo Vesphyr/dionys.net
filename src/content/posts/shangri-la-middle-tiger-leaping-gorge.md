@@ -15,7 +15,7 @@ category: 游记
 
 山上气候变化多端，汛期不出片，下雨给徒步造成了一定的麻烦。
 
-第二天从halfway走到中峡旅店，halfway风景不错，可以进去低消吃个早餐，住宿价格贵但吃早餐打卡还是相当划算的。这里野路更加险峻（如图8），路上很少看到国内那些拍照打卡的徒步爱好者，偶尔半个小时只看到一个人或好几个人结伴，基本是外国人，那些人真的很厉害。到中峡旅店后，中虎跳峡的精华部分就算完成了，在那里可以上厕所和吃零食泡面等，可以坐大巴到香格里拉市区。
+第二天从halfway走到中峡旅店，halfway风景不错，可以进去低消吃个早餐，住宿价格贵但吃早餐打卡还是相当划算的。这里野路更加险峻（如图9），路上很少看到国内那些拍照打卡的徒步爱好者，偶尔半个小时只看到一个人或好几个人结伴，基本是外国人，那些人真的很厉害。到中峡旅店后，中虎跳峡的精华部分就算完成了，在那里可以上厕所和吃零食泡面等，可以坐大巴到香格里拉市区。
 
 全程徒步时长在6h出头的样子，我是新手，像那些常徒步的老外可能只需要三个多小时。
 
@@ -32,6 +32,8 @@ category: 游记
 ![香格里拉：中虎跳峡徒步 05](/assets/posts/shangri-la-middle-tiger-leaping-gorge/05.jpg)
 
 ![香格里拉：中虎跳峡徒步 06](/assets/posts/shangri-la-middle-tiger-leaping-gorge/06.jpg)
+
+<video src="/assets/posts/shangri-la-middle-tiger-leaping-gorge/video-01.mp4" controls playsinline preload="metadata"></video>
 
 ![香格里拉：中虎跳峡徒步 07](/assets/posts/shangri-la-middle-tiger-leaping-gorge/07.jpg)
 

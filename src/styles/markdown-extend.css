@@ -93,6 +93,19 @@
   margin-inline: auto;
 }
 
+.custom-md video {
+  display: block;
+  border-radius: 0.75rem;
+  max-width: min(100%, var(--reading-measure));
+  max-height: 75vh;
+  width: auto;
+  height: auto;
+  margin-inline: auto;
+  margin-top: 1.75rem;
+  margin-bottom: 1.75rem;
+  background: rgba(0, 0, 0, 0.35);
+}
+
 .custom-md .md-figure {
   max-width: var(--reading-measure);
   margin-inline: auto;

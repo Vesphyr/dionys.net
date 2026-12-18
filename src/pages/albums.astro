@@ -3,6 +3,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { scanAlbums } from "../utils/album-scanner";
 
 const albumsData = await scanAlbums();
+const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 ---
 
 <MainGridLayout title="相册" description="旅途与日常里顺手留下的几帧光影">
@@ -51,7 +52,15 @@ const albumsData = await scanAlbums();
 									<div class="flex items-center justify-between text-xs text-50 tabular-nums pt-2.5 border-t border-[color:var(--editorial-rule)]">
 										<div class="flex items-center gap-3.5">
 											<span class="text-[#e2c687]/90">
-												{album.photos.length} 张
+												{(() => {
+													const videos = album.photos.filter((p) =>
+														isVideoSrc(p.src),
+													).length;
+													const imgs = album.photos.length - videos;
+													return videos > 0
+														? `${imgs} 张 · ${videos} 视频`
+														: `${imgs} 张`;
+												})()}
 											</span>
 											{album.location && (
 												<span class="flex items-center gap-1">

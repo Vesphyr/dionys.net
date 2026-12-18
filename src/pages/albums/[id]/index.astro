@@ -22,6 +22,9 @@ if (!album) {
 }
 
 const galleryName = `album-${album.id}`;
+const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
+const videoCount = album.photos.filter((item) => isVideoSrc(item.src)).length;
+const photoCount = album.photos.length - videoCount;
 ---
 
 <MainGridLayout
@@ -72,7 +75,9 @@ const galleryName = `album-${album.id}`;
 				}
 
 				<div class="flex flex-wrap items-center gap-4 text-sm text-50 tabular-nums">
-					<span class="text-[#e2c687]/90">{album.photos.length} 张照片</span>
+					<span class="text-[#e2c687]/90">
+						{photoCount} 张照片{videoCount > 0 ? ` · ${videoCount} 段视频` : ""}
+					</span>
 					<time>{new Date(album.date).toLocaleDateString("zh-CN")}</time>
 					{
 						album.location && (
@@ -102,45 +107,66 @@ const galleryName = `album-${album.id}`;
 				data-columns={album.columns || 3}
 			>
 				{
-					album.photos.map((photo: Photo, index: number) => (
-						<figure class="photo-item group relative overflow-hidden rounded-[4px] border border-[color:var(--editorial-thumb-border)] bg-black/25 shadow-[0_16px_32px_-14px_rgba(0,0,0,0.82)] hover:border-[color:var(--editorial-rule-accent)] transition-colors duration-300">
-							<a
-								href={photo.src}
-								data-src={photo.src}
-								data-fancybox={galleryName}
-								data-caption={
-									photo.description
-										? `${photo.title || photo.alt} — ${photo.description}`
-										: photo.alt || album.title
-								}
-								class="block relative"
-								aria-label={photo.alt || `${album.title} ${index + 1}`}
-							>
-								<img
+					album.photos.map((photo: Photo, index: number) =>
+						isVideoSrc(photo.src) ? (
+							<figure class="photo-item group relative overflow-hidden rounded-[4px] border border-[color:var(--editorial-thumb-border)] bg-black/40 shadow-[0_16px_32px_-14px_rgba(0,0,0,0.82)] hover:border-[color:var(--editorial-rule-accent)] transition-colors duration-300">
+								<video
 									src={photo.src}
-									alt={photo.alt}
-									class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
-									loading={index < 3 ? "eager" : "lazy"}
-									decoding="async"
+									controls
+									playsinline
+									preload="metadata"
+									class="w-full h-auto block bg-black"
+									aria-label={photo.alt || `${album.title} 视频 ${index + 1}`}
 								/>
-								<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
-									<div class="flex items-center justify-between gap-2">
-										<span class="truncate font-medium">
-											{photo.title || photo.alt || album.title}
-										</span>
-										<span class="tabular-nums text-[#e2c687]/85 shrink-0">
-											#{String(index + 1).padStart(2, "0")}
-										</span>
-									</div>
-									{photo.description && (
-										<p class="mt-1 truncate text-[0.72rem] text-white/75 m-0">
-											{photo.description}
-										</p>
-									)}
+								<figcaption class="px-3.5 py-2 text-xs text-white/85 flex items-center justify-between gap-2 bg-black/45">
+									<span class="truncate font-medium">
+										{photo.title || photo.alt || `${album.title} · 视频`}
+									</span>
+									<span class="tabular-nums text-[#e2c687]/85 shrink-0">
+										视频 #{String(index + 1).padStart(2, "0")}
+									</span>
 								</figcaption>
-							</a>
-						</figure>
-					))
+							</figure>
+						) : (
+							<figure class="photo-item group relative overflow-hidden rounded-[4px] border border-[color:var(--editorial-thumb-border)] bg-black/25 shadow-[0_16px_32px_-14px_rgba(0,0,0,0.82)] hover:border-[color:var(--editorial-rule-accent)] transition-colors duration-300">
+								<a
+									href={photo.src}
+									data-src={photo.src}
+									data-fancybox={galleryName}
+									data-caption={
+										photo.description
+											? `${photo.title || photo.alt} — ${photo.description}`
+											: photo.alt || album.title
+									}
+									class="block relative"
+									aria-label={photo.alt || `${album.title} ${index + 1}`}
+								>
+									<img
+										src={photo.src}
+										alt={photo.alt}
+										class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
+										loading={index < 3 ? "eager" : "lazy"}
+										decoding="async"
+									/>
+									<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
+										<div class="flex items-center justify-between gap-2">
+											<span class="truncate font-medium">
+												{photo.title || photo.alt || album.title}
+											</span>
+											<span class="tabular-nums text-[#e2c687]/85 shrink-0">
+												#{String(index + 1).padStart(2, "0")}
+											</span>
+										</div>
+										{photo.description && (
+											<p class="mt-1 truncate text-[0.72rem] text-white/75 m-0">
+												{photo.description}
+											</p>
+										)}
+									</figcaption>
+								</a>
+							</figure>
+						),
+					)
 				}
 			</div>
 		</div>
