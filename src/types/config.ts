@@ -49,7 +49,6 @@ export type SiteConfig = {
   toc: {
     depth: 1 | 2 | 3;
   };
-  showCoverInContent: boolean;
   favicon: Favicon[];
 };
 

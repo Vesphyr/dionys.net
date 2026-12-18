@@ -1,6 +1,6 @@
 import { Fancybox } from "@fancyapps/ui";
 
-const ARTICLE_IMAGES_SELECTOR = ".custom-md img, #post-cover img";
+const ARTICLE_IMAGES_SELECTOR = ".custom-md img";
 const GALLERY_SELECTOR = "[data-fancybox]";
 
 let boundBody: HTMLElement | null = null;

@@ -213,8 +213,7 @@ body::-webkit-scrollbar {
   }
 }
 
-.custom-md img,
-#post-cover img {
+.custom-md img {
   @apply cursor-zoom-in;
 }
 

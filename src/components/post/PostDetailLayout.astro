@@ -3,10 +3,8 @@ import type { CollectionEntry } from "astro:content";
 import type { MarkdownHeading } from "astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import Icon from "../misc/Icon.astro";
-import ImageWrapper from "../../components/misc/ImageWrapper.astro";
 import PostMetadata from "../../components/PostMeta.astro";
 import { siteConfig } from "../../config";
-import { getFileDirFromPath } from "../../utils/url-utils";
 import PostNavigation from "./PostNavigation.astro";
 import GiscusComments from "./GiscusComments.astro";
 interface Props {
@@ -150,16 +148,6 @@ const mobileTocHeadings = headings.filter(
 					</details>
 				)
 			}
-
-			{
-				entry.data.image && siteConfig.showCoverInContent && (
-					<>
-						<div class="mt-4" />
-						<ImageWrapper
-							id="post-cover"
-							src={entry.data.image}
-							alt={entry.data.title}
-							basePath={getFileDirFromPath(entry.filePath || "")}
 							class="mb-8 rounded-xl banner-container onload-animation ring-1 ring-[#c9a861]/24 shadow-[0_14px_36px_-14px_rgba(0,0,0,0.65)]"
 							sizes="(max-width: 1023px) 92vw, 1000px"
 							loading="eager"
