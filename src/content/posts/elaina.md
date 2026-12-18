@@ -2,7 +2,7 @@
 title: 伊蕾娜：穿行在故事边缘的灰之魔女
 published: 2026-03-04
 image: "./guide/cover.webp"
-description: 聊聊《魔女之旅》的主角伊蕾娜——她的自恋、分寸感，以及为什么这位“屑魔女”让人一直记得。
+description: 《魔女之旅》主角「灰之魔女」伊蕾娜的角色档案、战术自恋语录与各卷旅途经历。
 tags: [动画, 角色, 魔女之旅]
 category: 角色介绍
 pinned: true
