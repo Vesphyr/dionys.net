@@ -37,7 +37,7 @@ export const siteConfig: SiteConfig = {
     depth: 3,
   },
 
-  showCoverInContent: true,
+  showCoverInContent: false,
   favicon: [],
 };
 
