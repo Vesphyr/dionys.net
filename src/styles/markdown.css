@@ -244,16 +244,12 @@
     font-weight: inherit;
     padding: 0.75rem 1.15rem 0.75rem 1.35rem;
     border-radius: 0 0.75rem 0.75rem 0;
-    background: color-mix(
-      in oklch,
-      var(--pigment-ultramarine-wash) 75%,
-      transparent
-    );
+    background: color-mix(in oklch, var(--primary) 8%, transparent);
     color: color-mix(in oklch, currentColor 90%, transparent);
 
-    /* 引用 = 转述他人之声，用群青色条标记（装饰档 3.7:1） */
+    /* 普通引用块跟随当前美术风格主题色 */
     &:before {
-      @apply content-[''] absolute left-0 block transition bg-(--pigment-ultramarine) h-full w-1 rounded-full;
+      @apply content-[''] absolute left-0 block transition bg-(--primary) h-full w-1 rounded-full;
     }
 
     /* 提示框：14% 颜料 wash 作底（白字 11.5:1），色相只作提示、不压正文 */
