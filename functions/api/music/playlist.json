@@ -1,5 +1,21 @@
 [
   {
+    "id": 900000003,
+    "name": "Flower Gardens",
+    "artist": "Magnus Ringblom",
+    "pic": "/music/cover/900000003.jpg",
+    "url": "/music/900000003.m4a",
+    "duration": 178200
+  },
+  {
+    "id": 107892450,
+    "name": "The Stone Masons",
+    "artist": "Paradox Interactive / Andreas Waldetoft",
+    "pic": "/music/cover/107892450.jpg",
+    "url": "/music/107892450.m4a",
+    "duration": 232381
+  },
+  {
     "id": 204457078,
     "name": "Stellaris Suite (Creation & Beyond)",
     "artist": "Andreas Waldetoft",
@@ -14,30 +30,6 @@
     "pic": "/music/cover/213656009.jpg",
     "url": "/music/213656009.m4a",
     "duration": 393712
-  },
-  {
-    "id": 107892450,
-    "name": "The Stone Masons",
-    "artist": "Paradox Interactive / Andreas Waldetoft",
-    "pic": "/music/cover/107892450.jpg",
-    "url": "/music/107892450.m4a",
-    "duration": 232381
-  },
-  {
-    "id": 204537714,
-    "name": "Allies Main Theme",
-    "artist": "Andreas Waldetoft",
-    "pic": "/music/cover/204537714.jpg",
-    "url": "/music/204537714.m4a",
-    "duration": 352615
-  },
-  {
-    "id": 900000001,
-    "name": "A Day Which Will Live In Infamy",
-    "artist": "HOI4 music",
-    "pic": "/music/cover/900000001.jpg",
-    "url": "/music/900000001.m4a",
-    "duration": 313690
   },
   {
     "id": 297499290,
@@ -56,20 +48,20 @@
     "duration": 133895
   },
   {
-    "id": 900000002,
-    "name": "Bless The Lords",
-    "artist": "Finley & Mark",
-    "pic": "/music/cover/900000002.jpg",
-    "url": "/music/900000002.m4a",
-    "duration": 170658
+    "id": 204537714,
+    "name": "Allies Main Theme",
+    "artist": "Andreas Waldetoft",
+    "pic": "/music/cover/204537714.jpg",
+    "url": "/music/204537714.m4a",
+    "duration": 352615
   },
   {
-    "id": 900000003,
-    "name": "Flower Gardens",
-    "artist": "Magnus Ringblom",
-    "pic": "/music/cover/900000003.jpg",
-    "url": "/music/900000003.m4a",
-    "duration": 178200
+    "id": 900000001,
+    "name": "A Day Which Will Live In Infamy",
+    "artist": "HOI4 music",
+    "pic": "/music/cover/900000001.jpg",
+    "url": "/music/900000001.m4a",
+    "duration": 313690
   },
   {
     "id": 900000004,
@@ -78,5 +70,13 @@
     "pic": "/music/cover/900000004.jpg",
     "url": "/music/900000004.m4a",
     "duration": 199290
+  },
+  {
+    "id": 900000002,
+    "name": "Bless The Lords",
+    "artist": "Finley & Mark",
+    "pic": "/music/cover/900000002.jpg",
+    "url": "/music/900000002.m4a",
+    "duration": 170658
   }
 ]
