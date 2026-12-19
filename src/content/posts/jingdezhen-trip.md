@@ -1,5 +1,5 @@
 ---
-title: 景德镇一日印象：御窑、陶博馆与陶溪川
+title: 景德镇：陶阳里、陶溪川与中国陶瓷博物馆
 published: 2026-03-16
 description: 2026 年 3 月 16 日景德镇一日行记，走访陶阳里、陶溪川与中国陶瓷博物馆。
 image: "/assets/posts/jingdezhen/jingdezhen-1.webp"
