@@ -8,7 +8,7 @@ import remarkDirective from "remark-directive";
 import remarkSectionize from "remark-sectionize";
 import { siteConfig } from "./src/config.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
-import { rehypeWrapTable, rehypeTableHeaderScope, rehypeImageWidth } from "./src/plugins/rehype-enhancements.mjs";
+import { rehypeWrapTable, rehypeTableHeaderScope, rehypeImageWidth, rehypeMediaGrid } from "./src/plugins/rehype-enhancements.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkContent } from "./src/plugins/remark-content.mjs";
 import rehypeExternalLinks from "rehype-external-links";
@@ -66,6 +66,7 @@ export default defineConfig({
             rehypeWrapTable,
             rehypeTableHeaderScope,
             rehypeImageWidth,
+            rehypeMediaGrid,
             [
                 rehypeComponents,
                 {

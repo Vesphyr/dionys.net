@@ -381,14 +381,14 @@
 
   img {
     height: auto;
-    margin-top: 1.75rem;
-    margin-bottom: 1.75rem;
+    margin-top: 1.15rem;
+    margin-bottom: 1.15rem;
   }
 }
 
 /* 带图注的插图：markdown 图片的 title 会被 rehype 转成 figcaption */
 .md-figure {
-  margin: 1.75rem 0;
+  margin: 1.15rem 0;
 }
 
 .md-figure img {

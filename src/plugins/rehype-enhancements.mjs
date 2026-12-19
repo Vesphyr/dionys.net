@@ -111,3 +111,115 @@ export function rehypeImageWidth() {
     );
   };
 }
+
+function isWhitespaceText(node) {
+  return node?.type === "text" && /^\s*$/.test(node.value || "");
+}
+
+function isRawVideoNode(node) {
+  return (
+    node?.type === "raw" &&
+    /^<video\b[\s\S]*<\/video>$/i.test((node.value || "").trim())
+  );
+}
+
+function isSplitRawVideoChildren(nonWs) {
+  return (
+    nonWs.length === 2 &&
+    nonWs[0]?.type === "raw" &&
+    nonWs[1]?.type === "raw" &&
+    /^<video\b[^>]*>$/i.test((nonWs[0].value || "").trim()) &&
+    /^<\/video>$/i.test((nonWs[1].value || "").trim())
+  );
+}
+
+function isStandaloneMediaNode(node) {
+  if (!node) return false;
+  if (node.type === "element" && node.tagName === "p") {
+    const nonWs = (node.children || []).filter((c) => !isWhitespaceText(c));
+    if (isSplitRawVideoChildren(nonWs)) return true;
+    if (nonWs.length !== 1) return false;
+    const only = nonWs[0];
+    return (
+      (only.type === "element" &&
+        ["img", "video", "figure"].includes(only.tagName)) ||
+      isRawVideoNode(only)
+    );
+  }
+  return (
+    (node.type === "element" && node.tagName === "video") ||
+    isRawVideoNode(node)
+  );
+}
+
+function unwrapMediaChildren(node) {
+  if (node.type === "element" && node.tagName === "p") {
+    return (node.children || []).filter((c) => !isWhitespaceText(c));
+  }
+  return [node];
+}
+
+function groupConsecutiveMedia(container) {
+  if (!container || !Array.isArray(container.children)) return;
+  const children = container.children;
+  const nextChildren = [];
+  let i = 0;
+
+  while (i < children.length) {
+    const child = children[i];
+    if (!isStandaloneMediaNode(child)) {
+      const isMediaGrid =
+        child?.type === "element" &&
+        Array.isArray(child.properties?.className) &&
+        child.properties.className.includes("md-media-grid");
+      if (!isMediaGrid && Array.isArray(child?.children)) {
+        groupConsecutiveMedia(child);
+      }
+      nextChildren.push(child);
+      i += 1;
+      continue;
+    }
+
+    const mediaNodes = [child];
+    let j = i + 1;
+
+    while (j < children.length) {
+      let k = j;
+      while (k < children.length && isWhitespaceText(children[k])) {
+        k += 1;
+      }
+      if (k < children.length && isStandaloneMediaNode(children[k])) {
+        mediaNodes.push(children[k]);
+        j = k + 1;
+      } else {
+        break;
+      }
+    }
+
+    if (mediaNodes.length >= 2) {
+      nextChildren.push({
+        type: "element",
+        tagName: "div",
+        properties: { className: ["md-media-grid"] },
+        children: mediaNodes.map((m) => ({
+          type: "element",
+          tagName: "div",
+          properties: { className: ["md-media-item"] },
+          children: unwrapMediaChildren(m),
+        })),
+      });
+    } else {
+      nextChildren.push(child);
+    }
+
+    i = j;
+  }
+
+  container.children = nextChildren;
+}
+
+export function rehypeMediaGrid() {
+  return (tree) => {
+    groupConsecutiveMedia(tree);
+  };
+}

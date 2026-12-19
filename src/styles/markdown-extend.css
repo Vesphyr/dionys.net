@@ -86,29 +86,66 @@
 }
 
 .custom-md img {
-  border-radius: 0.75rem;
-  /* 正文插图收敛到正文行宽并居中，与封面图一致，不再撑满整栏 */
-  max-width: min(100%, var(--reading-measure));
+  display: block;
+  border-radius: 0.5rem;
+  max-width: min(100%, 34rem);
+  max-height: 24rem;
+  width: auto;
   height: auto;
   margin-inline: auto;
 }
 
 .custom-md video {
   display: block;
-  border-radius: 0.75rem;
-  max-width: min(100%, var(--reading-measure));
-  max-height: 75vh;
+  border-radius: 0.5rem;
+  max-width: min(100%, 34rem);
+  max-height: 24rem;
   width: auto;
   height: auto;
   margin-inline: auto;
-  margin-top: 1.75rem;
-  margin-bottom: 1.75rem;
+  margin-top: 1.15rem;
+  margin-bottom: 1.15rem;
   background: rgba(0, 0, 0, 0.35);
 }
 
 .custom-md .md-figure {
   max-width: var(--reading-measure);
   margin-inline: auto;
+}
+
+.custom-md .md-media-grid {
+  columns: 2;
+  column-gap: 0.7rem;
+  margin: 1.25rem auto;
+  max-width: var(--reading-measure);
+}
+
+@media (min-width: 768px) {
+  .custom-md .md-media-grid {
+    columns: 3;
+    column-gap: 0.8rem;
+  }
+}
+
+.custom-md .md-media-grid .md-media-item {
+  break-inside: avoid;
+  margin-bottom: 0.7rem;
+}
+
+@media (min-width: 768px) {
+  .custom-md .md-media-grid .md-media-item {
+    margin-bottom: 0.8rem;
+  }
+}
+
+.custom-md .md-media-grid img,
+.custom-md .md-media-grid video {
+  width: 100%;
+  max-width: 100%;
+  max-height: none;
+  height: auto;
+  margin: 0;
+  border-radius: 0.4rem;
 }
 
 .custom-md hr {
