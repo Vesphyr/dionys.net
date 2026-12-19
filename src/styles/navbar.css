@@ -36,30 +36,150 @@
   flex-shrink: 0;
 }
 
+@keyframes nav-sigil-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+    box-shadow:
+      0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent),
+      inset 0 0 0 rgba(255, 238, 198, 0);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04);
+    box-shadow:
+      0 0 26px -2px
+        color-mix(in oklch, var(--primary) 72%, rgba(247, 224, 170, 0.45)),
+      inset 0 1px 0 rgba(255, 240, 200, 0.52);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow:
+      0 0 18px -4px color-mix(in oklch, var(--primary) 52%, transparent),
+      0 0 0 1px
+        color-mix(in oklch, var(--primary) 34%, rgba(247, 224, 170, 0.24)) inset;
+  }
+}
+
+@keyframes nav-star-ignite {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.4) rotate(-45deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.25) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotate(0deg);
+  }
+}
+
 #navbar .navbar-nav-link {
   position: relative;
+  isolation: isolate;
   transition:
-    background-color 0.25s ease,
     color 0.25s ease,
-    border-color 0.25s ease;
+    text-shadow 0.25s ease,
+    transform 0.2s ease;
+}
+
+#navbar .navbar-nav-link::before {
+  content: "";
+  position: absolute;
+  inset: 0.125rem 0;
+  border-radius: 0.65rem;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  background:
+    radial-gradient(
+      110% 130% at 50% 100%,
+      color-mix(in oklch, var(--primary) 26%, transparent) 0%,
+      color-mix(in oklch, var(--primary) 10%, transparent) 55%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 242, 210, 0.08) 0%,
+      transparent 48%,
+      color-mix(in oklch, var(--primary) 14%, transparent) 100%
+    );
+  border: 1px solid
+    color-mix(in oklch, var(--primary) 32%, rgba(245, 222, 168, 0.26));
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease;
+}
+
+#navbar .navbar-nav-link:not(.is-active):hover::before {
+  opacity: 0.62;
+  transform: scale(1);
+  box-shadow: 0 0 14px -6px color-mix(in oklch, var(--primary) 48%, transparent);
 }
 
 #navbar .navbar-nav-link.is-active {
   background: transparent !important;
   color: var(--primary-text) !important;
   box-shadow: none !important;
+  text-shadow: 0 0 14px
+    color-mix(in oklch, var(--primary) 58%, rgba(255, 238, 196, 0.38));
+}
+
+#navbar .navbar-nav-link.is-active::before {
+  opacity: 1;
+  transform: scale(1);
+  background:
+    radial-gradient(
+      120% 140% at 50% 100%,
+      color-mix(in oklch, var(--primary) 34%, transparent) 0%,
+      color-mix(in oklch, var(--primary) 12%, transparent) 58%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 242, 210, 0.14) 0%,
+      transparent 45%,
+      color-mix(in oklch, var(--primary) 18%, transparent) 100%
+    );
+  border-color: color-mix(
+    in oklch,
+    var(--primary) 56%,
+    rgba(247, 226, 174, 0.48)
+  );
+  box-shadow:
+    0 0 18px -4px color-mix(in oklch, var(--primary) 52%, transparent),
+    0 0 0 1px color-mix(in oklch, var(--primary) 28%, rgba(247, 224, 170, 0.22))
+      inset,
+    inset 0 1px 0 rgba(255, 240, 200, 0.38);
+  animation: nav-sigil-bloom 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 #navbar .navbar-nav-link.is-active::after {
-  content: "";
+  content: "✦";
   position: absolute;
-  bottom: 0.25rem;
+  bottom: -0.34rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 1.5rem);
-  height: 1.5px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  font-size: 0.68rem;
+  line-height: 1;
+  color: color-mix(in oklch, var(--primary) 72%, #fff2cc 28%);
+  text-shadow:
+    0 0 8px color-mix(in oklch, var(--primary) 90%, transparent),
+    0 0 16px rgba(255, 232, 176, 0.65);
+  pointer-events: none;
+  animation: nav-star-ignite 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #navbar .navbar-nav-link.is-active::before,
+  #navbar .navbar-nav-link.is-active::after {
+    animation: none !important;
+  }
 }
 
 #navbar
