@@ -132,6 +132,21 @@
   min-width: 0;
 }
 
+.custom-md .md-media-grid.is-masonry {
+  display: block;
+  position: relative;
+}
+
+.custom-md .md-media-grid.is-masonry .md-media-item {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.custom-md .md-media-grid figure {
+  margin: 0;
+}
+
 .custom-md .md-media-grid img,
 .custom-md .md-media-grid video {
   width: 100%;

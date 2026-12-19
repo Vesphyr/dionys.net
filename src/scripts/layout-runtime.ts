@@ -1,6 +1,7 @@
 import { initArcaneMagic } from "./layout-runtime/arcane-magic";
 import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
+import { initMediaMasonry } from "./layout-runtime/media-masonry";
 import { initializePanelManager } from "./panel-init";
 
 const MOBILE_UA = /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i;
@@ -85,6 +86,7 @@ function reinitPageFeatures() {
   initGoldDustBackground();
   initArcaneMagic();
   initFancybox();
+  initMediaMasonry();
 }
 
 // ClientRouter re-executes module scripts on every in-site navigation, so
@@ -93,7 +95,10 @@ function reinitPageFeatures() {
 if (!window.__layoutRuntimeBound) {
   window.__layoutRuntimeBound = true;
   bindMobileUrlLinks();
-  document.addEventListener("astro:after-swap", initFancybox);
+  document.addEventListener("astro:after-swap", () => {
+    initFancybox();
+    initMediaMasonry();
+  });
   document.addEventListener("astro:page-load", reinitPageFeatures);
 }
 
