@@ -122,15 +122,22 @@
             </div>
 
             <div
-              class="w-10 h-10 rounded-lg overflow-hidden bg-(--btn-regular-bg) shrink-0"
+              class="w-10 h-10 rounded-lg overflow-hidden bg-(--btn-regular-bg) shrink-0 flex items-center justify-center"
             >
-              <img
-                src={getAssetPath(song.cover)}
-                alt={song.title}
-                loading="lazy"
-                decoding="async"
-                class="w-full h-full object-cover"
-              />
+              {#if song.cover}
+                <img
+                  src={getAssetPath(song.cover)}
+                  alt={song.title}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                />
+              {:else}
+                <Icon
+                  icon="material-symbols:album-outline"
+                  class="text-xl text-(--primary)"
+                />
+              {/if}
             </div>
 
             <div class="flex-1 min-w-0">

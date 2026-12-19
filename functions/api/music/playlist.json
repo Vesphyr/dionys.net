@@ -1,171 +1,43 @@
 [
   {
-    "id": 264123237,
-    "name": "Glow Me",
-    "artist": "Magdy Haddad",
-    "pic": "/music/cover/264123237.jpg",
-    "url": "/music/264123237.m4a",
-    "duration": 127270
-  },
-  {
-    "id": 391531545,
-    "name": "居夏而夏",
-    "artist": "静享音乐",
-    "pic": "/music/cover/391531545.jpg",
-    "url": "/music/391531545.m4a",
-    "duration": 207750
-  },
-  {
-    "id": 315267373,
-    "name": "青石巷",
-    "artist": "箜篌",
-    "pic": "/music/cover/315267373.jpg",
-    "url": "/music/315267373.m4a",
-    "duration": 214720
-  },
-  {
-    "id": 953222394,
-    "name": "故梦(琵琶版)",
-    "artist": "千年破晓",
-    "pic": "/music/cover/953222394.jpg",
-    "url": "/music/953222394.m4a",
-    "duration": 224000
-  },
-  {
-    "id": 609113223,
-    "name": "濯海令",
-    "artist": "关大洲",
-    "pic": "/music/cover/609113223.jpg",
-    "url": "/music/609113223.m4a",
-    "duration": 214289
-  },
-  {
-    "id": 854761840,
-    "name": "大乘天",
-    "artist": "程池",
-    "pic": "/music/cover/854761840.jpg",
-    "url": "/music/854761840.m4a",
-    "duration": 309281
-  },
-  {
-    "id": 732450981,
-    "name": "细雨松涛",
-    "artist": "巫娜",
-    "pic": "/music/cover/732450981.jpg",
-    "url": "/music/732450981.m4a",
-    "duration": 292376
-  },
-  {
-    "id": 245763035,
-    "name": "落叶",
-    "artist": "JINBAO",
-    "pic": "/music/cover/245763035.jpg",
-    "url": "/music/245763035.m4a",
-    "duration": 177450
-  },
-  {
-    "id": 505404927,
-    "name": "听禅",
-    "artist": "贵族精选",
-    "pic": "/music/cover/505404927.jpg",
-    "url": "/music/505404927.m4a",
-    "duration": 486622
-  },
-  {
-    "id": 744594594,
-    "name": "Oogway's Legacy",
-    "artist": "Hans Zimmer·郎朗·Gan Gou·Jian Wang",
-    "pic": "/music/cover/744594594.jpg",
-    "url": "/music/744594594.m4a",
-    "duration": 120790
-  },
-  {
-    "id": 516107590,
-    "name": "China (The Atomic Era)",
-    "artist": "Geoff Knorr",
-    "pic": "/music/cover/516107590.jpg",
-    "url": "/music/516107590.m4a",
-    "duration": 199301
-  },
-  {
-    "id": 291724590,
-    "name": "Palace Memories - Sunset",
-    "artist": "S.E.N.S",
-    "pic": "/music/cover/291724590.jpg",
-    "url": "/music/291724590.m4a",
-    "duration": 210837
-  },
-  {
-    "id": 475465399,
-    "name": "秋田",
-    "artist": "Ben Mooter",
-    "pic": "/music/cover/475465399.jpg",
-    "url": "/music/475465399.m4a",
-    "duration": 143615
-  },
-  {
-    "id": 443775509,
-    "name": "阿里郎（纯音乐）",
-    "artist": "SaxyBar",
-    "pic": "/music/cover/443775509.jpg",
-    "url": "/music/443775509.m4a",
-    "duration": 127125
-  },
-  {
     "id": 204457078,
-    "name": "Stellaris Suite - Creation & Beyond",
+    "name": "Stellaris Suite (Creation & Beyond)",
     "artist": "Andreas Waldetoft",
     "pic": "/music/cover/204457078.jpg",
     "url": "/music/204457078.m4a",
-    "duration": 510670
+    "duration": 510667
   },
   {
     "id": 213656009,
     "name": "The Awakened",
-    "artist": "Paradox Interactive",
+    "artist": "Andreas Waldetoft",
     "pic": "/music/cover/213656009.jpg",
     "url": "/music/213656009.m4a",
-    "duration": 393710
-  },
-  {
-    "id": 107892445,
-    "name": "Ride forth victoriously",
-    "artist": "Paradox Interactive / Andreas Waldetoft",
-    "pic": "/music/cover/107892445.jpg",
-    "url": "/music/107892445.m4a",
-    "duration": 214540
+    "duration": 393712
   },
   {
     "id": 107892450,
-    "name": "The stonemasons",
+    "name": "The Stone Masons",
     "artist": "Paradox Interactive / Andreas Waldetoft",
     "pic": "/music/cover/107892450.jpg",
     "url": "/music/107892450.m4a",
-    "duration": 232360
+    "duration": 232381
   },
   {
     "id": 204537714,
-    "name": "HOI4 Main Theme - Allies",
+    "name": "Allies Main Theme",
     "artist": "Andreas Waldetoft",
     "pic": "/music/cover/204537714.jpg",
     "url": "/music/204537714.m4a",
-    "duration": 352650
+    "duration": 352615
   },
   {
-    "id": 203151756,
-    "name": "Rome (The Medieval Era)",
-    "artist": "Roland Rizzo",
-    "pic": "/music/cover/203151756.jpg",
-    "url": "/music/203151756.m4a",
-    "duration": 218780
-  },
-  {
-    "id": 5002166,
-    "name": "Fleeing from the War",
-    "artist": "伟大的卫国战争",
-    "pic": "/music/cover/5002166.jpg",
-    "url": "/music/5002166.m4a",
-    "duration": 185740
+    "id": 900000001,
+    "name": "A Day Which Will Live In Infamy",
+    "artist": "HOI4 music",
+    "pic": "/music/cover/900000001.jpg",
+    "url": "/music/900000001.m4a",
+    "duration": 313690
   },
   {
     "id": 297499290,
@@ -173,7 +45,7 @@
     "artist": "Artur Tokhtash",
     "pic": "/music/cover/297499290.jpg",
     "url": "/music/297499290.m4a",
-    "duration": 191840
+    "duration": 268000
   },
   {
     "id": 297499305,
@@ -181,6 +53,30 @@
     "artist": "Artur Tokhtash",
     "pic": "/music/cover/297499305.jpg",
     "url": "/music/297499305.m4a",
-    "duration": 133900
+    "duration": 133895
+  },
+  {
+    "id": 900000002,
+    "name": "Bless The Lords",
+    "artist": "Finley & Mark",
+    "pic": "",
+    "url": "/music/900000002.m4a",
+    "duration": 170658
+  },
+  {
+    "id": 900000003,
+    "name": "Flower Gardens",
+    "artist": "Magnus Ringblom",
+    "pic": "/music/cover/900000003.jpg",
+    "url": "/music/900000003.m4a",
+    "duration": 178200
+  },
+  {
+    "id": 900000004,
+    "name": "M3",
+    "artist": "Les Apollo",
+    "pic": "/music/cover/900000004.jpg",
+    "url": "/music/900000004.m4a",
+    "duration": 199290
   }
 ]
