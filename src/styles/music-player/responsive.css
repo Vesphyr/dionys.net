@@ -1,46 +1,74 @@
 @media (max-width: 768px) {
   .music-player {
-    --mobile-player-width: 75dvw;
-    width: var(--mobile-player-width) !important;
-    max-width: var(--mobile-player-width) !important;
-    bottom: 1rem !important;
+    --player-width: min(86dvw, 19.5rem);
+    width: var(--player-width) !important;
+    max-width: var(--player-width) !important;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
     right: 1rem !important;
   }
 
   .music-player.hidden-mode {
-    width: 3rem !important;
-    height: 3rem !important;
-    min-width: 3rem !important;
-    max-width: 3rem !important;
-    min-height: 3rem !important;
-    max-height: 3rem !important;
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    min-width: 3.25rem !important;
+    max-width: 3.25rem !important;
+    min-height: 3.25rem !important;
+    max-height: 3.25rem !important;
   }
 
-  .expanded-player {
-    width: 100% !important;
-    min-width: var(--mobile-player-width) !important;
-    max-width: var(--mobile-player-width) !important;
+  .orb-vinyl-disc {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .orb-vinyl-label {
+    width: 1.32rem;
+    height: 1.32rem;
+  }
+
+  .music-player-stack {
+    width: var(--player-width);
+    max-width: var(--player-width);
   }
 
   .expanded-player-surface {
-    padding: 0.75rem !important;
+    padding: 0.78rem 0.85rem 0.88rem;
   }
 
-  .expanded-player .cover-container {
-    width: 3.25rem !important;
-    height: 3.25rem !important;
+  .turntable-stage {
+    width: 4.65rem;
+    height: 4.25rem;
   }
 
-  .expanded-player .song-title {
-    font-size: 0.95rem !important;
+  .turntable-platter {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+
+  .turntable-label {
+    width: 2.55rem;
+    height: 2.55rem;
+  }
+
+  .turntable-tonearm {
+    width: 1.9rem;
+    height: 3.2rem;
+  }
+
+  .song-title {
+    font-size: 0.96rem;
   }
 
   .playlist-panel {
-    width: var(--mobile-player-width) !important;
-    max-width: var(--mobile-player-width) !important;
-    right: 1rem !important;
-    top: auto !important;
-    /* Sit directly above the expanded player with clear separation */
-    bottom: calc(11.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: min(17.5rem, 46dvh);
+  }
+
+  .playlist-content {
+    max-height: min(14.2rem, 37dvh);
+  }
+
+  .music-player-stack.is-hidden .music-error-toast {
+    bottom: calc(3.25rem + 0.65rem);
+    max-width: calc(100vw - 2rem);
   }
 }

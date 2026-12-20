@@ -296,31 +296,6 @@ html[data-art-style="constructivism"] #reading-progress::after {
   background: #e83625;
 }
 
-/* 音乐播放器播放态外圈呼吸印（圆角矩形，跟随主色） */
-.orb-player::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-  border-radius: 1.05rem;
-  border: 1px dashed var(--style-accent-border);
-  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--primary) 50%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-html[data-art-style="constructivism"] .orb-player::after {
-  border-radius: 4px;
-  border-style: solid;
-  border-color: rgba(232, 54, 37, 0.72);
-  box-shadow: none;
-}
-
-.orb-player.playing::after {
-  opacity: 0.85;
-  animation: ornament-pulse 3.2s ease-in-out infinite;
-}
-
 /* 控件按钮悬停 */
 .profile-social-btn:hover {
   border-color: var(--style-rule-solid);
@@ -350,8 +325,7 @@ html[data-art-style="constructivism"] .archive-node {
 @media (prefers-reduced-motion: reduce) {
   .avatar-arcane-halo,
   .arcane-divider-star,
-  #navbar .navbar-brand-text::after,
-  .orb-player.playing::after {
+  #navbar .navbar-brand-text::after {
     animation: none !important;
   }
 }

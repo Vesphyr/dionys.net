@@ -19,6 +19,13 @@
   let closeButton: HTMLButtonElement | undefined;
   let listContainer: HTMLElement | undefined;
 
+  function formatDuration(seconds: number): string {
+    if (!Number.isFinite(seconds) || seconds <= 0) return "";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  }
+
   $: if (show) {
     tick().then(() => {
       closeButton?.focus();
@@ -46,84 +53,84 @@
 {#if show}
   <div
     bind:this={panelRef}
-    class="playlist-panel animate-slide-up fixed right-4 w-72 max-h-96 overflow-hidden z-50 rounded-(--radius-large)"
-    style="bottom: calc(12.75rem + env(safe-area-inset-bottom, 0px)); background: var(--display-panel-bg); backdrop-filter: none; -webkit-backdrop-filter: none; border: 1px solid var(--control-surface-border); box-shadow: var(--shadow-lg);"
+    class="playlist-panel animate-slide-up"
+    role="dialog"
+    aria-label={titleLabel}
   >
-    <div
-      class="playlist-panel-surface"
-      style="border-radius: inherit; overflow: hidden;"
-    >
-      <div
-        class="playlist-header flex items-center justify-between p-4 border-b border-(--line-divider)"
-      >
-        <h3 class="text-lg font-semibold text-90">
-          {titleLabel}
-        </h3>
+    <div class="playlist-panel-surface">
+      <div class="playlist-header">
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h3 class="playlist-heading">
+            {titleLabel}
+          </h3>
+          {#if playlist.length > 0}
+            <span class="playlist-count tabular-nums">
+              {playlist.length} 首
+            </span>
+          {/if}
+        </div>
         <button
           bind:this={closeButton}
-          class="btn-plain w-8 h-8 rounded-lg"
+          type="button"
+          class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
           aria-label="关闭播放列表"
           on:click={onClose}
         >
-          <Icon icon="material-symbols:close" class="text-lg" />
+          <Icon icon="material-symbols:close" class="text-base" />
         </button>
       </div>
 
       <div
         bind:this={listContainer}
-        class="playlist-content relative overflow-y-auto max-h-80 hide-scrollbar"
+        class="playlist-content relative overflow-y-auto hide-scrollbar"
         style="scroll-behavior: auto;"
       >
         {#each playlist as song, index}
+          {@const isActive = index === currentIndex}
+          {@const isBroken = brokenSongs.has(song.id)}
+          {@const dur = formatDuration(song.duration)}
           <div
-            data-active-track={index === currentIndex ? "true" : undefined}
-            class="playlist-item flex items-center gap-3 p-3 transition-colors"
-            class:hover:bg-(--btn-plain-bg-hover)={!brokenSongs.has(song.id)}
-            class:cursor-pointer={!brokenSongs.has(song.id)}
-            class:opacity-40={brokenSongs.has(song.id)}
-            class:bg-(--btn-plain-bg-hover)={index === currentIndex}
-            class:text-[var(--primary)]={index === currentIndex}
-            on:click={() => !brokenSongs.has(song.id) && onSelect(index)}
+            data-active-track={isActive ? "true" : undefined}
+            class="playlist-item"
+            class:is-active={isActive}
+            class:is-broken={isBroken}
+            on:click={() => !isBroken && onSelect(index)}
             on:keydown={(e) => {
-              if (
-                !brokenSongs.has(song.id) &&
-                (e.key === "Enter" || e.key === " ")
-              ) {
+              if (!isBroken && (e.key === "Enter" || e.key === " ")) {
                 e.preventDefault();
                 onSelect(index);
               }
             }}
             role="button"
-            tabindex={brokenSongs.has(song.id) ? -1 : 0}
-            aria-label={brokenSongs.has(song.id)
+            tabindex={isBroken ? -1 : 0}
+            aria-label={isBroken
               ? `${song.title} - 暂不可播放`
               : `播放 ${song.title} - ${song.artist}`}
-            aria-disabled={brokenSongs.has(song.id)}
+            aria-disabled={isBroken}
           >
-            <div class="w-6 h-6 flex items-center justify-center">
-              {#if brokenSongs.has(song.id)}
+            <div class="playlist-index-cell tabular-nums">
+              {#if isBroken}
                 <Icon
                   icon="material-symbols:block"
-                  class="text-(--content-meta) text-base"
+                  class="text-(--content-meta) text-sm"
                 />
-              {:else if index === currentIndex && isPlaying}
-                <Icon
-                  icon="material-symbols:graphic-eq"
-                  class="text-(--primary)"
-                />
-              {:else if index === currentIndex}
+              {:else if isActive && isPlaying}
+                <span class="track-mini-eq" aria-hidden="true">
+                  <span style="animation-delay: 0s;"></span>
+                  <span style="animation-delay: 0.2s;"></span>
+                  <span style="animation-delay: 0.4s;"></span>
+                </span>
+              {:else if isActive}
                 <Icon
                   icon="material-symbols:pause"
-                  class="text-(--primary)"
+                  class="text-(--primary-text) text-sm"
                 />
               {:else}
-                <span class="text-sm text-(--content-meta)">{index + 1}</span>
+                <span>{String(index + 1).padStart(2, "0")}</span>
               {/if}
             </div>
 
-            <div
-              class="w-10 h-10 rounded-lg overflow-hidden bg-(--btn-regular-bg) shrink-0 flex items-center justify-center"
-            >
+            <div class="playlist-thumb shrink-0">
               {#if song.cover}
                 <img
                   src={getAssetPath(song.cover)}
@@ -135,26 +142,25 @@
               {:else}
                 <Icon
                   icon="material-symbols:album-outline"
-                  class="text-xl text-(--primary)"
+                  class="text-lg text-(--primary)"
                 />
               {/if}
             </div>
 
             <div class="flex-1 min-w-0">
-              <div
-                class="font-medium truncate"
-                class:text-[var(--primary)]={index === currentIndex}
-                class:text-90={index !== currentIndex}
-              >
+              <div class="playlist-track-title truncate">
                 {song.title}
               </div>
-              <div
-                class="text-sm text-(--content-meta) truncate"
-                class:text-[var(--primary)]={index === currentIndex}
-              >
+              <div class="playlist-track-artist truncate">
                 {song.artist}
               </div>
             </div>
+
+            {#if dur}
+              <span class="playlist-track-duration tabular-nums shrink-0">
+                {dur}
+              </span>
+            {/if}
           </div>
         {:else}
           <div class="p-4 text-sm leading-6 text-(--content-meta)">

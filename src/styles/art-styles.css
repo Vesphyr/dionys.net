@@ -124,7 +124,7 @@ html[data-art-style="constructivism"] #navbar[data-scrolled="true"] > div {
 }
 
 html[data-art-style="constructivism"]
-  :is(.profile-social-btn, #art-style-switch, .orb-player, #art-style-setting) {
+  :is(.profile-social-btn, #art-style-switch, #art-style-setting) {
   border-radius: 3px !important;
   box-shadow: none !important;
 }
