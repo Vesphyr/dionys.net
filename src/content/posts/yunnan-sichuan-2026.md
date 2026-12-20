@@ -1,5 +1,5 @@
 ---
-title: "滇川之行：腾冲、大理、丽江、香格里拉、稻城亚丁与成都"
+title: "2026毕业季滇川行"
 published: 2026-06-19
 description: "2026/6/4-2026/6/19，从腾冲、芒市、瑞丽一路经大理、泸沽湖、玉龙雪山、虎跳峡、香格里拉、稻城亚丁到成都的完整游记与影像记录。"
 image: "/assets/posts/tengchong-mangshi-ruili/01.jpg"
