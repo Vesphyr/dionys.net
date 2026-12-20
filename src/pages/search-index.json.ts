@@ -1,5 +1,5 @@
 import { render } from "astro:content";
-import type { APIRoute } from "astro";
+import type { APIRoute, MarkdownHeading } from "astro";
 import { scanAlbums } from "@utils/album-scanner";
 import { getSortedPosts } from "@utils/content-utils";
 import { formatDateToYYYYMMDD } from "@utils/date-utils";
@@ -34,9 +34,9 @@ export const GET: APIRoute = async () => {
         tags: entry.data.tags ?? [],
         published: formatDateToYYYYMMDD(entry.data.published),
         description: entry.data.description || "",
-        headings: headings
-          .filter((h) => h.depth >= 2 && h.depth <= 3)
-          .map((h) => ({
+        headings: (headings as MarkdownHeading[])
+          .filter((h: MarkdownHeading) => h.depth >= 2 && h.depth <= 3)
+          .map((h: MarkdownHeading) => ({
             text: h.text.replace(/\s*#+\s*$/, "").trim(),
             slug: h.slug,
           })),

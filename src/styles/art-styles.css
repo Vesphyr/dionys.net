@@ -56,8 +56,13 @@ html[data-art-style="constructivism"]
   box-shadow: none !important;
 }
 
-/* 长文、关于与归档页使用宽羽化无边框暗衬，首屏无需滚动也能清晰读字 */
-:is(#post-container.post-article-card, .about-page-card, #archive-panel) {
+/* 长文、关于、归档与 404 页使用宽羽化无边框暗衬，首屏无需滚动也能清晰读字 */
+:is(
+  #post-container.post-article-card,
+  .about-page-card,
+  #archive-panel,
+  .error-page-card
+) {
   background: linear-gradient(
     90deg,
     transparent 0%,
