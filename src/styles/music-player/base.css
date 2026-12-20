@@ -976,7 +976,7 @@ html[data-art-style="constructivism"] .deck-chassis-code {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-weight: 700;
   letter-spacing: 0.1em;
-  color: var(--construct-ochre);
+  color: #e83625;
 }
 
 html[data-art-style="constructivism"] .player-mode-label {

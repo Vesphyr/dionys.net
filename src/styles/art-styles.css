@@ -131,7 +131,6 @@ html[data-art-style="constructivism"] #navbar[data-scrolled="true"] > div {
 html[data-art-style="constructivism"]
   :is(
     .profile-social-btn,
-    #search-switch,
     #art-style-switch,
     #art-style-setting,
     #art-style-setting .style-bar,
@@ -155,7 +154,6 @@ html[data-art-style="constructivism"]
 html[data-art-style="constructivism"]
   :is(
     .profile-social-btn,
-    #search-switch,
     #art-style-switch,
     .toc-expand-btn.is-visible
   ):hover {

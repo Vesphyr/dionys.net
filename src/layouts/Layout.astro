@@ -3,7 +3,6 @@ import ConfigCarrier from "@components/ConfigCarrier.astro";
 import BackToTop from "@components/control/BackToTop.astro";
 import JsonLd from "@components/seo/JsonLd.astro";
 import MusicPlayer from "@components/widget/MusicPlayer.svelte";
-import SearchModal from "@components/widget/SearchModal.svelte";
 import { ClientRouter } from "astro:transitions";
 import { musicPlayerConfig, profileConfig, siteConfig } from "@/config";
 import { PAGE_WIDTH, } from "../constants/constants";
@@ -223,8 +222,6 @@ const skipToContentLabel = "跳转到正文";
     <ConfigCarrier />
     <slot />
     <BackToTop />
-
-    <SearchModal client:idle transition:persist />
 
     {musicPlayerConfig.enable && <MusicPlayer client:idle transition:persist />}
 

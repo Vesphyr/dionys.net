@@ -117,13 +117,6 @@ html[data-art-style="constructivism"]
 }
 
 html[data-art-style="constructivism"]
-  .post-meta-group
-  [data-meta-kind="media"]
-  .meta-icon {
-  color: var(--construct-ochre);
-}
-
-html[data-art-style="constructivism"]
   #post-list-container
   .post-card-shell
   + .post-card-shell::after {

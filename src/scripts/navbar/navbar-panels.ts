@@ -40,19 +40,6 @@ registerPageScript("navbar-interactions", {
 
     wirePanelButton("art-style-switch", "art-style-setting", cleanups);
 
-    const searchBtn = document.getElementById("search-switch");
-    if (searchBtn instanceof HTMLElement) {
-      const handleSearchClick = (event: MouseEvent) => {
-        event.preventDefault();
-        event.stopPropagation();
-        window.dispatchEvent(new CustomEvent("dionys:open-search"));
-      };
-      searchBtn.addEventListener("click", handleSearchClick);
-      cleanups.push(() =>
-        searchBtn.removeEventListener("click", handleSearchClick),
-      );
-    }
-
     const navbar = document.getElementById("navbar");
     if (navbar) {
       let lastScrolled: boolean | null = null;
