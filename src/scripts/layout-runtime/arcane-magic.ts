@@ -47,15 +47,15 @@ function getMagicPalette(style: ArtStyleId): {
   accentRgb: string;
 } {
   if (style === "neoclassicism") {
-    return { primaryRgb: "248, 224, 168", accentRgb: "214, 152, 86" };
+    return { primaryRgb: "242, 233, 216", accentRgb: "189, 160, 109" };
   }
   if (style === "constructivism") {
-    return { primaryRgb: "248, 196, 106", accentRgb: "238, 96, 76" };
+    return { primaryRgb: "230, 57, 43", accentRgb: "237, 231, 217" };
   }
   if (style === "romanticism") {
-    return { primaryRgb: "252, 210, 142", accentRgb: "148, 202, 252" };
+    return { primaryRgb: "245, 138, 66", accentRgb: "108, 184, 212" };
   }
-  return { primaryRgb: "164, 218, 255", accentRgb: "248, 212, 136" };
+  return { primaryRgb: "66, 184, 255", accentRgb: "176, 92, 255" };
 }
 
 function drawFourPointStar(

@@ -12,10 +12,10 @@ export const DEFAULT_ART_STYLE: ArtStyleId = "space";
 export const ART_STYLE_STORAGE_KEY = "art-style-v1";
 
 export const ART_STYLE_THEME_COLORS: Record<ArtStyleId, string> = {
-  space: "#101936",
-  neoclassicism: "#1d1917",
-  constructivism: "#16181f",
-  romanticism: "#182942",
+  space: "#09122b",
+  neoclassicism: "#1d1c1e",
+  constructivism: "#141418",
+  romanticism: "#112334",
 };
 
 export function syncThemeColorMeta(style: ArtStyleId): void {

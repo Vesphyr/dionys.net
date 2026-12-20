@@ -52,7 +52,7 @@ const skipToContentLabel = "跳转到正文";
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     {/* 移动端地址栏/状态栏取色：默认与太空艺术风格顶部（--page-bg-top）一致，切换风格时由脚本动态同步。 */}
-    <meta name="theme-color" content="#101936" />
+    <meta name="theme-color" content="#09122b" />
     {/* 拉丁字母/数字字体：正文字重 450 按 CSS 字重匹配规则会落到 500（Medium），
         因此预加载 Medium 而不是 Regular，避免首屏先下 Regular 再补 Medium。 */}
     <link
@@ -138,10 +138,10 @@ const skipToContentLabel = "跳转到正文";
       } catch (_e) {}
       const validStyles = ["space", "neoclassicism", "constructivism", "romanticism"];
       const themeColors = {
-        space: "#101936",
-        neoclassicism: "#1d1917",
-        constructivism: "#16181f",
-        romanticism: "#182942",
+        space: "#09122b",
+        neoclassicism: "#1d1c1e",
+        constructivism: "#141418",
+        romanticism: "#112334",
       };
       const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "space";
       document.documentElement.setAttribute("data-art-style", artStyle);

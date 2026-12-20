@@ -15,30 +15,30 @@
     {
       id: "space",
       name: "太空艺术",
-      title: "太空艺术 · 星穹星环",
+      title: "太空艺术 · 银河冰环",
       backdrop:
-        "linear-gradient(155deg, #1b2f5c 0%, #0d1630 60%, #050914 100%)",
+        "linear-gradient(135deg, #1d3c7a 0%, #241848 55%, #060b1c 100%)",
     },
     {
       id: "neoclassicism",
       name: "新古典",
-      title: "新古典主义 · 苍穹神殿",
+      title: "新古典主义 · 象牙列柱",
       backdrop:
-        "linear-gradient(155deg, #332922 0%, #191411 60%, #090706 100%)",
+        "linear-gradient(135deg, #4b463d 0%, #262528 55%, #0d0d10 100%)",
     },
     {
       id: "constructivism",
       name: "构成主义",
-      title: "极简构成主义 · 光刃矩阵",
+      title: "极简构成主义 · 红黑骨白",
       backdrop:
-        "linear-gradient(155deg, #2d2122 0%, #16181f 60%, #08090d 100%)",
+        "linear-gradient(135deg, #8c211a 0%, #2a1212 52%, #0a0a0c 100%)",
     },
     {
       id: "romanticism",
       name: "浪漫主义",
-      title: "浪漫主义 · 风暴海天",
+      title: "浪漫主义 · 怒海铜霞",
       backdrop:
-        "linear-gradient(155deg, #233854 0%, #121e30 60%, #080e18 100%)",
+        "linear-gradient(135deg, #7a3e22 0%, #163246 58%, #07121c 100%)",
     },
   ];
 

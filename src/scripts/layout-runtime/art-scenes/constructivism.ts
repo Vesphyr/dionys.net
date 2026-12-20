@@ -1,362 +1,319 @@
-import {
-  createRng,
-  drawGlowSprite,
-  getGlowSprite,
-  type SceneRenderer,
-} from "./types";
+import { createRng, type SceneRenderer } from "./types";
 
-type KineticParticle = {
+type VectorGlyph = {
   x: number;
   y: number;
   size: number;
-  vx: number;
-  vy: number;
-  angle: number;
-  spin: number;
+  speed: number;
   alpha: number;
   phase: number;
-  kind: 0 | 1 | 2 | 3; // 0: molten spark, 1: gold diamond shard, 2: hollow square frame, 3: bokeh
+  kind: 0 | 1 | 2 | 3; // 0: solid vermilion square, 1: bone crosshair +, 2: hollow steel rect, 3: red chevron
 };
 
-type SignalLine = {
+type RailLine = {
   x0: number;
   y0: number;
   x1: number;
   y1: number;
   speed: number;
   phase: number;
-  warm: boolean;
+  red: boolean;
 };
 
+// 构成主义经典红黑米白海报色板（零金色、零柔和仙尘）
+const VERMILION = "230, 57, 43"; // #E6392B
+const BONE = "237, 231, 217"; // #EDE7D9
+const STEEL = "116, 128, 144"; // #748090
+
 export function createConstructivismScene(): SceneRenderer {
-  let particles: KineticParticle[] = [];
-  let signalLines: SignalLine[] = [];
-
-  const getBokehSprite = (warm: boolean) => {
-    if (warm) {
-      return getGlowSprite(
-        "cons-bokeh-amber",
-        [
-          [0, "rgba(248, 178, 86, 0.9)"],
-          [0.5, "rgba(218, 92, 62, 0.34)"],
-          [1, "rgba(22, 18, 18, 0)"],
-        ],
-        128,
-      );
-    }
-    return getGlowSprite(
-      "cons-bokeh-steel",
-      [
-        [0, "rgba(154, 188, 224, 0.85)"],
-        [0.52, "rgba(86, 112, 148, 0.32)"],
-        [1, "rgba(14, 18, 24, 0)"],
-      ],
-      128,
-    );
-  };
-
-  const getSparkSprite = (crimson: boolean) => {
-    if (crimson) {
-      return getGlowSprite("cons-spark-crimson", [
-        [0, "rgba(255, 118, 88, 1)"],
-        [0.42, "rgba(222, 62, 48, 0.34)"],
-        [1, "rgba(222, 62, 48, 0)"],
-      ]);
-    }
-    return getGlowSprite("cons-spark-gold", [
-      [0, "rgba(255, 220, 142, 1)"],
-      [0.42, "rgba(232, 162, 68, 0.34)"],
-      [1, "rgba(232, 162, 68, 0)"],
-    ]);
-  };
+  let glyphs: VectorGlyph[] = [];
+  let rails: RailLine[] = [];
 
   const resize = (w: number, h: number) => {
     const isMobile = w < 768;
-    const rand = createRng(1925);
+    const rand = createRng(1922);
 
-    const count = isMobile ? 48 : 95;
-    particles = Array.from({ length: count }, (_, i) => {
-      const kind = (i % 9 === 0 ? 3 : i % 5 === 0 ? 2 : i % 3 === 0 ? 1 : 0) as
-        0 | 1 | 2 | 3;
-      return {
-        x: rand() * w,
-        y: rand() * h,
-        size:
-          kind === 3
-            ? 24 + rand() * 34
-            : kind === 2
-              ? 6 + rand() * 7
-              : kind === 1
-                ? 4 + rand() * 4.5
-                : 1.5 + rand() * 2.2,
-        vx: 0.28 + rand() * 0.56,
-        vy: -(0.18 + rand() * 0.36),
-        angle: rand() * Math.PI * 2,
-        spin: (rand() - 0.5) * 0.032,
-        alpha: kind === 3 ? 0.075 + rand() * 0.065 : 0.3 + rand() * 0.54,
-        phase: rand() * Math.PI * 2,
-        kind,
-      };
-    });
+    const count = isMobile ? 38 : 75;
+    glyphs = Array.from({ length: count }, (_, i) => ({
+      x: rand() * w,
+      y: rand() * h,
+      size: i % 4 === 0 ? 7 + rand() * 7 : 3.5 + rand() * 5.0,
+      speed: 0.35 + rand() * 0.72,
+      alpha: 0.28 + rand() * 0.48,
+      phase: rand() * Math.PI * 2,
+      kind: (i % 4) as 0 | 1 | 2 | 3,
+    }));
 
-    signalLines = [
+    // 严格平行的构成主义对角结构轨（约 -28°）
+    rails = [
       {
-        x0: -0.05 * w,
-        y0: 0.78 * h,
-        x1: 0.62 * w,
-        y1: -0.05 * h,
-        speed: 0.14,
-        phase: 0.1,
-        warm: true,
+        x0: -0.06 * w,
+        y0: 0.96 * h,
+        x1: 0.98 * w,
+        y1: 0.34 * h,
+        speed: 0.16,
+        phase: 0.08,
+        red: true,
       },
       {
-        x0: 0.16 * w,
-        y0: 1.05 * h,
+        x0: -0.06 * w,
+        y0: 0.74 * h,
         x1: 1.04 * w,
-        y1: 0.14 * h,
-        speed: 0.11,
-        phase: 0.58,
-        warm: false,
+        y1: 0.08 * h,
+        speed: 0.125,
+        phase: 0.46,
+        red: false,
+      },
+      {
+        x0: 0.12 * w,
+        y0: 1.06 * h,
+        x1: 1.06 * w,
+        y1: 0.5 * h,
+        speed: 0.145,
+        phase: 0.78,
+        red: false,
       },
       {
         x0: -0.04 * w,
-        y0: 0.18 * h,
-        x1: 0.86 * w,
-        y1: 0.94 * h,
-        speed: 0.125,
-        phase: 0.33,
-        warm: true,
-      },
-      {
-        x0: 0.42 * w,
-        y0: -0.04 * h,
-        x1: 1.04 * w,
-        y1: 0.62 * h,
-        speed: 0.16,
-        phase: 0.77,
-        warm: false,
-      },
-      {
-        x0: 0.04 * w,
-        y0: 0.92 * h,
-        x1: 0.96 * w,
-        y1: 0.28 * h,
-        speed: 0.095,
-        phase: 0.91,
-        warm: true,
+        y0: 0.44 * h,
+        x1: 0.78 * w,
+        y1: -0.06 * h,
+        speed: 0.185,
+        phase: 0.26,
+        red: true,
       },
     ];
   };
 
-  const drawSearchlights = (
+  const drawOpticalLightBlades = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    const beams = [
+    // 锐利硬边斜向光学投影刀刃（非模糊光团）
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+
+    const blades = [
       {
-        bx: -0.06,
-        skew: 0.42,
-        width: 0.12,
-        rgb: "248, 186, 92",
-        alpha: 0.13,
+        cx: 0.34,
+        cy: 0.58,
+        len: 1.4,
+        thick: 0.085,
+        rgb: BONE,
+        alpha: 0.085,
         phase: 0.0,
       },
       {
-        bx: 0.18,
-        skew: 0.32,
-        width: 0.14,
-        rgb: "128, 168, 224",
-        alpha: 0.1,
-        phase: 1.8,
-      },
-      {
-        bx: 0.68,
-        skew: -0.36,
-        width: 0.11,
-        rgb: "238, 86, 68",
+        cx: 0.62,
+        cy: 0.34,
+        len: 1.3,
+        thick: 0.055,
+        rgb: VERMILION,
         alpha: 0.11,
-        phase: 3.4,
+        phase: 2.2,
       },
       {
-        bx: 0.94,
-        skew: -0.44,
-        width: 0.13,
-        rgb: "242, 196, 114",
-        alpha: 0.095,
-        phase: 4.9,
+        cx: 0.48,
+        cy: 0.72,
+        len: 1.25,
+        thick: 0.04,
+        rgb: BONE,
+        alpha: 0.065,
+        phase: 4.1,
+      },
+    ];
+
+    const axisAngle = -0.49; // ~ -28°
+    for (const b of blades) {
+      const shift = Math.sin(now * 0.00028 + b.phase) * w * 0.06;
+      const pulse = 0.8 + 0.2 * Math.sin(now * 0.00055 + b.phase);
+      const halfL = w * b.len * 0.5;
+      const halfT = Math.min(h * b.thick, 82) * 0.5;
+
+      ctx.save();
+      ctx.translate(w * b.cx + shift, h * b.cy);
+      ctx.rotate(axisAngle);
+      const grad = ctx.createLinearGradient(-halfL, 0, halfL, 0);
+      grad.addColorStop(0, `rgba(${b.rgb}, 0)`);
+      grad.addColorStop(
+        0.25,
+        `rgba(${b.rgb}, ${(b.alpha * pulse).toFixed(4)})`,
+      );
+      grad.addColorStop(
+        0.75,
+        `rgba(${b.rgb}, ${(b.alpha * 0.8 * pulse).toFixed(4)})`,
+      );
+      grad.addColorStop(1, `rgba(${b.rgb}, 0)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(-halfL, -halfT, halfL * 2, halfT * 2);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  };
+
+  const drawProunKineticBars = (
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    now: number,
+  ) => {
+    // 利西茨基《Proun》风格沿 -28° 主轴律动滑动的红/骨白/冷钢建筑块面
+    const axisAngle = -0.49;
+    const bars = [
+      {
+        x: 0.18,
+        y: 0.72,
+        len: 420,
+        th: 44,
+        amp: 34,
+        spd: 0.00032,
+        ph: 0.0,
+        rgb: VERMILION,
+        fillA: 0.34,
+        strokeRgb: BONE,
+        strokeA: 0.42,
+      },
+      {
+        x: 0.36,
+        y: 0.46,
+        len: 540,
+        th: 18,
+        amp: 48,
+        spd: 0.00024,
+        ph: 1.5,
+        rgb: BONE,
+        fillA: 0.16,
+        strokeRgb: BONE,
+        strokeA: 0.56,
+      },
+      {
+        x: 0.68,
+        y: 0.28,
+        len: 360,
+        th: 58,
+        amp: 28,
+        spd: 0.00029,
+        ph: 3.1,
+        rgb: VERMILION,
+        fillA: 0.28,
+        strokeRgb: VERMILION,
+        strokeA: 0.78,
+      },
+      {
+        x: 0.56,
+        y: 0.66,
+        len: 480,
+        th: 26,
+        amp: 42,
+        spd: 0.00021,
+        ph: 4.3,
+        rgb: STEEL,
+        fillA: 0.28,
+        strokeRgb: BONE,
+        strokeA: 0.38,
+      },
+      {
+        x: 0.22,
+        y: 0.22,
+        len: 290,
+        th: 12,
+        amp: 30,
+        spd: 0.00035,
+        ph: 5.5,
+        rgb: VERMILION,
+        fillA: 0.58,
+        strokeRgb: BONE,
+        strokeA: 0.4,
       },
     ];
 
     ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    for (const b of beams) {
-      const sweep = Math.sin(now * 0.00028 + b.phase) * w * 0.06;
-      const pulse = 0.8 + 0.2 * Math.sin(now * 0.0005 + b.phase);
-      const a = b.alpha * pulse;
-      const topX = w * b.bx + sweep;
-      const botX = topX + w * b.skew;
-      const hw = w * b.width * 0.5;
+    for (const b of bars) {
+      const slide = Math.sin(now * b.spd + b.ph) * b.amp;
+      const ox = w * b.x + Math.cos(axisAngle) * slide;
+      const oy = h * b.y + Math.sin(axisAngle) * slide;
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(axisAngle);
 
-      const grad = ctx.createLinearGradient(topX, 0, botX, h);
-      grad.addColorStop(0, `rgba(${b.rgb}, ${a.toFixed(4)})`);
-      grad.addColorStop(0.55, `rgba(${b.rgb}, ${(a * 0.38).toFixed(4)})`);
-      grad.addColorStop(1, `rgba(${b.rgb}, 0)`);
+      const scale = Math.min(1, w / 1280);
+      const len = b.len * scale;
+      const th = b.th * scale;
 
-      ctx.fillStyle = grad;
+      ctx.fillStyle = `rgba(${b.rgb}, ${b.fillA})`;
       ctx.beginPath();
-      ctx.moveTo(topX - hw * 0.35, 0);
-      ctx.lineTo(topX + hw * 0.35, 0);
-      ctx.lineTo(botX + hw * 1.1, h);
-      ctx.lineTo(botX - hw * 1.1, h);
+      ctx.moveTo(-len * 0.5, -th * 0.5);
+      ctx.lineTo(len * 0.5, -th * 0.5);
+      ctx.lineTo(len * 0.5 - th * 0.6, th * 0.5);
+      ctx.lineTo(-len * 0.5 - th * 0.6, th * 0.5);
       ctx.closePath();
       ctx.fill();
+
+      ctx.strokeStyle = `rgba(${b.strokeRgb}, ${b.strokeA})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // 锐利端头强调线
+      ctx.strokeStyle = `rgba(${VERMILION}, 0.85)`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.5, -th * 0.5);
+      ctx.lineTo(len * 0.5 - th * 0.6, th * 0.5);
+      ctx.stroke();
+
+      ctx.restore();
     }
     ctx.restore();
   };
 
-  const drawGyroscope = (
+  const drawCornerFlywheel = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    const cx = w * 0.5;
-    const cy = Math.min(h * 0.31, 290);
-    const radius = Math.min(w * 0.33, h * 0.44, 385);
-    const rot = now * 0.000058;
-    const breath = 0.86 + 0.14 * Math.sin(now * 0.00062);
+    // 非对称右上角裁切机械飞轮弧（绝不在画面中央画圆！）
+    const cx = w * 0.94;
+    const cy = h * 0.08;
+    const r = Math.min(w, h) * 0.36;
+    const rot = now * 0.00009;
 
     ctx.save();
     ctx.translate(cx, cy);
 
-    // 1. 熔炉琥珀 / 构成朱红 / 冷钢蓝三色碰撞核心光晕
-    const aura = ctx.createRadialGradient(
-      0,
-      0,
-      radius * 0.05,
-      0,
-      0,
-      radius * 1.38,
-    );
-    aura.addColorStop(0, `rgba(255, 198, 108, ${(0.22 * breath).toFixed(3)})`);
-    aura.addColorStop(0.32, `rgba(222, 68, 52, ${(0.2 * breath).toFixed(3)})`);
-    aura.addColorStop(
-      0.68,
-      `rgba(96, 134, 188, ${(0.13 * breath).toFixed(3)})`,
-    );
-    aura.addColorStop(1, "rgba(12, 14, 18, 0)");
-    ctx.fillStyle = aura;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 1.38, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. 经典构成主义斜刺赤红与熔金三角光楔
-    ctx.save();
-    ctx.rotate(-0.46 + Math.sin(now * 0.0002) * 0.025);
-    const wedgeGrad = ctx.createLinearGradient(
-      -radius * 1.1,
-      0,
-      radius * 0.6,
-      0,
-    );
-    wedgeGrad.addColorStop(
-      0,
-      `rgba(232, 68, 52, ${(0.28 * breath).toFixed(3)})`,
-    );
-    wedgeGrad.addColorStop(
-      0.65,
-      `rgba(218, 72, 48, ${(0.18 * breath).toFixed(3)})`,
-    );
-    wedgeGrad.addColorStop(
-      1,
-      `rgba(255, 206, 118, ${(0.34 * breath).toFixed(3)})`,
-    );
-    ctx.fillStyle = wedgeGrad;
-    ctx.beginPath();
-    ctx.moveTo(-radius * 1.12, -radius * 0.24);
-    ctx.lineTo(radius * 0.62, 0);
-    ctx.lineTo(-radius * 1.12, radius * 0.14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = `rgba(255, 198, 124, ${(0.56 * breath).toFixed(3)})`;
-    ctx.lineWidth = 1.25;
-    ctx.stroke();
-
-    // 对冲冷钢平行四边形
-    ctx.fillStyle = `rgba(138, 174, 218, ${(0.12 * breath).toFixed(3)})`;
-    ctx.beginPath();
-    ctx.moveTo(radius * 0.12, radius * 0.12);
-    ctx.lineTo(radius * 1.12, -radius * 0.1);
-    ctx.lineTo(radius * 1.02, radius * 0.14);
-    ctx.lineTo(radius * 0.04, radius * 0.3);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = `rgba(186, 214, 246, ${(0.44 * breath).toFixed(3)})`;
-    ctx.lineWidth = 1.0;
-    ctx.stroke();
-    ctx.restore();
-
-    // 3. 正向旋转的精密分段圆弧与色块扇区
+    // 反向旋转的粗笔触赤红与骨白机械弧
     ctx.save();
     ctx.rotate(rot);
-    const arcs: ReadonlyArray<
-      readonly [number, number, number, number, string]
-    > = [
-      [1.06, -0.4, 1.35, 2.4, "246, 194, 98"],
-      [1.06, 1.9, 3.85, 2.4, "236, 86, 68"],
-      [1.06, 4.35, 5.45, 2.0, "164, 202, 242"],
-      [0.86, 0.25, 2.1, 1.4, "246, 208, 134"],
-      [0.86, 2.65, 4.9, 1.4, "152, 188, 232"],
-      [0.64, -0.8, 1.1, 2.0, "238, 88, 66"],
-      [0.64, 1.75, 4.2, 1.3, "246, 202, 118"],
-    ];
-    for (const [rRatio, a0, a1, lw, rgb] of arcs) {
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * rRatio, a0, a1);
-      ctx.strokeStyle = `rgba(${rgb}, ${(0.48 * breath).toFixed(3)})`;
-      ctx.lineWidth = lw;
-      ctx.stroke();
-    }
+    ctx.strokeStyle = `rgba(${VERMILION}, 0.62)`;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0.3, 2.2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 3.2, 4.9);
+    ctx.stroke();
 
-    // 两个透光扇区
-    for (const [a0, a1, rgb] of [
-      [0.15, 0.85, "238, 82, 62"],
-      [3.35, 4.1, "244, 188, 92"],
-    ] as const) {
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 0.82, a0, a1);
-      ctx.arc(0, 0, radius * 0.42, a1, a0, true);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(${rgb}, ${(0.12 * breath).toFixed(3)})`;
-      ctx.fill();
-    }
+    ctx.strokeStyle = `rgba(${BONE}, 0.38)`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.78, 0.8, 3.8);
+    ctx.stroke();
     ctx.restore();
 
-    // 4. 反向旋转的游标刻度环与精工细环
     ctx.save();
-    ctx.rotate(-rot * 1.45);
-    for (const r of [1.14, 0.96, 0.48, 0.24]) {
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * r, 0, Math.PI * 2);
-      ctx.strokeStyle =
-        r === 0.96
-          ? `rgba(248, 204, 118, ${(0.44 * breath).toFixed(3)})`
-          : `rgba(176, 204, 236, ${(0.3 * breath).toFixed(3)})`;
-      ctx.lineWidth = r === 0.96 ? 1.2 : 0.85;
-      ctx.stroke();
-    }
-
-    for (let i = 0; i < 60; i++) {
-      const a = (i / 60) * Math.PI * 2;
-      const major = i % 5 === 0;
-      const r0 = radius * (major ? 1.075 : 1.11);
-      const r1 = radius * 1.14;
+    ctx.rotate(-rot * 1.4);
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const major = i % 3 === 0;
+      const r0 = r * (major ? 0.84 : 0.89);
+      const r1 = r * 0.95;
       ctx.strokeStyle = major
-        ? `rgba(255, 212, 134, ${(0.62 * breath).toFixed(3)})`
-        : `rgba(182, 208, 238, ${(0.28 * breath).toFixed(3)})`;
-      ctx.lineWidth = major ? 1.35 : 0.75;
+        ? `rgba(${VERMILION}, 0.78)`
+        : `rgba(${BONE}, 0.34)`;
+      ctx.lineWidth = major ? 2.2 : 1.0;
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
       ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
@@ -364,84 +321,81 @@ export function createConstructivismScene(): SceneRenderer {
     }
     ctx.restore();
 
-    // 5. 中心等距十字准星与脉冲核心
-    ctx.strokeStyle = `rgba(255, 218, 148, ${(0.58 * breath).toFixed(3)})`;
-    ctx.lineWidth = 1.0;
-    const ch = radius * 0.16;
-    ctx.beginPath();
-    ctx.moveTo(-ch, 0);
-    ctx.lineTo(ch, 0);
-    ctx.moveTo(0, -ch);
-    ctx.lineTo(0, ch);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(238, 86, 66, ${(0.88 * breath).toFixed(3)})`;
-    ctx.fill();
-    drawGlowSprite(ctx, getSparkSprite(false), 0, 0, 32, 0.55 * breath);
-
     ctx.restore();
   };
 
-  const drawSignalVectorsAndTicks = (
+  const drawRailsAndHalftone = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    // 蓝图对角线与游走光脉冲
-    for (const line of signalLines) {
-      ctx.strokeStyle = line.warm
-        ? "rgba(244, 194, 108, 0.16)"
-        : "rgba(156, 192, 232, 0.14)";
-      ctx.lineWidth = 0.85;
+    // 对角桁架导轨 + 高对比度信号段疾驰
+    for (const r of rails) {
+      ctx.strokeStyle = r.red
+        ? `rgba(${VERMILION}, 0.24)`
+        : `rgba(${BONE}, 0.16)`;
+      ctx.lineWidth = r.red ? 1.1 : 0.85;
       ctx.beginPath();
-      ctx.moveTo(line.x0, line.y0);
-      ctx.lineTo(line.x1, line.y1);
+      ctx.moveTo(r.x0, r.y0);
+      ctx.lineTo(r.x1, r.y1);
       ctx.stroke();
 
-      const t = (now * 0.001 * line.speed + line.phase) % 1;
-      const hx = line.x0 + (line.x1 - line.x0) * t;
-      const hy = line.y0 + (line.y1 - line.y0) * t;
-      const tailT = Math.max(0, t - 0.14);
-      const tx = line.x0 + (line.x1 - line.x0) * tailT;
-      const ty = line.y0 + (line.y1 - line.y0) * tailT;
-      const grad = ctx.createLinearGradient(hx, hy, tx, ty);
-      const rgb = line.warm ? "255, 206, 118" : "164, 212, 255";
-      grad.addColorStop(0, `rgba(${rgb}, 0.78)`);
-      grad.addColorStop(1, `rgba(${rgb}, 0)`);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.65;
+      const t = (now * 0.001 * r.speed + r.phase) % 1;
+      const t0 = Math.max(0, t - 0.1);
+      const sx = r.x0 + (r.x1 - r.x0) * t0;
+      const sy = r.y0 + (r.y1 - r.y0) * t0;
+      const ex = r.x0 + (r.x1 - r.x0) * t;
+      const ey = r.y0 + (r.y1 - r.y0) * t;
+      ctx.strokeStyle = r.red
+        ? `rgba(${VERMILION}, 0.92)`
+        : `rgba(${BONE}, 0.86)`;
+      ctx.lineWidth = r.red ? 2.6 : 1.8;
       ctx.beginPath();
-      ctx.moveTo(hx, hy);
-      ctx.lineTo(tx, ty);
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
       ctx.stroke();
-      drawGlowSprite(ctx, getSparkSprite(!line.warm), hx, hy, 10, 0.65);
     }
 
-    // 左右外缘垂直律动工程刻度（贴边布置，彻底避开侧栏与底部文字）
-    const bars = 20;
+    // 右下包豪斯印刷半调点阵（6×4）
+    const cols = 6;
+    const rows = 4;
+    const gap = 16;
+    const ox = w - 28 - (cols - 1) * gap;
+    const oy = h - 28 - (rows - 1) * gap;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const pulse =
+          0.35 + 0.65 * Math.abs(Math.sin(now * 0.0014 + c * 0.45 + r * 0.7));
+        const rad = (r + c) % 3 === 0 ? 2.8 : 1.7;
+        ctx.fillStyle =
+          (r + c) % 4 === 0
+            ? `rgba(${VERMILION}, ${(0.72 * pulse).toFixed(3)})`
+            : `rgba(${BONE}, ${(0.38 * pulse).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(ox + c * gap, oy + r * gap, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 左右极外缘机械红白刻度条（避开侧栏文字）
+    const ticks = 18;
     const stepY = 14;
-    const baseY = h * 0.5 - (bars - 1) * stepY * 0.5;
+    const startY = h * 0.5 - (ticks - 1) * stepY * 0.5;
     for (const side of [-1, 1]) {
-      for (let i = 0; i < bars; i++) {
+      for (let i = 0; i < ticks; i++) {
         const len =
           4 +
-          14 *
-            Math.abs(Math.sin(now * 0.0014 + i * 0.52 + (side < 0 ? 0 : 1.7))) *
-            (i % 4 === 0 ? 1 : 0.52);
-        const y = baseY + i * stepY;
+          12 *
+            Math.abs(Math.sin(now * 0.0018 + i * 0.6 + (side < 0 ? 0 : 1.6))) *
+            (i % 4 === 0 ? 1 : 0.48);
+        const y = startY + i * stepY;
         ctx.fillStyle =
-          i % 5 === 0
-            ? "rgba(238, 86, 68, 0.48)"
-            : i % 2 === 0
-              ? "rgba(246, 198, 108, 0.36)"
-              : "rgba(154, 188, 224, 0.24)";
-        if (side < 0) {
-          ctx.fillRect(6, y, len, 1.8);
-        } else {
-          ctx.fillRect(w - 6 - len, y, len, 1.8);
-        }
+          i % 4 === 0
+            ? `rgba(${VERMILION}, 0.72)`
+            : `rgba(${BONE}, ${i % 2 === 0 ? 0.36 : 0.18})`;
+        if (side < 0) ctx.fillRect(6, y, len, 2.0);
+        else ctx.fillRect(w - 6 - len, y, len, 2.0);
       }
     }
   };
@@ -454,65 +408,60 @@ export function createConstructivismScene(): SceneRenderer {
     dt: number,
     advance: boolean,
   ) => {
-    drawSearchlights(ctx, w, h, now);
-    drawGyroscope(ctx, w, h, now);
-    drawSignalVectorsAndTicks(ctx, w, h, now);
+    drawOpticalLightBlades(ctx, w, h, now);
+    drawProunKineticBars(ctx, w, h, now);
+    drawCornerFlywheel(ctx, w, h, now);
+    drawRailsAndHalftone(ctx, w, h, now);
 
-    // 熔金火花、几何微棱晶与电影散景
-    for (const p of particles) {
+    // 严格平行的 -28° 锐利矢量印刷图元（无任何模糊发光圆球！）
+    const axisX = Math.cos(-0.49);
+    const axisY = Math.sin(-0.49);
+    for (const g of glyphs) {
       if (advance) {
-        p.x = (p.x + p.vx * dt + w) % w;
-        p.y = (p.y + p.vy * dt + h) % h;
-        p.angle += p.spin * dt;
+        g.x = (g.x + axisX * g.speed * dt + w) % w;
+        g.y = (g.y + axisY * g.speed * dt + h) % h;
       }
+      const a = g.alpha * (0.62 + 0.38 * Math.sin(now * 0.0016 + g.phase));
+      ctx.save();
+      ctx.translate(g.x, g.y);
 
-      const pulse = 0.55 + 0.45 * Math.sin(now * 0.0014 + p.phase);
-      const a = p.alpha * pulse;
-
-      if (p.kind === 3) {
-        drawGlowSprite(
-          ctx,
-          getBokehSprite(p.phase < Math.PI),
-          p.x,
-          p.y,
-          p.size,
-          a,
-        );
-      } else if (p.kind === 2) {
-        // 旋转空心精工方框
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.strokeStyle = `rgba(244, 200, 118, ${(a * 0.68).toFixed(3)})`;
-        ctx.lineWidth = 0.9;
-        ctx.strokeRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
-        ctx.restore();
-      } else if (p.kind === 1) {
-        // 构成主义锐角三角碎晶
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.fillStyle =
-          p.phase > Math.PI
-            ? `rgba(236, 86, 68, ${(a * 0.62).toFixed(3)})`
-            : `rgba(182, 210, 242, ${(a * 0.58).toFixed(3)})`;
+      if (g.kind === 0) {
+        // 实心赤红微方块
+        ctx.fillStyle = `rgba(${VERMILION}, ${(a * 0.78).toFixed(3)})`;
+        ctx.fillRect(-g.size * 0.5, -g.size * 0.5, g.size, g.size);
+      } else if (g.kind === 1) {
+        // 骨白套印十字准星 +
+        const hLen = g.size * 0.72;
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.74).toFixed(3)})`;
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.moveTo(0, -p.size);
-        ctx.lineTo(p.size * 0.85, p.size * 0.65);
-        ctx.lineTo(-p.size * 0.65, p.size * 0.65);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      } else {
-        drawGlowSprite(
-          ctx,
-          getSparkSprite(p.phase > 4.2),
-          p.x,
-          p.y,
-          p.size * 4.4,
-          a,
+        ctx.moveTo(-hLen, 0);
+        ctx.lineTo(hLen, 0);
+        ctx.moveTo(0, -hLen);
+        ctx.lineTo(0, hLen);
+        ctx.stroke();
+      } else if (g.kind === 2) {
+        // 空心冷钢工程矩形
+        ctx.strokeStyle = `rgba(${STEEL}, ${(a * 0.76).toFixed(3)})`;
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(
+          -g.size * 0.7,
+          -g.size * 0.42,
+          g.size * 1.4,
+          g.size * 0.84,
         );
+      } else {
+        // 赤红直角折标 >
+        ctx.rotate(-0.49);
+        ctx.strokeStyle = `rgba(${VERMILION}, ${(a * 0.76).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-g.size * 0.4, -g.size * 0.5);
+        ctx.lineTo(g.size * 0.4, 0);
+        ctx.lineTo(-g.size * 0.4, g.size * 0.5);
+        ctx.stroke();
       }
+      ctx.restore();
     }
   };
 
