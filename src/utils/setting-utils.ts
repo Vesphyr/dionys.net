@@ -1,20 +1,21 @@
-export type ArtStyleId = "gothic" | "baroque" | "romanticism" | "art-nouveau";
+export type ArtStyleId =
+  "space" | "neoclassicism" | "constructivism" | "romanticism";
 
 export const VALID_ART_STYLES: readonly ArtStyleId[] = [
-  "gothic",
-  "baroque",
+  "space",
+  "neoclassicism",
+  "constructivism",
   "romanticism",
-  "art-nouveau",
 ] as const;
 
-export const DEFAULT_ART_STYLE: ArtStyleId = "gothic";
+export const DEFAULT_ART_STYLE: ArtStyleId = "space";
 export const ART_STYLE_STORAGE_KEY = "art-style-v1";
 
 export const ART_STYLE_THEME_COLORS: Record<ArtStyleId, string> = {
-  gothic: "#181024",
-  baroque: "#210d0b",
-  romanticism: "#1d2c42",
-  "art-nouveau": "#112d23",
+  space: "#101936",
+  neoclassicism: "#1d1917",
+  constructivism: "#16181f",
+  romanticism: "#182942",
 };
 
 export function syncThemeColorMeta(style: ArtStyleId): void {

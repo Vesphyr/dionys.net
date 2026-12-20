@@ -1,8 +1,12 @@
-import type { ArtStyleId } from "../../utils/setting-utils";
-import { createArtNouveauScene } from "./art-scenes/art-nouveau";
-import { createBaroqueScene } from "./art-scenes/baroque";
-import { createGothicScene } from "./art-scenes/gothic";
+import {
+  type ArtStyleId,
+  DEFAULT_ART_STYLE,
+  isValidArtStyle,
+} from "../../utils/setting-utils";
+import { createConstructivismScene } from "./art-scenes/constructivism";
+import { createNeoclassicismScene } from "./art-scenes/neoclassicism";
 import { createRomanticismScene } from "./art-scenes/romanticism";
+import { createSpaceScene } from "./art-scenes/space";
 import type { SceneRenderer } from "./art-scenes/types";
 
 declare global {
@@ -13,22 +17,14 @@ declare global {
 
 function readCurrentArtStyle(): ArtStyleId {
   const attr = document.documentElement.getAttribute("data-art-style");
-  if (
-    attr === "baroque" ||
-    attr === "romanticism" ||
-    attr === "art-nouveau" ||
-    attr === "gothic"
-  ) {
-    return attr;
-  }
-  return "gothic";
+  return isValidArtStyle(attr) ? attr : DEFAULT_ART_STYLE;
 }
 
 function createSceneForStyle(style: ArtStyleId): SceneRenderer {
-  if (style === "baroque") return createBaroqueScene();
+  if (style === "neoclassicism") return createNeoclassicismScene();
+  if (style === "constructivism") return createConstructivismScene();
   if (style === "romanticism") return createRomanticismScene();
-  if (style === "art-nouveau") return createArtNouveauScene();
-  return createGothicScene();
+  return createSpaceScene();
 }
 
 export function initGoldDustBackground(): void {

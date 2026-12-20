@@ -1,16 +1,16 @@
 import { registerPageScript } from "./page-lifecycle.ts";
 
 const STYLE_GISCUS_HUE: Record<string, number> = {
-  gothic: 335,
-  baroque: 32,
+  space: 272,
+  neoclassicism: 32,
+  constructivism: 32,
   romanticism: 272,
-  "art-nouveau": 32,
 };
 
 function getThemeUrl(): string {
   const style =
-    document.documentElement.getAttribute("data-art-style") || "gothic";
-  const hue = STYLE_GISCUS_HUE[style] ?? 335;
+    document.documentElement.getAttribute("data-art-style") || "space";
+  const hue = STYLE_GISCUS_HUE[style] ?? 272;
   return `https://dionys.net/css/giscus-${hue}.css`;
 }
 

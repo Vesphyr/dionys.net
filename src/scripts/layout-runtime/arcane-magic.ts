@@ -1,4 +1,8 @@
-import type { ArtStyleId } from "../../utils/setting-utils";
+import {
+  type ArtStyleId,
+  DEFAULT_ART_STYLE,
+  isValidArtStyle,
+} from "../../utils/setting-utils";
 import { drawGlowSprite, getGlowSprite } from "./art-scenes/types";
 
 type SpellSpark = {
@@ -35,31 +39,23 @@ declare global {
 
 function readStyle(): ArtStyleId {
   const attr = document.documentElement.getAttribute("data-art-style");
-  if (
-    attr === "baroque" ||
-    attr === "romanticism" ||
-    attr === "art-nouveau" ||
-    attr === "gothic"
-  ) {
-    return attr;
-  }
-  return "gothic";
+  return isValidArtStyle(attr) ? attr : DEFAULT_ART_STYLE;
 }
 
 function getMagicPalette(style: ArtStyleId): {
   primaryRgb: string;
   accentRgb: string;
 } {
-  if (style === "baroque") {
-    return { primaryRgb: "252, 214, 120", accentRgb: "238, 126, 86" };
+  if (style === "neoclassicism") {
+    return { primaryRgb: "248, 224, 168", accentRgb: "214, 152, 86" };
+  }
+  if (style === "constructivism") {
+    return { primaryRgb: "248, 196, 106", accentRgb: "238, 96, 76" };
   }
   if (style === "romanticism") {
-    return { primaryRgb: "248, 206, 138", accentRgb: "148, 198, 250" };
+    return { primaryRgb: "252, 210, 142", accentRgb: "148, 202, 252" };
   }
-  if (style === "art-nouveau") {
-    return { primaryRgb: "244, 214, 128", accentRgb: "112, 224, 178" };
-  }
-  return { primaryRgb: "242, 222, 184", accentRgb: "234, 108, 148" };
+  return { primaryRgb: "164, 218, 255", accentRgb: "248, 212, 136" };
 }
 
 function drawFourPointStar(

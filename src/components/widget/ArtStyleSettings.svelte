@@ -9,35 +9,40 @@
   const styleOptions: Array<{
     id: ArtStyleId;
     name: string;
+    title: string;
     backdrop: string;
   }> = [
     {
-      id: "gothic",
-      name: "哥特主义",
+      id: "space",
+      name: "太空艺术",
+      title: "太空艺术 · 星穹星环",
       backdrop:
-        "linear-gradient(155deg, #22182d 0%, #120e1a 60%, #09070d 100%)",
+        "linear-gradient(155deg, #1b2f5c 0%, #0d1630 60%, #050914 100%)",
     },
     {
-      id: "baroque",
-      name: "巴洛克",
+      id: "neoclassicism",
+      name: "新古典",
+      title: "新古典主义 · 苍穹神殿",
       backdrop:
-        "linear-gradient(155deg, #351a14 0%, #170b0a 60%, #080404 100%)",
+        "linear-gradient(155deg, #332922 0%, #191411 60%, #090706 100%)",
+    },
+    {
+      id: "constructivism",
+      name: "构成主义",
+      title: "极简构成主义 · 光刃矩阵",
+      backdrop:
+        "linear-gradient(155deg, #2d2122 0%, #16181f 60%, #08090d 100%)",
     },
     {
       id: "romanticism",
       name: "浪漫主义",
+      title: "浪漫主义 · 风暴海天",
       backdrop:
-        "linear-gradient(155deg, #27384e 0%, #141e2c 60%, #0a1018 100%)",
-    },
-    {
-      id: "art-nouveau",
-      name: "新艺术运动",
-      backdrop:
-        "linear-gradient(155deg, #17362b 0%, #0d1d17 60%, #07100d 100%)",
+        "linear-gradient(155deg, #233854 0%, #121e30 60%, #080e18 100%)",
     },
   ];
 
-  let activeStyle: ArtStyleId = "gothic";
+  let activeStyle: ArtStyleId = "space";
 
   function applyStyle(style: ArtStyleId) {
     activeStyle = style;
@@ -76,7 +81,7 @@
             class:selected={activeStyle === option.id}
             style={`background: ${option.backdrop};`}
             on:click={() => applyStyle(option.id)}
-            title={option.name}
+            title={option.title}
           >
             <span class="style-name">{option.name}</span>
           </button>

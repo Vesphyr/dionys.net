@@ -46,13 +46,13 @@ const skipToContentLabel = "跳转到正文";
 ---
 
 <!doctype html>
-<html lang={siteLang} data-art-style="gothic" class="bg-(--page-bg)">
+<html lang={siteLang} data-art-style="space" class="bg-(--page-bg)">
   <head>
     <title>{pageTitle}</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* 移动端地址栏/状态栏取色：默认与哥特风格顶部（--page-bg-top）一致，切换风格时由脚本动态同步。 */}
-    <meta name="theme-color" content="#181024" />
+    {/* 移动端地址栏/状态栏取色：默认与太空艺术风格顶部（--page-bg-top）一致，切换风格时由脚本动态同步。 */}
+    <meta name="theme-color" content="#101936" />
     {/* 拉丁字母/数字字体：正文字重 450 按 CSS 字重匹配规则会落到 500（Medium），
         因此预加载 Medium 而不是 Regular，避免首屏先下 Regular 再补 Medium。 */}
     <link
@@ -136,14 +136,14 @@ const skipToContentLabel = "跳转到正文";
       try {
         storedArtStyle = localStorage.getItem("art-style-v1");
       } catch (_e) {}
-      const validStyles = ["gothic", "baroque", "romanticism", "art-nouveau"];
+      const validStyles = ["space", "neoclassicism", "constructivism", "romanticism"];
       const themeColors = {
-        gothic: "#181024",
-        baroque: "#210d0b",
-        romanticism: "#1d2c42",
-        "art-nouveau": "#112d23",
+        space: "#101936",
+        neoclassicism: "#1d1917",
+        constructivism: "#16181f",
+        romanticism: "#182942",
       };
-      const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "gothic";
+      const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "space";
       document.documentElement.setAttribute("data-art-style", artStyle);
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
