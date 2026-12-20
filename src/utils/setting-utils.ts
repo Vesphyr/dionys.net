@@ -1,20 +1,20 @@
 export type ArtStyleId =
-  "space" | "neoclassicism" | "constructivism" | "romanticism";
+  "constructivism" | "space" | "neoclassicism" | "romanticism";
 
 export const VALID_ART_STYLES: readonly ArtStyleId[] = [
+  "constructivism",
   "space",
   "neoclassicism",
-  "constructivism",
   "romanticism",
 ] as const;
 
-export const DEFAULT_ART_STYLE: ArtStyleId = "space";
-export const ART_STYLE_STORAGE_KEY = "art-style-v1";
+export const DEFAULT_ART_STYLE: ArtStyleId = "constructivism";
+export const ART_STYLE_STORAGE_KEY = "art-style-v2";
 
 export const ART_STYLE_THEME_COLORS: Record<ArtStyleId, string> = {
+  constructivism: "#121010",
   space: "#071028",
   neoclassicism: "#18171a",
-  constructivism: "#121010",
   romanticism: "#0b1e30",
 };
 

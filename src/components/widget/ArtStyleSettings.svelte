@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     type ArtStyleId,
+    DEFAULT_ART_STYLE,
     getArtStyle,
     setArtStyle,
   } from "@utils/setting-utils";
@@ -12,6 +13,13 @@
     title: string;
     backdrop: string;
   }> = [
+    {
+      id: "constructivism",
+      name: "构成主义",
+      title: "构成主义 · 红楔钢构",
+      backdrop:
+        "linear-gradient(108deg, #a82419 0%, #a82419 42%, #141212 42%, #090808 100%)",
+    },
     {
       id: "space",
       name: "太空艺术",
@@ -27,13 +35,6 @@
         "linear-gradient(135deg, #544632 0%, #242326 55%, #0c0c0e 100%)",
     },
     {
-      id: "constructivism",
-      name: "构成主义",
-      title: "构成主义 · 红楔钢构",
-      backdrop:
-        "linear-gradient(108deg, #a82419 0%, #a82419 42%, #141212 42%, #090808 100%)",
-    },
-    {
       id: "romanticism",
       name: "浪漫主义",
       title: "浪漫主义 · 怒涛金霞",
@@ -42,7 +43,7 @@
     },
   ];
 
-  let activeStyle: ArtStyleId = "space";
+  let activeStyle: ArtStyleId = DEFAULT_ART_STYLE;
 
   function applyStyle(style: ArtStyleId) {
     activeStyle = style;

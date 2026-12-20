@@ -1,16 +1,9 @@
+import { DEFAULT_ART_STYLE, isValidArtStyle } from "../utils/setting-utils";
 import { registerPageScript } from "./page-lifecycle.ts";
 
-const VALID_GISCUS_STYLES = new Set([
-  "space",
-  "neoclassicism",
-  "constructivism",
-  "romanticism",
-]);
-
 function getThemeUrl(): string {
-  const rawStyle =
-    document.documentElement.getAttribute("data-art-style") || "space";
-  const style = VALID_GISCUS_STYLES.has(rawStyle) ? rawStyle : "space";
+  const rawStyle = document.documentElement.getAttribute("data-art-style");
+  const style = isValidArtStyle(rawStyle) ? rawStyle : DEFAULT_ART_STYLE;
   return `https://dionys.net/css/giscus-${style}.css`;
 }
 

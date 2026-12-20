@@ -54,13 +54,13 @@ const skipToContentLabel = "跳转到正文";
 ---
 
 <!doctype html>
-<html lang={siteLang} data-art-style="space" class="bg-(--page-bg)">
+<html lang={siteLang} data-art-style="constructivism" class="bg-(--page-bg)">
   <head>
     <title>{pageTitle}</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* 移动端地址栏/状态栏取色：默认与太空艺术风格顶部（--page-bg-top）一致，切换风格时由脚本动态同步。 */}
-    <meta name="theme-color" content="#08122b" />
+    {/* 移动端地址栏/状态栏取色：默认与构成主义风格顶部（--page-bg-top）一致，切换风格时由脚本动态同步。 */}
+    <meta name="theme-color" content="#121010" />
     {/* 拉丁字母/数字字体：正文字重 450 按 CSS 字重匹配规则会落到 500（Medium），
         因此预加载 Medium 而不是 Regular，避免首屏先下 Regular 再补 Medium。 */}
     <link
@@ -140,16 +140,16 @@ const skipToContentLabel = "跳转到正文";
     >
       let storedArtStyle = null;
       try {
-        storedArtStyle = localStorage.getItem("art-style-v1");
+        storedArtStyle = localStorage.getItem("art-style-v2");
       } catch (_e) {}
-      const validStyles = ["space", "neoclassicism", "constructivism", "romanticism"];
+      const validStyles = ["constructivism", "space", "neoclassicism", "romanticism"];
       const themeColors = {
-        space: "#08122b",
-        neoclassicism: "#1b1a1c",
-        constructivism: "#141212",
-        romanticism: "#0d2233",
+        space: "#071028",
+        neoclassicism: "#18171a",
+        constructivism: "#121010",
+        romanticism: "#0b1e30",
       };
-      const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "space";
+      const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "constructivism";
       document.documentElement.setAttribute("data-art-style", artStyle);
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
