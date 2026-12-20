@@ -133,10 +133,47 @@ html[data-art-style="constructivism"]
     .profile-social-btn,
     #search-switch,
     #art-style-switch,
-    #art-style-setting
+    #art-style-setting,
+    #art-style-setting .style-bar,
+    .toc-expand-btn,
+    [data-archive-filter-bar],
+    [data-archive-filter-bar] a,
+    .category-row,
+    .category-badge,
+    .category-pill,
+    .post-reading-meta .rounded-lg,
+    .post-article-title::before,
+    .albums-page-card header h1::before,
+    .link,
+    .link-lg,
+    .btn-regular
   ) {
-  border-radius: 3px !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+html[data-art-style="constructivism"]
+  :is(
+    .profile-social-btn,
+    #search-switch,
+    #art-style-switch,
+    .toc-expand-btn.is-visible
+  ):hover {
+  border-color: #e83625;
+  box-shadow: 3px 3px 0 #e83625 !important;
+  transform: translate(-1px, -1px);
+}
+
+html[data-art-style="constructivism"] .category-badge {
+  background: #141212;
+  border-color: rgba(239, 229, 208, 0.32);
+  color: #f5efe2;
+}
+
+html[data-art-style="constructivism"] [data-archive-filter-bar] {
+  background: #141212;
+  border: 1px solid rgba(239, 229, 208, 0.36);
+  border-left: 3px solid #e83625;
 }
 
 html[data-art-style="neoclassicism"] .about-img {
@@ -158,9 +195,70 @@ html[data-art-style="constructivism"] :focus-visible {
   box-shadow: none !important;
 }
 
+html[data-art-style="constructivism"]
+  :is(.post-card-cover, .album-plate-frame, .photo-item) {
+  position: relative;
+  border: 1px solid rgba(239, 229, 208, 0.42) !important;
+  box-shadow:
+    4px 4px 0 rgba(16, 14, 14, 0.96),
+    4px 4px 0 1px rgba(239, 229, 208, 0.16) !important;
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+html[data-art-style="constructivism"]
+  :is(.post-card-cover, .album-plate-frame, .photo-item)::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  z-index: 25;
+  background:
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+      top / 10px 1.5px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+      top / 1.5px 10px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+      top / 10px 1.5px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+      top / 1.5px 10px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+      bottom / 10px 1.5px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+      bottom / 1.5px 10px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+      bottom / 10px 1.5px no-repeat,
+    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+      bottom / 1.5px 10px no-repeat;
+  transition: background-image 0.18s ease;
+}
+
 html[data-art-style="constructivism"] .post-card-shell:hover .post-card-cover,
-html[data-art-style="constructivism"] .album-card:hover .album-plate-frame {
-  box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.9) !important;
+html[data-art-style="constructivism"] .album-card:hover .album-plate-frame,
+html[data-art-style="constructivism"] .photo-item:hover {
+  transform: translate(-3px, -3px);
+  border-color: #e83625 !important;
+  box-shadow: 6px 6px 0 #e83625 !important;
+}
+
+html[data-art-style="constructivism"]
+  .post-card-shell:hover
+  .post-card-cover::after,
+html[data-art-style="constructivism"]
+  .album-card:hover
+  .album-plate-frame::after,
+html[data-art-style="constructivism"] .photo-item:hover::after {
+  background:
+    linear-gradient(#e83625, #e83625) left top / 12px 1.5px no-repeat,
+    linear-gradient(#e83625, #e83625) left top / 1.5px 12px no-repeat,
+    linear-gradient(#f5efe2, #f5efe2) right top / 12px 1.5px no-repeat,
+    linear-gradient(#f5efe2, #f5efe2) right top / 1.5px 12px no-repeat,
+    linear-gradient(#f5efe2, #f5efe2) left bottom / 12px 1.5px no-repeat,
+    linear-gradient(#f5efe2, #f5efe2) left bottom / 1.5px 12px no-repeat,
+    linear-gradient(#e83625, #e83625) right bottom / 12px 1.5px no-repeat,
+    linear-gradient(#e83625, #e83625) right bottom / 1.5px 12px no-repeat;
 }
 
 /* ==========================================================================
@@ -318,12 +416,17 @@ html[data-art-style="constructivism"] {
   --style-accent-border: rgba(232, 54, 37, 0.78);
   --style-frame-glow: none;
   --style-rule-solid: #e83625;
+  --construct-ochre: #d4a23a;
+  --construct-steel: #6c7684;
 }
 
 html[data-art-style="constructivism"] body::before {
   background:
-    /* 外翼海报块面（仅右上与左下边角，中央阅读通道保持纯净哑光碳黑） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg%3E%3Crect x='0' y='0' width='40' height='1080' fill='%23181616' fill-opacity='0.78'/%3E%3Crect x='40' y='0' width='2' height='1080' fill='%23EFE5D0' fill-opacity='0.26'/%3E%3Crect x='1480' y='0' width='440' height='92' fill='%23E83625' fill-opacity='0.34'/%3E%3Crect x='1480' y='92' width='440' height='3' fill='%23EFE5D0' fill-opacity='0.48'/%3E%3Crect x='0' y='960' width='230' height='120' fill='%23E83625' fill-opacity='0.24'/%3E%3Crect x='230' y='960' width='90' height='120' fill='%2330343B' fill-opacity='0.36'/%3E%3Crect x='0' y='960' width='320' height='2' fill='%23EFE5D0' fill-opacity='0.36'/%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-opacity='0.34' stroke-width='1.2'%3E%3Cpath d='M120,140 L152,140 M136,124 L136,156'/%3E%3Cpath d='M1760,910 L1792,910 M1776,894 L1776,926' stroke='%23E83625' stroke-opacity='0.78'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+    /* 极克制的丝网版画纸纹（静态，零动画开销，消解纯黑数码感） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cg)' opacity='0.042'/%3E%3C/svg%3E")
+      0 0 / 160px 160px repeat,
+    /* 外翼海报块面（左下严格收拢在 40px 装订脊内，避免切穿侧栏「分类」） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg%3E%3Crect x='0' y='0' width='40' height='1080' fill='%23181616' fill-opacity='0.78'/%3E%3Crect x='40' y='0' width='2' height='1080' fill='%23EFE5D0' fill-opacity='0.26'/%3E%3Crect x='1480' y='0' width='440' height='92' fill='%23E83625' fill-opacity='0.34'/%3E%3Crect x='1480' y='92' width='440' height='3' fill='%23EFE5D0' fill-opacity='0.48'/%3E%3Crect x='0' y='940' width='40' height='140' fill='%23E83625' fill-opacity='0.52'/%3E%3Crect x='0' y='938' width='42' height='2' fill='%23EFE5D0' fill-opacity='0.46'/%3E%3Crect x='0' y='884' width='40' height='54' fill='%2330343B' fill-opacity='0.42'/%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-opacity='0.34' stroke-width='1.2'%3E%3Cpath d='M120,140 L152,140 M136,124 L136,156'/%3E%3Cpath d='M1760,910 L1792,910 M1776,894 L1776,926' stroke='%23E83625' stroke-opacity='0.78'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
       center center / cover no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-width='0.5' opacity='0.09'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3Cpath d='M60,0 L60,120 M0,60 L120,60' stroke-dasharray='2 6' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E")
       0 0 / 120px 120px repeat,

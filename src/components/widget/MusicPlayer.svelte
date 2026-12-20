@@ -830,6 +830,7 @@
                 class:is-playing={isPlaying && !isLoading}
                 aria-hidden="true"
               ></span>
+              <span class="deck-chassis-code" aria-hidden="true">DECK //</span>
               <span class="tabular-nums">
                 {trackNumber ? `${trackNumber} / ${trackTotal}` : "-- / --"}
               </span>

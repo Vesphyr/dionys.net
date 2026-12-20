@@ -20,6 +20,7 @@ const { page } = Astro.props;
 		page.data.map((entry, index) => (
 			<PostCard
 				entry={entry}
+				index={index}
 				priority={index === 0}
 				featured={index === 0 && Boolean(entry.data.pinned)}
 				class:list="onload-animation"

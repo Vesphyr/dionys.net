@@ -10,6 +10,7 @@ const { badge, url, label } = Astro.props;
 <a href={url} aria-label={label} class="block">
 	<span
 		class:list={`
+			category-row
 			flex
 			w-full
 			h-10
@@ -35,7 +36,7 @@ const { badge, url, label } = Astro.props;
 			{
 				badge !== undefined && badge !== null && badge !== "" && (
 					<span
-						class="transition px-2 h-7 ml-4 min-w-8 rounded-lg text-[13px] font-bold tabular-nums
+						class="category-badge transition px-2 h-7 ml-4 min-w-8 rounded-lg text-[13px] font-bold tabular-nums
                     text-(--primary-text)
                     bg-(--btn-regular-bg)
                     border border-white/12

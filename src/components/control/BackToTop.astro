@@ -52,7 +52,7 @@ import Icon from "../misc/Icon.astro";
 	.back-to-top-btn.is-hidden {
 		opacity: 0;
 		pointer-events: none;
-		transform: translateY(8px);
+		transform: scale(0.94);
 	}
 
 	:global(html[data-art-style="neoclassicism"]) .back-to-top-btn {
@@ -74,6 +74,8 @@ import Icon from "../misc/Icon.astro";
 	:global(html[data-art-style="constructivism"]) .back-to-top-btn:hover {
 		border-color: #e83625;
 		color: #e83625;
+		transform: translate(-2px, -2px);
+		box-shadow: 4px 4px 0 #e83625 !important;
 	}
 
 	:global(html[data-art-style="romanticism"]) .back-to-top-btn {

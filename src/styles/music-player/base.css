@@ -437,6 +437,10 @@ html[data-art-style="constructivism"] .music-error-surface {
   animation: status-breathe 2.2s ease-in-out infinite;
 }
 
+.deck-chassis-code {
+  display: none;
+}
+
 .player-mode-sep {
   opacity: 0.45;
 }
@@ -967,11 +971,99 @@ html[data-art-style="constructivism"] .orb-player {
   background: #100f0f;
 }
 
+html[data-art-style="constructivism"] .deck-chassis-code {
+  display: inline;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--construct-ochre);
+}
+
+html[data-art-style="constructivism"] .player-mode-label {
+  color: var(--construct-ochre);
+  font-weight: 600;
+}
+
+html[data-art-style="constructivism"] .player-ambient-art {
+  display: none;
+}
+
 html[data-art-style="constructivism"] .expanded-player,
 html[data-art-style="constructivism"] .playlist-panel {
   border-color: rgba(239, 229, 208, 0.42);
   border-top: 2px solid #e83625;
   background: #100f0f;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.88) !important;
+}
+
+html[data-art-style="constructivism"] .turntable-stage {
+  position: relative;
+  width: 5.5rem;
+  height: 5rem;
+  padding: 3px;
+  background: #090808;
+  border: 1px solid rgba(239, 229, 208, 0.36);
+}
+
+html[data-art-style="constructivism"] .turntable-stage::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  background:
+    linear-gradient(#e83625, #e83625) left top / 9px 1.5px no-repeat,
+    linear-gradient(#e83625, #e83625) left top / 1.5px 9px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) right top / 9px 1.5px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) right top / 1.5px 9px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) left bottom / 9px 1.5px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) left bottom / 1.5px 9px no-repeat,
+    linear-gradient(#e83625, #e83625) right bottom / 9px 1.5px no-repeat,
+    linear-gradient(#e83625, #e83625) right bottom / 1.5px 9px no-repeat;
+}
+
+html[data-art-style="constructivism"] .turntable-platter {
+  box-shadow: none;
+  border: 1px solid rgba(239, 229, 208, 0.24);
+}
+
+html[data-art-style="constructivism"] .tonearm-pivot {
+  fill: var(--construct-ochre);
+}
+
+html[data-art-style="constructivism"] .tonearm-head {
+  fill: #e83625;
+  rx: 0;
+}
+
+html[data-art-style="constructivism"] .deck-spectrum {
+  height: 0.85rem;
+  gap: 3px;
+}
+
+html[data-art-style="constructivism"] .deck-spectrum span {
+  width: 4px;
+  background: repeating-linear-gradient(
+    0deg,
+    #efe5d0 0 2px,
+    transparent 2px 3.5px
+  );
+}
+
+html[data-art-style="constructivism"] .deck-spectrum span:nth-child(3) {
+  background: repeating-linear-gradient(
+    0deg,
+    #e83625 0 2px,
+    transparent 2px 3.5px
+  );
+}
+
+html[data-art-style="constructivism"] .deck-spectrum span:nth-child(2),
+html[data-art-style="constructivism"] .deck-spectrum span:nth-child(4) {
+  background: repeating-linear-gradient(
+    0deg,
+    #d4a23a 0 2px,
+    transparent 2px 3.5px
+  );
 }
 
 html[data-art-style="constructivism"] .player-status-dot,
@@ -985,16 +1077,31 @@ html[data-art-style="constructivism"] .player-status-dot.is-playing {
   box-shadow: none;
 }
 
-html[data-art-style="constructivism"] .progress-track,
+html[data-art-style="constructivism"] .progress-track {
+  height: 5px;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(239, 229, 208, 0.16) 0 6px,
+    transparent 6px 8px
+  );
+}
+
 html[data-art-style="constructivism"] .progress-fill {
   border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    #e83625 0 6px,
+    transparent 6px 8px
+  );
 }
 
 html[data-art-style="constructivism"] .progress-thumb {
   width: 3px;
-  height: 11px;
+  height: 13px;
   border-radius: 0;
-  background: #e83625;
+  background: #f5efe2;
+  border-top: 3px solid #e83625;
   box-shadow: none;
 }
 
@@ -1002,6 +1109,12 @@ html[data-art-style="constructivism"] .playlist-item.is-active::before {
   top: 0;
   bottom: 0;
   width: 3px;
+}
+
+html[data-art-style="constructivism"]
+  .playlist-item.is-active
+  .playlist-index-cell {
+  color: var(--construct-ochre);
 }
 
 /* 4. 浪漫主义（Romanticism）：暮色翠金描边 + 暖琥珀余辉 */

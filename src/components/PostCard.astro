@@ -9,12 +9,21 @@ import PostMetadata from "./PostMeta.astro";
 interface Props {
 	class?: string;
 	entry: CollectionEntry<"posts">;
+	index?: number;
 	style?: string;
 	priority?: boolean;
 	featured?: boolean;
 }
 
-const { entry, style, priority = false, featured = false } = Astro.props;
+const {
+	entry,
+	index,
+	style,
+	priority = false,
+	featured = false,
+} = Astro.props;
+const indexLabel =
+	typeof index === "number" ? String(index + 1).padStart(2, "0") : null;
 const className = Astro.props.class;
 const { title, published, updated, category, image, description, pinned } =
 	entry.data;
@@ -41,12 +50,25 @@ const { remarkPluginFrontmatter } = await render(entry);
 				href={url}
 				class="post-card-title-link w-full block font-black mb-2 text-2xl md:text-[1.75rem] leading-snug text-100 transition-colors duration-200"
 			>
-				<span class="inline-flex items-center gap-2 w-full">
+				<span class="inline-flex items-center gap-2.5 w-full">
+					{
+						indexLabel && (
+							<span
+								class:list={[
+									"post-index-stamp tabular-nums shrink-0",
+									{ "is-pinned": pinned },
+								]}
+								aria-hidden="true"
+							>
+								{indexLabel}
+							</span>
+						)
+					}
 					{
 						pinned && (
 							<Icon
 								name="material-symbols:keep"
-								class="inline text-(--primary) text-xl -translate-y-0.5 flex-shrink-0"
+								class="post-pinned-icon inline text-(--primary) text-xl -translate-y-0.5 flex-shrink-0"
 							/>
 						)
 					}

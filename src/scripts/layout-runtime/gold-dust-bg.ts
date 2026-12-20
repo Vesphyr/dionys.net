@@ -156,6 +156,20 @@ export function initGoldDustBackground(): void {
     start();
   });
 
+  let scrollRafId: number | null = null;
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!reducedMotionQuery.matches || document.hidden) return;
+      if (scrollRafId !== null) return;
+      scrollRafId = requestAnimationFrame(() => {
+        scrollRafId = null;
+        renderFrame(performance.now(), false);
+      });
+    },
+    { passive: true },
+  );
+
   const styleObserver = new MutationObserver(() => {
     const nextStyle = readCurrentArtStyle();
     if (nextStyle !== currentStyle) {

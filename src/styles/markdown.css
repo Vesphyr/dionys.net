@@ -410,3 +410,169 @@
 .mobile-toc[open] .mobile-toc-chevron {
   transform: rotate(180deg);
 }
+
+/* ==========================================================================
+   构成主义（Constructivism）正文 Markdown 专属排版
+   - 仅作用域于 html[data-art-style="constructivism"]，不影响其余三套风格
+   ========================================================================== */
+html[data-art-style="constructivism"] .custom-md h2 {
+  position: relative;
+  padding-left: 0.95rem;
+  padding-bottom: 0.52rem;
+  border-bottom: 1px solid rgba(239, 229, 208, 0.3);
+  background-image: linear-gradient(
+    90deg,
+    #e83625 0,
+    #e83625 3.6rem,
+    transparent 3.6rem
+  );
+  background-size: 100% 2px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+html[data-art-style="constructivism"] .custom-md h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.16em;
+  width: 5px;
+  height: 0.98em;
+  background: #e83625;
+}
+
+html[data-art-style="constructivism"] .custom-md h3 {
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--construct-ochre);
+}
+
+html[data-art-style="constructivism"] .custom-md .heading-anchor-copy {
+  border-radius: 0;
+}
+
+html[data-art-style="constructivism"] .custom-md hr {
+  border: none;
+  height: 1px;
+  background: rgba(239, 229, 208, 0.28);
+}
+
+html[data-art-style="constructivism"] .custom-md hr::after {
+  width: 28px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+  background: #e83625;
+  border: none;
+}
+
+html[data-art-style="constructivism"] .custom-md blockquote {
+  border-radius: 0;
+  background: #111010;
+  border: 1px solid rgba(239, 229, 208, 0.26);
+  border-left: none;
+  padding: 0.85rem 1.2rem 0.85rem 1.55rem;
+}
+
+html[data-art-style="constructivism"] .custom-md blockquote::before {
+  top: 0;
+  width: 3px;
+  border-radius: 0;
+  background: #e83625;
+}
+
+html[data-art-style="constructivism"] .custom-md blockquote::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(239, 229, 208, 0.42);
+}
+
+html[data-art-style="constructivism"] .custom-md blockquote.admonition {
+  border-radius: 0;
+  background: #121010;
+  border: 1px solid rgba(239, 229, 208, 0.3);
+  border-left: none;
+}
+
+html[data-art-style="constructivism"] .custom-md blockquote.admonition::before {
+  width: 4px;
+  border-radius: 0;
+}
+
+html[data-art-style="constructivism"] .custom-md blockquote.admonition::after {
+  display: none;
+}
+
+html[data-art-style="constructivism"] .custom-md code {
+  border-radius: 0;
+  background: rgba(239, 229, 208, 0.1);
+  border: 1px solid rgba(239, 229, 208, 0.24);
+  color: #f5efe2;
+  padding: 0.08em 0.34em;
+}
+
+html[data-art-style="constructivism"] .custom-md pre {
+  border-radius: 0 !important;
+  background: #0e0d0d !important;
+  border: 1px solid rgba(239, 229, 208, 0.34);
+  border-top: 2px solid #e83625;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+}
+
+html[data-art-style="constructivism"] .custom-md pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+html[data-art-style="constructivism"] .custom-md .table-wrapper {
+  border-radius: 0;
+  background: #100f0f;
+  border: 1px solid rgba(239, 229, 208, 0.36);
+  box-shadow: none;
+}
+
+html[data-art-style="constructivism"] .custom-md th {
+  background: #1a1717;
+  color: #f5efe2;
+  border-bottom: 2px solid #e83625;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+html[data-art-style="constructivism"] .custom-md tbody td {
+  border-bottom: 1px solid rgba(239, 229, 208, 0.14);
+}
+
+html[data-art-style="constructivism"] .custom-md tbody tr:nth-child(even) {
+  background-color: rgba(239, 229, 208, 0.03);
+}
+
+html[data-art-style="constructivism"] .custom-md tbody tr:hover td {
+  background-color: rgba(232, 54, 37, 0.12);
+}
+
+html[data-art-style="constructivism"] .custom-md mark {
+  border-radius: 0;
+  background: #e83625;
+  color: #f5efe2;
+}
+
+html[data-art-style="constructivism"] .custom-md img,
+html[data-art-style="constructivism"] .custom-md video,
+html[data-art-style="constructivism"] .custom-md .md-media-grid img,
+html[data-art-style="constructivism"] .custom-md .md-media-grid video,
+html[data-art-style="constructivism"] .custom-md iframe {
+  border-radius: 0 !important;
+}
+
+html[data-art-style="constructivism"] .custom-md img,
+html[data-art-style="constructivism"] .custom-md .md-media-grid img {
+  border: 1px solid rgba(239, 229, 208, 0.26);
+}
+
+html[data-art-style="constructivism"] .custom-md :is(ul, ol) li::marker {
+  color: #e83625;
+}
