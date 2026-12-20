@@ -15,30 +15,30 @@
     {
       id: "space",
       name: "太空艺术",
-      title: "太空艺术 · 旋涡星系与冰环",
+      title: "太空艺术 · 卡冈图雅黑洞",
       backdrop:
-        "linear-gradient(135deg, #1d3c7a 0%, #241848 55%, #060b1c 100%)",
+        "linear-gradient(135deg, #133e7a 0%, #3d1c6e 55%, #040818 100%)",
     },
     {
       id: "neoclassicism",
       name: "新古典",
-      title: "新古典主义 · 象牙列柱",
+      title: "新古典主义 · 罗马凯旋穹顶",
       backdrop:
-        "linear-gradient(135deg, #4b463d 0%, #262528 55%, #0d0d10 100%)",
+        "linear-gradient(135deg, #544632 0%, #242326 55%, #0c0c0e 100%)",
     },
     {
       id: "constructivism",
       name: "构成主义",
-      title: "极简构成主义 · 正交红黑海报",
+      title: "极简构成主义 · 红楔刺盘",
       backdrop:
-        "linear-gradient(90deg, #8a231b 0%, #8a231b 34%, #181716 34%, #111010 100%)",
+        "linear-gradient(108deg, #a82419 0%, #a82419 42%, #141212 42%, #090808 100%)",
     },
     {
       id: "romanticism",
       name: "浪漫主义",
-      title: "浪漫主义 · 怒海铜霞",
+      title: "浪漫主义 · 翠浪金霞",
       backdrop:
-        "linear-gradient(135deg, #7a3e22 0%, #163246 58%, #07121c 100%)",
+        "linear-gradient(135deg, #8a441e 0%, #144f54 58%, #05111c 100%)",
     },
   ];
 

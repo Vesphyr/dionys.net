@@ -1,10 +1,10 @@
 /* ==========================================================================
    四大美术风格全景视觉体系（data-art-style on <html>）
-   彻底去同质化：四套完全独立的色彩宇宙、构图骨骼、动效语言与建筑/自然底幕：
-   1. space          — 太空艺术（深空电光蓝紫 · 翻涌星云 · 旋涡星系 · 冰环行星）
-   2. neoclassicism  — 新古典（炭黑象牙石雕 · 希腊三角山花 · 三层凹槽列柱廊 · 斜射天光）
-   3. constructivism — 构成主义（哑光石版红黑骨白 · 90° 正交包豪斯海报 · 至上主义实心圆）
-   4. romanticism    — 浪漫主义（普鲁士青黛怒海 · 炽铜日落云隙 · 弗里德里希峭壁 · 分叉雷电）
+   标志性史诗级纯代码场景（零位图），四大风格主题、构图、色彩与动效各成宇宙：
+   1. space          — 太空艺术（《星际穿越》卡冈图雅黑洞 · 引力透镜光拱 · 船底座星云）
+   2. neoclassicism  — 新古典（皮拉内西罗马凯旋穹顶 · 科林斯列柱廊 · 镜面石砖透光）
+   3. constructivism — 构成主义（利西茨基《红楔子》刺入分裂圆盘 · 塔特林钢架 · 哑光版画）
+   4. romanticism    — 浪漫主义（艾瓦佐夫斯基逆光翠绿怒涛 · 透纳金霞云隙 · 海鸟与分叉雷电）
    ========================================================================== */
 
 /* ==========================================================================
@@ -100,232 +100,232 @@ html[data-reading-dim="true"] #bg-gold-dust {
 }
 
 /* ==========================================================================
-   1. 太空艺术（Space Art）：纯深空钴蓝紫 · 银河星云 · 冰环巨星（零琥珀金）
+   1. 太空艺术（Space Art）：卡冈图雅黑洞 · 引力透镜光拱 · 船底座高对比星云
    ========================================================================== */
 html[data-art-style="space"] {
-  --hue: 226;
-  --primary: oklch(0.75 0.16 226);
-  --primary-text: oklch(0.95 0.05 224);
-  --selection-bg: oklch(0.4 0.16 268);
-  --page-bg: #040714;
-  --page-bg-top: #09122b;
-  --page-bg-bottom: #020309;
-  --card-bg: #0a1228;
-  --card-bg-transparent: rgba(8, 14, 34, 0.2);
-  --float-panel-bg: #0e1834;
-  --display-panel-bg: rgba(7, 13, 30, 0.95);
-  --btn-regular-bg: rgba(12, 22, 48, 0.34);
-  --btn-plain-bg-hover: rgba(24, 42, 86, 0.5);
-  --btn-plain-bg-active: rgba(10, 19, 42, 0.5);
-  --control-surface-bg: rgba(8, 16, 38, 0.26);
-  --control-surface-border: rgba(120, 198, 255, 0.46);
-  --editorial-rule: rgba(120, 198, 255, 0.3);
-  --editorial-rule-accent: rgba(168, 120, 255, 0.65);
-  --editorial-scrim: rgba(4, 7, 20, 0.4);
-  --editorial-thumb-border: rgba(120, 198, 255, 0.3);
+  --hue: 222;
+  --primary: oklch(0.77 0.16 222);
+  --primary-text: oklch(0.95 0.05 220);
+  --selection-bg: oklch(0.4 0.17 272);
+  --page-bg: #030612;
+  --page-bg-top: #08122b;
+  --page-bg-bottom: #010207;
+  --card-bg: #091127;
+  --card-bg-transparent: rgba(6, 12, 30, 0.2);
+  --float-panel-bg: #0d1734;
+  --display-panel-bg: rgba(6, 12, 28, 0.95);
+  --btn-regular-bg: rgba(12, 22, 50, 0.34);
+  --btn-plain-bg-hover: rgba(24, 42, 88, 0.5);
+  --btn-plain-bg-active: rgba(10, 19, 44, 0.5);
+  --control-surface-bg: rgba(8, 16, 40, 0.26);
+  --control-surface-border: rgba(92, 225, 255, 0.48);
+  --editorial-rule: rgba(92, 225, 255, 0.3);
+  --editorial-rule-accent: rgba(196, 92, 255, 0.68);
+  --editorial-scrim: rgba(3, 6, 18, 0.4);
+  --editorial-thumb-border: rgba(92, 225, 255, 0.3);
 }
 
 html[data-art-style="space"] body::before {
   background:
-    /* 纯有机多层深空星云雾场：船底座玫紫 + 宝蓝 + 青碧（零直线与斜带条纹） */
     radial-gradient(
-      ellipse 54% 48% at 22% 72%,
-      rgba(196, 78, 188, 0.24),
-      rgba(82, 46, 158, 0.16) 46%,
+      ellipse 56% 48% at 22% 70%,
+      rgba(218, 84, 212, 0.26),
+      rgba(96, 46, 182, 0.18) 46%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 52% 46% at 46% 24%,
-      rgba(62, 132, 248, 0.24),
-      rgba(128, 72, 224, 0.14) 48%,
-      transparent 76%
+      ellipse 58% 48% at 54% 44%,
+      rgba(66, 152, 255, 0.22),
+      rgba(132, 68, 228, 0.14) 50%,
+      transparent 78%
     ),
     radial-gradient(
-      ellipse 44% 48% at 82% 84%,
-      rgba(56, 204, 232, 0.22),
+      ellipse 46% 44% at 86% 18%,
+      rgba(56, 218, 248, 0.24),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 42% 38% at 74% 46%,
-      rgba(218, 92, 186, 0.16),
-      transparent 74%
+      ellipse 48% 46% at 84% 86%,
+      rgba(148, 72, 238, 0.22),
+      transparent 72%
     ),
-    /* 极微弱远景星点散景层（零直线、零几何弧） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23E4F4FF'%3E%3Ccircle cx='140' cy='180' r='1.6' opacity='0.45'/%3E%3Ccircle cx='390' cy='90' r='1.1' opacity='0.35'/%3E%3Ccircle cx='680' cy='140' r='1.4' opacity='0.4'/%3E%3Ccircle cx='980' cy='70' r='1.0' opacity='0.35'/%3E%3Ccircle cx='1310' cy='190' r='1.5' opacity='0.42'/%3E%3Ccircle cx='1640' cy='120' r='1.8' opacity='0.48'/%3E%3Ccircle cx='1810' cy='310' r='1.2' opacity='0.36'/%3E%3Ccircle cx='210' cy='460' r='1.3' opacity='0.38'/%3E%3Ccircle cx='520' cy='580' r='1.0' opacity='0.3'/%3E%3Ccircle cx='1180' cy='480' r='1.4' opacity='0.38'/%3E%3Ccircle cx='1490' cy='420' r='1.1' opacity='0.32'/%3E%3Ccircle cx='120' cy='820' r='1.5' opacity='0.44'/%3E%3Ccircle cx='460' cy='940' r='1.2' opacity='0.36'/%3E%3Ccircle cx='780' cy='860' r='1.6' opacity='0.42'/%3E%3Ccircle cx='1060' cy='960' r='1.1' opacity='0.34'/%3E%3Ccircle cx='1380' cy='780' r='1.3' opacity='0.38'/%3E%3Ccircle cx='1720' cy='680' r='1.0' opacity='0.3'/%3E%3C/g%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23E8F6FF'%3E%3Ccircle cx='120' cy='160' r='1.6' opacity='0.5'/%3E%3Ccircle cx='380' cy='90' r='1.1' opacity='0.38'/%3E%3Ccircle cx='660' cy='130' r='1.5' opacity='0.44'/%3E%3Ccircle cx='960' cy='60' r='1.1' opacity='0.36'/%3E%3Ccircle cx='1290' cy='180' r='1.6' opacity='0.45'/%3E%3Ccircle cx='1620' cy='110' r='1.9' opacity='0.52'/%3E%3Ccircle cx='1820' cy='290' r='1.3' opacity='0.4'/%3E%3Ccircle cx='200' cy='460' r='1.4' opacity='0.4'/%3E%3Ccircle cx='500' cy='600' r='1.1' opacity='0.32'/%3E%3Ccircle cx='1180' cy='480' r='1.4' opacity='0.38'/%3E%3Ccircle cx='1500' cy='430' r='1.2' opacity='0.34'/%3E%3Ccircle cx='140' cy='820' r='1.6' opacity='0.46'/%3E%3Ccircle cx='460' cy='940' r='1.2' opacity='0.36'/%3E%3Ccircle cx='800' cy='880' r='1.6' opacity='0.44'/%3E%3Ccircle cx='1080' cy='960' r='1.1' opacity='0.36'/%3E%3Ccircle cx='1400' cy='780' r='1.4' opacity='0.4'/%3E%3Ccircle cx='1740' cy='690' r='1.1' opacity='0.32'/%3E%3C/g%3E%3C/svg%3E")
       center center / cover no-repeat,
     radial-gradient(
-      ellipse 120% 100% at 50% 45%,
-      #0a1530 0%,
-      #040714 58%,
-      #020309 100%
+      ellipse 120% 100% at 54% 44%,
+      #0a1636 0%,
+      #030612 58%,
+      #010207 100%
     );
 }
 
 html[data-art-style="space"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #ffffff 0%, #7dd4ff 50%, #c08cff 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #5ce1ff 48%, #c45cff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 /* ==========================================================================
-   2. 新古典（Neoclassicism）：玄武炭黑 · 象牙雕塑石材 · 希腊山花与凹槽巨柱廊
+   2. 新古典（Neoclassicism）：罗马凯旋穹顶 · 双层科林斯列柱廊 · 象牙与暗金
    ========================================================================== */
 html[data-art-style="neoclassicism"] {
-  --hue: 86;
-  --primary: oklch(0.84 0.075 86);
-  --primary-text: oklch(0.97 0.025 86);
-  --selection-bg: oklch(0.42 0.06 240);
-  --page-bg: #111113;
-  --page-bg-top: #1d1c1e;
-  --page-bg-bottom: #08080a;
-  --card-bg: #19181a;
-  --card-bg-transparent: rgba(20, 19, 22, 0.22);
-  --float-panel-bg: #201f22;
-  --display-panel-bg: rgba(18, 17, 20, 0.95);
-  --btn-regular-bg: rgba(26, 25, 28, 0.34);
-  --btn-plain-bg-hover: rgba(46, 44, 48, 0.5);
-  --btn-plain-bg-active: rgba(22, 21, 24, 0.5);
-  --control-surface-bg: rgba(22, 21, 24, 0.24);
-  --control-surface-border: rgba(236, 224, 200, 0.44);
-  --editorial-rule: rgba(236, 224, 200, 0.34);
-  --editorial-rule-accent: rgba(246, 232, 202, 0.68);
-  --editorial-scrim: rgba(14, 14, 16, 0.4);
-  --editorial-thumb-border: rgba(236, 224, 200, 0.3);
+  --hue: 84;
+  --primary: oklch(0.84 0.1 84);
+  --primary-text: oklch(0.97 0.03 86);
+  --selection-bg: oklch(0.42 0.07 242);
+  --page-bg: #0e0e11;
+  --page-bg-top: #1b1a1c;
+  --page-bg-bottom: #060608;
+  --card-bg: #171618;
+  --card-bg-transparent: rgba(18, 17, 20, 0.22);
+  --float-panel-bg: #1e1d20;
+  --display-panel-bg: rgba(16, 15, 18, 0.95);
+  --btn-regular-bg: rgba(24, 23, 26, 0.34);
+  --btn-plain-bg-hover: rgba(46, 42, 38, 0.5);
+  --btn-plain-bg-active: rgba(22, 20, 19, 0.5);
+  --control-surface-bg: rgba(20, 19, 22, 0.24);
+  --control-surface-border: rgba(242, 220, 172, 0.48);
+  --editorial-rule: rgba(242, 220, 172, 0.36);
+  --editorial-rule-accent: rgba(248, 226, 168, 0.72);
+  --editorial-scrim: rgba(12, 12, 14, 0.4);
+  --editorial-thumb-border: rgba(242, 220, 172, 0.32);
 }
 
 html[data-art-style="neoclassicism"] body::before {
   background:
-    /* 左上皮拉内西高窗象牙暖白强采光 + 右侧冷石灰岩雕塑暗影对照 */
     radial-gradient(
-      ellipse 56% 50% at 14% 8%,
-      rgba(246, 236, 214, 0.3),
-      rgba(196, 178, 142, 0.14) 46%,
+      ellipse 56% 50% at 16% 8%,
+      rgba(252, 236, 198, 0.34),
+      rgba(212, 172, 108, 0.16) 46%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 46% 64% at 92% 48%,
-      rgba(90, 107, 128, 0.26),
+      ellipse 48% 64% at 92% 48%,
+      rgba(82, 106, 142, 0.28),
       transparent 72%
     ),
     radial-gradient(
-      ellipse 54% 40% at 56% 92%,
-      rgba(188, 168, 130, 0.16),
+      ellipse 58% 42% at 54% 92%,
+      rgba(222, 186, 122, 0.2),
       transparent 72%
     ),
-    /* 宏伟希腊神庙立面 SVG：三角山花 + 齿饰檐口 + 左右三层纵深凹槽爱奥尼列柱廊 + 透视石砖 */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='ncMarble' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23232224' stop-opacity='0.65'/%3E%3Cstop offset='28%25' stop-color='%23F2E9D8' stop-opacity='0.34'/%3E%3Cstop offset='64%25' stop-color='%23BEB096' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23121214' stop-opacity='0.72'/%3E%3C/linearGradient%3E%3ClinearGradient id='ncMarbleR' x1='1' y1='0' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%23232224' stop-opacity='0.68'/%3E%3Cstop offset='32%25' stop-color='%23DCD2C0' stop-opacity='0.24'/%3E%3Cstop offset='68%25' stop-color='%236B7888' stop-opacity='0.16'/%3E%3Cstop offset='100%25' stop-color='%23121214' stop-opacity='0.74'/%3E%3C/linearGradient%3E%3ClinearGradient id='ncLine' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23F6EEDB' stop-opacity='0.72'/%3E%3Cstop offset='56%25' stop-color='%23D6C7AA' stop-opacity='0.36'/%3E%3Cstop offset='100%25' stop-color='%237A7874' stop-opacity='0.18'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23ncLine)'%3E%3Cpolygon points='960,-18 1900,118 20,118' fill='%23201F22' fill-opacity='0.32' stroke-width='2.0'/%3E%3Cpolygon points='960,8 1760,112 160,112' stroke-width='1.0' opacity='0.52'/%3E%3Crect x='0' y='118' width='1920' height='26' fill='%231A191C' fill-opacity='0.44' stroke-width='1.4'/%3E%3Cline x1='0' y1='131' x2='1920' y2='131' stroke-width='10' stroke-dasharray='14 14' opacity='0.28'/%3E%3Cpath d='M36,144 L158,144 L158,1030 L36,1030 Z' fill='url(%23ncMarble)' stroke-width='1.6'/%3E%3Cpath d='M60,180 L60,1000 M84,180 L84,1000 M110,180 L110,1000 M134,180 L134,1000' stroke-width='0.9' opacity='0.58'/%3E%3Crect x='20' y='144' width='154' height='22' fill='%23F2E9D8' fill-opacity='0.12' stroke-width='1.3'/%3E%3Ccircle cx='28' cy='180' r='11' stroke-width='1.2'/%3E%3Ccircle cx='166' cy='180' r='11' stroke-width='1.2'/%3E%3Crect x='14' y='1030' width='166' height='32' fill='%23F2E9D8' fill-opacity='0.08' stroke-width='1.4'/%3E%3Cpath d='M204,178 L298,178 L298,970 L204,970 Z' fill='url(%23ncMarble)' stroke-width='1.2' opacity='0.82'/%3E%3Cpath d='M228,206 L228,944 M251,206 L251,944 M274,206 L274,944' stroke-width='0.75' opacity='0.46'/%3E%3Crect x='190' y='178' width='122' height='18' stroke-width='1.0' opacity='0.78'/%3E%3Crect x='190' y='970' width='122' height='24' stroke-width='1.1' opacity='0.78'/%3E%3Cpath d='M342,216 L410,216 L410,910 L342,910 Z' fill='url(%23ncMarble)' stroke-width='0.9' opacity='0.55'/%3E%3Cpath d='M1762,144 L1884,144 L1884,1030 L1762,1030 Z' fill='url(%23ncMarbleR)' stroke-width='1.6'/%3E%3Cpath d='M1786,180 L1786,1000 M1810,180 L1810,1000 M1836,180 L1836,1000 M1860,180 L1860,1000' stroke-width='0.9' opacity='0.52'/%3E%3Crect x='1746' y='144' width='154' height='22' fill='%23DCD2C0' fill-opacity='0.08' stroke-width='1.3'/%3E%3Ccircle cx='1754' cy='180' r='11' stroke-width='1.2'/%3E%3Ccircle cx='1892' cy='180' r='11' stroke-width='1.2'/%3E%3Crect x='1740' y='1030' width='166' height='32' fill='%23DCD2C0' fill-opacity='0.06' stroke-width='1.4'/%3E%3Cpath d='M1622,178 L1716,178 L1716,970 L1622,970 Z' fill='url(%23ncMarbleR)' stroke-width='1.2' opacity='0.82'/%3E%3Cpath d='M1646,206 L1646,944 M1669,206 L1669,944 M1692,206 L1692,944' stroke-width='0.75' opacity='0.44'/%3E%3Crect x='1608' y='178' width='122' height='18' stroke-width='1.0' opacity='0.78'/%3E%3Crect x='1608' y='970' width='122' height='24' stroke-width='1.1' opacity='0.78'/%3E%3Cpath d='M1510,216 L1578,216 L1578,910 L1510,910 Z' fill='url(%23ncMarbleR)' stroke-width='0.9' opacity='0.55'/%3E%3Cpath d='M420,900 L420,410 Q420,250 960,250 Q1500,250 1500,410 L1500,900' stroke-width='1.1' opacity='0.26'/%3E%3C/g%3E%3C/svg%3E")
+    /* 宏伟罗马凯旋门与科林斯列柱廊 SVG（内柱落在 x≈20% 与 x≈80% 清晰可见处，完整框住舞台） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='ncColL' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23201E1D' stop-opacity='0.68'/%3E%3Cstop offset='32%25' stop-color='%23F6E6C4' stop-opacity='0.34'/%3E%3Cstop offset='68%25' stop-color='%23B89E72' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23101012' stop-opacity='0.72'/%3E%3C/linearGradient%3E%3ClinearGradient id='ncColR' x1='1' y1='0' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%231D1E22' stop-opacity='0.72'/%3E%3Cstop offset='36%25' stop-color='%23E8DEC6' stop-opacity='0.26'/%3E%3Cstop offset='72%25' stop-color='%235D7496' stop-opacity='0.18'/%3E%3Cstop offset='100%25' stop-color='%230E0E10' stop-opacity='0.74'/%3E%3C/linearGradient%3E%3ClinearGradient id='ncGold' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FBE9C2' stop-opacity='0.74'/%3E%3Cstop offset='54%25' stop-color='%23D0B17A' stop-opacity='0.38'/%3E%3Cstop offset='100%25' stop-color='%237C6D58' stop-opacity='0.2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23ncGold)'%3E%3Cpolygon points='960,-18 1880,108 40,108' fill='%231E1D1F' fill-opacity='0.38' stroke-width='2.0'/%3E%3Cpolygon points='960,8 1750,102 170,102' stroke-width='1.0' opacity='0.54'/%3E%3Crect x='0' y='108' width='1920' height='26' fill='%2318171A' fill-opacity='0.48' stroke-width='1.4'/%3E%3Cline x1='0' y1='121' x2='1920' y2='121' stroke-width='10' stroke-dasharray='14 14' opacity='0.3'/%3E%3Cpath d='M32,134 L142,134 L142,1020 L32,1020 Z' fill='url(%23ncColL)' stroke-width='1.5'/%3E%3Cpath d='M58,166 L58,990 M86,166 L86,990 M114,166 L114,990' stroke-width='0.85' opacity='0.5'/%3E%3Cpath d='M358,134 L456,134 L456,960 L358,960 Z' fill='url(%23ncColL)' stroke-width='1.6'/%3E%3Cpath d='M382,166 L382,932 M407,166 L407,932 M432,166 L432,932' stroke-width='0.9' opacity='0.56'/%3E%3Crect x='342' y='134' width='130' height='22' fill='%23F6E6C4' fill-opacity='0.14' stroke-width='1.3'/%3E%3Ccircle cx='350' cy='168' r='10' stroke-width='1.2'/%3E%3Ccircle cx='464' cy='168' r='10' stroke-width='1.2'/%3E%3Crect x='340' y='960' width='134' height='30' fill='%23F6E6C4' fill-opacity='0.1' stroke-width='1.3'/%3E%3Cpath d='M1464,134 L1562,134 L1562,960 L1464,960 Z' fill='url(%23ncColR)' stroke-width='1.6'/%3E%3Cpath d='M1488,166 L1488,932 M1513,166 L1513,932 M1538,166 L1538,932' stroke-width='0.9' opacity='0.52'/%3E%3Crect x='1448' y='134' width='130' height='22' fill='%23E8DEC6' fill-opacity='0.1' stroke-width='1.3'/%3E%3Ccircle cx='1456' cy='168' r='10' stroke-width='1.2'/%3E%3Ccircle cx='1570' cy='168' r='10' stroke-width='1.2'/%3E%3Crect x='1446' y='960' width='134' height='30' fill='%23E8DEC6' fill-opacity='0.08' stroke-width='1.3'/%3E%3Cpath d='M1778,134 L1888,134 L1888,1020 L1778,1020 Z' fill='url(%23ncColR)' stroke-width='1.5'/%3E%3Cpath d='M1806,166 L1806,990 M1834,166 L1834,990 M1862,166 L1862,990' stroke-width='0.85' opacity='0.48'/%3E%3Cpath d='M456,560 A504,420 0 0,1 1464,560' stroke-width='2.0' opacity='0.58'/%3E%3Cpath d='M484,560 A476,396 0 0,1 1436,560' stroke-width='1.0' opacity='0.38'/%3E%3C/g%3E%3C/svg%3E")
       center top / cover no-repeat,
-    linear-gradient(180deg, #1d1c1e 0%, #111113 54%, #08080a 100%);
+    linear-gradient(180deg, #1b1a1c 0%, #0e0e11 54%, #060608 100%);
 }
 
 html[data-art-style="neoclassicism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #ffffff 0%, #f0e4cc 54%, #b8a37c 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f5e6c4 52%, #cfa764 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 /* ==========================================================================
-   3. 构成主义（Constructivism）：1920s 正交 90° 哑光石版红黑骨白海报（零斜线、零霓虹发光）
+   3. 构成主义（Constructivism）：《红楔子》× 塔特林钢塔 × 哑光版画海报
    ========================================================================== */
 html[data-art-style="constructivism"] {
-  --hue: 26;
-  --primary: oklch(0.64 0.2 26);
-  --primary-text: oklch(0.95 0.03 32);
-  --selection-bg: oklch(0.42 0.18 26);
-  --page-bg: #111010;
-  --page-bg-top: #181716;
-  --page-bg-bottom: #090808;
-  --card-bg: #171615;
-  --card-bg-transparent: rgba(20, 19, 18, 0.22);
-  --float-panel-bg: #1c1b1a;
-  --display-panel-bg: rgba(18, 17, 16, 0.96);
-  --btn-regular-bg: rgba(26, 25, 24, 0.36);
-  --btn-plain-bg-hover: rgba(46, 24, 22, 0.52);
-  --btn-plain-bg-active: rgba(28, 16, 15, 0.52);
-  --control-surface-bg: rgba(22, 21, 20, 0.28);
-  --control-surface-border: rgba(217, 56, 41, 0.62);
-  --editorial-rule: rgba(232, 224, 207, 0.3);
-  --editorial-rule-accent: rgba(217, 56, 41, 0.82);
-  --editorial-scrim: rgba(16, 15, 14, 0.42);
-  --editorial-thumb-border: rgba(232, 224, 207, 0.34);
+  --hue: 24;
+  --primary: oklch(0.65 0.22 24);
+  --primary-text: oklch(0.96 0.03 30);
+  --selection-bg: oklch(0.44 0.2 24);
+  --page-bg: #0b0a0a;
+  --page-bg-top: #141212;
+  --page-bg-bottom: #050505;
+  --card-bg: #131111;
+  --card-bg-transparent: rgba(16, 14, 14, 0.22);
+  --float-panel-bg: #181616;
+  --display-panel-bg: rgba(14, 12, 12, 0.96);
+  --btn-regular-bg: rgba(22, 20, 20, 0.36);
+  --btn-plain-bg-hover: rgba(48, 22, 20, 0.52);
+  --btn-plain-bg-active: rgba(28, 14, 13, 0.52);
+  --control-surface-bg: rgba(18, 16, 16, 0.28);
+  --control-surface-border: rgba(235, 52, 38, 0.64);
+  --editorial-rule: rgba(242, 234, 217, 0.32);
+  --editorial-rule-accent: rgba(235, 52, 38, 0.85);
+  --editorial-scrim: rgba(11, 10, 10, 0.4);
+  --editorial-thumb-border: rgba(242, 234, 217, 0.34);
 }
 
 html[data-art-style="constructivism"] body::before {
   background:
-    /* 100% 90° 正交构成主义 / 包豪斯哑光海报色块 SVG（零斜线、零荧光） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='48' height='1080' fill='%231F1D1B' fill-opacity='0.68'/%3E%3Crect x='48' y='0' width='2' height='1080' fill='%23E8E0CF' fill-opacity='0.28'/%3E%3Crect x='1382' y='0' width='538' height='98' fill='%23D93829' fill-opacity='0.3'/%3E%3Crect x='1382' y='98' width='538' height='3' fill='%23E8E0CF' fill-opacity='0.44'/%3E%3Crect x='1868' y='0' width='52' height='1080' fill='%231E1D1B' fill-opacity='0.58'/%3E%3Crect x='0' y='928' width='340' height='152' fill='%23D93829' fill-opacity='0.22'/%3E%3Crect x='0' y='928' width='460' height='2' fill='%23E8E0CF' fill-opacity='0.34'/%3E%3Crect x='340' y='928' width='120' height='152' fill='%233A3C40' fill-opacity='0.32'/%3E%3Crect x='1640' y='520' width='228' height='24' fill='%23E8E0CF' fill-opacity='0.12'/%3E%3Crect x='1792' y='544' width='76' height='76' fill='%23D93829' fill-opacity='0.32'/%3E%3C/g%3E%3Cpath d='M0,928 A152,152 0 0,1 152,1080 L0,1080 Z' fill='%23E8E0CF' fill-opacity='0.11'/%3E%3Ccircle cx='1824' cy='212' r='44' fill='none' stroke='%23E8E0CF' stroke-opacity='0.28' stroke-width='2'/%3E%3C/svg%3E")
+    radial-gradient(
+      ellipse 46% 42% at 56% 44%,
+      rgba(235, 52, 38, 0.16),
+      transparent 72%
+    ),
+    /* 塔特林 X 形工业钢桁架 + 构成主义红/骨白巨型海报块面 SVG */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg%3E%3Crect x='0' y='0' width='44' height='1080' fill='%231C1A19' fill-opacity='0.72'/%3E%3Crect x='44' y='0' width='2' height='1080' fill='%23F2EAD9' fill-opacity='0.3'/%3E%3Crect x='1390' y='0' width='530' height='96' fill='%23EB3426' fill-opacity='0.34'/%3E%3Crect x='1390' y='96' width='530' height='3' fill='%23F2EAD9' fill-opacity='0.48'/%3E%3Crect x='0' y='932' width='318' height='148' fill='%23EB3426' fill-opacity='0.26'/%3E%3Crect x='318' y='932' width='120' height='148' fill='%23383C42' fill-opacity='0.34'/%3E%3Crect x='0' y='932' width='438' height='2' fill='%23F2EAD9' fill-opacity='0.38'/%3E%3Cg fill='none' stroke='%23747D8A' stroke-opacity='0.34' stroke-width='1.1'%3E%3Cline x1='1810' y1='140' x2='1810' y2='960'/%3E%3Cline x1='1880' y1='140' x2='1880' y2='960'/%3E%3Cpath d='M1810,160 L1880,260 M1880,160 L1810,260 M1810,260 L1880,360 M1880,260 L1810,360 M1810,360 L1880,460 M1880,360 L1810,460 M1810,460 L1880,560 M1880,460 L1810,560 M1810,560 L1880,660 M1880,560 L1810,660 M1810,660 L1880,760 M1880,660 L1810,760 M1810,760 L1880,860 M1880,760 L1810,860'/%3E%3C/g%3E%3Cg fill='none' stroke='%23F2EAD9' stroke-opacity='0.44' stroke-width='1.3'%3E%3Cpath d='M140,140 L180,140 M160,120 L160,160'/%3E%3Cpath d='M1740,900 L1780,900 M1760,880 L1760,920' stroke='%23EB3426' stroke-opacity='0.76'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
       center center / cover no-repeat,
-    /* 120px 正交印刷制版细网格 */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8E0CF' stroke-width='0.55' opacity='0.11'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3Cpath d='M60,0 L60,120 M0,60 L120,60' stroke-dasharray='2 6' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23F2EAD9' stroke-width='0.55' opacity='0.12'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3Cpath d='M60,0 L60,120 M0,60 L120,60' stroke-dasharray='2 6' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E")
       0 0 / 120px 120px repeat,
-    /* 柔和哑光炭黑石版纸底色 */
-    linear-gradient(180deg, #191817 0%, #111010 56%, #090808 100%);
+    linear-gradient(180deg, #141212 0%, #0b0a0a 56%, #050505 100%);
 }
 
 html[data-art-style="constructivism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #f2ebdc 0%, #f2ebdc 60%, #e04636 100%);
+  background: linear-gradient(135deg, #f5efe2 0%, #f5efe2 56%, #eb3426 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 /* ==========================================================================
-   4. 浪漫主义（Romanticism）：普鲁士青黛怒海 · 炽铜日落云隙 · 弗里德里希峭壁
+   4. 浪漫主义（Romanticism）：艾瓦佐夫斯基逆光翠绿怒涛 × 透纳炽烈金霞云隙
    ========================================================================== */
 html[data-art-style="romanticism"] {
-  --hue: 48;
-  --primary: oklch(0.76 0.16 50);
-  --primary-text: oklch(0.96 0.05 58);
-  --selection-bg: oklch(0.4 0.11 225);
-  --page-bg: #08131d;
-  --page-bg-top: #112334;
-  --page-bg-bottom: #04090f;
-  --card-bg: #0d1c2b;
-  --card-bg-transparent: rgba(10, 22, 34, 0.22);
-  --float-panel-bg: #112436;
-  --display-panel-bg: rgba(9, 20, 31, 0.95);
-  --btn-regular-bg: rgba(14, 30, 44, 0.34);
-  --btn-plain-bg-hover: rgba(26, 48, 70, 0.48);
-  --btn-plain-bg-active: rgba(12, 26, 40, 0.48);
-  --control-surface-bg: rgba(10, 24, 36, 0.24);
-  --control-surface-border: rgba(245, 148, 82, 0.48);
-  --editorial-rule: rgba(144, 198, 224, 0.32);
-  --editorial-rule-accent: rgba(248, 152, 82, 0.68);
-  --editorial-scrim: rgba(7, 17, 27, 0.38);
-  --editorial-thumb-border: rgba(248, 152, 82, 0.32);
+  --hue: 46;
+  --primary: oklch(0.78 0.16 46);
+  --primary-text: oklch(0.96 0.05 56);
+  --selection-bg: oklch(0.42 0.1 192);
+  --page-bg: #071622;
+  --page-bg-top: #0d2233;
+  --page-bg-bottom: #030910;
+  --card-bg: #0c1f2e;
+  --card-bg-transparent: rgba(9, 24, 36, 0.22);
+  --float-panel-bg: #102739;
+  --display-panel-bg: rgba(8, 22, 33, 0.95);
+  --btn-regular-bg: rgba(12, 30, 44, 0.34);
+  --btn-plain-bg-hover: rgba(24, 52, 70, 0.48);
+  --btn-plain-bg-active: rgba(10, 28, 40, 0.48);
+  --control-surface-bg: rgba(10, 26, 38, 0.24);
+  --control-surface-border: rgba(255, 168, 86, 0.5);
+  --editorial-rule: rgba(108, 214, 208, 0.34);
+  --editorial-rule-accent: rgba(255, 168, 86, 0.72);
+  --editorial-scrim: rgba(6, 18, 28, 0.38);
+  --editorial-thumb-border: rgba(255, 168, 86, 0.34);
 }
 
 html[data-art-style="romanticism"] body::before {
   background:
-    /* 右偏透纳式炽烈日落赤铜熔光 + 左上阴郁雷云石楠紫 + 下方普鲁士青黛怒海 */
     radial-gradient(
-      ellipse 64% 46% at 65% 44%,
-      rgba(255, 196, 114, 0.36),
-      rgba(245, 126, 58, 0.22) 38%,
-      rgba(128, 68, 92, 0.14) 64%,
+      ellipse 64% 46% at 58% 38%,
+      rgba(255, 222, 146, 0.42),
+      rgba(255, 138, 62, 0.24) 36%,
+      rgba(148, 72, 108, 0.16) 62%,
       transparent 78%
     ),
     radial-gradient(
       ellipse 64% 52% at 14% 16%,
-      rgba(86, 62, 108, 0.32),
-      rgba(24, 48, 74, 0.22) 52%,
+      rgba(98, 64, 128, 0.34),
+      rgba(24, 50, 78, 0.22) 52%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 86% 52% at 54% 92%,
-      rgba(22, 74, 98, 0.38),
-      transparent 72%
+      ellipse 88% 48% at 50% 88%,
+      rgba(36, 168, 162, 0.32),
+      rgba(14, 58, 78, 0.28) 52%,
+      transparent 76%
     ),
-    /* 不对称弗里德里希海岸孤崖 SVG（左侧峻拔暗崖背光赤铜金脊，右侧直泻辽阔风暴海，零直线几何） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='rmCragFar' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23283652' stop-opacity='0.66'/%3E%3Cstop offset='100%25' stop-color='%2308131D' stop-opacity='0.28'/%3E%3C/linearGradient%3E%3ClinearGradient id='rmCragNear' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23111E2D' stop-opacity='0.94'/%3E%3Cstop offset='100%25' stop-color='%2304080E' stop-opacity='0.98'/%3E%3C/linearGradient%3E%3ClinearGradient id='rmCopperRim' x1='0' y1='0' x2='1' y2='0.6'%3E%3Cstop offset='0%25' stop-color='%23F58A42' stop-opacity='0.08'/%3E%3Cstop offset='56%25' stop-color='%23FFD08A' stop-opacity='0.78'/%3E%3Cstop offset='100%25' stop-color='%23F58A42' stop-opacity='0.48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,618 Q130,540 245,575 Q370,515 488,610 Q595,655 710,706 L0,706 Z' fill='url(%23rmCragFar)'/%3E%3Cpath d='M0,360 L64,398 L128,452 L172,492 L238,476 L296,554 L362,604 L416,668 L482,708 L546,796 L520,1080 L0,1080 Z' fill='url(%23rmCragNear)'/%3E%3Cpath d='M0,360 L64,398 L128,452 L172,492 L238,476 L296,554 L362,604 L416,668 L482,708 L546,796' fill='none' stroke='url(%23rmCopperRim)' stroke-width='2.0'/%3E%3Cpath d='M1620,706 Q1730,664 1820,642 Q1875,628 1920,610 L1920,706 Z' fill='%23122436' fill-opacity='0.58'/%3E%3C/svg%3E")
+    /* 弗里德里希峡湾峭壁 + 海中孤耸海蚀岩柱 SVG（逆光金杏崖脊） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='rmCragL' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231C2B42' stop-opacity='0.92'/%3E%3Cstop offset='100%25' stop-color='%23040A12' stop-opacity='0.98'/%3E%3C/linearGradient%3E%3ClinearGradient id='rmRimG' x1='0' y1='0' x2='1' y2='0.5'%3E%3Cstop offset='0%25' stop-color='%23FF9A48' stop-opacity='0.12'/%3E%3Cstop offset='54%25' stop-color='%23FFE29E' stop-opacity='0.88'/%3E%3Cstop offset='100%25' stop-color='%23FF9A48' stop-opacity='0.48'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,602 Q130,520 250,564 Q380,498 510,604 Q620,645 720,694 L0,694 Z' fill='%23233650' fill-opacity='0.52'/%3E%3Cpath d='M0,340 L68,382 L134,442 L182,488 L244,468 L302,550 L368,600 L424,662 L488,704 L552,796 L526,1080 L0,1080 Z' fill='url(%23rmCragL)'/%3E%3Cpath d='M0,340 L68,382 L134,442 L182,488 L244,468 L302,550 L368,600 L424,662 L488,704 L552,796' fill='none' stroke='url(%23rmRimG)' stroke-width='2.2'/%3E%3Cpath d='M598,690 L618,622 L636,568 L652,588 L668,546 L686,612 L712,690 Z' fill='%230D1B2A' fill-opacity='0.88'/%3E%3Cpath d='M618,622 L636,568 L652,588 L668,546 L686,612' fill='none' stroke='%23FFD892' stroke-opacity='0.78' stroke-width='1.5'/%3E%3Cpath d='M1600,692 Q1715,638 1815,612 Q1875,598 1920,578 L1920,692 Z' fill='%23102436' fill-opacity='0.64'/%3E%3C/svg%3E")
       center bottom / cover no-repeat,
-    linear-gradient(180deg, #112334 0%, #08131d 52%, #04090f 100%);
+    linear-gradient(180deg, #0d2233 0%, #071622 52%, #030910 100%);
 }
 
 html[data-art-style="romanticism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #fff2dc 0%, #f8a45c 50%, #7ec2db 100%);
+  background: linear-gradient(135deg, #fff5df 0%, #ffa04c 48%, #56d4cc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

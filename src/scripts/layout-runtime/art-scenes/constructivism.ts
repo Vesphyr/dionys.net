@@ -1,247 +1,303 @@
 import { createRng, type SceneRenderer } from "./types";
 
-type PrintGlyph = {
+type PrintPrimitive = {
   x: number;
   y: number;
   size: number;
   speed: number;
-  axis: 0 | 1; // 0: strictly horizontal, 1: strictly vertical (90° Manhattan motion)
   dir: 1 | -1;
+  axis: 0 | 1; // 0: horizontal, 1: vertical
   alpha: number;
-  kind: 0 | 1 | 2; // 0: solid matte vermilion square, 1: bone + cross, 2: hollow slate square
+  kind: 0 | 1 | 2; // 0: vermilion triangle, 1: bone square, 2: hollow + crosshair
 };
 
-// 1920s 包豪斯 / 构成主义哑光石版海报色板（零斜线、零霓虹发光、零金色）
-const VERMILION = "217, 56, 41"; // #D93829
-const BONE = "232, 224, 207"; // #E8E0CF
-const SLATE = "92, 96, 104"; // #5C6068
+// 利西茨基《红楔子攻入白圈》× 塔特林钢塔 × 莫霍利-纳吉舞台光束
+const VERMILION = "235, 52, 38"; // #EB3426
+const BONE = "242, 234, 217"; // #F2EAD9
+const STEEL = "116, 125, 138"; // #747D8A
+const CHARCOAL = "24, 22, 22";
 
 export function createConstructivismScene(): SceneRenderer {
-  let glyphs: PrintGlyph[] = [];
+  let prims: PrintPrimitive[] = [];
 
   const resize = (w: number, h: number) => {
     const isMobile = w < 768;
-    const rand = createRng(1928);
-    const count = isMobile ? 22 : 42;
-    glyphs = Array.from({ length: count }, (_, i) => ({
+    const rand = createRng(1919);
+    const count = isMobile ? 32 : 65;
+    prims = Array.from({ length: count }, (_, i) => ({
       x: rand() * w,
       y: rand() * h,
-      size: i % 5 === 0 ? 6 + rand() * 4 : 3.5 + rand() * 3.5,
-      speed: 0.22 + rand() * 0.42,
-      axis: (i % 2) as 0 | 1,
+      size: i % 5 === 0 ? 7 + rand() * 5 : 3.5 + rand() * 4.0,
+      speed: 0.24 + rand() * 0.44,
       dir: (i % 4 < 2 ? 1 : -1) as 1 | -1,
-      alpha: 0.3 + rand() * 0.48,
+      axis: (i % 2) as 0 | 1,
+      alpha: 0.32 + rand() * 0.5,
       kind: (i % 3) as 0 | 1 | 2,
     }));
   };
 
-  // 平滑带短暂停顿感的机械正交往复缓动
-  const mechanicalEase = (t: number) => {
+  const mechEase = (t: number) => {
     const s = Math.sin(t);
     return Math.sign(s) * Math.pow(Math.abs(s), 0.78);
   };
 
-  const drawOrthogonalGrid = (
+  const drawSpotlightBlade = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    const vLines = [0.03, 0.24, 0.72, 0.965];
-    const hLines = [0.1, 0.44, 0.86];
+    // 莫霍利-纳吉锐利硬边舞台投影光刃（低透明度克制，绝不发糊）
+    const shift = Math.sin(now * 0.00026) * w * 0.035;
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    const g = ctx.createLinearGradient(w * 0.14, 0, w * 0.68, h * 0.92);
+    g.addColorStop(0, "rgba(242, 234, 217, 0.11)");
+    g.addColorStop(0.55, "rgba(242, 234, 217, 0.045)");
+    g.addColorStop(1, "rgba(242, 234, 217, 0)");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.04 + shift, 0);
+    ctx.lineTo(w * 0.26 + shift, 0);
+    ctx.lineTo(w * 0.8 + shift * 0.5, h);
+    ctx.lineTo(w * 0.44 + shift * 0.5, h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
+  const drawPiercingRedWedgeMonument = (
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    now: number,
+  ) => {
+    // 主视觉：偏右开放舞台的分裂石版圆盘 + 利西茨基赤红尖楔强力刺入！
+    const cx = w * 0.56;
+    const cy = h * 0.44;
+    const r = Math.min(w, h) * 0.29;
+    const rot = now * 0.000055;
+    const thrust = mechEase(now * 0.00048) * 14;
 
     ctx.save();
-    ctx.strokeStyle = `rgba(${BONE}, 0.13)`;
-    ctx.lineWidth = 1;
+
+    // 1. 分裂石版印刷圆盘（平涂哑光灰钢与骨白切面，绝非发光魔法光环）
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 底层骨白偏心半圆
+    ctx.fillStyle = `rgba(${BONE}, 0.1)`;
     ctx.beginPath();
-    for (const vx of vLines) {
-      const x = Math.round(w * vx) + 0.5;
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, h);
-    }
-    for (const hy of hLines) {
-      const y = Math.round(h * hy) + 0.5;
-      ctx.moveTo(0, y);
-      ctx.lineTo(w, y);
-    }
+    ctx.arc(0, 0, r * 0.94, Math.PI * 0.65, Math.PI * 1.85);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${BONE}, 0.42)`;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // 印刷裁切角标（┌ ┐ └ ┘）与交点微方块
-    const pulse = 0.55 + 0.45 * Math.sin(now * 0.0012);
-    for (let i = 0; i < vLines.length; i++) {
-      for (let j = 0; j < hLines.length; j++) {
-        const ix = Math.round(w * vLines[i]);
-        const iy = Math.round(h * hLines[j]);
-        const isRed = (i + j) % 2 === 0;
-        ctx.fillStyle = isRed
-          ? `rgba(${VERMILION}, ${(0.72 * pulse).toFixed(3)})`
-          : `rgba(${BONE}, 0.42)`;
-        ctx.fillRect(ix - 2.5, iy - 2.5, 5, 5);
-      }
-    }
+    // 右下深炭灰工业切块半圆
+    ctx.fillStyle = `rgba(${CHARCOAL}, 0.72)`;
+    ctx.beginPath();
+    ctx.arc(10, 6, r * 0.84, -Math.PI * 0.18, Math.PI * 0.72);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${STEEL}, 0.62)`;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
 
-    // 四角标准海报套印 L 形角标
-    const arm = 18;
-    const pad = 16;
-    ctx.strokeStyle = `rgba(${BONE}, 0.42)`;
+    // 旋转的赤红/骨白工业齿轮刻弧（局部弧段，保留锐利留白缺口）
+    ctx.save();
+    ctx.rotate(rot);
+    ctx.strokeStyle = `rgba(${VERMILION}, 0.78)`;
+    ctx.lineWidth = 4.0;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.07, -0.75, 0.9);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.07, 2.35, 3.6);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(${BONE}, 0.48)`;
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    // TL
+    ctx.arc(0, 0, r * 1.15, 0.25, 2.15);
+    ctx.stroke();
+
+    for (let i = 0; i < 36; i++) {
+      if (i % 9 >= 6) continue; // 故意留白形成构成主义工业缺口
+      const a = (i / 36) * Math.PI * 2;
+      const major = i % 3 === 0;
+      const r0 = r * (major ? 0.96 : 1.0);
+      const r1 = r * 1.05;
+      ctx.strokeStyle = major
+        ? `rgba(${VERMILION}, 0.74)`
+        : `rgba(${BONE}, 0.36)`;
+      ctx.lineWidth = major ? 2.0 : 1.0;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 精密制图十字刻度线
+    ctx.strokeStyle = `rgba(${BONE}, 0.22)`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(-r * 1.32, 0);
+    ctx.lineTo(r * 1.32, 0);
+    ctx.moveTo(0, -r * 1.32);
+    ctx.lineTo(0, r * 1.32);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. 经典《红楔子》：从左下角直刺分裂圆盘中心的炽烈朱红锐角巨楔！
+    const dx = cx - w * 0.08;
+    const dy = cy - h * 0.92;
+    const dLen = Math.hypot(dx, dy) || 1;
+    const ux = dx / dLen;
+    const uy = dy / dLen;
+    const nx = -uy;
+    const ny = ux;
+
+    const tipX = cx + ux * (r * 0.14 + thrust);
+    const tipY = cy + uy * (r * 0.14 + thrust);
+    const baseDist = dLen * 0.92;
+    const baseHalfW = Math.min(h * 0.095, 86);
+    const b1x = tipX - ux * baseDist + nx * baseHalfW;
+    const b1y = tipY - uy * baseDist + ny * baseHalfW;
+    const b2x = tipX - ux * baseDist - nx * baseHalfW;
+    const b2y = tipY - uy * baseDist - ny * baseHalfW;
+
+    const wedgeGrad = ctx.createLinearGradient(
+      (b1x + b2x) * 0.5,
+      (b1y + b2y) * 0.5,
+      tipX,
+      tipY,
+    );
+    wedgeGrad.addColorStop(0, "rgba(182, 32, 24, 0.22)");
+    wedgeGrad.addColorStop(0.55, "rgba(235, 52, 38, 0.42)");
+    wedgeGrad.addColorStop(1, "rgba(248, 72, 52, 0.72)");
+    ctx.fillStyle = wedgeGrad;
+    ctx.beginPath();
+    ctx.moveTo(b1x, b1y);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(b2x, b2y);
+    ctx.closePath();
+    ctx.fill();
+
+    // 双重锐利版画套印描边
+    ctx.strokeStyle = `rgba(${BONE}, 0.62)`;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(${VERMILION}, 0.9)`;
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(b1x - nx * 8, b1y - ny * 8);
+    ctx.lineTo(tipX + ux * 18, tipY + uy * 18);
+    ctx.stroke();
+
+    // 3. 撞击迸射出的 5 枚锋利几何碎片（位于刺穿点右上方）
+    const shards = [
+      { dist: 0.42, off: -0.22, w: 36, h: 12, red: true },
+      { dist: 0.76, off: 0.14, w: 58, h: 9, red: false },
+      { dist: 1.02, off: -0.1, w: 22, h: 22, red: true },
+      { dist: 1.24, off: 0.28, w: 46, h: 7, red: false },
+      { dist: 0.62, off: -0.44, w: 18, h: 10, red: false },
+    ];
+    for (let i = 0; i < shards.length; i++) {
+      const sh = shards[i];
+      const kick = mechEase(now * 0.0005 + i * 0.6) * 8;
+      const sx = tipX + ux * (r * sh.dist + kick) + nx * (r * sh.off);
+      const sy = tipY + uy * (r * sh.dist + kick) + ny * (r * sh.off);
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(Math.atan2(uy, ux) + (i % 2 === 0 ? 0.08 : -0.12));
+      ctx.fillStyle = sh.red
+        ? `rgba(${VERMILION}, 0.8)`
+        : `rgba(${BONE}, 0.42)`;
+      ctx.fillRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h);
+      ctx.strokeStyle = `rgba(${BONE}, 0.58)`;
+      ctx.lineWidth = 0.9;
+      ctx.strokeRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  };
+
+  const drawOrthogonalFrameAndHalftone = (
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    now: number,
+  ) => {
+    ctx.save();
+    // 顶部与右侧锐利 90° 架构细线
+    ctx.strokeStyle = `rgba(${BONE}, 0.16)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, Math.round(h * 0.09) + 0.5);
+    ctx.lineTo(w, Math.round(h * 0.09) + 0.5);
+    ctx.moveTo(Math.round(w * 0.96) + 0.5, 0);
+    ctx.lineTo(Math.round(w * 0.96) + 0.5, h);
+    ctx.moveTo(Math.round(w * 0.032) + 0.5, 0);
+    ctx.lineTo(Math.round(w * 0.032) + 0.5, h);
+    ctx.stroke();
+
+    // 顶右赤红实心海报横条（轻微平移）
+    const slide = mechEase(now * 0.00034) * 18;
+    ctx.fillStyle = `rgba(${VERMILION}, 0.84)`;
+    ctx.fillRect(w * 0.68 + slide, h * 0.09 - 3, Math.max(88, w * 0.1), 6);
+
+    // 右侧垂直骨白游标柱
+    const vSlide = mechEase(now * 0.00028 + 1.1) * h * 0.06;
+    ctx.fillStyle = `rgba(${BONE}, 0.42)`;
+    ctx.fillRect(w * 0.96 - 4, h * 0.4 + vSlide, 8, h * 0.16);
+    ctx.fillStyle = `rgba(${VERMILION}, 0.9)`;
+    ctx.fillRect(w * 0.96 - 4, h * 0.4 + vSlide, 8, 12);
+
+    // 四角标准海报套印 L 形角标
+    const arm = 20;
+    const pad = 16;
+    ctx.strokeStyle = `rgba(${BONE}, 0.52)`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
     ctx.moveTo(pad, pad + arm);
     ctx.lineTo(pad, pad);
     ctx.lineTo(pad + arm, pad);
-    // TR
     ctx.moveTo(w - pad - arm, pad);
     ctx.lineTo(w - pad, pad);
     ctx.lineTo(w - pad, pad + arm);
-    // BL
     ctx.moveTo(pad, h - pad - arm);
     ctx.lineTo(pad, h - pad);
     ctx.lineTo(pad + arm, h - pad);
-    // BR
     ctx.moveTo(w - pad - arm, h - pad);
     ctx.lineTo(w - pad, h - pad);
     ctx.lineTo(w - pad, h - pad - arm);
     ctx.stroke();
-    ctx.restore();
-  };
 
-  const drawKineticMonoliths = (
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    now: number,
-  ) => {
-    // 6 组严格沿水平 / 垂直轨道机械平移的哑光海报色块
-    ctx.save();
-
-    // 1. 右上赤红横梁（水平平移）
-    const trShift = mechanicalEase(now * 0.00038) * w * 0.025;
-    const trX = w * 0.72 + trShift;
-    const trY = h * 0.1;
-    const trW = w * 0.245;
-    const trH = Math.min(34, h * 0.038);
-    ctx.fillStyle = `rgba(${VERMILION}, 0.34)`;
-    ctx.fillRect(trX, trY, trW, trH);
-    ctx.strokeStyle = `rgba(${BONE}, 0.48)`;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(trX + 0.5, trY + 0.5, trW, trH);
-
-    // 2. 右上骨白竖向对冲柱（垂直平移）
-    const tcShift = mechanicalEase(now * 0.00031 + 1.2) * h * 0.022;
-    ctx.fillStyle = `rgba(${BONE}, 0.14)`;
-    ctx.fillRect(w * 0.965 - 14, h * 0.06 + tcShift, 14, h * 0.24);
-    ctx.fillStyle = `rgba(${VERMILION}, 0.65)`;
-    ctx.fillRect(w * 0.965 - 14, h * 0.06 + tcShift, 14, 6);
-
-    // 3. 左下阶梯赤红与炭灰建筑块（水平微移，半透明置底不遮挡文字）
-    const blShift = mechanicalEase(now * 0.00028 + 2.4) * w * 0.016;
-    ctx.fillStyle = `rgba(${VERMILION}, 0.26)`;
-    ctx.fillRect(0 + blShift * 0.4, h * 0.86, w * 0.18, h * 0.055);
-    ctx.fillStyle = `rgba(${SLATE}, 0.3)`;
-    ctx.fillRect(w * 0.03 - blShift * 0.3, h * 0.915, w * 0.11, h * 0.055);
-    ctx.strokeStyle = `rgba(${VERMILION}, 0.62)`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.86 + 0.5);
-    ctx.lineTo(w * 0.24, h * 0.86 + 0.5);
-    ctx.stroke();
-
-    // 4. 右侧骨白垂直结构柱（垂直滑动）
-    const rvShift = mechanicalEase(now * 0.00025 + 0.7) * h * 0.06;
-    const rvX = w * 0.965 - 4;
-    const rvY = h * 0.44 + rvShift;
-    ctx.fillStyle = `rgba(${BONE}, 0.36)`;
-    ctx.fillRect(rvX, rvY, 8, h * 0.18);
-    ctx.fillStyle = `rgba(${VERMILION}, 0.85)`;
-    ctx.fillRect(rvX, rvY, 8, 12);
-
-    // 5. 顶部水平赤红细游标条（沿 y = 0.10 水平滑行）
-    const railPos = 0.24 + (0.5 + 0.5 * Math.sin(now * 0.00035)) * 0.42;
-    ctx.fillStyle = `rgba(${VERMILION}, 0.82)`;
-    ctx.fillRect(w * railPos, h * 0.1 - 2, Math.max(54, w * 0.06), 4);
-
-    // 6. 底部水平板岩悬挑条（沿 y = 0.86 水平滑行）
-    const bPos = 0.46 + (0.5 + 0.5 * Math.cos(now * 0.00029)) * 0.22;
-    const bW = w * 0.14;
-    ctx.fillStyle = `rgba(${SLATE}, 0.42)`;
-    ctx.fillRect(w * bPos, h * 0.86 - 6, bW, 6);
-    ctx.fillStyle = `rgba(${BONE}, 0.72)`;
-    ctx.fillRect(w * bPos, h * 0.86 - 6, 18, 6);
-
-    ctx.restore();
-  };
-
-  const drawSuprematistGraphic = (
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    now: number,
-  ) => {
-    // 右侧实心哑光赤红圆点（至上主义标志符号，零虚化零光晕）沿水平骨白轨道往复滑动
-    const railX0 = w * 0.73;
-    const railX1 = w * 0.94;
-    const railY = h * 0.86;
-    const dotX =
-      railX0 + (railX1 - railX0) * (0.5 + 0.5 * Math.sin(now * 0.00048));
-
-    ctx.save();
-    ctx.strokeStyle = `rgba(${BONE}, 0.44)`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(railX0, railY);
-    ctx.lineTo(railX1, railY);
-    ctx.stroke();
-
-    ctx.fillStyle = `rgba(${VERMILION}, 0.9)`;
-    ctx.beginPath();
-    ctx.arc(dotX, railY, 11, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 右下包豪斯阶梯横条韵律堆叠（6 条平直哑光水平条）
-    const baseRight = Math.round(w * 0.955);
-    const baseY = Math.round(h * 0.73);
-    for (let i = 0; i < 6; i++) {
-      const wave = 0.52 + 0.48 * Math.sin(now * 0.0014 + i * 0.65);
-      const maxLen = 28 + (i % 3) * 18;
-      const len = Math.round(12 + maxLen * wave);
-      const y = baseY + i * 11;
-      ctx.fillStyle =
-        i === 0 || i === 3
-          ? `rgba(${VERMILION}, 0.78)`
-          : i % 2 === 0
-            ? `rgba(${BONE}, 0.54)`
-            : `rgba(${SLATE}, 0.62)`;
-      ctx.fillRect(baseRight - len, y, len, 4);
+    // 右下包豪斯印刷半调波浪点阵（7×4）
+    const cols = 7;
+    const rows = 4;
+    const gap = 14;
+    const ox = w - 34 - (cols - 1) * gap;
+    const oy = h - 32 - (rows - 1) * gap;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const wave = 0.5 + 0.5 * Math.sin(now * 0.0018 + c * 0.55 + r * 0.7);
+        const rad = 1.4 + wave * 2.4;
+        ctx.fillStyle =
+          (r + c) % 4 === 0
+            ? `rgba(${VERMILION}, ${(0.45 + wave * 0.45).toFixed(3)})`
+            : `rgba(${BONE}, ${(0.22 + wave * 0.32).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(ox + c * gap, oy + r * gap, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
-    // 顶部右侧建筑毫米标尺刻度（严格水平垂直）
-    const rulerX = Math.round(w * 0.72);
-    const rulerY = Math.round(h * 0.1 + 42);
-    const ticks = 28;
-    const step = Math.max(8, Math.floor((w * 0.24) / ticks));
-    ctx.fillStyle = `rgba(${BONE}, 0.34)`;
-    for (let i = 0; i < ticks; i++) {
-      const major = i % 5 === 0;
-      const th = major ? 9 : 4;
-      ctx.fillRect(rulerX + i * step, rulerY, 1, th);
-    }
-
-    // 左右最外缘极细垂直印刷色标（完全避开侧栏文字）
-    const edgeBars = 14;
-    const edgeStep = 18;
-    const edgeStart = h * 0.5 - (edgeBars - 1) * edgeStep * 0.5;
-    for (let i = 0; i < edgeBars; i++) {
-      const y = edgeStart + i * edgeStep;
-      const active = Math.sin(now * 0.0016 + i * 0.5) > 0.25 ? 1.0 : 0.42;
-      const len = i % 4 === 0 ? 12 : 6;
-      ctx.fillStyle =
-        i % 4 === 0
-          ? `rgba(${VERMILION}, ${(0.76 * active).toFixed(3)})`
-          : `rgba(${BONE}, ${(0.32 * active).toFixed(3)})`;
-      ctx.fillRect(4, y, len, 2);
-      ctx.fillRect(w - 4 - len, y, len, 2);
-    }
     ctx.restore();
   };
 
@@ -253,43 +309,44 @@ export function createConstructivismScene(): SceneRenderer {
     dt: number,
     advance: boolean,
   ) => {
-    drawOrthogonalGrid(ctx, w, h, now);
-    drawKineticMonoliths(ctx, w, h, now);
-    drawSuprematistGraphic(ctx, w, h, now);
+    drawSpotlightBlade(ctx, w, h, now);
+    drawPiercingRedWedgeMonument(ctx, w, h, now);
+    drawOrthogonalFrameAndHalftone(ctx, w, h, now);
 
-    // 严格水平/垂直（曼哈顿正交）移动的锐利印刷图元（零虚化、零斜飞）
-    for (const g of glyphs) {
+    // 锐利版画矢量小图元（赤红三角、骨白方块、空心十字）
+    for (const p of prims) {
       if (advance) {
-        if (g.axis === 0) {
-          g.x = (g.x + g.speed * g.dir * dt + w) % w;
-        } else {
-          g.y = (g.y + g.speed * g.dir * dt + h) % h;
-        }
+        if (p.axis === 0) p.x = (p.x + p.speed * p.dir * dt + w) % w;
+        else p.y = (p.y + p.speed * p.dir * dt + h) % h;
       }
       ctx.save();
-      ctx.translate(Math.round(g.x), Math.round(g.y));
-      if (g.kind === 0) {
-        ctx.fillStyle = `rgba(${VERMILION}, ${(g.alpha * 0.85).toFixed(3)})`;
-        ctx.fillRect(-g.size * 0.5, -g.size * 0.5, g.size, g.size);
-      } else if (g.kind === 1) {
-        const hl = g.size * 0.72;
-        ctx.strokeStyle = `rgba(${BONE}, ${(g.alpha * 0.72).toFixed(3)})`;
-        ctx.lineWidth = 1.2;
+      ctx.translate(p.x, p.y);
+      if (p.kind === 0) {
+        ctx.fillStyle = `rgba(${VERMILION}, ${(p.alpha * 0.82).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size * 0.65);
+        ctx.lineTo(p.size * 0.65, p.size * 0.55);
+        ctx.lineTo(-p.size * 0.65, p.size * 0.55);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.kind === 1) {
+        ctx.fillStyle = `rgba(${BONE}, ${(p.alpha * 0.6).toFixed(3)})`;
+        ctx.fillRect(
+          -p.size * 0.42,
+          -p.size * 0.42,
+          p.size * 0.84,
+          p.size * 0.84,
+        );
+      } else {
+        const hl = p.size * 0.68;
+        ctx.strokeStyle = `rgba(${BONE}, ${(p.alpha * 0.66).toFixed(3)})`;
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
         ctx.moveTo(-hl, 0);
         ctx.lineTo(hl, 0);
         ctx.moveTo(0, -hl);
         ctx.lineTo(0, hl);
         ctx.stroke();
-      } else {
-        ctx.strokeStyle = `rgba(${SLATE}, ${(g.alpha * 0.8).toFixed(3)})`;
-        ctx.lineWidth = 1.1;
-        ctx.strokeRect(
-          -g.size * 0.55,
-          -g.size * 0.55,
-          g.size * 1.1,
-          g.size * 1.1,
-        );
       }
       ctx.restore();
     }

@@ -5,7 +5,7 @@ import {
   type SceneRenderer,
 } from "./types";
 
-type MarbleDust = {
+type MarbleMote = {
   x: number;
   y: number;
   size: number;
@@ -19,7 +19,7 @@ type MarbleDust = {
   phase: number;
   swayAmp: number;
   swayFreq: number;
-  kind: 0 | 1 | 2; // 0: alabaster dust, 1: antique bronze leaf, 2: soft limestone speck
+  kind: 0 | 1 | 2 | 3; // 0: alabaster dust, 1: antique gold-leaf fleck, 2: warm amber mote, 3: 4-pt candle gleam
 };
 
 type IncenseWisp = {
@@ -33,212 +33,300 @@ type IncenseWisp = {
 };
 
 export function createNeoclassicismScene(): SceneRenderer {
-  let dust: MarbleDust[] = [];
+  let motes: MarbleMote[] = [];
   let wisps: IncenseWisp[] = [];
 
   const getIvoryMote = () =>
-    getGlowSprite("neo2-ivory-mote", [
-      [0, "rgba(255, 250, 238, 1)"],
-      [0.36, "rgba(232, 218, 192, 0.34)"],
-      [1, "rgba(232, 218, 192, 0)"],
+    getGlowSprite("neo3-ivory-mote", [
+      [0, "rgba(255, 248, 228, 1)"],
+      [0.36, "rgba(236, 214, 168, 0.36)"],
+      [1, "rgba(236, 214, 168, 0)"],
     ]);
 
-  const getBronzeMote = () =>
-    getGlowSprite("neo2-bronze-mote", [
-      [0, "rgba(236, 206, 152, 1)"],
-      [0.42, "rgba(182, 152, 102, 0.32)"],
-      [1, "rgba(182, 152, 102, 0)"],
+  const getAmberMote = () =>
+    getGlowSprite("neo3-amber-mote", [
+      [0, "rgba(246, 206, 134, 1)"],
+      [0.42, "rgba(196, 146, 78, 0.34)"],
+      [1, "rgba(196, 146, 78, 0)"],
     ]);
 
   const getIncenseSprite = () =>
     getGlowSprite(
-      "neo2-incense",
+      "neo3-incense",
       [
-        [0, "rgba(232, 224, 210, 0.85)"],
-        [0.48, "rgba(148, 146, 150, 0.28)"],
-        [1, "rgba(18, 18, 20, 0)"],
+        [0, "rgba(238, 224, 198, 0.88)"],
+        [0.48, "rgba(164, 146, 122, 0.28)"],
+        [1, "rgba(16, 16, 18, 0)"],
       ],
       128,
     );
 
   const resize = (w: number, h: number) => {
     const isMobile = w < 768;
-    const rand = createRng(1793);
+    const rand = createRng(1804);
 
-    const dustCount = isMobile ? 45 : 90;
-    dust = Array.from({ length: dustCount }, (_, i) => {
-      const kind = (i % 6 === 0 ? 1 : i % 3 === 0 ? 2 : 0) as 0 | 1 | 2;
+    const moteCount = isMobile ? 55 : 110;
+    motes = Array.from({ length: moteCount }, (_, i) => {
+      const kind = (
+        i % 11 === 0 ? 3 : i % 5 === 0 ? 1 : i % 3 === 0 ? 2 : 0
+      ) as 0 | 1 | 2 | 3;
       return {
         x: rand() * w,
         y: rand() * h,
-        size: kind === 1 ? 2.6 + rand() * 4.2 : 1.0 + rand() * 2.1,
+        size: kind === 1 ? 2.8 + rand() * 4.4 : 1.0 + rand() * 2.2,
         vx: 0.08 + rand() * 0.16,
-        vy: -(0.08 + rand() * 0.2),
+        vy: -(0.09 + rand() * 0.22),
         angle: rand() * Math.PI * 2,
-        spin: (rand() - 0.5) * 0.026,
+        spin: (rand() - 0.5) * 0.032,
         tumble: rand() * Math.PI * 2,
-        tumbleSpeed: 0.015 + rand() * 0.028,
-        alpha: 0.24 + rand() * 0.48,
+        tumbleSpeed: 0.018 + rand() * 0.032,
+        alpha: 0.28 + rand() * 0.54,
         phase: rand() * Math.PI * 2,
-        swayAmp: 0.14 + rand() * 0.24,
-        swayFreq: 0.0005 + rand() * 0.0008,
+        swayAmp: 0.14 + rand() * 0.26,
+        swayFreq: 0.00055 + rand() * 0.00085,
         kind,
       };
     });
 
-    const wispCount = isMobile ? 5 : 10;
+    const wispCount = isMobile ? 6 : 12;
     wisps = Array.from({ length: wispCount }, () => {
-      const radius = 100 + rand() * 140;
+      const radius = 105 + rand() * 145;
       return {
         x: rand() * w,
         y: rand() * (h + radius * 2) - radius,
         radius,
         vy: -(0.08 + rand() * 0.14),
         phase: rand() * Math.PI * 2,
-        amp: 18 + rand() * 36,
-        alpha: 0.036 + rand() * 0.038,
+        amp: 20 + rand() * 38,
+        alpha: 0.04 + rand() * 0.042,
       };
     });
   };
 
-  const drawCofferedVaultCeiling = (
+  const drawCofferedTriumphalVault = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    // 顶部透视矩形藻井拱顶（严格线性古典建筑几何，绝无圆形罗盘）
-    const vanishX = w * 0.5;
-    const vanishY = h * 0.56;
-    const vaultH = h * 0.25;
-    const shimmer = 0.85 + 0.15 * Math.sin(now * 0.00038);
+    // 宏伟 3D 透视 receding 罗马凯旋拱顶藻井（5 层纵深半圆拱环 × 12 格凹雕藻井）
+    const cx = w * 0.5;
+    const springY = h * 0.52;
+    const maxRx = Math.min(w * 0.42, 560);
+    const maxRy = Math.min(h * 0.48, 430);
+    const breath = 0.88 + 0.12 * Math.sin(now * 0.00042);
 
     ctx.save();
-    const cols = 10;
-    const rows = 4;
-    const rowYs = [0, vaultH * 0.34, vaultH * 0.64, vaultH * 0.88, vaultH];
+    const rings = 5;
+    const sectors = 12;
 
-    for (let r = 0; r < rows; r++) {
-      const y0 = rowYs[r];
-      const y1 = rowYs[r + 1];
-      const t0 = 1 - y0 / vaultH;
-      const t1 = 1 - y1 / vaultH;
-      const fade = (0.3 + 0.7 * ((t0 + t1) * 0.5)) * shimmer;
+    for (let ring = 0; ring < rings; ring++) {
+      const tOut = 1.0 - ring * 0.155;
+      const tIn = 1.0 - (ring + 1) * 0.155;
+      const rxOut = maxRx * tOut;
+      const ryOut = maxRy * tOut;
+      const rxIn = maxRx * tIn;
+      const ryIn = maxRy * tIn;
+      const ringDepthFade = (1 - ring * 0.14) * breath;
 
-      for (let c = 0; c < cols; c++) {
-        const u0 = c / cols;
-        const u1 = (c + 1) / cols;
-        const x00 = u0 * w;
-        const x10 = u1 * w;
-        // 向灭点透视收束
-        const lerpX = (x: number, y: number) =>
-          x + (vanishX - x) * (y / vanishY) * 0.68;
+      for (let i = 0; i < sectors; i++) {
+        const a0 = Math.PI + (i / sectors) * Math.PI + 0.018;
+        const a1 = Math.PI + ((i + 1) / sectors) * Math.PI - 0.018;
+        const midA = (a0 + a1) * 0.5;
 
-        const p0x = lerpX(x00, y0);
-        const p1x = lerpX(x10, y0);
-        const p2x = lerpX(x10, y1);
-        const p3x = lerpX(x00, y1);
+        // 皮拉内西明暗对照：左侧受暖金象牙光，右侧落入古典青灰石影
+        const sunFacing = 1.0 - i / (sectors - 1);
+        const fillAlpha = (0.045 + 0.1 * sunFacing) * ringDepthFade;
+        const fillColor =
+          sunFacing > 0.42
+            ? `rgba(248, 232, 194, ${fillAlpha.toFixed(4)})`
+            : `rgba(88, 108, 138, ${(fillAlpha * 1.15).toFixed(4)})`;
 
-        // 左侧天窗受光更亮，右侧渐入石青阴影（皮拉内西明暗对照）
-        const lightFactor = 1.0 - c / cols;
-        const cellAlpha = (0.04 + 0.095 * lightFactor) * fade;
-        ctx.fillStyle = `rgba(242, 232, 212, ${cellAlpha.toFixed(4)})`;
+        // 外藻井梯形凹格
         ctx.beginPath();
-        ctx.moveTo(p0x + 3, y0 + 2);
-        ctx.lineTo(p1x - 3, y0 + 2);
-        ctx.lineTo(p2x - 2, y1 - 2);
-        ctx.lineTo(p3x + 2, y1 - 2);
+        ctx.ellipse(cx, springY, rxOut, ryOut, 0, a0, a1);
+        ctx.ellipse(cx, springY, rxIn, ryIn, 0, a1, a0, true);
         ctx.closePath();
+        ctx.fillStyle = fillColor;
         ctx.fill();
 
-        ctx.strokeStyle = `rgba(232, 218, 192, ${(0.24 * fade).toFixed(3)})`;
-        ctx.lineWidth = r === 0 ? 1.0 : 0.75;
+        // 鎏金凹雕双线边框
+        const strokeAlpha = (0.28 + 0.24 * sunFacing) * ringDepthFade;
+        ctx.strokeStyle =
+          sunFacing > 0.35
+            ? `rgba(242, 218, 168, ${strokeAlpha.toFixed(3)})`
+            : `rgba(176, 186, 204, ${(strokeAlpha * 0.85).toFixed(3)})`;
+        ctx.lineWidth = ring === 0 ? 1.5 : 1.0;
         ctx.stroke();
+
+        // 内层浮雕小格线
+        if (ring < 4) {
+          const pad = 0.035;
+          ctx.beginPath();
+          ctx.ellipse(
+            cx,
+            springY,
+            rxOut * 0.96,
+            ryOut * 0.96,
+            0,
+            a0 + pad,
+            a1 - pad,
+          );
+          ctx.ellipse(
+            cx,
+            springY,
+            rxIn * 1.04,
+            ryIn * 1.04,
+            0,
+            a1 - pad,
+            a0 + pad,
+            true,
+          );
+          ctx.closePath();
+          ctx.strokeStyle = `rgba(248, 230, 188, ${(strokeAlpha * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+
+        // 格心古典花饰金点
+        if (ring < 3) {
+          const mx = cx + Math.cos(midA) * ((rxOut + rxIn) * 0.5);
+          const my = springY + Math.sin(midA) * ((ryOut + ryIn) * 0.5);
+          ctx.fillStyle = `rgba(252, 234, 192, ${(0.38 * ringDepthFade).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, ring === 0 ? 2.6 : 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     }
 
-    // 顶部檐口精密建筑比例尺线
-    ctx.strokeStyle = `rgba(240, 228, 204, ${(0.34 * shimmer).toFixed(3)})`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(0, vaultH + 2);
-    ctx.lineTo(w, vaultH + 2);
-    ctx.stroke();
+    // 凯旋门外圈宏伟石拱浮雕线
+    for (const [mul, lw, alpha] of [
+      [1.045, 2.2, 0.54],
+      [1.015, 1.1, 0.36],
+    ] as const) {
+      ctx.strokeStyle = `rgba(244, 224, 178, ${(alpha * breath).toFixed(3)})`;
+      ctx.lineWidth = lw;
+      ctx.beginPath();
+      ctx.ellipse(
+        cx,
+        springY,
+        maxRx * mul,
+        maxRy * mul,
+        0,
+        Math.PI,
+        Math.PI * 2,
+      );
+      ctx.stroke();
+    }
+
+    // 穹顶冠部古典半圆日冕桂冠浮雕（仅上部半弧，绝非居中转盘）
+    const crownY = springY - maxRy * 0.22;
+    const sunR = maxRx * 0.26;
+    ctx.save();
+    ctx.translate(cx, crownY);
+    for (let i = 0; i <= 14; i++) {
+      const a = Math.PI + (i / 14) * Math.PI;
+      const len = i % 2 === 0 ? sunR * 1.15 : sunR * 0.76;
+      const g = ctx.createLinearGradient(
+        0,
+        0,
+        Math.cos(a) * len,
+        Math.sin(a) * len,
+      );
+      g.addColorStop(0, `rgba(252, 232, 184, ${(0.44 * breath).toFixed(3)})`);
+      g.addColorStop(1, "rgba(252, 232, 184, 0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = i % 2 === 0 ? 1.5 : 0.9;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (sunR * 0.14), Math.sin(a) * (sunR * 0.14));
+      ctx.lineTo(Math.cos(a) * len, Math.sin(a) * len);
+      ctx.stroke();
+    }
+    ctx.restore();
+
     ctx.restore();
   };
 
-  const drawGalleryLightShafts = (
+  const drawClerestoryLightShafts = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    // 皮拉内西 / 雅克-路易·大卫式左上高窗斜射圣殿天光
     const shafts = [
       {
         tx0: 0.08,
-        tx1: 0.16,
-        bx0: 0.44,
-        bx1: 0.62,
-        rgb: "248, 240, 222",
-        alpha: 0.125,
-        phase: 0.0,
+        tx1: 0.15,
+        bx0: 0.42,
+        bx1: 0.58,
+        rgb: "252, 238, 206",
+        alpha: 0.135,
+        ph: 0.0,
       },
       {
-        tx0: 0.19,
-        tx1: 0.27,
-        bx0: 0.6,
-        bx1: 0.78,
-        rgb: "242, 228, 198",
-        alpha: 0.14,
-        phase: 1.4,
+        tx0: 0.17,
+        tx1: 0.25,
+        bx0: 0.56,
+        bx1: 0.74,
+        rgb: "248, 224, 174",
+        alpha: 0.15,
+        ph: 1.3,
       },
       {
-        tx0: 0.3,
-        tx1: 0.38,
-        bx0: 0.74,
-        bx1: 0.94,
-        rgb: "224, 202, 162",
-        alpha: 0.11,
-        phase: 2.7,
+        tx0: 0.27,
+        tx1: 0.35,
+        bx0: 0.68,
+        bx1: 0.88,
+        rgb: "238, 206, 148",
+        alpha: 0.12,
+        ph: 2.5,
       },
       {
-        tx0: 0.02,
-        tx1: 0.06,
-        bx0: 0.26,
-        bx1: 0.38,
-        rgb: "238, 232, 220",
+        tx0: 0.36,
+        tx1: 0.42,
+        bx0: 0.82,
+        bx1: 1.02,
+        rgb: "204, 198, 192",
         alpha: 0.085,
-        phase: 4.0,
+        ph: 3.7,
       },
       {
-        tx0: 0.41,
-        tx1: 0.46,
-        bx0: 0.88,
-        bx1: 1.06,
-        rgb: "184, 196, 214",
-        alpha: 0.07,
-        phase: 5.2,
+        tx0: 0.01,
+        tx1: 0.06,
+        bx0: 0.24,
+        bx1: 0.38,
+        rgb: "244, 232, 206",
+        alpha: 0.095,
+        ph: 4.8,
+      },
+      {
+        tx0: 0.43,
+        tx1: 0.48,
+        bx0: 0.9,
+        bx1: 1.12,
+        rgb: "152, 178, 214",
+        alpha: 0.065,
+        ph: 5.9,
       },
     ];
 
     ctx.save();
     ctx.globalCompositeOperation = "screen";
     for (const s of shafts) {
-      const breath = 0.8 + 0.2 * Math.sin(now * 0.00032 + s.phase);
-      const drift = Math.sin(now * 0.0002 + s.phase) * w * 0.018;
+      const breath = 0.8 + 0.2 * Math.sin(now * 0.00034 + s.ph);
+      const drift = Math.sin(now * 0.00022 + s.ph) * w * 0.018;
       const a = s.alpha * breath;
-      const grad = ctx.createLinearGradient(
+      const g = ctx.createLinearGradient(
         w * ((s.tx0 + s.tx1) * 0.5) + drift * 0.3,
         0,
         w * ((s.bx0 + s.bx1) * 0.5) + drift,
         h,
       );
-      grad.addColorStop(0, `rgba(${s.rgb}, ${a.toFixed(4)})`);
-      grad.addColorStop(0.55, `rgba(${s.rgb}, ${(a * 0.42).toFixed(4)})`);
-      grad.addColorStop(1, `rgba(${s.rgb}, 0)`);
-
-      ctx.fillStyle = grad;
+      g.addColorStop(0, `rgba(${s.rgb}, ${a.toFixed(4)})`);
+      g.addColorStop(0.56, `rgba(${s.rgb}, ${(a * 0.4).toFixed(4)})`);
+      g.addColorStop(1, `rgba(${s.rgb}, 0)`);
+      ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(w * s.tx0 + drift * 0.3, 0);
       ctx.lineTo(w * s.tx1 + drift * 0.3, 0);
@@ -250,77 +338,66 @@ export function createNeoclassicismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  const drawColumnFluteSheen = (
+  const drawMarbleFloorAndFluteSheen = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    // 两侧列柱凹槽上缓慢流淌的大理石受光亮条
-    const sheen = 0.72 + 0.28 * Math.sin(now * 0.00045);
-    const cols = [
-      { x: 0.048, alpha: 0.24 },
-      { x: 0.14, alpha: 0.18 },
-      { x: 0.86, alpha: 0.12 },
-      { x: 0.952, alpha: 0.16 },
-    ];
+    const breath = 0.82 + 0.18 * Math.sin(now * 0.00046);
+    const vanishX = w * 0.5;
+    const vanishY = h * 0.52;
+    const floorTop = h * 0.74;
+
     ctx.save();
-    for (const col of cols) {
-      const x = w * col.x;
-      const g = ctx.createLinearGradient(0, h * 0.12, 0, h * 0.92);
-      g.addColorStop(0, "rgba(244, 232, 208, 0)");
+    // 1. 两侧框架科林斯柱受光亮棱（x = 20%, 24%, 76%, 80%）
+    for (const [fx, alpha, warm] of [
+      [0.2, 0.28, true],
+      [0.238, 0.16, true],
+      [0.762, 0.14, false],
+      [0.8, 0.22, true],
+    ] as const) {
+      const x = w * fx;
+      const g = ctx.createLinearGradient(0, h * 0.16, 0, h * 0.86);
+      const rgb = warm ? "248, 228, 184" : "178, 198, 228";
+      g.addColorStop(0, `rgba(${rgb}, 0)`);
+      g.addColorStop(0.32, `rgba(${rgb}, ${(alpha * breath).toFixed(3)})`);
       g.addColorStop(
-        0.28,
-        `rgba(244, 232, 208, ${(col.alpha * sheen).toFixed(3)})`,
+        0.75,
+        `rgba(${rgb}, ${(alpha * 0.45 * breath).toFixed(3)})`,
       );
-      g.addColorStop(
-        0.66,
-        `rgba(218, 198, 164, ${(col.alpha * 0.55 * sheen).toFixed(3)})`,
-      );
-      g.addColorStop(1, "rgba(218, 198, 164, 0)");
+      g.addColorStop(1, `rgba(${rgb}, 0)`);
       ctx.strokeStyle = g;
-      ctx.lineWidth = 2.0;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(x, h * 0.12);
-      ctx.lineTo(x, h * 0.92);
+      ctx.moveTo(x, h * 0.16);
+      ctx.lineTo(x, h * 0.86);
       ctx.stroke();
     }
-    ctx.restore();
-  };
 
-  const drawPerspectiveMarbleFloor = (
-    ctx: CanvasRenderingContext2D,
-    w: number,
-    h: number,
-    now: number,
-  ) => {
-    // 底部 22% 透视石砖地面反光
-    const vanishX = w * 0.5;
-    const vanishY = h * 0.56;
-    const floorTop = h * 0.78;
-    const breath = 0.8 + 0.2 * Math.sin(now * 0.00042);
-
-    ctx.save();
-    // 柔和地面受光反射池
-    const refl = ctx.createRadialGradient(
-      w * 0.62,
+    // 2. 镜面镶嵌大理石地面金色光池与棋盘格透视
+    const pool = ctx.createRadialGradient(
+      w * 0.56,
       h * 0.92,
-      10,
-      w * 0.62,
+      12,
+      w * 0.56,
       h * 0.92,
-      w * 0.42,
+      w * 0.44,
     );
-    refl.addColorStop(0, `rgba(242, 230, 206, ${(0.12 * breath).toFixed(3)})`);
-    refl.addColorStop(1, "rgba(18, 18, 20, 0)");
-    ctx.fillStyle = refl;
+    pool.addColorStop(0, `rgba(248, 226, 178, ${(0.18 * breath).toFixed(3)})`);
+    pool.addColorStop(
+      0.5,
+      `rgba(196, 166, 118, ${(0.07 * breath).toFixed(3)})`,
+    );
+    pool.addColorStop(1, "rgba(14, 14, 16, 0)");
+    ctx.fillStyle = pool;
     ctx.fillRect(0, floorTop, w, h - floorTop);
 
-    // 透视收束石缝线
-    const lines = 12;
-    ctx.strokeStyle = `rgba(232, 220, 198, ${(0.16 * breath).toFixed(3)})`;
+    const cols = 14;
+    ctx.strokeStyle = `rgba(238, 218, 178, ${(0.2 * breath).toFixed(3)})`;
     ctx.lineWidth = 0.9;
-    for (let i = 0; i <= lines; i++) {
-      const bx = (i / lines) * w;
+    for (let i = 0; i <= cols; i++) {
+      const bx = (i / cols) * w;
       const t = (floorTop - vanishY) / (h - vanishY);
       const tx = vanishX + (bx - vanishX) * t;
       ctx.beginPath();
@@ -328,12 +405,10 @@ export function createNeoclassicismScene(): SceneRenderer {
       ctx.lineTo(bx, h);
       ctx.stroke();
     }
-
-    // 透视横纹
-    for (const frac of [0.16, 0.36, 0.62, 0.92]) {
-      const y = floorTop + (h - floorTop) * frac;
-      ctx.strokeStyle = `rgba(232, 220, 198, ${(0.08 + frac * 0.1) * breath})`;
-      ctx.lineWidth = 0.8;
+    for (const f of [0.12, 0.28, 0.48, 0.72, 0.96]) {
+      const y = floorTop + (h - floorTop) * f;
+      ctx.strokeStyle = `rgba(238, 218, 178, ${((0.08 + f * 0.14) * breath).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
@@ -350,12 +425,11 @@ export function createNeoclassicismScene(): SceneRenderer {
     dt: number,
     advance: boolean,
   ) => {
-    drawCofferedVaultCeiling(ctx, w, h, now);
-    drawGalleryLightShafts(ctx, w, h, now);
-    drawColumnFluteSheen(ctx, w, h, now);
-    drawPerspectiveMarbleFloor(ctx, w, h, now);
+    drawCofferedTriumphalVault(ctx, w, h, now);
+    drawClerestoryLightShafts(ctx, w, h, now);
+    drawMarbleFloorAndFluteSheen(ctx, w, h, now);
 
-    // 缓升的圣殿香炉轻烟
+    // 圣殿香烟
     const wispSprite = getIncenseSprite();
     for (const wisp of wisps) {
       if (advance) {
@@ -366,10 +440,10 @@ export function createNeoclassicismScene(): SceneRenderer {
       drawGlowSprite(ctx, wispSprite, wx, wisp.y, wisp.radius, wisp.alpha);
     }
 
-    // 光束中飘浮的象牙石尘与古铜薄箔
-    const ivorySprite = getIvoryMote();
-    const bronzeSprite = getBronzeMote();
-    for (const p of dust) {
+    // 沐浴在斜射天光里的象牙石尘、古铜金箔与十字烛星
+    const ivorySp = getIvoryMote();
+    const amberSp = getAmberMote();
+    for (const p of motes) {
       if (advance) {
         const sway = Math.sin(now * p.swayFreq + p.phase) * p.swayAmp;
         p.x = (p.x + (p.vx + sway * 0.5) * dt + w) % w;
@@ -377,39 +451,48 @@ export function createNeoclassicismScene(): SceneRenderer {
         p.angle += p.spin * dt;
         p.tumble += p.tumbleSpeed * dt;
       }
-
-      const pulse = 0.5 + 0.5 * Math.sin(now * 0.0011 + p.phase);
-      // 在左上至右下的主采光走廊内更明亮
-      const corridor = Math.abs(p.y / h - (p.x / w) * 0.9 + 0.06);
-      const litBoost = corridor < 0.28 ? 1.3 : 0.72;
-      const a = Math.min(0.92, p.alpha * pulse * litBoost);
+      const pulse = 0.52 + 0.48 * Math.sin(now * 0.0012 + p.phase);
+      const corridor = Math.abs(p.y / h - (p.x / w) * 0.9 + 0.08);
+      const litBoost = corridor < 0.3 ? 1.32 : 0.72;
+      const a = Math.min(0.95, p.alpha * pulse * litBoost);
 
       if (p.kind === 1) {
         const flip = 0.22 + 0.78 * Math.abs(Math.cos(p.tumble));
-        const spec = flip > 0.92;
+        const spec = flip > 0.9;
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.angle);
         ctx.fillStyle = spec
-          ? `rgba(255, 250, 236, ${a.toFixed(3)})`
-          : `rgba(198, 168, 118, ${(a * 0.85).toFixed(3)})`;
+          ? `rgba(255, 250, 232, ${a.toFixed(3)})`
+          : `rgba(222, 186, 118, ${(a * 0.9).toFixed(3)})`;
         ctx.beginPath();
-        ctx.moveTo(0, -p.size * 0.72);
-        ctx.lineTo(p.size * 0.45 * flip, 0);
-        ctx.lineTo(0, p.size * 0.72);
-        ctx.lineTo(-p.size * 0.45 * flip, 0);
+        ctx.moveTo(0, -p.size * 0.74);
+        ctx.lineTo(p.size * 0.46 * flip, 0);
+        ctx.lineTo(0, p.size * 0.74);
+        ctx.lineTo(-p.size * 0.46 * flip, 0);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       } else {
         drawGlowSprite(
           ctx,
-          p.kind === 2 ? bronzeSprite : ivorySprite,
+          p.kind === 2 ? amberSp : ivorySp,
           p.x,
           p.y,
-          p.size * 4.2,
+          p.size * 4.5,
           a,
         );
+        if (p.kind === 3) {
+          const arm = p.size * 5.2 * (0.72 + 0.28 * pulse);
+          ctx.strokeStyle = `rgba(255, 242, 208, ${(a * 0.9).toFixed(3)})`;
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - arm * 1.3);
+          ctx.lineTo(p.x, p.y + arm * 1.3);
+          ctx.moveTo(p.x - arm * 0.85, p.y);
+          ctx.lineTo(p.x + arm * 0.85, p.y);
+          ctx.stroke();
+        }
       }
     }
   };
