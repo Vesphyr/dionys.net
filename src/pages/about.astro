@@ -17,8 +17,8 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 				<div class="about-content">
 					<p>
 						本站为个人独立内容站点，输出本人平时所思所想、新知新闻。全站基于 Astro
-						静态构建并部署于 Cloudflare Pages，提供RSS 与 Atom
-						订阅。视觉设计支持在<strong>太空艺术</strong>、<strong>新古典主义</strong>、<strong>极简构成主义</strong>与<strong>浪漫主义</strong>四种美术风格间即时切换，内置音乐播放器，力求在极简架构中兼顾阅读体验与视觉表现。
+						静态构建并部署于 Cloudflare Pages，提供 RSS 与 Atom
+						订阅。视觉设计支持在<strong>太空艺术</strong>、<strong>新古典主义</strong>、<strong>构成主义</strong>与<strong>浪漫主义</strong>四种美术风格间即时切换，内置音乐播放器，力求在极简架构中兼顾阅读体验与视觉表现。
 					</p>
 				</div>
 			</section>
@@ -93,7 +93,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 	.about-section {
 		margin-bottom: 2.5rem;
 		padding-bottom: 2.25rem;
-		border-bottom: 1px solid rgba(201, 168, 97, 0.18);
+		border-bottom: 1px solid var(--editorial-rule);
 	}
 
 	.about-section:last-child {
@@ -166,7 +166,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 		width: 100%;
 		height: auto;
 		border-radius: 0.75rem;
-		border: 1px solid rgba(201, 168, 97, 0.22);
+		border: 1px solid var(--editorial-thumb-border);
 		box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
 	}
 

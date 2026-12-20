@@ -12,8 +12,7 @@ const SITE_TIMEZONE = 8;
 
 export const siteConfig: SiteConfig = {
   title: "Dionys",
-  subtitle:
-    "Dionys 的个人博客：交易笔记、旅途随记、摄影光影，以及一些单纯因为喜欢而写下的东西。",
+  subtitle: "Dionys 的个人站点：交易笔记、游记、随笔与相册。",
   siteURL: "https://dionys.net/",
   siteStartDate: "2026-01-01",
   keywords: ["交易", "资产拆解", "博客", "游记", "摄影", "随笔", "Astro"],

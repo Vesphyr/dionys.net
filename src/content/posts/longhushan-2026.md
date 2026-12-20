@@ -1,15 +1,13 @@
 ---
 title: "鹰潭龙虎山"
 published: 2026-06-26
-description: "江西鹰潭龙虎山原图影像记录（9 张）。"
+description: "2026 年 6 月，江西鹰潭龙虎山随拍。"
 image: "/assets/posts/longhushan-2026/01.jpg"
 tags: [旅行, 江西, 鹰潭, 龙虎山]
 category: 游记
 ---
 
-鹰潭龙虎山一行随拍记录。
-
-## 影像记录
+2026/6/26，江西鹰潭龙虎山。
 
 ![鹰潭龙虎山 01](/assets/posts/longhushan-2026/01.jpg)
 

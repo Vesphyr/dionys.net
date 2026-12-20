@@ -22,21 +22,21 @@
     {
       id: "neoclassicism",
       name: "新古典",
-      title: "新古典主义 · 罗马凯旋穹顶",
+      title: "新古典主义 · 万神殿穹顶",
       backdrop:
         "linear-gradient(135deg, #544632 0%, #242326 55%, #0c0c0e 100%)",
     },
     {
       id: "constructivism",
       name: "构成主义",
-      title: "极简构成主义 · 红楔刺盘",
+      title: "构成主义 · 红楔钢构",
       backdrop:
         "linear-gradient(108deg, #a82419 0%, #a82419 42%, #141212 42%, #090808 100%)",
     },
     {
       id: "romanticism",
       name: "浪漫主义",
-      title: "浪漫主义 · 翠浪金霞",
+      title: "浪漫主义 · 怒涛金霞",
       backdrop:
         "linear-gradient(135deg, #8a441e 0%, #144f54 58%, #05111c 100%)",
     },
@@ -100,8 +100,8 @@
   #art-style-setting .art-style-surface {
     border-radius: inherit;
     padding: 1rem;
-    border: 1px solid rgba(201, 168, 97, 0.24);
-    box-shadow: inset 0 1px 0 rgba(201, 168, 97, 0.14);
+    border: 1px solid var(--control-surface-border);
+    box-shadow: inset 0 1px 0 var(--editorial-rule);
   }
 
   .style-bar-container {
@@ -113,7 +113,7 @@
     height: 2.5rem;
     border-radius: 0.5rem;
     overflow: hidden;
-    border: 1px solid rgba(201, 168, 97, 0.22);
+    border: 1px solid var(--editorial-rule);
   }
 
   .style-segment {
@@ -132,7 +132,7 @@
   }
 
   .style-segment + .style-segment {
-    border-left: 1px solid rgba(201, 168, 97, 0.14);
+    border-left: 1px solid var(--editorial-rule);
   }
 
   .style-segment:hover {
@@ -140,7 +140,7 @@
   }
 
   .style-segment.selected {
-    box-shadow: inset 0 0 0 1px rgba(230, 200, 130, 0.5);
+    box-shadow: inset 0 0 0 1px var(--primary-text);
   }
 
   .style-segment::after {

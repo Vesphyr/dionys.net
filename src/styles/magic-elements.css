@@ -1,9 +1,8 @@
 /* ==========================================================================
-   魔法秘境视觉元素（Arcane Magic UI & Atmosphere）
-   - 全站交互星尘与点击六芒法阵画布（#arcane-fx）
-   - 头像外环星盘法阵（.avatar-arcane-halo）
-   - 星芒分隔线（.arcane-divider）
-   - 品牌星辉、阅读进度魔杖火花、音乐共鸣秘印、控件柔光
+   全站风格化装饰元素（Style-Unified Ornaments & Interactive Canvas）
+   - 全站交互与点击特效画布（#arcane-fx，由 arcane-magic.ts 按风格分流绘制）
+   - 品牌微标、头像外框/角标、分隔线、侧栏节标、进度条端头、音乐共鸣印
+   - 所有元素均跟随 data-art-style 切换几何形状与色板，无硬编码金色/星芒
    ========================================================================== */
 
 #arcane-fx {
@@ -19,7 +18,7 @@
   backface-visibility: hidden;
 }
 
-@keyframes arcane-orbit {
+@keyframes ornament-orbit {
   from {
     transform: rotate(0deg);
   }
@@ -28,19 +27,19 @@
   }
 }
 
-@keyframes arcane-twinkle {
+@keyframes ornament-pulse {
   0%,
   100% {
-    opacity: 0.45;
-    transform: scale(0.92);
+    opacity: 0.55;
+    transform: scale(0.94);
   }
   50% {
     opacity: 1;
-    transform: scale(1.12);
+    transform: scale(1.08);
   }
 }
 
-/* 品牌名右侧微闪烁星辉 */
+/* 品牌名右侧风格化几何微标（取代旧星芒字符） */
 #navbar .navbar-brand-text {
   position: relative;
   display: inline-flex;
@@ -48,22 +47,56 @@
 }
 
 #navbar .navbar-brand-text::after {
-  content: "✦";
-  margin-left: 0.28rem;
-  font-style: normal;
-  font-size: 0.72rem;
-  line-height: 1;
-  color: color-mix(in oklch, var(--primary) 82%, #f7e4b4 18%);
-  -webkit-text-fill-color: color-mix(in oklch, var(--primary) 82%, #f7e4b4 18%);
-  text-shadow: 0 0 8px color-mix(in oklch, var(--primary) 75%, transparent);
+  content: "";
+  display: inline-block;
+  margin-left: 0.42rem;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: var(--style-rule-solid);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--primary) 72%, transparent);
   will-change: transform, opacity;
-  animation: arcane-twinkle 3.8s ease-in-out infinite;
+  animation: ornament-pulse 4s ease-in-out infinite;
 }
 
-/* 头像外环旋转星象法阵（绝不遮挡头像本体） */
+html[data-art-style="neoclassicism"] #navbar .navbar-brand-text::after {
+  background: transparent;
+  border: 1px solid var(--style-rule-solid);
+  box-shadow: none;
+  animation: none;
+  opacity: 0.85;
+}
+
+html[data-art-style="constructivism"] #navbar .navbar-brand-text::after {
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  transform: none;
+  background: var(--style-rule-solid);
+  box-shadow: none;
+  animation: none;
+  opacity: 1;
+}
+
+/* 头像外框与风格化装饰（始终保持圆角矩形/方框，绝不改为圆形） */
 .avatar-arcane-stage {
   position: relative;
-  transition: box-shadow 0.35s ease;
+  border: 1px solid var(--style-accent-border);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--primary) 12%, transparent),
+    transparent
+  );
+  box-shadow: var(--style-frame-glow);
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.avatar-link-frame {
+  border: 1px solid var(--style-accent-border);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
 }
 
 .avatar-arcane-halo {
@@ -71,11 +104,55 @@
   inset: -14px;
   width: calc(100% + 28px);
   height: calc(100% + 28px);
-  color: color-mix(in oklch, var(--primary) 55%, #ebd29a 45%);
-  opacity: 0.78;
+  color: var(--style-rule-solid);
+  opacity: 0.64;
   will-change: transform;
-  animation: arcane-orbit 38s linear infinite;
+  animation: ornament-orbit 40s linear infinite;
   z-index: 0;
+}
+
+html[data-art-style="neoclassicism"] .avatar-arcane-halo {
+  opacity: 0.36;
+  animation: none;
+}
+
+html[data-art-style="romanticism"] .avatar-arcane-halo {
+  opacity: 0.42;
+}
+
+/* 构成主义：隐藏圆形光环，改为直角版画套印 L 形四角标 */
+html[data-art-style="constructivism"] .avatar-arcane-stage {
+  border-radius: 2px !important;
+  border: 1px solid rgba(239, 229, 208, 0.38);
+  background: transparent;
+  box-shadow: none !important;
+  padding: 6px;
+}
+
+html[data-art-style="constructivism"] .avatar-arcane-stage::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  pointer-events: none;
+  background:
+    linear-gradient(#e83625, #e83625) left top / 14px 2px no-repeat,
+    linear-gradient(#e83625, #e83625) left top / 2px 14px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) right top / 14px 2px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) right top / 2px 14px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) left bottom / 14px 2px no-repeat,
+    linear-gradient(#efe5d0, #efe5d0) left bottom / 2px 14px no-repeat,
+    linear-gradient(#e83625, #e83625) right bottom / 14px 2px no-repeat,
+    linear-gradient(#e83625, #e83625) right bottom / 2px 14px no-repeat;
+}
+
+html[data-art-style="constructivism"] .avatar-link-frame {
+  border-radius: 0 !important;
+  border: 1px solid rgba(239, 229, 208, 0.46);
+  box-shadow: none;
+}
+
+html[data-art-style="constructivism"] .avatar-arcane-halo {
+  display: none;
 }
 
 .avatar-arcane-stage > a {
@@ -83,15 +160,44 @@
 }
 
 .profile-lacquer-card:hover .avatar-arcane-halo {
-  opacity: 1;
+  opacity: 0.92;
+}
+
+html[data-art-style="neoclassicism"]
+  .profile-lacquer-card:hover
+  .avatar-arcane-halo {
+  opacity: 0.56;
 }
 
 .profile-lacquer-card:hover .avatar-arcane-stage {
-  box-shadow: 0 0 32px -4px
-    color-mix(in oklch, var(--primary) 42%, rgba(201, 168, 97, 0.38));
+  box-shadow: var(--style-frame-glow);
 }
 
-/* 秘法星芒分隔线（个人简介 & 页脚） */
+/* 侧栏小节标题前的风格几何微标 */
+.widget-title-mark {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: var(--style-rule-solid);
+  opacity: 0.9;
+}
+
+html[data-art-style="neoclassicism"] .widget-title-mark {
+  background: transparent;
+  border: 1px solid var(--style-rule-solid);
+}
+
+html[data-art-style="constructivism"] .widget-title-mark {
+  border-radius: 0;
+  transform: none;
+  width: 6px;
+  height: 6px;
+  background: var(--style-rule-solid);
+}
+
+/* 分隔线与中心记号（个人简介 & 页脚） */
 .arcane-divider {
   display: flex;
   align-items: center;
@@ -113,20 +219,46 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(232, 202, 134, 0.55) 50%,
+    var(--editorial-rule-accent) 50%,
     transparent 100%
   );
 }
 
 .arcane-divider-star {
-  font-size: 0.7rem;
-  line-height: 1;
-  color: color-mix(in oklch, var(--primary) 65%, #f2d99d 35%);
-  text-shadow: 0 0 8px color-mix(in oklch, var(--primary) 75%, transparent);
-  animation: arcane-twinkle 4.4s ease-in-out infinite;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: var(--style-rule-solid);
+  opacity: 0.88;
 }
 
-/* 顶部阅读进度条前端的魔杖星火光点 */
+html[data-art-style="neoclassicism"] .arcane-divider-star {
+  background: transparent;
+  border: 1px solid var(--style-rule-solid);
+}
+
+html[data-art-style="constructivism"] .arcane-divider-star {
+  width: 16px;
+  height: 3px;
+  transform: none;
+  background: var(--style-rule-solid);
+}
+
+html[data-art-style="romanticism"] .arcane-divider-star {
+  width: 18px;
+  height: 2px;
+  transform: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--style-rule-solid),
+    transparent
+  );
+}
+
+/* 顶部阅读进度条前端记号 */
 #reading-progress-track {
   overflow-x: clip;
   overflow-y: visible;
@@ -135,7 +267,7 @@
 #reading-progress {
   position: relative;
   will-change: transform;
-  box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 75%, transparent);
+  box-shadow: 0 0 10px color-mix(in oklch, var(--primary) 72%, transparent);
 }
 
 #reading-progress::after {
@@ -146,41 +278,67 @@
   width: 6px;
   height: 6px;
   transform: translateY(-50%) rotate(45deg);
-  background: #fff6dc;
-  box-shadow:
-    0 0 8px 2px color-mix(in oklch, var(--primary) 90%, transparent),
-    0 0 14px 3px rgba(255, 232, 178, 0.7);
+  background: var(--primary-text);
+  box-shadow: 0 0 8px 2px color-mix(in oklch, var(--primary) 85%, transparent);
   border-radius: 1px;
 }
 
-/* 音乐播放器播放态外圈呼吸共鸣秘印（与本体及 ::before 同为圆角矩形） */
+html[data-art-style="constructivism"] #reading-progress,
+html[data-art-style="constructivism"] #reading-progress::after {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+html[data-art-style="constructivism"] #reading-progress::after {
+  transform: translateY(-50%);
+  width: 6px;
+  height: 6px;
+  background: #e83625;
+}
+
+/* 音乐播放器播放态外圈呼吸印（圆角矩形，跟随主色） */
 .orb-player::after {
   content: "";
   position: absolute;
   inset: -7px;
   border-radius: 1.05rem;
-  border: 1px dashed color-mix(in oklch, var(--primary) 62%, #f0d494 38%);
-  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--primary) 55%, transparent);
+  border: 1px dashed var(--style-accent-border);
+  box-shadow: 0 0 14px -4px color-mix(in oklch, var(--primary) 50%, transparent);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s ease;
 }
 
-.orb-player.playing::after {
-  opacity: 0.85;
-  animation: arcane-twinkle 3.2s ease-in-out infinite;
+html[data-art-style="constructivism"] .orb-player::after {
+  border-radius: 4px;
+  border-style: solid;
+  border-color: rgba(232, 54, 37, 0.72);
+  box-shadow: none;
 }
 
-/* 控件按钮悬停时泛起柔和秘法星辉描边 */
+.orb-player.playing::after {
+  opacity: 0.85;
+  animation: ornament-pulse 3.2s ease-in-out infinite;
+}
+
+/* 控件按钮悬停 */
 .profile-social-btn:hover {
-  border-color: color-mix(
-    in oklch,
-    var(--primary) 62%,
-    rgba(242, 214, 146, 0.72)
-  );
+  border-color: var(--style-rule-solid);
   box-shadow:
-    0 0 16px -4px color-mix(in oklch, var(--primary) 60%, transparent),
-    inset 0 1px 0 rgba(255, 236, 190, 0.25);
+    0 0 14px -5px color-mix(in oklch, var(--primary) 55%, transparent),
+    inset 0 1px 0 color-mix(in oklch, var(--primary-text) 20%, transparent);
+}
+
+html[data-art-style="constructivism"] .profile-social-btn:hover {
+  border-color: #e83625;
+  box-shadow: none;
+}
+
+/* 归档时间轴节点在构成主义下保持锐利正方 */
+html[data-art-style="constructivism"] .archive-node {
+  transform: rotate(0deg) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 @media (max-width: 520px) {
@@ -189,7 +347,6 @@
   }
 }
 
-/* 尊重系统减弱动态设置 */
 @media (prefers-reduced-motion: reduce) {
   .avatar-arcane-halo,
   .arcane-divider-star,

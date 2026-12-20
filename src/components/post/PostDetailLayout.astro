@@ -102,7 +102,7 @@ const mobileTocHeadings = headings.filter(
 				</h1>
 			</div>
 
-			<div class="onload-animation border-b border-[#c9a861]/25 pb-5 mb-6">
+			<div class="onload-animation border-b border-[color:var(--editorial-rule)] pb-5 mb-6">
 				<PostMetadata
 					className="mb-1"
 					published={entry.data.published}
@@ -113,7 +113,7 @@ const mobileTocHeadings = headings.filter(
 
 			{
 				mobileTocHeadings.length > 0 && (
-					<details class="mobile-toc lg:hidden mb-6 rounded-xl border border-[#c9a861]/22 bg-white/[0.03] overflow-hidden onload-animation">
+					<details class="mobile-toc lg:hidden mb-6 rounded-xl border border-[color:var(--editorial-rule)] bg-white/[0.03] overflow-hidden onload-animation">
 						<summary class="flex items-center justify-between px-4 py-3 text-sm font-semibold text-90 cursor-pointer select-none list-none">
 							<span class="inline-flex items-center gap-2">
 								<Icon

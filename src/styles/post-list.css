@@ -14,9 +14,9 @@
   border: none !important;
   box-shadow: none !important;
   background: radial-gradient(
-    ellipse 88% 85% at 34% 50%,
-    var(--editorial-scrim) 0%,
-    transparent 78%
+    ellipse 94% 96% at 38% 50%,
+    var(--editorial-scrim-soft) 0%,
+    transparent 82%
   ) !important;
 }
 
@@ -39,15 +39,50 @@
 }
 
 #post-list-container .post-card-shell + .post-card-shell::after {
-  content: "✦";
+  content: "";
   position: absolute;
-  top: -0.45rem;
+  top: -3px;
   left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.65rem;
-  line-height: 1;
-  color: var(--editorial-rule-accent);
+  width: 6px;
+  height: 6px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--editorial-rule-accent);
   pointer-events: none;
+}
+
+html[data-art-style="neoclassicism"]
+  #post-list-container
+  .post-card-shell
+  + .post-card-shell::after {
+  background: var(--page-bg);
+  border: 1px solid var(--editorial-rule-accent);
+}
+
+html[data-art-style="constructivism"]
+  #post-list-container
+  .post-card-shell
+  + .post-card-shell::after {
+  top: -2px;
+  width: 18px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: var(--style-rule-solid);
+}
+
+html[data-art-style="romanticism"]
+  #post-list-container
+  .post-card-shell
+  + .post-card-shell::after {
+  top: -1px;
+  width: 24px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--editorial-rule-accent),
+    transparent
+  );
 }
 
 #post-list-container .post-card-cover {

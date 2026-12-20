@@ -1,7 +1,7 @@
 ---
 title: 景德镇：陶阳里、陶溪川与中国陶瓷博物馆
 published: 2026-03-16
-description: 2026 年 3 月 16 日景德镇一日行记，走访陶阳里、陶溪川与中国陶瓷博物馆。
+description: 2026/3/16 景德镇一日，去了陶阳里、陶溪川和中国陶瓷博物馆。
 image: "/assets/posts/jingdezhen/jingdezhen-1.webp"
 tags: [旅行, 江西, 景德镇, 陶瓷, 博物馆]
 category: 游记

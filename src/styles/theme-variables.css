@@ -28,7 +28,7 @@
   /* 文章卡片默认宽度（目录展开时 62rem / 992px，收起时 68rem / 1088px）。 */
   --reading-column: 62rem;
   /* JS（setting-utils.ts）运行前的默认值；正常情况会被内联脚本覆盖 */
-  --hue: 32;
+  --hue: 222;
   --primary: #df7966;
   --page-bg: #140f0f;
   --page-bg-top: #1b1312;
@@ -52,7 +52,7 @@
      各美术风格会在 art-styles.css 中按自身色调覆写这组 token。 */
   --control-surface-bg: var(--card-bg);
   --control-surface-bg-hover: var(--btn-plain-bg-hover);
-  --control-surface-border: rgba(201, 168, 97, 0.28);
+  --control-surface-border: rgba(92, 225, 255, 0.36);
   --control-surface-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
   --control-surface-opacity: 0.9;
   --toc-expand-bg: var(--card-bg);

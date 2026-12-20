@@ -75,13 +75,13 @@ function normalizeCategory(category: string | null | undefined) {
   {
     groups.map((group) => (
       <section data-archive-group data-year={String(group.year)} class="mb-4 last:mb-0">
-        <div class="flex flex-row w-full items-center h-16 border-b border-[#c9a861]/20 mb-2 pb-1">
-          <h2 class="w-[20%] min-w-[3.75rem] md:w-[10%] transition text-2xl md:text-3xl font-black tracking-tight tabular-nums text-right text-[#e2c687] m-0">
+        <div class="flex flex-row w-full items-center h-16 border-b border-[color:var(--editorial-rule)] mb-2 pb-1">
+          <h2 class="w-[20%] min-w-[3.75rem] md:w-[10%] transition text-2xl md:text-3xl font-black tracking-tight tabular-nums text-right text-(--primary-text) m-0">
             {group.year}
           </h2>
           <div class="w-[15%] md:w-[10%]">
             <div
-              class="h-3 w-3 rotate-45 rounded-[2px] bg-[#c9a861]/25 border border-[#e2c687] mx-auto z-50 shadow-[0_0_12px_rgba(201,168,97,0.45)]"
+              class="archive-node h-3 w-3 rotate-45 rounded-[2px] bg-(--primary)/25 border border-(--primary-text) mx-auto z-50"
             ></div>
           </div>
           <div
@@ -114,7 +114,7 @@ function normalizeCategory(category: string | null | undefined) {
 
                   <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
                     <div
-                      class="transition-all mx-auto w-1.5 h-1.5 rotate-45 rounded-[1px] group-hover:scale-125 bg-[#c9a861]/75 group-hover:bg-(--primary) outline outline-4 z-50 outline-(--page-bg) group-hover:outline-(--btn-plain-bg-hover) group-active:outline-(--btn-plain-bg-active)"
+                      class="archive-node transition-all mx-auto w-1.5 h-1.5 rotate-45 rounded-[1px] group-hover:scale-125 bg-(--primary)/75 group-hover:bg-(--primary) outline outline-4 z-50 outline-(--page-bg) group-hover:outline-(--btn-plain-bg-hover) group-active:outline-(--btn-plain-bg-active)"
                     ></div>
                   </div>
 

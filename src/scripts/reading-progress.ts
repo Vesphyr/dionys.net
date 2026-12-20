@@ -14,8 +14,8 @@ function isReadingDimPage(): boolean {
 function syncReadingDim(scrollTop: number): void {
   const nextDimmed = isReadingDimPage()
     ? lastDimmed
-      ? scrollTop > 90
-      : scrollTop >= 180
+      ? scrollTop > 50
+      : scrollTop >= 120
     : false;
   if (nextDimmed === lastDimmed) return;
   lastDimmed = nextDimmed;

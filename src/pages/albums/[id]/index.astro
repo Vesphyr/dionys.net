@@ -75,7 +75,7 @@ const photoCount = album.photos.length - videoCount;
 				}
 
 				<div class="flex flex-wrap items-center gap-4 text-sm text-50 tabular-nums">
-					<span class="text-[#e2c687]/90">
+					<span class="text-(--primary-text)">
 						{photoCount} 张照片{videoCount > 0 ? ` · ${videoCount} 段视频` : ""}
 					</span>
 					<time>{new Date(album.date).toLocaleDateString("zh-CN")}</time>
@@ -83,7 +83,7 @@ const photoCount = album.photos.length - videoCount;
 						album.location && (
 							<span class="flex items-center gap-1">
 								<svg
-									class="w-3.5 h-3.5 text-[#c9a861]"
+									class="w-3.5 h-3.5 text-(--primary)"
 									fill="currentColor"
 									viewBox="0 0 20 20"
 									aria-hidden="true"
@@ -122,7 +122,7 @@ const photoCount = album.photos.length - videoCount;
 									<span class="truncate font-medium">
 										{photo.title || photo.alt || `${album.title} · 视频`}
 									</span>
-									<span class="tabular-nums text-[#e2c687]/85 shrink-0">
+									<span class="tabular-nums text-(--primary-text) shrink-0">
 										视频 #{String(index + 1).padStart(2, "0")}
 									</span>
 								</figcaption>
@@ -153,7 +153,7 @@ const photoCount = album.photos.length - videoCount;
 											<span class="truncate font-medium">
 												{photo.title || photo.alt || album.title}
 											</span>
-											<span class="tabular-nums text-[#e2c687]/85 shrink-0">
+											<span class="tabular-nums text-(--primary-text) shrink-0">
 												#{String(index + 1).padStart(2, "0")}
 											</span>
 										</div>

@@ -36,44 +36,25 @@
   flex-shrink: 0;
 }
 
-@keyframes nav-sigil-bloom {
+@keyframes nav-state-enter {
   0% {
     opacity: 0;
-    transform: scale(0.86);
-    box-shadow:
-      0 0 0 0 color-mix(in oklch, var(--primary) 0%, transparent),
-      inset 0 0 0 rgba(255, 238, 198, 0);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.04);
-    box-shadow:
-      0 0 26px -2px
-        color-mix(in oklch, var(--primary) 72%, rgba(247, 224, 170, 0.45)),
-      inset 0 1px 0 rgba(255, 240, 200, 0.52);
+    transform: scale(0.92);
   }
   100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow:
-      0 0 18px -4px color-mix(in oklch, var(--primary) 52%, transparent),
-      0 0 0 1px
-        color-mix(in oklch, var(--primary) 34%, rgba(247, 224, 170, 0.24)) inset;
   }
 }
 
-@keyframes nav-star-ignite {
+@keyframes nav-mark-enter {
   0% {
     opacity: 0;
-    transform: translateX(-50%) scale(0.4) rotate(-45deg);
-  }
-  60% {
-    opacity: 1;
-    transform: translateX(-50%) scale(1.25) rotate(0deg);
+    transform: translateX(-50%) scale(0.5) var(--nav-mark-rot, rotate(0deg));
   }
   100% {
     opacity: 1;
-    transform: translateX(-50%) scale(1) rotate(0deg);
+    transform: translateX(-50%) scale(1) var(--nav-mark-rot, rotate(0deg));
   }
 }
 
@@ -81,98 +62,183 @@
   position: relative;
   isolation: isolate;
   transition:
-    color 0.25s ease,
-    text-shadow 0.25s ease,
+    color 0.24s ease,
+    text-shadow 0.24s ease,
     transform 0.2s ease;
 }
 
 #navbar .navbar-nav-link::before {
   content: "";
   position: absolute;
-  inset: 0.125rem 0;
+  inset: 0.16rem 0;
   border-radius: 0.65rem;
   z-index: -1;
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.92);
-  background:
-    radial-gradient(
-      110% 130% at 50% 100%,
-      color-mix(in oklch, var(--primary) 26%, transparent) 0%,
-      color-mix(in oklch, var(--primary) 10%, transparent) 55%,
-      transparent 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 242, 210, 0.08) 0%,
-      transparent 48%,
-      color-mix(in oklch, var(--primary) 14%, transparent) 100%
-    );
-  border: 1px solid
-    color-mix(in oklch, var(--primary) 32%, rgba(245, 222, 168, 0.26));
+  transform: scale(0.94);
+  background: color-mix(in oklch, var(--primary) 12%, transparent);
+  border: 1px solid var(--editorial-rule);
   transition:
-    opacity 0.28s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.28s ease;
+    opacity 0.24s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease;
 }
 
 #navbar .navbar-nav-link:not(.is-active):hover::before {
-  opacity: 0.62;
+  opacity: 0.65;
   transform: scale(1);
-  box-shadow: 0 0 14px -6px color-mix(in oklch, var(--primary) 48%, transparent);
 }
 
 #navbar .navbar-nav-link.is-active {
   background: transparent !important;
   color: var(--primary-text) !important;
   box-shadow: none !important;
-  text-shadow: 0 0 14px
-    color-mix(in oklch, var(--primary) 58%, rgba(255, 238, 196, 0.38));
 }
 
 #navbar .navbar-nav-link.is-active::before {
   opacity: 1;
   transform: scale(1);
-  background:
-    radial-gradient(
-      120% 140% at 50% 100%,
-      color-mix(in oklch, var(--primary) 34%, transparent) 0%,
-      color-mix(in oklch, var(--primary) 12%, transparent) 58%,
-      transparent 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 242, 210, 0.14) 0%,
-      transparent 45%,
-      color-mix(in oklch, var(--primary) 18%, transparent) 100%
-    );
-  border-color: color-mix(
-    in oklch,
-    var(--primary) 56%,
-    rgba(247, 226, 174, 0.48)
-  );
-  box-shadow:
-    0 0 18px -4px color-mix(in oklch, var(--primary) 52%, transparent),
-    0 0 0 1px color-mix(in oklch, var(--primary) 28%, rgba(247, 224, 170, 0.22))
-      inset,
-    inset 0 1px 0 rgba(255, 240, 200, 0.38);
-  animation: nav-sigil-bloom 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: nav-state-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 #navbar .navbar-nav-link.is-active::after {
-  content: "✦";
+  content: "";
   position: absolute;
-  bottom: -0.34rem;
+  bottom: -0.2rem;
   left: 50%;
-  transform: translateX(-50%);
-  font-size: 0.68rem;
-  line-height: 1;
-  color: color-mix(in oklch, var(--primary) 72%, #fff2cc 28%);
-  text-shadow:
-    0 0 8px color-mix(in oklch, var(--primary) 90%, transparent),
-    0 0 16px rgba(255, 232, 176, 0.65);
+  transform: translateX(-50%) var(--nav-mark-rot, rotate(0deg));
   pointer-events: none;
-  animation: nav-star-ignite 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: nav-mark-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 1. 太空艺术：青紫轨道胶囊 + 底部冰青菱形信标 */
+html[data-art-style="space"] #navbar .navbar-nav-link.is-active {
+  text-shadow: 0 0 12px rgba(92, 225, 255, 0.56);
+}
+
+html[data-art-style="space"] #navbar .navbar-nav-link::before {
+  border-radius: 0.65rem;
+  border-color: rgba(92, 225, 255, 0.38);
+  background:
+    radial-gradient(
+      120% 140% at 50% 100%,
+      rgba(92, 225, 255, 0.24) 0%,
+      rgba(132, 68, 228, 0.1) 60%,
+      transparent 100%
+    ),
+    linear-gradient(180deg, rgba(168, 232, 255, 0.1) 0%, transparent 55%);
+}
+
+html[data-art-style="space"] #navbar .navbar-nav-link.is-active::before {
+  border-color: rgba(92, 225, 255, 0.62);
+  box-shadow:
+    0 0 16px -4px rgba(92, 225, 255, 0.48),
+    inset 0 1px 0 rgba(212, 246, 255, 0.36);
+}
+
+html[data-art-style="space"] #navbar .navbar-nav-link.is-active::after {
+  --nav-mark-rot: rotate(45deg);
+  width: 5px;
+  height: 5px;
+  bottom: -0.18rem;
+  background: #8beaff;
+  box-shadow: 0 0 8px rgba(92, 225, 255, 0.9);
+}
+
+/* 2. 新古典：建筑铭牌（上下双线饰）+ 镂空古铜菱形拱心石 */
+html[data-art-style="neoclassicism"] #navbar .navbar-nav-link.is-active {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+
+html[data-art-style="neoclassicism"] #navbar .navbar-nav-link::before {
+  border-radius: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(232, 206, 152, 0.12) 0%,
+    rgba(24, 22, 20, 0.24) 55%,
+    rgba(232, 206, 152, 0.1) 100%
+  );
+  border: none;
+  border-top: 1px solid rgba(232, 206, 152, 0.45);
+  border-bottom: 1px solid rgba(232, 206, 152, 0.45);
+}
+
+html[data-art-style="neoclassicism"]
+  #navbar
+  .navbar-nav-link.is-active::before {
+  border-top-color: rgba(244, 220, 168, 0.85);
+  border-bottom-color: rgba(244, 220, 168, 0.85);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.22);
+}
+
+html[data-art-style="neoclassicism"] #navbar .navbar-nav-link.is-active::after {
+  --nav-mark-rot: rotate(45deg);
+  width: 6px;
+  height: 6px;
+  bottom: -0.22rem;
+  background: var(--page-bg);
+  border: 1px solid rgba(244, 220, 168, 0.9);
+}
+
+/* 3. 构成主义：包豪斯直角红条印记（零圆角、零发光、零星芒） */
+html[data-art-style="constructivism"] #navbar .navbar-nav-link.is-active {
+  text-shadow: none !important;
+}
+
+html[data-art-style="constructivism"] #navbar .navbar-nav-link::before {
+  border-radius: 0;
+  background: rgba(232, 54, 37, 0.14);
+  border: 1px solid rgba(239, 229, 208, 0.34);
+  border-left: 3px solid #e83625;
+  box-shadow: none;
+}
+
+html[data-art-style="constructivism"]
+  #navbar
+  .navbar-nav-link.is-active::before {
+  background: rgba(232, 54, 37, 0.2);
+  border-color: rgba(239, 229, 208, 0.56);
+  border-left: 3px solid #e83625;
+  box-shadow: none;
+}
+
+html[data-art-style="constructivism"]
+  #navbar
+  .navbar-nav-link.is-active::after {
+  --nav-mark-rot: rotate(0deg);
+  width: 24px;
+  height: 2px;
+  bottom: -0.14rem;
+  background: #e83625;
+  box-shadow: none;
+}
+
+/* 4. 浪漫主义：暮色翠金光晕 + 底部渐隐熔金地平线 */
+html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active {
+  text-shadow: 0 0 12px rgba(255, 168, 86, 0.44);
+}
+
+html[data-art-style="romanticism"] #navbar .navbar-nav-link::before {
+  border-radius: 0.5rem;
+  border-color: rgba(255, 174, 92, 0.38);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 168, 86, 0.18) 0%,
+    rgba(42, 168, 160, 0.14) 100%
+  );
+}
+
+html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::before {
+  border-color: rgba(255, 186, 108, 0.62);
+  box-shadow: 0 0 16px -6px rgba(255, 158, 72, 0.45);
+}
+
+html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
+  --nav-mark-rot: rotate(0deg);
+  width: 28px;
+  height: 2px;
+  bottom: -0.16rem;
+  background: linear-gradient(90deg, transparent, #ffd68a 50%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -235,13 +301,8 @@
   background-clip: text;
   color: transparent;
   text-transform: none;
-  /* 不再叠 text-shadow：文字填充是 background-clip 出来的渐变，任何阴影都会
-     沿字形轮廓在边缘糊出一圈光晕，把笔画糊粗、渐变发灰。去掉后边缘才干净。 */
   text-shadow: none;
 }
-
-/* 滚动后导航变实底，此前会把品牌名换成更暗的一套渐变，字头几乎沉进底里。
-   现在两种状态共用同一套红金，观感恒定。 */
 
 @media (max-width: 1279px) {
   #navbar .navbar-shell {
@@ -254,12 +315,6 @@
   }
 }
 
-/*
- * 桌面端（≥1280px，栅格模式）：把导航内容对齐到主内容区轨道。
- * 左侧品牌区与头像列（侧栏 20rem 卡片、内边距 0.75rem、200px 头像居中）左右端对齐；
- * 右侧操作区与内容右轨对齐，两者同为 200px 宽，形成镜像。
- * 60px = 卡片 p-3(12px) + 头像在 320px 卡片内的居中留白 (320 - 24 - 200) / 2 = 48px
- */
 @media (min-width: 1280px) {
   #navbar .navbar-shell {
     padding-inline: 60px;
@@ -271,14 +326,11 @@
     right: 60px;
   }
 
-  /* 品牌块撑满 200px 列（与头像同宽），内容居中对齐——
-     列本身已与头像左右对齐，列内居中即与头像中心重合。 */
   #navbar .navbar-brand {
     padding-inline: 0;
     justify-content: center;
   }
 
-  /* 右侧「风格」操作区与左侧品牌区关于页面中轴镜像对称。 */
   #navbar .navbar-actions {
     margin-left: 0;
     justify-self: center;

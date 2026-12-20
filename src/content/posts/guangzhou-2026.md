@@ -1,15 +1,13 @@
 ---
 title: "广州"
 published: 2026-06-26
-description: "广州之行原图影像记录（9 张）。"
+description: "2026 年 6 月，广州随拍。"
 image: "/assets/posts/guangzhou-2026/01.jpg"
 tags: [旅行, 广东, 广州]
 category: 游记
 ---
 
-广州一行随拍记录。
-
-## 影像记录
+2026/6/26，广州。
 
 ![广州 01](/assets/posts/guangzhou-2026/01.jpg)
 

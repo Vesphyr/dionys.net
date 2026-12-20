@@ -45,7 +45,7 @@
       margin-top: 2rem;
       margin-bottom: 0.75rem;
       padding-bottom: 0.35rem;
-      border-bottom: 1px solid rgba(201, 168, 97, 0.16);
+      border-bottom: 1px solid var(--editorial-rule);
     }
 
     h3 {
@@ -64,7 +64,7 @@
       margin-top: 2.75rem;
       margin-bottom: 0.9rem;
       padding-bottom: 0.45rem;
-      border-bottom: 1px solid rgba(201, 168, 97, 0.18);
+      border-bottom: 1px solid var(--editorial-rule);
     }
 
     h3 {
@@ -219,9 +219,9 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(201, 168, 97, 0.35) 25%,
-      rgba(201, 168, 97, 0.55) 50%,
-      rgba(201, 168, 97, 0.35) 75%,
+      var(--editorial-rule) 25%,
+      var(--editorial-rule-accent) 50%,
+      var(--editorial-rule) 75%,
       transparent 100%
     );
     overflow: visible;
@@ -236,7 +236,7 @@
     height: 0.45rem;
     transform: translate(-50%, -50%) rotate(45deg);
     background: var(--page-bg);
-    border: 1px solid rgba(201, 168, 97, 0.75);
+    border: 1px solid var(--editorial-rule-accent);
   }
 
   blockquote {
@@ -297,8 +297,8 @@
     width: fit-content;
     max-width: 100%;
     background: rgba(0, 0, 0, 0.16);
-    border: 1px solid rgba(201, 168, 97, 0.22);
-    box-shadow: inset 0 1px 0 rgba(201, 168, 97, 0.1);
+    border: 1px solid var(--editorial-thumb-border);
+    box-shadow: inset 0 1px 0 var(--editorial-rule);
     -webkit-overflow-scrolling: touch;
 
     &::-webkit-scrollbar {
