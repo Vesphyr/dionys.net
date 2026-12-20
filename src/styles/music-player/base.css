@@ -980,7 +980,7 @@ html[data-art-style="constructivism"] .deck-chassis-code {
 }
 
 html[data-art-style="constructivism"] .player-mode-label {
-  color: var(--construct-ochre);
+  color: #e83625;
   font-weight: 600;
 }
 

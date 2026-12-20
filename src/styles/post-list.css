@@ -82,12 +82,8 @@ html[data-art-style="constructivism"] .post-index-stamp {
     color 0.18s ease;
 }
 
-html[data-art-style="constructivism"] .post-index-stamp.is-pinned {
-  border-left-color: var(--construct-ochre);
-}
-
 html[data-art-style="constructivism"] .post-pinned-icon {
-  color: var(--construct-ochre) !important;
+  color: #e83625 !important;
 }
 
 html[data-art-style="constructivism"]
@@ -97,15 +93,6 @@ html[data-art-style="constructivism"]
   background: #e83625;
   border-color: #e83625;
   color: #f5efe2;
-}
-
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell:hover
-  .post-index-stamp.is-pinned {
-  background: var(--construct-ochre);
-  border-color: var(--construct-ochre);
-  color: #0a0909;
 }
 
 html[data-art-style="constructivism"]
