@@ -1,9 +1,9 @@
 /* ==========================================================================
    四大美术风格全景视觉体系（data-art-style on <html>）
    彻底去同质化：四套完全独立的色彩宇宙、构图骨骼、动效语言与建筑/自然底幕：
-   1. space          — 太空艺术（深空电光蓝紫 · 斜贯银河星云 · 冰环气态行星 · 双星耀斑）
+   1. space          — 太空艺术（深空电光蓝紫 · 翻涌星云 · 旋涡星系 · 冰环行星）
    2. neoclassicism  — 新古典（炭黑象牙石雕 · 希腊三角山花 · 三层凹槽列柱廊 · 斜射天光）
-   3. constructivism — 构成主义（红黑骨白海报 · -28° 斜切钢梁与 Proun 滑块 · 硬边光刃）
+   3. constructivism — 构成主义（哑光石版红黑骨白 · 90° 正交包豪斯海报 · 至上主义实心圆）
    4. romanticism    — 浪漫主义（普鲁士青黛怒海 · 炽铜日落云隙 · 弗里德里希峭壁 · 分叉雷电）
    ========================================================================== */
 
@@ -127,33 +127,38 @@ html[data-art-style="space"] {
 
 html[data-art-style="space"] body::before {
   background:
-    /* 左下至右上斜贯星云光场：电光蓝青 + 皇室霓虹紫 + 深青星尘 */
+    /* 纯有机多层深空星云雾场：船底座玫紫 + 宝蓝 + 青碧（零直线与斜带条纹） */
     radial-gradient(
-      ellipse 56% 42% at 78% 18%,
-      rgba(66, 184, 255, 0.28),
-      rgba(136, 76, 244, 0.16) 46%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 52% 48% at 16% 80%,
-      rgba(172, 78, 255, 0.24),
-      rgba(36, 114, 224, 0.16) 48%,
+      ellipse 54% 48% at 22% 72%,
+      rgba(196, 78, 188, 0.24),
+      rgba(82, 46, 158, 0.16) 46%,
       transparent 76%
     ),
     radial-gradient(
-      ellipse 44% 48% at 88% 88%,
-      rgba(56, 206, 242, 0.22),
+      ellipse 52% 46% at 46% 24%,
+      rgba(62, 132, 248, 0.24),
+      rgba(128, 72, 224, 0.14) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 44% 48% at 82% 84%,
+      rgba(56, 204, 232, 0.22),
       transparent 70%
     ),
     radial-gradient(
-      ellipse 46% 36% at 48% 50%,
-      rgba(34, 88, 186, 0.18),
+      ellipse 42% 38% at 74% 46%,
+      rgba(218, 92, 186, 0.16),
       transparent 74%
     ),
-    /* 极简深空纬线弧与柔和星系地平曲线（彻底告别居中法阵） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='spArc' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23B05CFF' stop-opacity='0.34'/%3E%3Cstop offset='52%25' stop-color='%2342B8FF' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%23E0F4FF' stop-opacity='0.14'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23spArc)'%3E%3Cpath d='M-120,1040 Q760,520 2040,-40' stroke-width='1.0' opacity='0.32'/%3E%3Cpath d='M-80,1140 Q880,680 2060,120' stroke-width='0.8' stroke-dasharray='5 11' opacity='0.28'/%3E%3Cpath d='M0,980 Q980,760 1920,860' stroke-width='0.85' opacity='0.24'/%3E%3Cpath d='M-40,140 Q540,200 1080,60' stroke-width='0.7' opacity='0.18'/%3E%3C/g%3E%3C/svg%3E")
+    /* 极微弱远景星点散景层（零直线、零几何弧） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23E4F4FF'%3E%3Ccircle cx='140' cy='180' r='1.6' opacity='0.45'/%3E%3Ccircle cx='390' cy='90' r='1.1' opacity='0.35'/%3E%3Ccircle cx='680' cy='140' r='1.4' opacity='0.4'/%3E%3Ccircle cx='980' cy='70' r='1.0' opacity='0.35'/%3E%3Ccircle cx='1310' cy='190' r='1.5' opacity='0.42'/%3E%3Ccircle cx='1640' cy='120' r='1.8' opacity='0.48'/%3E%3Ccircle cx='1810' cy='310' r='1.2' opacity='0.36'/%3E%3Ccircle cx='210' cy='460' r='1.3' opacity='0.38'/%3E%3Ccircle cx='520' cy='580' r='1.0' opacity='0.3'/%3E%3Ccircle cx='1180' cy='480' r='1.4' opacity='0.38'/%3E%3Ccircle cx='1490' cy='420' r='1.1' opacity='0.32'/%3E%3Ccircle cx='120' cy='820' r='1.5' opacity='0.44'/%3E%3Ccircle cx='460' cy='940' r='1.2' opacity='0.36'/%3E%3Ccircle cx='780' cy='860' r='1.6' opacity='0.42'/%3E%3Ccircle cx='1060' cy='960' r='1.1' opacity='0.34'/%3E%3Ccircle cx='1380' cy='780' r='1.3' opacity='0.38'/%3E%3Ccircle cx='1720' cy='680' r='1.0' opacity='0.3'/%3E%3C/g%3E%3C/svg%3E")
       center center / cover no-repeat,
-    linear-gradient(155deg, #09122b 0%, #040714 52%, #020309 100%);
+    radial-gradient(
+      ellipse 120% 100% at 50% 45%,
+      #0a1530 0%,
+      #040714 58%,
+      #020309 100%
+    );
 }
 
 html[data-art-style="space"] #navbar .navbar-brand-text {
@@ -222,60 +227,45 @@ html[data-art-style="neoclassicism"] #navbar .navbar-brand-text {
 }
 
 /* ==========================================================================
-   3. 构成主义（Constructivism）：经典红黑骨白海报（利西茨基 / 罗钦科，零金色）
+   3. 构成主义（Constructivism）：1920s 正交 90° 哑光石版红黑骨白海报（零斜线、零霓虹发光）
    ========================================================================== */
 html[data-art-style="constructivism"] {
-  --hue: 24;
-  --primary: oklch(0.67 0.21 25);
-  --primary-text: oklch(0.96 0.03 30);
-  --selection-bg: oklch(0.44 0.19 25);
-  --page-bg: #09090b;
-  --page-bg-top: #141418;
-  --page-bg-bottom: #040406;
-  --card-bg: #131317;
-  --card-bg-transparent: rgba(14, 14, 18, 0.22);
-  --float-panel-bg: #18181d;
-  --display-panel-bg: rgba(13, 13, 16, 0.96);
-  --btn-regular-bg: rgba(20, 20, 24, 0.36);
-  --btn-plain-bg-hover: rgba(42, 22, 22, 0.52);
-  --btn-plain-bg-active: rgba(24, 14, 14, 0.52);
-  --control-surface-bg: rgba(16, 16, 20, 0.28);
-  --control-surface-border: rgba(236, 66, 52, 0.58);
-  --editorial-rule: rgba(235, 228, 214, 0.3);
-  --editorial-rule-accent: rgba(236, 66, 52, 0.78);
-  --editorial-scrim: rgba(9, 9, 12, 0.4);
-  --editorial-thumb-border: rgba(235, 228, 214, 0.32);
+  --hue: 26;
+  --primary: oklch(0.64 0.2 26);
+  --primary-text: oklch(0.95 0.03 32);
+  --selection-bg: oklch(0.42 0.18 26);
+  --page-bg: #111010;
+  --page-bg-top: #181716;
+  --page-bg-bottom: #090808;
+  --card-bg: #171615;
+  --card-bg-transparent: rgba(20, 19, 18, 0.22);
+  --float-panel-bg: #1c1b1a;
+  --display-panel-bg: rgba(18, 17, 16, 0.96);
+  --btn-regular-bg: rgba(26, 25, 24, 0.36);
+  --btn-plain-bg-hover: rgba(46, 24, 22, 0.52);
+  --btn-plain-bg-active: rgba(28, 16, 15, 0.52);
+  --control-surface-bg: rgba(22, 21, 20, 0.28);
+  --control-surface-border: rgba(217, 56, 41, 0.62);
+  --editorial-rule: rgba(232, 224, 207, 0.3);
+  --editorial-rule-accent: rgba(217, 56, 41, 0.82);
+  --editorial-scrim: rgba(16, 15, 14, 0.42);
+  --editorial-thumb-border: rgba(232, 224, 207, 0.34);
 }
 
 html[data-art-style="constructivism"] body::before {
   background:
-    /* 右上赤红海报主光 + 左下赤红反冲 + 左上冷钢骨白 sheen */
-    radial-gradient(
-      ellipse 48% 44% at 88% 14%,
-      rgba(230, 57, 43, 0.3),
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 44% 46% at 10% 88%,
-      rgba(218, 48, 36, 0.24),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 46% 36% at 16% 18%,
-      rgba(164, 174, 188, 0.14),
-      transparent 72%
-    ),
-    /* 利西茨基 / 罗钦科 -28° 强对角钢梁、赤红海报色块与套印十字 */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='csRedBlk' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E6392B' stop-opacity='0.44'/%3E%3Cstop offset='100%25' stop-color='%23881812' stop-opacity='0.1'/%3E%3C/linearGradient%3E%3ClinearGradient id='csGirder' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%23687382' stop-opacity='0.28'/%3E%3Cstop offset='50%25' stop-color='%23EDE7D9' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23687382' stop-opacity='0.28'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Cpolygon points='-80,960 2000,-120 2000,10 -80,1090' fill='url(%23csGirder)' stroke='%23EDE7D9' stroke-opacity='0.34' stroke-width='1.5'/%3E%3Cpolygon points='1460,0 1920,0 1920,420 1620,260' fill='url(%23csRedBlk)' stroke='%23EDE7D9' stroke-opacity='0.46' stroke-width='1.6'/%3E%3Cpolygon points='0,680 340,860 120,1080 0,1080' fill='url(%23csRedBlk)' stroke='%23E6392B' stroke-opacity='0.78' stroke-width='1.8'/%3E%3Cpolygon points='0,0 240,0 0,190' fill='%23EDE7D9' fill-opacity='0.09' stroke='%23EDE7D9' stroke-opacity='0.36' stroke-width='1.2'/%3E%3Crect x='1760' y='520' width='160' height='26' fill='%23E6392B' fill-opacity='0.52'/%3E%3Crect x='0' y='280' width='110' height='14' fill='%23EDE7D9' fill-opacity='0.34'/%3E%3Cg fill='none' stroke='%23EDE7D9' stroke-opacity='0.44' stroke-width='1.4'%3E%3Cpath d='M120,160 L160,160 M140,140 L140,180'/%3E%3Cpath d='M1740,880 L1780,880 M1760,860 L1760,900' stroke='%23E6392B' stroke-opacity='0.76'/%3E%3C/g%3E%3Cg fill='none' stroke='%23687382' stroke-opacity='0.34' stroke-width='1.0'%3E%3Cline x1='0' y1='890' x2='1920' y2='-110'/%3E%3Cline x1='0' y1='1090' x2='1920' y2='90'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+    /* 100% 90° 正交构成主义 / 包豪斯哑光海报色块 SVG（零斜线、零荧光） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='48' height='1080' fill='%231F1D1B' fill-opacity='0.68'/%3E%3Crect x='48' y='0' width='2' height='1080' fill='%23E8E0CF' fill-opacity='0.28'/%3E%3Crect x='1382' y='0' width='538' height='98' fill='%23D93829' fill-opacity='0.3'/%3E%3Crect x='1382' y='98' width='538' height='3' fill='%23E8E0CF' fill-opacity='0.44'/%3E%3Crect x='1868' y='0' width='52' height='1080' fill='%231E1D1B' fill-opacity='0.58'/%3E%3Crect x='0' y='928' width='340' height='152' fill='%23D93829' fill-opacity='0.22'/%3E%3Crect x='0' y='928' width='460' height='2' fill='%23E8E0CF' fill-opacity='0.34'/%3E%3Crect x='340' y='928' width='120' height='152' fill='%233A3C40' fill-opacity='0.32'/%3E%3Crect x='1640' y='520' width='228' height='24' fill='%23E8E0CF' fill-opacity='0.12'/%3E%3Crect x='1792' y='544' width='76' height='76' fill='%23D93829' fill-opacity='0.32'/%3E%3C/g%3E%3Cpath d='M0,928 A152,152 0 0,1 152,1080 L0,1080 Z' fill='%23E8E0CF' fill-opacity='0.11'/%3E%3Ccircle cx='1824' cy='212' r='44' fill='none' stroke='%23E8E0CF' stroke-opacity='0.28' stroke-width='2'/%3E%3C/svg%3E")
       center center / cover no-repeat,
-    /* 140px 精密印刷制版网格 */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23EDE7D9' stroke-width='0.55' opacity='0.11'%3E%3Cpath d='M140,0 L0,0 L0,140'/%3E%3Cpath d='M70,0 L70,140 M0,70 L140,70' stroke-dasharray='3 6' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E")
-      0 0 / 140px 140px repeat,
-    linear-gradient(150deg, #141418 0%, #09090b 54%, #040406 100%);
+    /* 120px 正交印刷制版细网格 */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23E8E0CF' stroke-width='0.55' opacity='0.11'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3Cpath d='M60,0 L60,120 M0,60 L120,60' stroke-dasharray='2 6' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 120px 120px repeat,
+    /* 柔和哑光炭黑石版纸底色 */
+    linear-gradient(180deg, #191817 0%, #111010 56%, #090808 100%);
 }
 
 html[data-art-style="constructivism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #f8f4ec 0%, #f8f4ec 58%, #ef4b3c 100%);
+  background: linear-gradient(135deg, #f2ebdc 0%, #f2ebdc 60%, #e04636 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

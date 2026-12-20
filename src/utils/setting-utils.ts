@@ -14,7 +14,7 @@ export const ART_STYLE_STORAGE_KEY = "art-style-v1";
 export const ART_STYLE_THEME_COLORS: Record<ArtStyleId, string> = {
   space: "#09122b",
   neoclassicism: "#1d1c1e",
-  constructivism: "#141418",
+  constructivism: "#181716",
   romanticism: "#112334",
 };
 

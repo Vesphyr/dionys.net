@@ -15,7 +15,7 @@
     {
       id: "space",
       name: "太空艺术",
-      title: "太空艺术 · 银河冰环",
+      title: "太空艺术 · 旋涡星系与冰环",
       backdrop:
         "linear-gradient(135deg, #1d3c7a 0%, #241848 55%, #060b1c 100%)",
     },
@@ -29,9 +29,9 @@
     {
       id: "constructivism",
       name: "构成主义",
-      title: "极简构成主义 · 红黑骨白",
+      title: "极简构成主义 · 正交红黑海报",
       backdrop:
-        "linear-gradient(135deg, #8c211a 0%, #2a1212 52%, #0a0a0c 100%)",
+        "linear-gradient(90deg, #8a231b 0%, #8a231b 34%, #181716 34%, #111010 100%)",
     },
     {
       id: "romanticism",

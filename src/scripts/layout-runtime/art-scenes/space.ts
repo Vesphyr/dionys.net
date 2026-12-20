@@ -5,27 +5,35 @@ import {
   type SceneRenderer,
 } from "./types";
 
-type ParallaxStar = {
+type DeepStar = {
   x: number;
   y: number;
   r: number;
-  layer: 0 | 1 | 2; // 0: deep dust, 1: mid colored, 2: bright foreground 4-pt diamond
+  layer: 0 | 1 | 2; // 0: distant dust, 1: mid spectral, 2: bright 4-point beacon star
   alpha: number;
   phase: number;
   speed: number;
-  tone: 0 | 1 | 2; // 0: ice white, 1: electric sapphire-cyan, 2: nebula violet
+  tone: 0 | 1 | 2 | 3; // 0: ice white, 1: sapphire blue, 2: nebula violet, 3: pale rose
 };
 
-type NebulaCloud = {
-  x: number;
-  y: number;
+type NebulaPuff = {
+  nx: number; // normalized anchor x
+  ny: number; // normalized anchor y
   rx: number;
   ry: number;
-  tAlong: number; // position along galactic diagonal
-  vx: number;
-  vy: number;
+  rot: number;
   alpha: number;
-  tone: 0 | 1 | 2; // 0: cobalt-cyan, 1: magenta-violet, 2: deep teal
+  phase: number;
+  driftAmp: number;
+  tone: 0 | 1 | 2 | 3; // 0: deep sapphire, 1: turquoise cyan, 2: carina rose-magenta, 3: royal amethyst
+};
+
+type SpiralStar = {
+  x: number; // local galaxy coords (unit ~1.0)
+  y: number;
+  size: number;
+  alpha: number;
+  tone: 0 | 1 | 2; // 0: ice white, 1: blue-cyan, 2: lavender-rose
 };
 
 type RingParticle = {
@@ -50,19 +58,20 @@ type Meteor = {
 };
 
 export function createSpaceScene(): SceneRenderer {
-  let stars: ParallaxStar[] = [];
-  let clouds: NebulaCloud[] = [];
+  let stars: DeepStar[] = [];
+  let nebulaPuffs: NebulaPuff[] = [];
+  let spiralStars: SpiralStar[] = [];
   let ringParticles: RingParticle[] = [];
   let meteors: Meteor[] = [];
-  let rand = createRng(2199);
+  let rand = createRng(2299);
 
-  const getNebulaSprite = (tone: 0 | 1 | 2) => {
+  const getNebulaSprite = (tone: 0 | 1 | 2 | 3) => {
     if (tone === 0) {
       return getGlowSprite(
-        "sp2-nebula-cyan",
+        "sp3-neb-sapphire",
         [
-          [0, "rgba(66, 184, 255, 0.9)"],
-          [0.42, "rgba(32, 108, 224, 0.36)"],
+          [0, "rgba(52, 118, 242, 0.88)"],
+          [0.42, "rgba(28, 62, 168, 0.38)"],
           [1, "rgba(4, 7, 20, 0)"],
         ],
         128,
@@ -70,43 +79,61 @@ export function createSpaceScene(): SceneRenderer {
     }
     if (tone === 1) {
       return getGlowSprite(
-        "sp2-nebula-magenta",
+        "sp3-neb-cyan",
         [
-          [0, "rgba(184, 92, 255, 0.86)"],
-          [0.45, "rgba(104, 38, 178, 0.34)"],
+          [0, "rgba(56, 206, 232, 0.82)"],
+          [0.46, "rgba(24, 96, 158, 0.34)"],
+          [1, "rgba(4, 7, 20, 0)"],
+        ],
+        128,
+      );
+    }
+    if (tone === 2) {
+      return getGlowSprite(
+        "sp3-neb-magenta",
+        [
+          [0, "rgba(218, 86, 198, 0.82)"],
+          [0.45, "rgba(116, 38, 134, 0.32)"],
           [1, "rgba(4, 7, 20, 0)"],
         ],
         128,
       );
     }
     return getGlowSprite(
-      "sp2-nebula-teal",
+      "sp3-neb-amethyst",
       [
-        [0, "rgba(56, 212, 224, 0.72)"],
-        [0.48, "rgba(22, 88, 146, 0.28)"],
+        [0, "rgba(148, 86, 248, 0.82)"],
+        [0.48, "rgba(76, 36, 148, 0.34)"],
         [1, "rgba(4, 7, 20, 0)"],
       ],
       128,
     );
   };
 
-  const getStarSprite = (tone: 0 | 1 | 2) => {
+  const getStarSprite = (tone: 0 | 1 | 2 | 3) => {
     if (tone === 1) {
-      return getGlowSprite("sp2-star-cyan", [
-        [0, "rgba(164, 228, 255, 1)"],
-        [0.36, "rgba(66, 172, 255, 0.36)"],
-        [1, "rgba(66, 172, 255, 0)"],
+      return getGlowSprite("sp3-star-cyan", [
+        [0, "rgba(156, 224, 255, 1)"],
+        [0.36, "rgba(58, 162, 255, 0.36)"],
+        [1, "rgba(58, 162, 255, 0)"],
       ]);
     }
     if (tone === 2) {
-      return getGlowSprite("sp2-star-violet", [
-        [0, "rgba(232, 186, 255, 1)"],
-        [0.36, "rgba(168, 92, 255, 0.36)"],
-        [1, "rgba(168, 92, 255, 0)"],
+      return getGlowSprite("sp3-star-violet", [
+        [0, "rgba(222, 182, 255, 1)"],
+        [0.36, "rgba(158, 86, 255, 0.34)"],
+        [1, "rgba(158, 86, 255, 0)"],
       ]);
     }
-    return getGlowSprite("sp2-star-white", [
-      [0, "rgba(244, 250, 255, 1)"],
+    if (tone === 3) {
+      return getGlowSprite("sp3-star-rose", [
+        [0, "rgba(255, 206, 240, 1)"],
+        [0.36, "rgba(220, 108, 194, 0.34)"],
+        [1, "rgba(220, 108, 194, 0)"],
+      ]);
+    }
+    return getGlowSprite("sp3-star-white", [
+      [0, "rgba(244, 249, 255, 1)"],
       [0.36, "rgba(176, 212, 255, 0.34)"],
       [1, "rgba(176, 212, 255, 0)"],
     ]);
@@ -116,72 +143,103 @@ export function createSpaceScene(): SceneRenderer {
     m.active = false;
     m.cooldown = delay;
     m.progress = 0;
-    m.startX = w * (0.1 + rand() * 0.55);
-    m.startY = h * (0.04 + rand() * 0.26);
-    const ang = 0.3 + rand() * 0.28;
-    const speed = w * (0.38 + rand() * 0.16);
+    m.startX = w * (0.14 + rand() * 0.56);
+    m.startY = h * (0.04 + rand() * 0.24);
+    const ang = 0.42 + rand() * 0.4;
+    const speed = w * (0.34 + rand() * 0.14);
     m.vx = Math.cos(ang) * speed;
     m.vy = Math.sin(ang) * speed;
-    m.duration = 0.85 + rand() * 0.42;
-    m.length = 120 + rand() * 90;
+    m.duration = 0.85 + rand() * 0.4;
+    m.length = 96 + rand() * 72;
   };
 
   const resize = (w: number, h: number) => {
     const isMobile = w < 768;
-    rand = createRng(2199);
+    rand = createRng(2299);
 
-    const starCount = isMobile ? 95 : 190;
+    // 1. 三层深空光谱星海（O/B/A 蓝白 + 紫 + 淡玫粉）
+    const starCount = isMobile ? 110 : 220;
     stars = Array.from({ length: starCount }, (_, i) => {
-      const layer = (i % 15 === 0 ? 2 : i % 3 === 0 ? 1 : 0) as 0 | 1 | 2;
-      const tone = (i % 7 === 0 ? 2 : i % 2 === 0 ? 1 : 0) as 0 | 1 | 2;
+      const layer = (i % 16 === 0 ? 2 : i % 3 === 0 ? 1 : 0) as 0 | 1 | 2;
+      const tone = (
+        i % 11 === 0 ? 3 : i % 6 === 0 ? 2 : i % 2 === 0 ? 1 : 0
+      ) as 0 | 1 | 2 | 3;
       return {
         x: rand() * w,
         y: rand() * h,
         r:
           layer === 2
-            ? 2.2 + rand() * 1.5
+            ? 2.0 + rand() * 1.3
             : layer === 1
-              ? 1.0 + rand() * 1.15
-              : 0.45 + rand() * 0.75,
+              ? 0.95 + rand() * 1.05
+              : 0.45 + rand() * 0.72,
         layer,
         alpha:
           layer === 2
-            ? 0.74 + rand() * 0.22
+            ? 0.76 + rand() * 0.22
             : layer === 1
-              ? 0.44 + rand() * 0.44
-              : 0.24 + rand() * 0.4,
+              ? 0.42 + rand() * 0.46
+              : 0.22 + rand() * 0.4,
         phase: rand() * Math.PI * 2,
-        speed: 0.0009 + rand() * 0.0024,
+        speed: 0.0008 + rand() * 0.0022,
         tone,
       };
     });
 
-    // 沿银河斜带（左下 -> 右上）聚集的 12 团星云
-    const cloudCount = isMobile ? 6 : 12;
-    clouds = Array.from({ length: cloudCount }, (_, i) => {
-      const t = i / Math.max(1, cloudCount - 1);
-      const cx = w * (0.04 + t * 0.92 + (rand() - 0.5) * 0.14);
-      const cy = h * (0.86 - t * 0.76 + (rand() - 0.5) * 0.2);
+    // 2. 纯有机 S 形翻涌星云团簇（船底座 / JWST 质感，零直线与斜条纹）
+    const puffCount = isMobile ? 22 : 44;
+    nebulaPuffs = Array.from({ length: puffCount }, (_, i) => {
+      const u = i / Math.max(1, puffCount - 1);
+      // 柔和不规则 S 曲线中心路径
+      const curveX = 0.06 + u * 0.88 + Math.sin(u * Math.PI * 2.1) * 0.07;
+      const curveY =
+        0.74 -
+        Math.sin(u * Math.PI * 1.15) * 0.46 +
+        Math.cos(u * Math.PI * 2.6) * 0.08;
+      const spreadX = (rand() - 0.5) * 0.26;
+      const spreadY = (rand() - 0.5) * 0.26;
+      const baseR = Math.min(w, h) * (0.14 + rand() * 0.16);
+      const tone = (i % 5 === 0 ? 2 : i % 4 === 0 ? 1 : i % 3 === 0 ? 3 : 0) as
+        0 | 1 | 2 | 3;
       return {
-        x: cx,
-        y: cy,
-        rx: Math.min(w, 1600) * (0.14 + rand() * 0.14),
-        ry: Math.min(h, 960) * (0.09 + rand() * 0.11),
-        tAlong: t,
-        vx: 0.055 + rand() * 0.055,
-        vy: -(0.032 + rand() * 0.035),
-        alpha: 0.095 + rand() * 0.085,
-        tone: (i % 3) as 0 | 1 | 2,
+        nx: curveX + spreadX,
+        ny: curveY + spreadY,
+        rx: baseR * (0.9 + rand() * 0.6),
+        ry: baseR * (0.65 + rand() * 0.48),
+        rot: rand() * Math.PI,
+        alpha: 0.055 + rand() * 0.068,
+        phase: rand() * Math.PI * 2,
+        driftAmp: 12 + rand() * 20,
+        tone,
       };
     });
 
-    const ringCount = isMobile ? 18 : 36;
+    // 3. 倾斜 3D 对数旋涡星系（2 条优雅主旋臂 + 核心星云）
+    const sCount = isMobile ? 130 : 240;
+    spiralStars = [];
+    for (let i = 0; i < sCount; i++) {
+      const arm = i % 2;
+      const t = Math.pow(rand(), 0.72); // 核心更密、外臂舒展
+      const rad = 0.05 + t * 0.98;
+      const theta =
+        arm * Math.PI + rad * 3.85 + (rand() - 0.5) * (0.36 + t * 0.56);
+      spiralStars.push({
+        x: Math.cos(theta) * rad,
+        y: Math.sin(theta) * rad,
+        size: i % 9 === 0 ? 2.1 + rand() * 1.4 : 0.7 + rand() * 1.25,
+        alpha: (1 - t * 0.45) * (0.45 + rand() * 0.5),
+        tone: (rad < 0.26 ? 0 : rand() < 0.56 ? 1 : 2) as 0 | 1 | 2,
+      });
+    }
+
+    // 4. 气态行星前环冰晶碎粒
+    const ringCount = isMobile ? 18 : 38;
     ringParticles = Array.from({ length: ringCount }, (_, i) => ({
       angle: rand() * Math.PI * 2,
-      radiusMul: 1.24 + rand() * 0.66,
-      speed: 0.00018 + rand() * 0.00018,
+      radiusMul: 1.22 + rand() * 0.66,
+      speed: 0.00018 + rand() * 0.00016,
       size: 1.0 + rand() * 1.8,
-      alpha: 0.45 + rand() * 0.48,
+      alpha: 0.45 + rand() * 0.5,
       cyan: i % 3 !== 0,
     }));
 
@@ -194,8 +252,8 @@ export function createSpaceScene(): SceneRenderer {
         vy: 0,
         progress: 0,
         duration: 1,
-        cooldown: 1.8,
-        length: 140,
+        cooldown: 2.2,
+        length: 120,
       },
       {
         active: false,
@@ -205,15 +263,15 @@ export function createSpaceScene(): SceneRenderer {
         vy: 0,
         progress: 0,
         duration: 1,
-        cooldown: 6.4,
-        length: 170,
+        cooldown: 7.4,
+        length: 145,
       },
     ];
-    resetMeteor(meteors[0], w, h, 1.8);
-    resetMeteor(meteors[1], w, h, 6.4);
+    resetMeteor(meteors[0], w, h, 2.2);
+    resetMeteor(meteors[1], w, h, 7.4);
   };
 
-  const drawGalacticNebula = (
+  const drawVolumetricNebula = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
@@ -222,205 +280,96 @@ export function createSpaceScene(): SceneRenderer {
     ctx.save();
     ctx.globalCompositeOperation = "screen";
 
-    const curtains = [
-      {
-        x0: -0.08,
-        y0: 0.92,
-        cx: 0.42,
-        cy: 0.56,
-        x1: 1.08,
-        y1: 0.08,
-        width: Math.min(h * 0.28, 250),
-        rgb: "46, 134, 248",
-        alpha: 0.145,
-        phase: 0.0,
-      },
-      {
-        x0: -0.04,
-        y0: 0.82,
-        cx: 0.52,
-        cy: 0.42,
-        x1: 1.06,
-        y1: -0.02,
-        width: Math.min(h * 0.2, 185),
-        rgb: "172, 78, 255",
-        alpha: 0.13,
-        phase: 1.7,
-      },
-      {
-        x0: 0.04,
-        y0: 0.96,
-        cx: 0.58,
-        cy: 0.58,
-        x1: 1.1,
-        y1: 0.18,
-        width: Math.min(h * 0.12, 110),
-        rgb: "78, 218, 255",
-        alpha: 0.115,
-        phase: 3.2,
-      },
-      {
-        x0: -0.06,
-        y0: 0.74,
-        cx: 0.46,
-        cy: 0.48,
-        x1: 1.04,
-        y1: 0.06,
-        width: Math.min(h * 0.065, 58),
-        rgb: "238, 198, 255",
-        alpha: 0.095,
-        phase: 4.9,
-      },
+    for (const p of nebulaPuffs) {
+      const breath = 0.84 + 0.16 * Math.sin(now * 0.00032 + p.phase);
+      const dx = Math.sin(now * 0.00018 + p.phase) * p.driftAmp;
+      const dy = Math.cos(now * 0.00015 + p.phase * 1.2) * p.driftAmp * 0.7;
+
+      ctx.save();
+      ctx.translate(p.nx * w + dx, p.ny * h + dy);
+      ctx.rotate(p.rot);
+      ctx.scale(1, p.ry / p.rx);
+      drawGlowSprite(
+        ctx,
+        getNebulaSprite(p.tone),
+        0,
+        0,
+        p.rx,
+        p.alpha * breath,
+      );
+      ctx.restore();
+    }
+
+    // 三个深嵌星云褶皱里的恒星诞生亮核（纯柔光球，无直线耀斑）
+    const knots: ReadonlyArray<readonly [number, number, number, 1 | 2 | 3]> = [
+      [0.2, 0.72, 92, 2],
+      [0.54, 0.36, 110, 1],
+      [0.72, 0.56, 86, 3],
     ];
-
-    for (const c of curtains) {
-      const breath = 0.84 + 0.16 * Math.sin(now * 0.00034 + c.phase);
-      const drift = Math.sin(now * 0.0002 + c.phase) * h * 0.032;
-      const g = ctx.createLinearGradient(
-        w * c.x0,
-        h * c.y0,
-        w * c.x1,
-        h * c.y1,
+    for (const [kx, ky, kr, tone] of knots) {
+      const pulse = 0.78 + 0.22 * Math.sin(now * 0.0005 + kx * 7);
+      drawGlowSprite(
+        ctx,
+        getNebulaSprite(tone),
+        w * kx,
+        h * ky,
+        kr,
+        0.18 * pulse,
       );
-      g.addColorStop(0, `rgba(${c.rgb}, 0)`);
-      g.addColorStop(0.24, `rgba(${c.rgb}, ${(c.alpha * breath).toFixed(4)})`);
-      g.addColorStop(
-        0.54,
-        `rgba(${c.rgb}, ${(c.alpha * 1.18 * breath).toFixed(4)})`,
-      );
-      g.addColorStop(
-        0.82,
-        `rgba(${c.rgb}, ${(c.alpha * 0.65 * breath).toFixed(4)})`,
-      );
-      g.addColorStop(1, `rgba(${c.rgb}, 0)`);
-
-      ctx.strokeStyle = g;
-      ctx.lineWidth = c.width;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(w * c.x0, h * c.y0 + drift);
-      ctx.quadraticCurveTo(
-        w * c.cx,
-        h * c.cy - drift * 0.7,
-        w * c.x1,
-        h * c.y1 + drift * 0.6,
-      );
-      ctx.stroke();
     }
 
     ctx.restore();
-
-    // 银河暗尘埃裂隙（增强立体纵深与星云撕裂感）
-    ctx.save();
-    const dustGrad = ctx.createLinearGradient(0, h * 0.88, w, h * 0.08);
-    dustGrad.addColorStop(0, "rgba(4, 6, 18, 0)");
-    dustGrad.addColorStop(0.35, "rgba(4, 6, 18, 0.2)");
-    dustGrad.addColorStop(0.68, "rgba(4, 6, 18, 0.14)");
-    dustGrad.addColorStop(1, "rgba(4, 6, 18, 0)");
-    ctx.strokeStyle = dustGrad;
-    ctx.lineWidth = Math.min(h * 0.065, 56);
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(w * 0.02, h * 0.86);
-    ctx.quadraticCurveTo(w * 0.48, h * 0.5, w * 0.96, h * 0.14);
-    ctx.stroke();
-    ctx.restore();
   };
 
-  const drawBinaryStarFlare = (
+  const drawSpiralGalaxy = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     now: number,
   ) => {
-    // 置于右侧封面图左上方的开阔星空中，让变形镜头耀斑完整舒展
-    const sx = w * 0.61;
-    const sy = h * 0.135;
-    const pulse = 0.86 + 0.14 * Math.sin(now * 0.00062);
+    const cx = w * 0.44;
+    const cy = h * 0.24;
+    const radius = Math.min(w * 0.2, h * 0.28, 220);
+    const rot = now * 0.000018;
+    const shimmer = 0.88 + 0.12 * Math.sin(now * 0.00046);
 
     ctx.save();
     ctx.globalCompositeOperation = "screen";
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.24);
+    ctx.scale(1, 0.42);
 
-    // 主星蓝白强光晕
-    const mainGlow = ctx.createRadialGradient(
-      sx,
-      sy,
-      0,
-      sx,
-      sy,
-      Math.min(w, h) * 0.22,
+    // 银河核球柔和辉光（无硬边几何）
+    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 0.92);
+    core.addColorStop(0, `rgba(248, 242, 255, ${(0.52 * shimmer).toFixed(3)})`);
+    core.addColorStop(
+      0.16,
+      `rgba(182, 208, 255, ${(0.28 * shimmer).toFixed(3)})`,
     );
-    mainGlow.addColorStop(
-      0,
-      `rgba(255, 255, 255, ${(0.9 * pulse).toFixed(3)})`,
+    core.addColorStop(
+      0.42,
+      `rgba(148, 86, 238, ${(0.12 * shimmer).toFixed(3)})`,
     );
-    mainGlow.addColorStop(
-      0.08,
-      `rgba(148, 224, 255, ${(0.64 * pulse).toFixed(3)})`,
-    );
-    mainGlow.addColorStop(
-      0.26,
-      `rgba(68, 152, 255, ${(0.22 * pulse).toFixed(3)})`,
-    );
-    mainGlow.addColorStop(
-      0.6,
-      `rgba(148, 86, 255, ${(0.08 * pulse).toFixed(3)})`,
-    );
-    mainGlow.addColorStop(1, "rgba(4, 7, 20, 0)");
-    ctx.fillStyle = mainGlow;
+    core.addColorStop(1, "rgba(4, 7, 20, 0)");
+    ctx.fillStyle = core;
     ctx.beginPath();
-    ctx.arc(sx, sy, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius * 0.92, 0, Math.PI * 2);
     ctx.fill();
 
-    // 电影变形宽银幕水平耀斑（Anamorphic Flare）
-    const flareHalf = Math.min(w * 0.34, 420);
-    const flareGrad = ctx.createLinearGradient(
-      sx - flareHalf,
-      sy,
-      sx + flareHalf,
-      sy,
-    );
-    flareGrad.addColorStop(0, "rgba(92, 188, 255, 0)");
-    flareGrad.addColorStop(
-      0.38,
-      `rgba(128, 212, 255, ${(0.34 * pulse).toFixed(3)})`,
-    );
-    flareGrad.addColorStop(
-      0.5,
-      `rgba(244, 252, 255, ${(0.82 * pulse).toFixed(3)})`,
-    );
-    flareGrad.addColorStop(
-      0.62,
-      `rgba(182, 132, 255, ${(0.34 * pulse).toFixed(3)})`,
-    );
-    flareGrad.addColorStop(1, "rgba(182, 132, 255, 0)");
-    ctx.strokeStyle = flareGrad;
-    ctx.lineWidth = 2.6;
-    ctx.beginPath();
-    ctx.moveTo(sx - flareHalf, sy);
-    ctx.lineTo(sx + flareHalf, sy);
-    ctx.stroke();
-
-    // 衍射四角星芒
-    const spikeH = 54 * pulse;
-    const spikeV = 42 * pulse;
-    ctx.strokeStyle = `rgba(220, 244, 255, ${(0.72 * pulse).toFixed(3)})`;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(sx - spikeH, sy);
-    ctx.lineTo(sx + spikeH, sy);
-    ctx.moveTo(sx, sy - spikeV);
-    ctx.lineTo(sx, sy + spikeV);
-    ctx.stroke();
-
-    // 伴星（紫晶双星）
-    const cx = sx - 36;
-    const cy = sy + 20;
-    drawGlowSprite(ctx, getStarSprite(2), cx, cy, 28, 0.86 * pulse);
-    ctx.fillStyle = "rgba(246, 226, 255, 0.96)";
-    ctx.beginPath();
-    ctx.arc(cx, cy, 2.4, 0, Math.PI * 2);
-    ctx.fill();
+    // 两条缓慢旋动的对数旋臂星团与尘雾
+    ctx.save();
+    ctx.rotate(rot);
+    const whiteSp = getStarSprite(0);
+    const cyanSp = getStarSprite(1);
+    const violetSp = getStarSprite(2);
+    for (let i = 0; i < spiralStars.length; i++) {
+      const s = spiralStars[i];
+      const sp = s.tone === 1 ? cyanSp : s.tone === 2 ? violetSp : whiteSp;
+      const sx = s.x * radius;
+      const sy = s.y * radius;
+      drawGlowSprite(ctx, sp, sx, sy, s.size * 5.2, s.alpha * shimmer * 0.72);
+    }
+    ctx.restore();
 
     ctx.restore();
   };
@@ -432,7 +381,7 @@ export function createSpaceScene(): SceneRenderer {
     now: number,
   ) => {
     const r = Math.min(w, h) * 0.44;
-    const px = w * 0.84;
+    const px = w * 0.85;
     const py = h * 0.9;
     const tilt = -0.3;
     const pulse = 0.9 + 0.1 * Math.sin(now * 0.00044);
@@ -444,29 +393,27 @@ export function createSpaceScene(): SceneRenderer {
       ctx.translate(px, py);
       ctx.rotate(tilt);
 
-      // 多层冰晶环带（含卡西尼缝间隙）
       const bands: ReadonlyArray<readonly [number, number, number, string]> = [
-        [1.86, 0.27, front ? 18 : 14, "118, 198, 255"],
-        [1.64, 0.238, front ? 8 : 6, "188, 146, 255"],
+        [1.86, 0.27, front ? 18 : 14, "108, 198, 255"],
+        [1.64, 0.238, front ? 8 : 6, "198, 138, 255"],
         [1.46, 0.212, front ? 22 : 17, "172, 232, 255"],
-        [1.27, 0.184, front ? 9 : 7, "94, 162, 240"],
+        [1.27, 0.184, front ? 9 : 7, "86, 152, 240"],
       ];
       for (const [rw, rh, lw, rgb] of bands) {
         const g = ctx.createLinearGradient(-r * rw, 0, r * rw, 0);
-        const baseA = front ? 0.26 * pulse : 0.17 * pulse;
+        const baseA = front ? 0.24 * pulse : 0.16 * pulse;
         g.addColorStop(0, `rgba(${rgb}, ${(baseA * 1.15).toFixed(3)})`);
         g.addColorStop(0.32, `rgba(${rgb}, ${(baseA * 0.82).toFixed(3)})`);
-        g.addColorStop(0.68, `rgba(${rgb}, ${(baseA * 0.35).toFixed(3)})`);
-        g.addColorStop(1, `rgba(${rgb}, ${(baseA * 0.15).toFixed(3)})`);
+        g.addColorStop(0.68, `rgba(${rgb}, ${(baseA * 0.34).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${rgb}, ${(baseA * 0.14).toFixed(3)})`);
         ctx.strokeStyle = g;
         ctx.lineWidth = lw;
         ctx.beginPath();
         ctx.ellipse(0, 0, r * rw, r * rh, 0, start, end);
         ctx.stroke();
 
-        // 精细环脊高光
-        ctx.strokeStyle = `rgba(218, 244, 255, ${(front ? 0.34 : 0.18) * pulse})`;
-        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = `rgba(220, 244, 255, ${(front ? 0.3 : 0.16) * pulse})`;
+        ctx.lineWidth = 0.9;
         ctx.beginPath();
         ctx.ellipse(0, 0, r * rw, r * rh, 0, start, end);
         ctx.stroke();
@@ -474,20 +421,20 @@ export function createSpaceScene(): SceneRenderer {
       ctx.restore();
     };
 
-    // 1. 后环
+    // 后环
     drawRingArc(false);
 
-    // 2. 瑞利散射青紫大气外晕
+    // 瑞利散射青紫大气外晕
     const atmo = ctx.createRadialGradient(px, py, r * 0.9, px, py, r * 1.24);
-    atmo.addColorStop(0, `rgba(92, 206, 255, ${(0.38 * pulse).toFixed(3)})`);
-    atmo.addColorStop(0.36, `rgba(128, 92, 238, ${(0.18 * pulse).toFixed(3)})`);
+    atmo.addColorStop(0, `rgba(88, 206, 255, ${(0.36 * pulse).toFixed(3)})`);
+    atmo.addColorStop(0.38, `rgba(142, 88, 238, ${(0.18 * pulse).toFixed(3)})`);
     atmo.addColorStop(1, "rgba(4, 7, 20, 0)");
     ctx.fillStyle = atmo;
     ctx.beginPath();
     ctx.arc(px, py, r * 1.24, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3. 气态巨行星本体 + 曲面大气云带
+    // 气态行星本体与曲面云带
     ctx.save();
     ctx.beginPath();
     ctx.arc(px, py, r, 0, Math.PI * 2);
@@ -501,30 +448,28 @@ export function createSpaceScene(): SceneRenderer {
       py + r * 0.15,
       r * 1.18,
     );
-    sphere.addColorStop(0, "#1c4a82");
+    sphere.addColorStop(0, "#1c4b86");
     sphere.addColorStop(0.28, "#0e2248");
-    sphere.addColorStop(0.62, "#070d20");
+    sphere.addColorStop(0.62, "#070c1e");
     sphere.addColorStop(1, "#03050c");
     ctx.fillStyle = sphere;
     ctx.fillRect(px - r, py - r, r * 2, r * 2);
 
-    // 微弱行星云带纹理
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(tilt);
     for (let i = -3; i <= 3; i++) {
-      const by = i * r * 0.18;
       ctx.strokeStyle =
-        i % 2 === 0 ? "rgba(104, 198, 255, 0.1)" : "rgba(176, 118, 255, 0.08)";
+        i % 2 === 0 ? "rgba(104, 198, 255, 0.11)" : "rgba(196, 118, 245, 0.08)";
       ctx.lineWidth = r * 0.07;
       ctx.beginPath();
-      ctx.ellipse(0, by, r * 1.1, r * 0.14, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(0, i * r * 0.18, r * 1.1, r * 0.14, 0, Math.PI, Math.PI * 2);
       ctx.stroke();
     }
     ctx.restore();
     ctx.restore();
 
-    // 4. 面向双星的锋利冰青-珍珠白晨昏亮边
+    // 珍珠冰青晨昏亮边
     const rim = ctx.createLinearGradient(
       px - r * 0.95,
       py - r * 0.1,
@@ -534,34 +479,33 @@ export function createSpaceScene(): SceneRenderer {
     rim.addColorStop(0, "rgba(82, 196, 255, 0)");
     rim.addColorStop(0.32, `rgba(98, 212, 255, ${(0.72 * pulse).toFixed(3)})`);
     rim.addColorStop(0.68, `rgba(232, 248, 255, ${(0.95 * pulse).toFixed(3)})`);
-    rim.addColorStop(1, "rgba(172, 128, 255, 0)");
+    rim.addColorStop(1, "rgba(182, 128, 255, 0)");
     ctx.strokeStyle = rim;
-    ctx.lineWidth = 3.0;
+    ctx.lineWidth = 2.8;
     ctx.beginPath();
     ctx.arc(px, py, r, Math.PI * 1.02, Math.PI * 1.66);
     ctx.stroke();
 
-    // 5. 前环与环轨冰晶微粒
+    // 前环 + 环轨冰晶
     drawRingArc(true);
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(tilt);
-    const iceSprite = getStarSprite(1);
+    const iceSp = getStarSprite(1);
+    const vSp = getStarSprite(2);
     for (const rp of ringParticles) {
       const ang = rp.angle + now * rp.speed;
       const sinA = Math.sin(ang);
-      if (sinA < -0.05) continue; // 仅绘制前景冰晶
-      const rx = r * rp.radiusMul;
-      const ry = r * rp.radiusMul * 0.145;
-      const gx = Math.cos(ang) * rx;
-      const gy = sinA * ry;
+      if (sinA < -0.05) continue;
+      const gx = Math.cos(ang) * r * rp.radiusMul;
+      const gy = sinA * r * rp.radiusMul * 0.145;
       drawGlowSprite(
         ctx,
-        rp.cyan ? iceSprite : getStarSprite(2),
+        rp.cyan ? iceSp : vSp,
         gx,
         gy,
         rp.size * 3.8,
-        rp.alpha * (0.6 + 0.4 * Math.sin(now * 0.002 + rp.angle * 5)),
+        rp.alpha * (0.62 + 0.38 * Math.sin(now * 0.002 + rp.angle * 5)),
       );
     }
     ctx.restore();
@@ -577,32 +521,18 @@ export function createSpaceScene(): SceneRenderer {
   ) => {
     const dtSec = dt * (16.667 / 1000);
 
-    // 1. 银河斜带等离子星云幕
-    drawGalacticNebula(ctx, w, h, now);
+    // 1. 纯有机翻涌体积星云团簇（零直线/条纹）
+    drawVolumetricNebula(ctx, w, h, now);
 
-    // 2. 沿星系斜带缓慢流动的体积星云团
-    for (const c of clouds) {
-      if (advance) {
-        c.x += c.vx * dt;
-        c.y += c.vy * dt;
-        if (c.x - c.rx > w || c.y + c.ry < 0) {
-          c.x = -c.rx * 0.6;
-          c.y = h * (0.72 + rand() * 0.3);
-        }
-      }
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.scale(1, c.ry / c.rx);
-      drawGlowSprite(ctx, getNebulaSprite(c.tone), 0, 0, c.rx, c.alpha);
-      ctx.restore();
-    }
+    // 2. 倾斜 3D 对数旋涡星系
+    drawSpiralGalaxy(ctx, w, h, now);
 
-    // 3. 三层视差深空星海
+    // 3. 三层视差深空光谱星海
     for (const s of stars) {
       if (advance) {
-        const drift = s.layer === 2 ? 0.042 : s.layer === 1 ? 0.02 : 0.008;
+        const drift = s.layer === 2 ? 0.036 : s.layer === 1 ? 0.018 : 0.007;
         s.x = (s.x + drift * dt + w) % w;
-        s.y = (s.y - drift * 0.52 * dt + h) % h;
+        s.y = (s.y - drift * 0.35 * dt + h) % h;
       }
       const tw = 0.45 + 0.55 * Math.sin(now * s.speed + s.phase);
       const a = s.alpha * tw;
@@ -611,30 +541,27 @@ export function createSpaceScene(): SceneRenderer {
         getStarSprite(s.tone),
         s.x,
         s.y,
-        s.r * (s.layer === 2 ? 4.8 : 3.2),
+        s.r * (s.layer === 2 ? 4.6 : 3.2),
         a,
       );
 
       if (s.layer === 2) {
-        const arm = s.r * 4.8 * (0.75 + 0.25 * tw);
-        ctx.strokeStyle = `rgba(222, 244, 255, ${(a * 0.88).toFixed(3)})`;
-        ctx.lineWidth = 0.85;
+        const arm = s.r * 4.4 * (0.72 + 0.28 * tw);
+        ctx.strokeStyle = `rgba(222, 244, 255, ${(a * 0.85).toFixed(3)})`;
+        ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(s.x - arm, s.y);
         ctx.lineTo(s.x + arm, s.y);
-        ctx.moveTo(s.x, s.y - arm * 1.25);
-        ctx.lineTo(s.x, s.y + arm * 1.25);
+        ctx.moveTo(s.x, s.y - arm * 1.2);
+        ctx.lineTo(s.x, s.y + arm * 1.2);
         ctx.stroke();
       }
     }
 
-    // 4. 右上远空蓝紫双星与变形镜头耀斑
-    drawBinaryStarFlare(ctx, w, h, now);
-
-    // 5. 右下巨型冰环气态行星
+    // 4. 右下巨型冰环气态行星
     drawRingedGasGiant(ctx, w, h, now);
 
-    // 6. 双错峰冰青色流星
+    // 5. 双错峰微弧冰青流星
     for (const m of meteors) {
       if (!m.active) {
         if (advance) {
@@ -646,7 +573,7 @@ export function createSpaceScene(): SceneRenderer {
       if (advance) {
         m.progress += dtSec / m.duration;
         if (m.progress >= 1) {
-          resetMeteor(m, w, h, 4.4 + rand() * 4.5);
+          resetMeteor(m, w, h, 5.2 + rand() * 4.6);
           continue;
         }
       }
@@ -657,22 +584,22 @@ export function createSpaceScene(): SceneRenderer {
       const ty = hy - (m.vy / spd) * m.length;
       const fade = Math.sin(m.progress * Math.PI);
       const grad = ctx.createLinearGradient(hx, hy, tx, ty);
-      grad.addColorStop(0, `rgba(244, 252, 255, ${(0.95 * fade).toFixed(3)})`);
+      grad.addColorStop(0, `rgba(244, 252, 255, ${(0.92 * fade).toFixed(3)})`);
       grad.addColorStop(
         0.28,
-        `rgba(98, 206, 255, ${(0.68 * fade).toFixed(3)})`,
+        `rgba(98, 206, 255, ${(0.62 * fade).toFixed(3)})`,
       );
-      grad.addColorStop(1, "rgba(148, 86, 255, 0)");
+      grad.addColorStop(1, "rgba(182, 92, 255, 0)");
       ctx.save();
       ctx.globalCompositeOperation = "screen";
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 1.9;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(hx, hy);
       ctx.lineTo(tx, ty);
       ctx.stroke();
-      drawGlowSprite(ctx, getStarSprite(1), hx, hy, 18, 0.9 * fade);
+      drawGlowSprite(ctx, getStarSprite(1), hx, hy, 16, 0.88 * fade);
       ctx.restore();
     }
   };
