@@ -95,6 +95,11 @@ class PanelManager {
     const shouldOpen = forceState !== undefined ? forceState : isClosed;
     if (shouldOpen) {
       await this.closeAllPanelsExcept(panelId);
+      window.dispatchEvent(
+        new CustomEvent("dionys:overlay-open", {
+          detail: { source: panelId },
+        }),
+      );
       this.activePanels.add(panelId);
       this.syncAriaExpanded(panelId, true);
       await this.animateIn(panel, panelId);

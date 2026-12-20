@@ -15,29 +15,36 @@ import Icon from "../misc/Icon.astro";
 <style>
 	.back-to-top-btn {
 		position: fixed;
-		left: 1.5rem;
-		bottom: 2rem;
+		left: 1rem;
+		bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
 		z-index: 40;
-		width: 4rem;
-		height: 4rem;
-		border-radius: 0.75rem;
+		width: 3.75rem;
+		height: 3.75rem;
+		border-radius: 1rem;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		color: var(--primary);
-		/* 控件面色与侧栏社交图标共用一套 token，两处只差尺寸 */
-		background: var(--control-surface-bg);
+		background: var(--display-panel-bg);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 		border: 1px solid var(--control-surface-border);
-		box-shadow: var(--control-surface-shadow);
-		opacity: var(--control-surface-opacity);
+		box-shadow:
+			0 10px 26px -10px rgba(0, 0, 0, 0.75),
+			inset 0 1px 0 color-mix(in oklch, var(--primary-text) 16%, transparent);
+		opacity: 0.96;
 		cursor: pointer;
 		transition:
-			opacity 0.3s ease,
-			transform 0.3s ease;
+			opacity 0.25s ease,
+			transform 0.22s ease,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			background-color 0.2s ease;
 	}
 
 	.back-to-top-btn:hover {
-		background: var(--control-surface-bg-hover);
+		background: var(--display-panel-bg);
+		border-color: var(--style-rule-solid);
 		opacity: 1;
 		transform: translateY(-2px);
 	}
@@ -48,12 +55,37 @@ import Icon from "../misc/Icon.astro";
 		transform: translateY(8px);
 	}
 
+	:global(html[data-art-style="neoclassicism"]) .back-to-top-btn {
+		border-radius: 4px;
+		border-color: rgba(232, 206, 152, 0.44);
+		box-shadow:
+			0 10px 26px -10px rgba(0, 0, 0, 0.82),
+			inset 0 1px 0 rgba(255, 244, 214, 0.16);
+	}
+
+	:global(html[data-art-style="constructivism"]) .back-to-top-btn {
+		border-radius: 0 !important;
+		box-shadow: none !important;
+		background: #100f0f;
+		border-color: rgba(239, 229, 208, 0.48);
+		color: #f2ead9;
+	}
+
+	:global(html[data-art-style="constructivism"]) .back-to-top-btn:hover {
+		border-color: #e83625;
+		color: #e83625;
+	}
+
+	:global(html[data-art-style="romanticism"]) .back-to-top-btn {
+		border-color: rgba(255, 174, 92, 0.42);
+	}
+
 	@media (max-width: 768px) {
 		.back-to-top-btn {
 			left: 1rem;
-			bottom: 1rem;
-			width: 3rem;
-			height: 3rem;
+			bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+			width: 3.25rem;
+			height: 3.25rem;
 		}
 	}
 

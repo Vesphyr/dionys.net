@@ -105,6 +105,7 @@ function normalizeCategory(category: string | null | undefined) {
                 class="group btn-plain block! [&.hidden]:hidden! min-h-11 md:h-11 w-full rounded-none border-b border-transparent hover:border-[color:var(--editorial-rule)] hover:bg-white/[0.025] transition-all"
                 data-archive-post
                 data-category={category}
+                data-tags={JSON.stringify(post.data.tags ?? [])}
                 data-uncategorized={isUncategorized ? "true" : "false"}
               >
                 <div class="flex flex-row justify-start items-center min-h-11 md:h-full">

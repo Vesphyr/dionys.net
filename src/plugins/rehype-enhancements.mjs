@@ -5,6 +5,21 @@ import { visit } from "unist-util-visit";
 
 const imageDimensionCache = new Map();
 
+function getPostThumbPath(src) {
+  if (typeof src !== "string" || !src.startsWith("/assets/posts/")) {
+    return null;
+  }
+  const cleanPath = decodeURIComponent(src.split(/[?#]/, 1)[0]);
+  if (!/\.(jpe?g)$/i.test(cleanPath)) return null;
+  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, ".thumb.webp");
+  const thumbDiskPath = path.join(
+    process.cwd(),
+    "public",
+    thumbPublicPath.slice(1),
+  );
+  return fs.existsSync(thumbDiskPath) ? thumbPublicPath : null;
+}
+
 async function getLocalImageDimensions(src) {
   if (imageDimensionCache.has(src)) {
     return imageDimensionCache.get(src);
@@ -107,6 +122,13 @@ export function rehypeImageWidth() {
         if (!dims) return;
         props.width ??= dims.width;
         props.height ??= dims.height;
+        const thumbSrc = getPostThumbPath(src);
+        if (thumbSrc && dims.width > 900) {
+          props["data-src"] ??= src;
+          props.src = thumbSrc;
+          props.srcSet = `${thumbSrc} 840w, ${src} ${dims.width}w`;
+          props.sizes ??= "(max-width: 767px) 92vw, 760px";
+        }
       }),
     );
   };
@@ -197,16 +219,24 @@ function groupConsecutiveMedia(container) {
     }
 
     if (mediaNodes.length >= 2) {
+      const gridItems = mediaNodes.map((m) => ({
+        type: "element",
+        tagName: "div",
+        properties: { className: ["md-media-item"] },
+        children: unwrapMediaChildren(m),
+      }));
+      for (const item of gridItems) {
+        visit(item, "element", (el) => {
+          if (el.tagName === "img" && el.properties?.srcSet) {
+            el.properties.sizes = "(max-width: 767px) 46vw, 380px";
+          }
+        });
+      }
       nextChildren.push({
         type: "element",
         tagName: "div",
         properties: { className: ["md-media-grid"] },
-        children: mediaNodes.map((m) => ({
-          type: "element",
-          tagName: "div",
-          properties: { className: ["md-media-item"] },
-          children: unwrapMediaChildren(m),
-        })),
+        children: gridItems,
       });
     } else {
       nextChildren.push(child);

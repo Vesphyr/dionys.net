@@ -34,8 +34,21 @@ export function remarkContent() {
         }
       }
     }
+    let imageCount = 0;
+    let videoCount = 0;
     visit(tree, (node) => {
       if (node.type === "code" || node.type === "inlineCode") return SKIP;
+      if (node.type === "image") {
+        imageCount += 1;
+        return;
+      }
+      if (node.type === "html" && node.value) {
+        const imgMatches = node.value.match(/<img\b/gi);
+        const videoMatches = node.value.match(/<video\b/gi);
+        if (imgMatches) imageCount += imgMatches.length;
+        if (videoMatches) videoCount += videoMatches.length;
+        return;
+      }
       if (node.type === "text" && node.value) {
         fullText += node.value + " ";
       }
@@ -51,6 +64,8 @@ export function remarkContent() {
     data.astro.frontmatter.excerpt = excerpt;
     data.astro.frontmatter.minutes = Math.max(1, Math.round(minutes));
     data.astro.frontmatter.words = totalWords;
+    data.astro.frontmatter.imageCount = imageCount;
+    data.astro.frontmatter.videoCount = videoCount;
   };
 }
 function getNodeText(node) {

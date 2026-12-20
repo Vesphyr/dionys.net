@@ -124,6 +124,25 @@ const artStyleLabel = "风格";
 
       <button
         type="button"
+        id="search-switch"
+        aria-label="搜索"
+        aria-haspopup="dialog"
+        title="搜索 (Ctrl+K)"
+        class="mobile-search-btn profile-social-btn rounded-lg h-11 px-2.5 lg:px-3.5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
+      >
+        <Icon
+          name="material-symbols:search-rounded"
+          class="navbar-action-icon mobile-nav-link-icon text-[1.15rem] shrink-0"
+        />
+        <span
+          class="hidden xl:inline-flex items-center gap-1 text-[0.72rem] font-medium opacity-70 px-1.5 py-0.5 rounded border border-white/15 leading-none"
+        >
+          Ctrl K
+        </span>
+      </button>
+
+      <button
+        type="button"
         aria-label={artStyleSettingsLabel}
         aria-controls="art-style-setting"
         aria-haspopup="dialog"

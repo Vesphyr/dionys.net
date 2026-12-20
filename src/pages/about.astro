@@ -5,6 +5,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 <MainGridLayout
 	title="关于"
 	description="关于本站，以及站名 Dionys 与头像成田真理的来历"
+	ogImage="/images/about/avatar-004.webp"
 >
 	<div
 		class="flex w-full relative min-h-32"
@@ -53,15 +54,23 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 					</p>
 
 					<figure class="about-figure">
-						<img
-							src="/images/about/avatar-004.webp"
-							alt="成田真理"
-							class="about-img"
-							width="1280"
-							height="720"
-							loading="lazy"
-							decoding="async"
-						/>
+						<a
+							href="/images/about/avatar-004.webp"
+							data-src="/images/about/avatar-004.webp"
+							data-fancybox="about-gallery"
+							data-caption="成田真理 — 踏入天河至尊学园的复仇者"
+							class="block cursor-zoom-in"
+						>
+							<img
+								src="/images/about/avatar-004.webp"
+								alt="成田真理"
+								class="about-img"
+								width="1280"
+								height="720"
+								loading="lazy"
+								decoding="async"
+							/>
+						</a>
 						<figcaption class="about-figcaption">
 							踏入天河至尊学园的复仇者
 						</figcaption>
@@ -72,15 +81,23 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 					</p>
 
 					<figure class="about-figure">
-						<img
-							src="/images/about/avatar-005.webp"
-							alt="月下执手"
-							class="about-img"
-							width="1280"
-							height="720"
-							loading="lazy"
-							decoding="async"
-						/>
+						<a
+							href="/images/about/avatar-005.webp"
+							data-src="/images/about/avatar-005.webp"
+							data-fancybox="about-gallery"
+							data-caption="月下执手"
+							class="block cursor-zoom-in"
+						>
+							<img
+								src="/images/about/avatar-005.webp"
+								alt="月下执手"
+								class="about-img"
+								width="1280"
+								height="720"
+								loading="lazy"
+								decoding="async"
+							/>
+						</a>
 						<figcaption class="about-figcaption">月下执手</figcaption>
 					</figure>
 				</div>

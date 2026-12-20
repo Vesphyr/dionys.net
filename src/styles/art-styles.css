@@ -124,17 +124,33 @@ html[data-art-style="constructivism"] #navbar[data-scrolled="true"] > div {
 }
 
 html[data-art-style="constructivism"]
-  :is(.profile-social-btn, #art-style-switch, #art-style-setting) {
+  :is(
+    .profile-social-btn,
+    #search-switch,
+    #art-style-switch,
+    #art-style-setting
+  ) {
   border-radius: 3px !important;
   box-shadow: none !important;
+}
+
+html[data-art-style="neoclassicism"] .about-img {
+  border-radius: 4px;
+}
+
+html[data-art-style="neoclassicism"] .post-tag-chip {
+  border-radius: 3px;
 }
 
 html[data-art-style="constructivism"] .post-card-cover,
 html[data-art-style="constructivism"] .album-plate-frame,
 html[data-art-style="constructivism"] .photo-item,
+html[data-art-style="constructivism"] .about-img,
+html[data-art-style="constructivism"] .post-tag-chip,
 html[data-art-style="constructivism"] .mobile-toc,
 html[data-art-style="constructivism"] :focus-visible {
   border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 html[data-art-style="constructivism"] .post-card-shell:hover .post-card-cover,

@@ -91,3 +91,6 @@ tmp-music/
 
 # Generated font CSS
 public/css/font-faces.css
+
+# Generated responsive thumbnails (kept out of git, created on build)
+public/assets/posts/**/*.thumb.webp

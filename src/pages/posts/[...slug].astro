@@ -39,12 +39,41 @@ const canonicalUrl = Astro.site
   : new URL(canonicalPath, Astro.url).toString();
 
 const coverImage = entry.data.image;
+const postImages = import.meta.glob<{ default: ImageMetadata }>(
+  "../../content/posts/**/*.{webp,jpg,jpeg,png,avif}",
+  { eager: true },
+);
+const siteOrigin = Astro.site || Astro.url;
 let imageAbsoluteUrl: string | undefined;
 if (coverImage) {
   if (coverImage.startsWith("http://") || coverImage.startsWith("https://")) {
     imageAbsoluteUrl = coverImage;
-  } else if (coverImage.startsWith("/") && Astro.site) {
-    imageAbsoluteUrl = new URL(coverImage, Astro.site).toString();
+  } else if (coverImage.startsWith("/")) {
+    imageAbsoluteUrl = new URL(coverImage, siteOrigin).toString();
+  } else {
+    const entryDir = (entry.filePath || "")
+      .replace(/^src\//, "")
+      .replace(/\/[^/]+$/, "");
+    const rawRel = `../../${entryDir}/${coverImage.replace(/^\.\/+/, "")}`
+      .replace(/\\/g, "/");
+    const parts = rawRel.split("/");
+    const stack: string[] = [];
+    for (const seg of parts) {
+      if (seg === "." || seg === "") continue;
+      if (seg === "..") {
+        if (stack.length > 0 && stack[stack.length - 1] !== "..") {
+          stack.pop();
+        } else {
+          stack.push(seg);
+        }
+        continue;
+      }
+      stack.push(seg);
+    }
+    const matched = postImages[stack.join("/")];
+    if (matched?.default?.src) {
+      imageAbsoluteUrl = new URL(matched.default.src, siteOrigin).toString();
+    }
   }
 }
 
@@ -70,6 +99,7 @@ const jsonLd = buildBlogPostingJsonLd({
   headings={headings}
   jsonLd={jsonLd}
   canonicalUrl={canonicalUrl}
+  ogImage={imageAbsoluteUrl}
   remarkPluginFrontmatter={remarkPluginFrontmatter}
 >
   <Markdown class="mb-6 markdown-content onload-animation">

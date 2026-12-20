@@ -54,6 +54,14 @@ export async function initializePanelManager(): Promise<unknown> {
           document.addEventListener("astro:after-swap", () => {
             panelManager.resetOnNavigation();
           });
+
+          window.addEventListener("dionys:overlay-open", (event) => {
+            const source = (event as CustomEvent<{ source?: string }>).detail
+              ?.source;
+            if (source !== "art-style-setting") {
+              void panelManager.closePanel("art-style-setting");
+            }
+          });
         }
 
         return panelManager;

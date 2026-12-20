@@ -350,7 +350,15 @@
       lazyLoadPlaylist();
     }
 
-    showPlaylist = !showPlaylist;
+    const willOpen = !showPlaylist;
+    showPlaylist = willOpen;
+    if (willOpen) {
+      window.dispatchEvent(
+        new CustomEvent("dionys:overlay-open", {
+          detail: { source: "music-playlist" },
+        }),
+      );
+    }
   }
 
   function toggleHidden() {
@@ -695,6 +703,17 @@
           }
         },
       }),
+    );
+
+    const handleOverlayOpen = (event: Event) => {
+      const source = (event as CustomEvent<{ source?: string }>).detail?.source;
+      if (source !== "music-playlist" && showPlaylist) {
+        showPlaylist = false;
+      }
+    };
+    window.addEventListener("dionys:overlay-open", handleOverlayOpen);
+    cleanups.push(() =>
+      window.removeEventListener("dionys:overlay-open", handleOverlayOpen),
     );
 
     scheduleInitialPlaylistLoad({

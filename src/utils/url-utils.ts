@@ -43,6 +43,10 @@ export function getCategoryUrl(category: string | null): string {
   return url(`/archive/?category=${encodeURIComponent(category.trim())}`);
 }
 
+export function getTagUrl(tag: string): string {
+  return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
+}
+
 export function getFileDirFromPath(filePath: string): string {
   return filePath.replace(/^src\//, "").replace(/\/[^/]+$/, "");
 }

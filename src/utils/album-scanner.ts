@@ -4,6 +4,19 @@ import type { AlbumGroup, Photo } from "../types/album";
 
 const ALBUMS_DIR = path.join(process.cwd(), "public/images/albums");
 const COVER_FILE_NAME = "cover.jpg";
+
+function resolveThumbPath(publicSrc: string): string | undefined {
+  if (!publicSrc.startsWith("/assets/posts/")) return undefined;
+  const cleanPath = decodeURIComponent(publicSrc.split(/[?#]/, 1)[0]);
+  if (!/\.(jpe?g)$/i.test(cleanPath)) return undefined;
+  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, ".thumb.webp");
+  const thumbDiskPath = path.join(
+    process.cwd(),
+    "public",
+    thumbPublicPath.slice(1),
+  );
+  return fs.existsSync(thumbDiskPath) ? thumbPublicPath : undefined;
+}
 const IMAGE_EXTENSIONS = new Set([
   ".jpg",
   ".jpeg",
@@ -94,6 +107,7 @@ async function processAlbumFolder(
     title: info.title || folderName,
     description: info.description || "",
     cover: albumAssets.cover,
+    coverThumb: resolveThumbPath(albumAssets.cover),
     date: info.date || new Date().toISOString().split("T")[0],
     location: info.location || "",
     tags: Array.isArray(info.tags) ? info.tags : [],
@@ -187,7 +201,7 @@ function processExternalPhotos(
       {
         id: photo.id || `${albumId}-external-photo-${index}`,
         src: photo.src,
-        thumbnail: photo.thumbnail,
+        thumbnail: photo.thumbnail || resolveThumbPath(photo.src),
         alt: photo.alt || photo.title || `Photo ${index + 1}`,
         title: photo.title,
         description: photo.description,

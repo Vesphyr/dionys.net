@@ -30,6 +30,7 @@ const photoCount = album.photos.length - videoCount;
 <MainGridLayout
 	title={album.title}
 	description={album.description || album.title}
+	ogImage={album.cover}
 >
 	<div
 		class="flex w-full relative min-h-32"
@@ -142,7 +143,17 @@ const photoCount = album.photos.length - videoCount;
 									aria-label={photo.alt || `${album.title} ${index + 1}`}
 								>
 									<img
-										src={photo.src}
+										src={photo.thumbnail || photo.src}
+										srcset={
+											photo.thumbnail
+												? `${photo.thumbnail} 840w, ${photo.src} 1600w`
+												: undefined
+										}
+										sizes={
+											photo.thumbnail
+												? "(max-width: 767px) 46vw, 340px"
+												: undefined
+										}
 										alt={photo.alt}
 										class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
 										loading={index < 3 ? "eager" : "lazy"}

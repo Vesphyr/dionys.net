@@ -1,4 +1,6 @@
 ---
+import fs from "node:fs";
+import path from "node:path";
 import sharp from "sharp";
 interface Props {
     id?: string;
@@ -72,6 +74,16 @@ const imageClass = "w-full h-full object-cover";
 const imageStyle = `object-position: ${position}`;
 const isBilibiliImage = !isLocal && src.includes("hdslb.com");
 const referrerPolicy = !isLocal && isBilibiliImage ? "no-referrer" : undefined;
+let publicThumbSrc: string | undefined;
+if (!isLocal && isPublic && src.startsWith("/assets/posts/")) {
+  const cleanPath = decodeURIComponent(src.split(/[?#]/, 1)[0]);
+  if (/\.(jpe?g)$/i.test(cleanPath)) {
+    const candidate = cleanPath.replace(/\.(jpe?g)$/i, ".thumb.webp");
+    if (fs.existsSync(path.join(process.cwd(), "public", candidate.slice(1)))) {
+      publicThumbSrc = candidate;
+    }
+  }
+}
 ---
 
 <div
@@ -118,7 +130,13 @@ const referrerPolicy = !isLocal && isBilibiliImage ? "no-referrer" : undefined;
 	{
 		!isLocal && (
 			<img
-				src={isPublic ? url(src) : src}
+				src={publicThumbSrc ? url(publicThumbSrc) : isPublic ? url(src) : src}
+				srcset={
+					publicThumbSrc
+						? `${url(publicThumbSrc)} 840w, ${url(src)} 1600w`
+						: undefined
+				}
+				sizes={publicThumbSrc ? sizes : undefined}
 				alt={alt || ""}
 				class={imageClass}
 				style={imageStyle}

@@ -10,6 +10,8 @@ export interface Props {
   hideUpdateDate?: boolean;
   className?: string;
   words?: number;
+  imageCount?: number;
+  videoCount?: number;
   showWordCount?: boolean;
 }
 
@@ -20,8 +22,14 @@ const {
   hideUpdateDate,
   className = "",
   words,
+  imageCount = 0,
+  videoCount = 0,
   showWordCount = false,
 } = Astro.props;
+const mediaTotal = imageCount + videoCount;
+const isPhotoOnly = (words ?? 0) < 50 && mediaTotal > 0;
+const mediaLabel =
+  videoCount > 0 ? `${imageCount} 图 · ${videoCount} 视频` : `${imageCount} 图`;
 ---
 
 <div
@@ -67,20 +75,43 @@ const {
   </div>
 
   {
-    showWordCount && words && (
-      <div class="flex items-center">
-        <div class="meta-icon">
-          <Icon
-            name="material-symbols:article-outline-rounded"
-            class="text-xl"
-          />
+    showWordCount &&
+      (isPhotoOnly ? (
+        <div class="flex items-center">
+          <div class="meta-icon">
+            <Icon name="material-symbols:photo-library" class="text-xl" />
+          </div>
+          <span class="text-50 text-sm font-medium tabular-nums">
+            {mediaLabel}
+          </span>
         </div>
-        <span class="text-50 text-sm font-medium">
-          {words}{" "}
-          {words > 1 ? "字" : "字"}
-        </span>
-      </div>
-    )
+      ) : (
+        <>
+          {words && (
+            <div class="flex items-center">
+              <div class="meta-icon">
+                <Icon
+                  name="material-symbols:article-outline-rounded"
+                  class="text-xl"
+                />
+              </div>
+              <span class="text-50 text-sm font-medium tabular-nums">
+                {words} 字
+              </span>
+            </div>
+          )}
+          {mediaTotal >= 5 && (
+            <div class="flex items-center">
+              <div class="meta-icon">
+                <Icon name="material-symbols:photo-library" class="text-xl" />
+              </div>
+              <span class="text-50 text-sm font-medium tabular-nums">
+                {mediaLabel}
+              </span>
+            </div>
+          )}
+        </>
+      ))
   }
 </div>
 

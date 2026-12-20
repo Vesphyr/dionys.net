@@ -19,9 +19,30 @@ function getSelectedCategories(searchParams: URLSearchParams) {
     .filter((category) => category !== "");
 }
 
+function getSelectedTags(searchParams: URLSearchParams) {
+  return searchParams
+    .getAll("tag")
+    .map((tag) => tag.trim())
+    .filter((tag) => tag !== "");
+}
+
+function getPostTags(postElement: HTMLElement): string[] {
+  const raw = postElement.dataset.tags;
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.map((item) => String(item).trim()).filter(Boolean)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 function shouldShowPost(
   postElement: HTMLElement,
   selectedCategories: string[],
+  selectedTags: string[],
   showUncategorized: boolean,
 ) {
   const category = postElement.dataset.category?.trim() ?? "";
@@ -31,6 +52,13 @@ function shouldShowPost(
 
   if (selectedCategories.length > 0) {
     isVisible = category !== "" && selectedCategories.includes(category);
+  }
+
+  if (selectedTags.length > 0) {
+    const lowerPostTags = getPostTags(postElement).map((t) => t.toLowerCase());
+    isVisible =
+      isVisible &&
+      selectedTags.every((tag) => lowerPostTags.includes(tag.toLowerCase()));
   }
 
   if (showUncategorized) {
@@ -81,8 +109,12 @@ registerPageScript("archive-panel", {
 
     const searchParams = new URLSearchParams(window.location.search);
     const selectedCategories = getSelectedCategories(searchParams);
+    const selectedTags = getSelectedTags(searchParams);
     const showUncategorized = searchParams.get("uncategorized") !== null;
-    const hasFilters = selectedCategories.length > 0 || showUncategorized;
+    const hasFilters =
+      selectedCategories.length > 0 ||
+      selectedTags.length > 0 ||
+      showUncategorized;
 
     if (!hasFilters) {
       restoreArchivePanel(panel);
@@ -110,6 +142,7 @@ registerPageScript("archive-panel", {
         const isVisible = shouldShowPost(
           post,
           selectedCategories,
+          selectedTags,
           showUncategorized,
         );
 
@@ -145,7 +178,10 @@ registerPageScript("archive-panel", {
       ARCHIVE_FILTER_LABEL_SELECTOR,
     );
     if (filterBar && filterLabel) {
-      const labels = [...selectedCategories];
+      const labels = [
+        ...selectedCategories,
+        ...selectedTags.map((tag) => `#${tag}`),
+      ];
       if (showUncategorized) {
         labels.push("未分类");
       }

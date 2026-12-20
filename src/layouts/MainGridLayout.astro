@@ -29,6 +29,7 @@ interface Props {
   headings?: MarkdownHeading[];
   isPostPage?: boolean;
   noindex?: boolean;
+  ogImage?: string;
 }
 const {
   title,
@@ -39,6 +40,7 @@ const {
   headings = [],
   isPostPage = false,
   noindex = false,
+  ogImage,
 } = Astro.props;
 const hasLeftSidebarComponents = hasVisibleComponents(
   widgetManager.getComponentsByPosition("top", "left", "desktop"),
@@ -92,6 +94,7 @@ const mainContentClass = `
   setOGTypeArticle={setOGTypeArticle}
   canonicalUrl={canonicalUrl}
   noindex={noindex}
+  ogImage={ogImage}
 >
   <slot slot="head" name="head" />
 

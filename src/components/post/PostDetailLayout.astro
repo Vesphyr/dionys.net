@@ -7,14 +7,27 @@ import PostMetadata from "../../components/PostMeta.astro";
 import { siteConfig } from "../../config";
 import PostNavigation from "./PostNavigation.astro";
 import GiscusComments from "./GiscusComments.astro";
+import { getTagUrl } from "../../utils/url-utils";
 interface Props {
     entry: CollectionEntry<"posts">;
     headings?: MarkdownHeading[];
     jsonLd: Record<string, unknown>;
     canonicalUrl?: string;
+    ogImage?: string;
     remarkPluginFrontmatter: any;
 }
-const { entry, headings = [], jsonLd, canonicalUrl, remarkPluginFrontmatter, } = Astro.props;
+const { entry, headings = [], jsonLd, canonicalUrl, ogImage, remarkPluginFrontmatter, } = Astro.props;
+const imageCount = remarkPluginFrontmatter?.imageCount ?? 0;
+const videoCount = remarkPluginFrontmatter?.videoCount ?? 0;
+const mediaTotal = imageCount + videoCount;
+const wordCount = remarkPluginFrontmatter?.words ?? 0;
+const isPhotoOnly = wordCount < 50 && mediaTotal > 0;
+const photoDetailLabel =
+	videoCount > 0
+		? `${imageCount} 张照片 · ${videoCount} 段视频`
+		: `${imageCount} 张照片`;
+const mediaCompactLabel =
+	videoCount > 0 ? `${imageCount} 图 · ${videoCount} 视频` : `${imageCount} 图`;
 const minHeadingDepth =
 	headings.length > 0 ? Math.min(...headings.map((h) => h.depth)) : 2;
 const maxMobileTocDepth = minHeadingDepth + siteConfig.toc.depth - 1;
@@ -29,6 +42,7 @@ const mobileTocHeadings = headings.filter(
 	lang={entry.data.lang}
 	setOGTypeArticle={true}
 	canonicalUrl={canonicalUrl}
+	ogImage={ogImage}
 	headings={headings}
 	isPostPage={true}
 >
@@ -57,29 +71,61 @@ const mobileTocHeadings = headings.filter(
 			<div
 				class="post-reading-meta content-panel-meta flex flex-row text-50 gap-5 md:gap-6 mb-4 md:mb-5 transition onload-animation"
 			>
-				<div class="flex flex-row items-center">
-					<div
-						class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
-					>
-						<Icon name="material-symbols:notes-rounded" />
-					</div>
-					<div class="text-base">
-						{remarkPluginFrontmatter.words}
-						{" " + "字"}
-					</div>
-				</div>
-				<div class="flex flex-row items-center">
-					<div
-						class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
-					>
-						<Icon
-							name="material-symbols:schedule-outline-rounded"
-						/>
-					</div>
-					<div class="text-base">
-						{remarkPluginFrontmatter.minutes} 分钟
-					</div>
-				</div>
+				{
+					isPhotoOnly ? (
+						<div class="flex flex-row items-center">
+							<div
+								class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+							>
+								<Icon name="material-symbols:photo-library" />
+							</div>
+							<div class="text-base tabular-nums">
+								{photoDetailLabel}
+							</div>
+						</div>
+					) : (
+						<>
+							<div class="flex flex-row items-center">
+								<div
+									class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+								>
+									<Icon name="material-symbols:notes-rounded" />
+								</div>
+								<div class="text-base tabular-nums">
+									{wordCount} 字
+								</div>
+							</div>
+							{mediaTotal >= 5 && (
+								<div class="flex flex-row items-center">
+									<div
+										class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+									>
+										<Icon name="material-symbols:photo-library" />
+									</div>
+									<div class="text-base tabular-nums">
+										{mediaCompactLabel}
+									</div>
+								</div>
+							)}
+						</>
+					)
+				}
+				{
+					!isPhotoOnly && (
+						<div class="flex flex-row items-center">
+							<div
+								class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+							>
+								<Icon
+									name="material-symbols:schedule-outline-rounded"
+								/>
+							</div>
+							<div class="text-base tabular-nums">
+								{remarkPluginFrontmatter.minutes} 分钟
+							</div>
+						</div>
+					)
+				}
 				<button
 					type="button"
 					data-copy-post-link
@@ -163,9 +209,12 @@ const mobileTocHeadings = headings.filter(
 							class="text-base text-(--primary) mr-1 shrink-0"
 						/>
 						{entry.data.tags.map((tag: string) => (
-							<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-75">
+							<a
+								href={getTagUrl(tag)}
+								class="post-tag-chip inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-75 hover:border-(--primary)/60 hover:text-(--primary-text) transition-colors"
+							>
 								#{tag}
-							</span>
+							</a>
 						))}
 					</div>
 				)

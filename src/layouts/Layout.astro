@@ -3,6 +3,7 @@ import ConfigCarrier from "@components/ConfigCarrier.astro";
 import BackToTop from "@components/control/BackToTop.astro";
 import JsonLd from "@components/seo/JsonLd.astro";
 import MusicPlayer from "@components/widget/MusicPlayer.svelte";
+import SearchModal from "@components/widget/SearchModal.svelte";
 import { ClientRouter } from "astro:transitions";
 import { musicPlayerConfig, profileConfig, siteConfig } from "@/config";
 import { PAGE_WIDTH, } from "../constants/constants";
@@ -22,8 +23,9 @@ interface Props {
     setOGTypeArticle?: boolean;
     canonicalUrl?: string;
     noindex?: boolean;
+    ogImage?: string;
 }
-let { title, description, lang, setOGTypeArticle, noindex } = Astro.props;
+let { title, description, lang, setOGTypeArticle, noindex, ogImage } = Astro.props;
 const canonicalUrl = Astro.props.canonicalUrl || Astro.url.toString();
 const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 let pageTitle: string;
@@ -36,7 +38,13 @@ else {
         : siteConfig.title;
 }
 const pageDescription = description ?? siteConfig.subtitle;
-const ogImageUrl: string | undefined = undefined;
+const siteOrigin = Astro.site || Astro.url;
+const resolveOgImageUrl = (raw?: string): string => {
+    if (!raw) return new URL("/images/about/avatar-004.webp", siteOrigin).toString();
+    if (/^https?:\/\//i.test(raw)) return raw;
+    return new URL(raw, siteOrigin).toString();
+};
+const ogImageUrl = resolveOgImageUrl(ogImage);
 const favicons: Favicon[] = siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 if (!lang) {
     lang = `${siteConfig.lang}`;
@@ -98,8 +106,6 @@ const skipToContentLabel = "跳转到正文";
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
-    {ogImageUrl && <meta property="og:image:width" content="1200" />}
-    {ogImageUrl && <meta property="og:image:height" content="630" />}
     {ogImageUrl && <meta property="og:image:alt" content={pageTitle} />}
     {
       setOGTypeArticle ? (
@@ -218,7 +224,8 @@ const skipToContentLabel = "跳转到正文";
     <slot />
     <BackToTop />
 
-    
+    <SearchModal client:idle transition:persist />
+
     {musicPlayerConfig.enable && <MusicPlayer client:idle transition:persist />}
 
     

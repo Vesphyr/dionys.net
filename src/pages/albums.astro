@@ -6,7 +6,7 @@ const albumsData = await scanAlbums();
 const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 ---
 
-<MainGridLayout title="相册" description="旅途与日常随拍">
+<MainGridLayout title="相册" description="旅途与日常随拍" ogImage={albumsData[0]?.cover}>
 	<div
 		class="flex w-full relative min-h-32"
 	>
@@ -31,7 +31,17 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 							<a href={`/albums/${album.id}/`} class="block h-full">
 								<div class="album-plate-frame aspect-4/3 overflow-hidden rounded-[4px] bg-black/25">
 									<img
-										src={album.cover}
+										src={album.coverThumb || album.cover}
+										srcset={
+											album.coverThumb
+												? `${album.coverThumb} 840w, ${album.cover} 1600w`
+												: undefined
+										}
+										sizes={
+											album.coverThumb
+												? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 340px"
+												: undefined
+										}
 										alt={album.title}
 										class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
 										loading="lazy"
