@@ -106,6 +106,19 @@ async function main() {
   );
   await Promise.all(workers);
 
+  if (stats.generated > 0) {
+    const astroDataStore = path.resolve(
+      process.cwd(),
+      "node_modules/.astro/data-store.json",
+    );
+    if (fs.existsSync(astroDataStore)) {
+      await fsp.unlink(astroDataStore);
+      console.log(
+        "[generate-image-thumbs] invalidated stale Astro content cache (data-store.json)",
+      );
+    }
+  }
+
   const origMB = (stats.origBytes / (1024 * 1024)).toFixed(2);
   const thumbMB = (stats.thumbBytes / (1024 * 1024)).toFixed(2);
   const savedMB = ((stats.origBytes - stats.thumbBytes) / (1024 * 1024)).toFixed(2);

@@ -4,12 +4,11 @@ import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { getSortedPostsList } from "@utils/content-utils";
 
 const posts = await getSortedPostsList();
-
 ---
 
 <MainGridLayout title={"归档"}>
 	<script>
-		import("../scripts/archive-panel.ts");
+		import "../scripts/archive-panel.ts";
 	</script>
 
 	<h1 class="sr-only">{"归档"}</h1>
