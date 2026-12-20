@@ -23,15 +23,15 @@
   }
 }
 
-@keyframes eq-bar {
+@keyframes orb-wave-dance {
   0%,
   100% {
-    transform: scaleY(0.32);
-    opacity: 0.92;
+    transform: scaleY(0.38);
+    opacity: 0.72;
   }
   50% {
-    transform: scaleY(1);
-    opacity: 0.52;
+    transform: scaleY(1.06);
+    opacity: 1;
   }
 }
 
@@ -226,88 +226,128 @@ html[data-art-style="constructivism"] .music-error-surface {
   transition: stroke-dashoffset 0.28s linear;
 }
 
-.orb-vinyl-disc {
+.orb-emblem {
   position: relative;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 9999px;
+  width: 2.6rem;
+  height: 2.6rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: repeating-radial-gradient(
-    circle at center,
-    #141418 0px,
-    #141418 1.5px,
-    #0a0a0d 1.5px,
-    #0a0a0d 3px
-  );
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
-  overflow: hidden;
-  animation: spin-continuous 14s linear infinite;
-  animation-play-state: paused;
-}
-
-.orb-vinyl-disc.is-spinning {
-  animation-play-state: running;
-}
-
-.orb-vinyl-label {
-  width: 1.55rem;
-  height: 1.55rem;
-  border-radius: 9999px;
-  object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
-}
-
-.orb-vinyl-spindle {
-  position: absolute;
-  width: 0.28rem;
-  height: 0.28rem;
-  border-radius: 9999px;
-  background: var(--display-panel-bg);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.45);
-}
-
-.orb-eq-badge {
-  position: absolute;
-  bottom: 0.28rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 1.5px;
-  height: 0.52rem;
-  padding: 1px 3px;
-  border-radius: 3px;
-  background: rgba(0, 0, 0, 0.68);
   pointer-events: none;
 }
 
-.orb-eq-bar {
-  width: 2px;
+.orb-dial-orbital {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  background: var(--style-rule-solid);
-  transform-origin: bottom;
-  animation: deck-eq-bounce 0.9s ease-in-out infinite;
+  animation: spin-continuous 18s linear infinite;
+  animation-play-state: paused;
+  opacity: 0.52;
+  transition: opacity 0.25s ease;
+}
+
+.orb-emblem.is-playing .orb-dial-orbital {
+  animation-play-state: running;
+  opacity: 0.86;
+}
+
+.orb-dial-arc-outer {
+  stroke: var(--style-rule-solid);
+  stroke-width: 1.15;
+  stroke-linecap: round;
+}
+
+.orb-dial-arc-inner {
+  stroke: color-mix(in oklch, var(--primary-text) 52%, transparent);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+.orb-dial-node {
+  fill: var(--style-rule-solid);
+}
+
+.orb-dial-tick {
+  stroke: color-mix(in oklch, var(--primary-text) 42%, transparent);
+  stroke-width: 0.9;
+  opacity: 0.45;
+}
+
+.orb-dial-bauhaus {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.orb-bauhaus-bracket {
+  stroke: rgba(239, 229, 208, 0.56);
+  stroke-width: 1.25;
+}
+
+.orb-bauhaus-accent {
+  fill: #e83625;
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+
+.orb-emblem.is-playing .orb-bauhaus-accent {
+  opacity: 1;
+  animation: status-breathe 1.8s ease-in-out infinite;
+}
+
+.orb-bauhaus-rule {
+  stroke: #e83625;
+  stroke-width: 1.4;
+  opacity: 0.85;
 }
 
 .orb-waveform {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  justify-content: center;
+  gap: 2.5px;
+  height: 1.2rem;
 }
 
-.hidden-player-bar {
-  width: 3px;
+.orb-wave-bar {
+  width: 2.5px;
   border-radius: 9999px;
   background: var(--style-rule-solid);
   transform-origin: center;
-  animation: eq-bar 2.1s ease-in-out infinite;
+  opacity: 0.84;
+  transition:
+    opacity 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.hidden-player-bar.is-paused {
-  animation-play-state: paused;
-  opacity: 0.68;
+.orb-wave-bar-1 {
+  height: 0.45rem;
+}
+
+.orb-wave-bar-2 {
+  height: 0.85rem;
+}
+
+.orb-wave-bar-3 {
+  height: 1.18rem;
+}
+
+.orb-wave-bar-4 {
+  height: 0.78rem;
+}
+
+.orb-wave-bar-5 {
+  height: 0.5rem;
+}
+
+.orb-emblem.is-playing .orb-wave-bar {
+  opacity: 1;
+  animation: orb-wave-dance 1s ease-in-out infinite;
 }
 
 .orb-loading-icon {
@@ -872,6 +912,25 @@ html[data-art-style="constructivism"] .music-error-surface {
    ========================================================================== */
 
 /* 1. 太空艺术（Space）：冰青轨道环 + 深空蓝紫星辉 */
+html[data-art-style="space"] .orb-player {
+  background:
+    radial-gradient(
+      circle at 32% 28%,
+      rgba(92, 225, 255, 0.14),
+      transparent 62%
+    ),
+    var(--display-panel-bg);
+  border-color: rgba(92, 225, 255, 0.42);
+}
+
+html[data-art-style="space"] .orb-wave-bar {
+  background: linear-gradient(180deg, #c2f7ff 0%, #5ce1ff 58%, #4e9dff 100%);
+}
+
+html[data-art-style="space"] .orb-emblem.is-playing .orb-wave-bar {
+  box-shadow: 0 0 6px rgba(92, 225, 255, 0.5);
+}
+
 html[data-art-style="space"] .expanded-player,
 html[data-art-style="space"] .playlist-panel {
   border-color: rgba(92, 225, 255, 0.38);
@@ -887,6 +946,38 @@ html[data-art-style="neoclassicism"] .expanded-player,
 html[data-art-style="neoclassicism"] .playlist-panel,
 html[data-art-style="neoclassicism"] .orb-now-playing {
   border-radius: 4px;
+}
+
+html[data-art-style="neoclassicism"] .orb-player {
+  border-color: rgba(232, 206, 152, 0.44);
+  box-shadow:
+    0 10px 26px -10px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 244, 214, 0.16);
+}
+
+html[data-art-style="neoclassicism"] .orb-dial-node {
+  display: none;
+}
+
+html[data-art-style="neoclassicism"] .orb-dial-tick {
+  stroke: #f4dca8;
+  opacity: 0.85;
+  stroke-width: 1.05;
+}
+
+html[data-art-style="neoclassicism"] .orb-dial-arc-outer {
+  stroke: #f4dca8;
+  stroke-width: 1;
+}
+
+html[data-art-style="neoclassicism"] .orb-dial-arc-inner {
+  stroke: rgba(232, 206, 152, 0.48);
+}
+
+html[data-art-style="neoclassicism"] .orb-wave-bar {
+  border-radius: 1px;
+  background: linear-gradient(180deg, #fff1cc 0%, #e8c882 55%, #b88e46 100%);
+  box-shadow: none;
 }
 
 html[data-art-style="neoclassicism"] .orb-player::before {
@@ -926,10 +1017,28 @@ html[data-art-style="constructivism"] .orb-player,
 html[data-art-style="constructivism"] .expanded-player,
 html[data-art-style="constructivism"] .playlist-panel,
 html[data-art-style="constructivism"] .orb-now-playing,
-html[data-art-style="constructivism"] .playlist-thumb,
-html[data-art-style="constructivism"] .orb-eq-badge {
+html[data-art-style="constructivism"] .playlist-thumb {
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+html[data-art-style="constructivism"] .orb-dial-orbital {
+  display: none;
+}
+
+html[data-art-style="constructivism"] .orb-dial-bauhaus {
+  display: block;
+}
+
+html[data-art-style="constructivism"] .orb-wave-bar {
+  width: 3px;
+  border-radius: 0 !important;
+  background: #f2ead9;
+  box-shadow: none !important;
+}
+
+html[data-art-style="constructivism"] .orb-wave-bar-3 {
+  background: #e83625;
 }
 
 html[data-art-style="constructivism"] .orb-player::before {
@@ -987,6 +1096,46 @@ html[data-art-style="constructivism"] .playlist-item.is-active::before {
 }
 
 /* 4. 浪漫主义（Romanticism）：暮色翠金描边 + 暖琥珀余辉 */
+html[data-art-style="romanticism"] .orb-player {
+  background:
+    radial-gradient(
+      circle at 30% 72%,
+      rgba(62, 198, 184, 0.14),
+      transparent 56%
+    ),
+    radial-gradient(
+      circle at 72% 26%,
+      rgba(255, 168, 86, 0.14),
+      transparent 56%
+    ),
+    var(--display-panel-bg);
+  border-color: rgba(255, 174, 92, 0.42);
+}
+
+html[data-art-style="romanticism"] .orb-dial-arc-outer {
+  stroke: #ffb35c;
+}
+
+html[data-art-style="romanticism"] .orb-dial-arc-inner {
+  stroke: #42c2b4;
+}
+
+html[data-art-style="romanticism"] .orb-dial-node {
+  fill: #ffe29e;
+}
+
+html[data-art-style="romanticism"] .orb-dial-tick {
+  opacity: 0.25;
+}
+
+html[data-art-style="romanticism"] .orb-wave-bar {
+  background: linear-gradient(180deg, #ffe6a8 0%, #ffa352 55%, #3ec6b8 100%);
+}
+
+html[data-art-style="romanticism"] .orb-emblem.is-playing .orb-wave-bar {
+  box-shadow: 0 0 6px rgba(255, 163, 82, 0.45);
+}
+
 html[data-art-style="romanticism"] .expanded-player,
 html[data-art-style="romanticism"] .playlist-panel {
   border-color: rgba(255, 174, 92, 0.36);
@@ -1012,10 +1161,10 @@ html[data-art-style="romanticism"] .progress-fill {
   }
 
   .orb-player.playing::before,
-  .hidden-player-bar,
-  .orb-vinyl-disc,
+  .orb-dial-orbital,
+  .orb-wave-bar,
+  .orb-bauhaus-accent,
   .turntable-vinyl,
-  .orb-eq-bar,
   .deck-spectrum.is-playing span,
   .track-mini-eq span,
   .player-status-dot.is-playing,

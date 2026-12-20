@@ -16,14 +16,42 @@
     max-height: 3.25rem !important;
   }
 
-  .orb-vinyl-disc {
-    width: 2rem;
-    height: 2rem;
+  .orb-emblem {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
-  .orb-vinyl-label {
-    width: 1.32rem;
-    height: 1.32rem;
+  .orb-waveform {
+    gap: 2px;
+    height: 1rem;
+  }
+
+  .orb-wave-bar {
+    width: 2px;
+  }
+
+  html[data-art-style="constructivism"] .orb-wave-bar {
+    width: 2.5px;
+  }
+
+  .orb-wave-bar-1 {
+    height: 0.38rem;
+  }
+
+  .orb-wave-bar-2 {
+    height: 0.72rem;
+  }
+
+  .orb-wave-bar-3 {
+    height: 1rem;
+  }
+
+  .orb-wave-bar-4 {
+    height: 0.66rem;
+  }
+
+  .orb-wave-bar-5 {
+    height: 0.42rem;
   }
 
   .music-player-stack {

@@ -745,7 +745,6 @@
       {isLoading}
       songTitle={currentSong.title}
       songArtist={currentSong.artist}
-      cover={currentCoverSrc}
       {trackNumber}
       {progressPercent}
       ariaLabel={"显示音乐播放器"}
