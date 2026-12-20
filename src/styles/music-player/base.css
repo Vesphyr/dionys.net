@@ -228,80 +228,12 @@ html[data-art-style="constructivism"] .music-error-surface {
 
 .orb-emblem {
   position: relative;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
-}
-
-.orb-dial-orbital {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  animation: spin-continuous 18s linear infinite;
-  animation-play-state: paused;
-  opacity: 0.52;
-  transition: opacity 0.25s ease;
-}
-
-.orb-emblem.is-playing .orb-dial-orbital {
-  animation-play-state: running;
-  opacity: 0.86;
-}
-
-.orb-dial-arc-outer {
-  stroke: var(--style-rule-solid);
-  stroke-width: 1.15;
-  stroke-linecap: round;
-}
-
-.orb-dial-arc-inner {
-  stroke: color-mix(in oklch, var(--primary-text) 52%, transparent);
-  stroke-width: 0.9;
-  stroke-linecap: round;
-}
-
-.orb-dial-node {
-  fill: var(--style-rule-solid);
-}
-
-.orb-dial-tick {
-  stroke: color-mix(in oklch, var(--primary-text) 42%, transparent);
-  stroke-width: 0.9;
-  opacity: 0.45;
-}
-
-.orb-dial-bauhaus {
-  display: none;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.orb-bauhaus-bracket {
-  stroke: rgba(239, 229, 208, 0.56);
-  stroke-width: 1.25;
-}
-
-.orb-bauhaus-accent {
-  fill: #e83625;
-  opacity: 0.72;
-  transition: opacity 0.2s ease;
-}
-
-.orb-emblem.is-playing .orb-bauhaus-accent {
-  opacity: 1;
-  animation: status-breathe 1.8s ease-in-out infinite;
-}
-
-.orb-bauhaus-rule {
-  stroke: #e83625;
-  stroke-width: 1.4;
-  opacity: 0.85;
 }
 
 .orb-waveform {
@@ -310,39 +242,39 @@ html[data-art-style="constructivism"] .music-error-surface {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 2.5px;
-  height: 1.2rem;
+  gap: 3.5px;
+  height: 2rem;
 }
 
 .orb-wave-bar {
-  width: 2.5px;
+  width: 3.5px;
   border-radius: 9999px;
   background: var(--style-rule-solid);
   transform-origin: center;
-  opacity: 0.84;
+  opacity: 0.9;
   transition:
     opacity 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .orb-wave-bar-1 {
-  height: 0.45rem;
-}
-
-.orb-wave-bar-2 {
   height: 0.85rem;
 }
 
+.orb-wave-bar-2 {
+  height: 1.45rem;
+}
+
 .orb-wave-bar-3 {
-  height: 1.18rem;
+  height: 1.9rem;
 }
 
 .orb-wave-bar-4 {
-  height: 0.78rem;
+  height: 1.35rem;
 }
 
 .orb-wave-bar-5 {
-  height: 0.5rem;
+  height: 0.9rem;
 }
 
 .orb-emblem.is-playing .orb-wave-bar {
@@ -955,25 +887,6 @@ html[data-art-style="neoclassicism"] .orb-player {
     inset 0 1px 0 rgba(255, 244, 214, 0.16);
 }
 
-html[data-art-style="neoclassicism"] .orb-dial-node {
-  display: none;
-}
-
-html[data-art-style="neoclassicism"] .orb-dial-tick {
-  stroke: #f4dca8;
-  opacity: 0.85;
-  stroke-width: 1.05;
-}
-
-html[data-art-style="neoclassicism"] .orb-dial-arc-outer {
-  stroke: #f4dca8;
-  stroke-width: 1;
-}
-
-html[data-art-style="neoclassicism"] .orb-dial-arc-inner {
-  stroke: rgba(232, 206, 152, 0.48);
-}
-
 html[data-art-style="neoclassicism"] .orb-wave-bar {
   border-radius: 1px;
   background: linear-gradient(180deg, #fff1cc 0%, #e8c882 55%, #b88e46 100%);
@@ -1022,16 +935,12 @@ html[data-art-style="constructivism"] .playlist-thumb {
   box-shadow: none !important;
 }
 
-html[data-art-style="constructivism"] .orb-dial-orbital {
-  display: none;
-}
-
-html[data-art-style="constructivism"] .orb-dial-bauhaus {
-  display: block;
+html[data-art-style="constructivism"] .orb-waveform {
+  gap: 3px;
 }
 
 html[data-art-style="constructivism"] .orb-wave-bar {
-  width: 3px;
+  width: 4px;
   border-radius: 0 !important;
   background: #f2ead9;
   box-shadow: none !important;
@@ -1112,22 +1021,6 @@ html[data-art-style="romanticism"] .orb-player {
   border-color: rgba(255, 174, 92, 0.42);
 }
 
-html[data-art-style="romanticism"] .orb-dial-arc-outer {
-  stroke: #ffb35c;
-}
-
-html[data-art-style="romanticism"] .orb-dial-arc-inner {
-  stroke: #42c2b4;
-}
-
-html[data-art-style="romanticism"] .orb-dial-node {
-  fill: #ffe29e;
-}
-
-html[data-art-style="romanticism"] .orb-dial-tick {
-  opacity: 0.25;
-}
-
 html[data-art-style="romanticism"] .orb-wave-bar {
   background: linear-gradient(180deg, #ffe6a8 0%, #ffa352 55%, #3ec6b8 100%);
 }
@@ -1161,9 +1054,7 @@ html[data-art-style="romanticism"] .progress-fill {
   }
 
   .orb-player.playing::before,
-  .orb-dial-orbital,
   .orb-wave-bar,
-  .orb-bauhaus-accent,
   .turntable-vinyl,
   .deck-spectrum.is-playing span,
   .track-mini-eq span,

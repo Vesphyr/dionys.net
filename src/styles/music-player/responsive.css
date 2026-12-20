@@ -16,42 +16,41 @@
     max-height: 3.25rem !important;
   }
 
-  .orb-emblem {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
   .orb-waveform {
-    gap: 2px;
-    height: 1rem;
+    gap: 3px;
+    height: 1.65rem;
   }
 
   .orb-wave-bar {
-    width: 2px;
+    width: 3px;
+  }
+
+  html[data-art-style="constructivism"] .orb-waveform {
+    gap: 2.5px;
   }
 
   html[data-art-style="constructivism"] .orb-wave-bar {
-    width: 2.5px;
+    width: 3.5px;
   }
 
   .orb-wave-bar-1 {
-    height: 0.38rem;
-  }
-
-  .orb-wave-bar-2 {
     height: 0.72rem;
   }
 
+  .orb-wave-bar-2 {
+    height: 1.2rem;
+  }
+
   .orb-wave-bar-3 {
-    height: 1rem;
+    height: 1.58rem;
   }
 
   .orb-wave-bar-4 {
-    height: 0.66rem;
+    height: 1.12rem;
   }
 
   .orb-wave-bar-5 {
-    height: 0.42rem;
+    height: 0.78rem;
   }
 
   .music-player-stack {
