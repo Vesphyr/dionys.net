@@ -338,7 +338,7 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
 }
 
 /* 桌面端首页：导航栏收窄并与下方居中主体同宽（65rem），
-   「Dionys」左缘对齐头像框左缘（4.5rem），「风格」右缘对齐文章区右缘（1rem），中间导航项保持精确居中。 */
+   「Dionys」左缘对齐头像框左缘（4.5rem），「风格」右缘对齐文章区右缘（1rem），中间导航项在两者之间严格等距居中。 */
 @media (min-width: 1024px) {
   #top-row:has(#navbar[data-is-home="true"]) {
     padding-inline: 0;
@@ -348,7 +348,7 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
     display: grid;
     max-width: 65rem;
     padding-inline: 0;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr auto;
     column-gap: 1rem;
   }
 
