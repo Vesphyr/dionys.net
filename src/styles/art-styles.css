@@ -164,8 +164,61 @@ html[data-art-style="constructivism"]
 
 html[data-art-style="constructivism"] .category-badge {
   background: #141212;
-  border-color: rgba(239, 229, 208, 0.32);
+  border-color: rgba(239, 229, 208, 0.24);
+  color: rgba(245, 239, 226, 0.84);
+}
+
+/* 构成主义排版降噪与稀缺红：Meta 与统计图标退为骨白低饱和，数字用等宽表格对齐 */
+html[data-art-style="constructivism"] .post-meta-group {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  column-gap: 1.15rem;
+}
+
+html[data-art-style="constructivism"] .post-meta-group :is(a, span) {
+  color: rgba(239, 229, 208, 0.62);
+  opacity: 1;
+  font-weight: 500;
+}
+
+html[data-art-style="constructivism"] .post-meta-group .meta-icon {
+  color: rgba(239, 229, 208, 0.44);
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.35rem;
+}
+
+html[data-art-style="constructivism"] .post-meta-group .meta-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+html[data-art-style="constructivism"] #site-stats .text-\(--primary\) {
+  color: rgba(239, 229, 208, 0.46) !important;
+}
+
+html[data-art-style="constructivism"] #site-stats span.text-75 {
+  color: rgba(239, 229, 208, 0.66);
+}
+
+html[data-art-style="constructivism"]
+  #site-stats
+  :is(span.text-90, [data-stat-id="running-days"]) {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
   color: #f5efe2;
+}
+
+html[data-art-style="constructivism"] .profile-lacquer-card .italic {
+  color: rgba(239, 229, 208, 0.78);
+}
+
+html[data-art-style="constructivism"] .profile-social-btn {
+  border-color: rgba(239, 229, 208, 0.24);
+  background: rgba(14, 13, 13, 0.56);
 }
 
 html[data-art-style="constructivism"] [data-archive-filter-bar] {
@@ -429,10 +482,10 @@ html[data-art-style="constructivism"] #navbar .navbar-brand-text {
   color: transparent;
 }
 
-/* 构成主义右上「风格」按钮：暗底上保留骨白锐利细框与高对比炭黑底 */
+/* 构成主义右上「风格」按钮：暗底上保留骨白细框与高对比炭黑底 */
 html[data-art-style="constructivism"] #art-style-switch {
-  background: #121010 !important;
-  border-color: rgba(239, 229, 208, 0.44) !important;
+  background: rgba(16, 14, 14, 0.72) !important;
+  border-color: rgba(239, 229, 208, 0.28) !important;
   color: #f5efe2 !important;
 }
 

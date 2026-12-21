@@ -180,25 +180,29 @@ html[data-art-style="neoclassicism"] #navbar .navbar-nav-link.is-active::after {
   border: 1px solid rgba(244, 220, 168, 0.9);
 }
 
-/* 3. 构成主义：包豪斯直角红条印记（零圆角、零发光、零星芒） */
-html[data-art-style="constructivism"] #navbar .navbar-nav-link.is-active {
-  text-shadow: none !important;
-}
-
-html[data-art-style="constructivism"] #navbar .navbar-nav-link::before {
-  border-radius: 0;
-  background: rgba(232, 54, 37, 0.14);
-  border: 1px solid rgba(239, 229, 208, 0.34);
-  border-left: 3px solid #e83625;
-  box-shadow: none;
+/* 3. 构成主义：去盒子化直角红标（仅高亮文字 + 底部 2px 信号红短线，零圆角、零发光） */
+html[data-art-style="constructivism"] #navbar .navbar-nav-link {
+  color: rgba(239, 229, 208, 0.72);
 }
 
 html[data-art-style="constructivism"]
   #navbar
+  .navbar-nav-link:not(.is-active):hover {
+  color: #f5efe2;
+}
+
+html[data-art-style="constructivism"] #navbar .navbar-nav-link.is-active {
+  color: #f5efe2 !important;
+  text-shadow: none !important;
+}
+
+html[data-art-style="constructivism"] #navbar .navbar-nav-link::before,
+html[data-art-style="constructivism"]
+  #navbar
   .navbar-nav-link.is-active::before {
-  background: rgba(232, 54, 37, 0.2);
-  border-color: rgba(239, 229, 208, 0.56);
-  border-left: 3px solid #e83625;
+  display: none;
+  background: transparent;
+  border: none;
   box-shadow: none;
 }
 
@@ -206,11 +210,22 @@ html[data-art-style="constructivism"]
   #navbar
   .navbar-nav-link.is-active::after {
   --nav-mark-rot: rotate(0deg);
-  width: 24px;
+  width: 28px;
   height: 2px;
-  bottom: -0.14rem;
+  bottom: -0.26rem;
   background: #e83625;
   box-shadow: none;
+}
+
+html[data-art-style="constructivism"] #navbar .navbar-shell::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(239, 229, 208, 0.18) 18%,
+    rgba(239, 229, 208, 0.34) 50%,
+    rgba(239, 229, 208, 0.18) 82%,
+    transparent
+  );
 }
 
 /* 4. 浪漫主义：暮色翠金光晕 + 底部渐隐熔金地平线 */
@@ -315,36 +330,14 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
   }
 }
 
-@media (min-width: 1280px) {
-  #navbar .navbar-shell {
-    padding-inline: 60px;
-    grid-template-columns: 200px minmax(0, 1fr) 200px;
-  }
-
-  #navbar .navbar-shell::after {
-    left: 60px;
-    right: 60px;
-  }
-
-  #navbar .navbar-brand {
-    padding-inline: 0;
-    justify-content: center;
-  }
-
-  #navbar .navbar-actions {
-    margin-left: 0;
-    justify-self: center;
-  }
-}
-
-/* 桌面端首页：导航栏收窄并与下方居中主体同宽（65rem），
+/* 桌面端全站统一：导航栏收窄至 65rem 并居中对齐主体，
    「Dionys」左缘对齐头像框左缘（4.5rem），「风格」右缘对齐文章区右缘（1rem），中间导航项在两者之间严格等距居中。 */
 @media (min-width: 1024px) {
-  #top-row:has(#navbar[data-is-home="true"]) {
+  #top-row:has(#navbar) {
     padding-inline: 0;
   }
 
-  #navbar[data-is-home="true"] .navbar-shell {
+  #navbar .navbar-shell {
     display: grid;
     max-width: 65rem;
     padding-inline: 0;
@@ -352,19 +345,19 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
     column-gap: 1rem;
   }
 
-  #navbar[data-is-home="true"] .navbar-shell::after {
+  #navbar .navbar-shell::after {
     left: 4.5rem;
     right: 1rem;
   }
 
-  #navbar[data-is-home="true"] .navbar-brand {
+  #navbar .navbar-brand {
     justify-self: start;
     margin-left: 4.5rem;
     padding-inline: 0;
     justify-content: flex-start;
   }
 
-  #navbar[data-is-home="true"] .navbar-actions {
+  #navbar .navbar-actions {
     justify-self: end;
     margin-left: 0;
     margin-right: 1rem;

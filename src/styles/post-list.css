@@ -66,20 +66,21 @@ html[data-art-style="constructivism"] .post-index-stamp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.14rem 0.44rem;
+  padding: 0.14rem 0.42rem;
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.08em;
   color: #f5efe2;
-  background: #121010;
-  border: 1px solid rgba(239, 229, 208, 0.42);
-  border-left: 3px solid #e83625;
+  background: rgba(18, 16, 16, 0.88);
+  border: 1px solid rgba(239, 229, 208, 0.28);
+  border-left: 2px solid #e83625;
   transition:
     background-color 0.18s ease,
     border-color 0.18s ease,
-    color 0.18s ease;
+    color 0.18s ease,
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-art-style="constructivism"] .post-pinned-icon {
@@ -93,6 +94,7 @@ html[data-art-style="constructivism"]
   background: #e83625;
   border-color: #e83625;
   color: #f5efe2;
+  transform: translateX(2px);
 }
 
 html[data-art-style="constructivism"]
@@ -106,10 +108,73 @@ html[data-art-style="constructivism"]
 html[data-art-style="constructivism"]
   #post-list-container
   .post-card-shell
+  .post-card-title-arrow {
+  color: #e83625 !important;
+}
+
+html[data-art-style="constructivism"]
+  #post-list-container
+  .post-card-shell
+  .post-card-body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1.65rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(232, 54, 37, 0.72) 0%,
+    rgba(232, 54, 37, 0.16) 55%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.92);
+  transform-origin: left center;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-art-style="constructivism"]
+  #post-list-container
+  .post-card-shell:hover
+  .post-card-body::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+html[data-art-style="constructivism"]
+  #post-list-container
+  .post-card-shell
+  .post-card-excerpt {
+  color: rgba(245, 239, 226, 0.84);
+  font-weight: 400;
+  line-height: 1.82;
+}
+
+html[data-art-style="constructivism"]
+  #post-list-container
+  .post-card-shell
+  + .post-card-shell::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(239, 229, 208, 0.16) 15%,
+    rgba(232, 54, 37, 0.48) 50%,
+    rgba(239, 229, 208, 0.16) 85%,
+    transparent
+  );
+}
+
+html[data-art-style="constructivism"]
+  #post-list-container
+  .post-card-shell
   + .post-card-shell::after {
-  top: -2px;
-  width: 18px;
-  height: 4px;
+  top: -1px;
+  width: 10px;
+  height: 2px;
   transform: translateX(-50%);
   background: var(--style-rule-solid);
 }

@@ -45,8 +45,8 @@
     padding-right: 1.5rem;
   }
 
-  /* 首页移除文章封面图后收窄正文列，将左侧栏与文章列表整体右移居中对齐导航栏中轴 */
-  #main-grid[data-is-home-page="true"] {
+  /* 除文章页外的全部页面统一使用居中 65rem 主体宽度，与顶部导航栏对齐 */
+  #main-grid[data-is-post-page="false"] {
     max-width: 65rem;
     grid-template-columns: 19.5rem minmax(0, 1fr);
     gap: 2.25rem;

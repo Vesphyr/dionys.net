@@ -967,8 +967,8 @@ html[data-art-style="constructivism"] .orb-progress-square {
 }
 
 html[data-art-style="constructivism"] .orb-player {
-  border-color: rgba(239, 229, 208, 0.48);
-  background: #100f0f;
+  border-color: rgba(239, 229, 208, 0.28);
+  background: #0f0e0e;
 }
 
 html[data-art-style="constructivism"] .deck-chassis-code {
