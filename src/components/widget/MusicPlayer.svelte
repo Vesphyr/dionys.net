@@ -72,10 +72,15 @@
   let failedPlaybackAttempts = 0;
 
   function queueSongTitleMeasure() {
+    if (isHidden) {
+      shouldScrollSongTitle = false;
+      return;
+    }
     const measureToken = ++songTitleMeasureToken;
     tick().then(() => {
       if (
         measureToken !== songTitleMeasureToken ||
+        isHidden ||
         !songTitleViewport ||
         !songTitleText
       ) {
@@ -96,7 +101,9 @@
     });
   }
 
-  $: if (currentSong.title) {
+  $: {
+    void currentSong.title;
+    void isHidden;
     queueSongTitleMeasure();
   }
 
@@ -652,6 +659,12 @@
     const handleResize = () => queueSongTitleMeasure();
     window.addEventListener("resize", handleResize);
     cleanups.push(() => window.removeEventListener("resize", handleResize));
+
+    if ("ResizeObserver" in window && songTitleViewport) {
+      const titleObserver = new ResizeObserver(() => queueSongTitleMeasure());
+      titleObserver.observe(songTitleViewport);
+      cleanups.push(() => titleObserver.disconnect());
+    }
 
     cleanups.push(
       bindAutoplayRecovery({
