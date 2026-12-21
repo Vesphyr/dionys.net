@@ -414,12 +414,10 @@ html[data-art-style="constructivism"] {
 html[data-art-style="constructivism"] body::before {
   background:
     /* 极克制的丝网版画纸纹（静态，零动画开销，消解纯黑数码感） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cg)' opacity='0.042'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cg)' opacity='0.04'/%3E%3C/svg%3E")
       0 0 / 160px 160px repeat,
-    /* 外翼海报块面（左下严格收拢在 40px 装订脊内，避免切穿侧栏「分类」） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg%3E%3Crect x='0' y='0' width='40' height='1080' fill='%23181616' fill-opacity='0.78'/%3E%3Crect x='40' y='0' width='2' height='1080' fill='%23EFE5D0' fill-opacity='0.26'/%3E%3Crect x='1480' y='0' width='440' height='92' fill='%23E83625' fill-opacity='0.34'/%3E%3Crect x='1480' y='92' width='440' height='3' fill='%23EFE5D0' fill-opacity='0.48'/%3E%3Crect x='0' y='940' width='40' height='140' fill='%23E83625' fill-opacity='0.52'/%3E%3Crect x='0' y='938' width='42' height='2' fill='%23EFE5D0' fill-opacity='0.46'/%3E%3Crect x='0' y='884' width='40' height='54' fill='%2330343B' fill-opacity='0.42'/%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-opacity='0.34' stroke-width='1.2'%3E%3Cpath d='M120,140 L152,140 M136,124 L136,156'/%3E%3Cpath d='M1760,910 L1792,910 M1776,894 L1776,926' stroke='%23E83625' stroke-opacity='0.78'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
-      center center / cover no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-width='0.5' opacity='0.09'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3Cpath d='M60,0 L60,120 M0,60 L120,60' stroke-dasharray='2 6' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E")
+    /* 极淡 120×120 工程网格暗线（唯一静态背景底纹，把几何舞台留给 Canvas） */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-width='0.5' opacity='0.065'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3C/g%3E%3C/svg%3E")
       0 0 / 120px 120px repeat,
     linear-gradient(180deg, #121010 0%, #0a0909 56%, #050404 100%);
 }
@@ -431,10 +429,10 @@ html[data-art-style="constructivism"] #navbar .navbar-brand-text {
   color: transparent;
 }
 
-/* 构成主义右上「风格」按钮压在骨白色域之上，使用实心炭黑底保障高对比度 */
+/* 构成主义右上「风格」按钮：暗底上保留骨白锐利细框与高对比炭黑底 */
 html[data-art-style="constructivism"] #art-style-switch {
   background: #121010 !important;
-  border-color: #121010 !important;
+  border-color: rgba(239, 229, 208, 0.44) !important;
   color: #f5efe2 !important;
 }
 
