@@ -820,171 +820,102 @@
         <div class="player-ambient-veil" aria-hidden="true"></div>
 
         <div class="expanded-player-surface">
-          <div class="player-deck-main">
-            <div
-              class="turntable-stage shrink-0"
-              class:is-playing={isPlaying && !isLoading}
-            >
-              <div class="turntable-platter">
-                <div
-                  class="turntable-vinyl"
-                  class:spinning={isPlaying && !isLoading}
-                  class:animate-pulse={isLoading}
-                >
-                  {#if currentCoverSrc}
-                    <img
-                      src={currentCoverSrc}
-                      alt={"封面"}
-                      decoding="async"
-                      class="turntable-label"
-                    />
-                  {:else}
-                    <div class="turntable-label turntable-label-empty">
-                      <Icon
-                        icon="material-symbols:album-outline"
-                        class="text-xl text-(--primary)"
-                      />
-                    </div>
-                  {/if}
-                  <span class="turntable-spindle" aria-hidden="true"></span>
-                </div>
-                <span class="turntable-sheen" aria-hidden="true"></span>
-              </div>
-              <svg
-                class="turntable-tonearm"
-                viewBox="0 0 38 64"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="29"
-                  cy="9"
-                  r="5.5"
-                  class="tonearm-base"
+          <div class="deck-cover" class:is-playing={isPlaying && !isLoading}>
+            {#if currentCoverSrc}
+              <img
+                src={currentCoverSrc}
+                alt={"封面"}
+                decoding="async"
+                class="deck-cover-img"
+              />
+            {:else}
+              <div class="deck-cover-empty">
+                <Icon
+                  icon="material-symbols:album-outline"
+                  class="text-lg text-(--primary)"
                 />
-                <circle cx="29" cy="9" r="2.2" class="tonearm-pivot" />
-                <path
-                  d="M29 9 L26.5 34 L17.5 48.5"
-                  class="tonearm-rod"
-                  fill="none"
-                />
-                <rect
-                  x="13.5"
-                  y="46.5"
-                  width="6"
-                  height="9.5"
-                  rx="1"
-                  transform="rotate(31 16.5 51)"
-                  class="tonearm-head"
-                />
-              </svg>
-            </div>
-
-            <div class="flex-1 min-w-0 flex flex-col justify-center">
-              <div
-                bind:this={songTitleViewport}
-                class="song-title"
-                class:is-scrolling={shouldScrollSongTitle}
-                title={currentSong.title}
-              >
-                <span bind:this={songTitleText} class="song-title-text">
-                  {currentSong.title}
-                </span>
               </div>
-              <div class="song-meta-row">
-                <div class="song-artist truncate">
-                  {currentSong.artist}
-                </div>
-                <button
-                  type="button"
-                  class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
-                  aria-label={"收起音乐播放器"}
-                  on:click={toggleHidden}
-                  title={"收起音乐播放器"}
-                >
-                  <Icon
-                    icon="material-symbols:keyboard-arrow-down-rounded"
-                    class="text-xl"
-                  />
-                </button>
-              </div>
-              <div
-                class="deck-spectrum"
-                class:is-playing={isPlaying && !isLoading}
-                aria-hidden="true"
-              >
-                <span style="animation-delay: 0s; animation-duration: 1.05s;"></span>
-                <span style="animation-delay: 0.18s; animation-duration: 0.85s;"></span>
-                <span style="animation-delay: 0.36s; animation-duration: 1.2s;"></span>
-                <span style="animation-delay: 0.12s; animation-duration: 0.92s;"></span>
-                <span style="animation-delay: 0.28s; animation-duration: 1.12s;"></span>
-              </div>
-            </div>
+            {/if}
           </div>
 
-          <div class="progress-section">
+          <div class="deck-info">
             <div
-              class="progress-bar group relative flex-1 py-2.5 -my-2.5 cursor-pointer select-none touch-none"
-              bind:this={progressBar}
-              on:pointerdown|stopPropagation={handleProgressPointerDown}
-              on:click|stopPropagation={setProgress}
-              on:keydown={(e) => {
-                const SEEK_STEP_SECONDS = 5;
-                let newTime: number | null = null;
-                switch (e.key) {
-                  case "ArrowLeft":
-                    e.preventDefault();
-                    newTime = currentTime - SEEK_STEP_SECONDS;
-                    break;
-                  case "ArrowRight":
-                    e.preventDefault();
-                    newTime = currentTime + SEEK_STEP_SECONDS;
-                    break;
-                  case "Home":
-                    e.preventDefault();
-                    newTime = 0;
-                    break;
-                  case "End":
-                    e.preventDefault();
-                    newTime = duration;
-                    break;
-                  case "Enter":
-                  case " ":
-                    e.preventDefault();
-                    newTime = duration / 2;
-                    break;
-                }
-                if (newTime !== null && audio && duration > 0) {
-                  const clamped = Math.min(Math.max(newTime, 0), duration);
-                  audio.currentTime = clamped;
-                  currentTime = clamped;
-                }
-              }}
-              role="slider"
-              tabindex="0"
-              aria-label={"播放进度"}
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow={progressPercent}
+              bind:this={songTitleViewport}
+              class="song-title"
+              class:is-scrolling={shouldScrollSongTitle}
+              title={currentSong.title}
             >
-              <div class="progress-track">
-                <div
-                  class="progress-fill"
-                  style="width: {progressPercent}%"
-                >
-                  <span class="progress-thumb" aria-hidden="true"></span>
+              <span bind:this={songTitleText} class="song-title-text">
+                {currentSong.title}
+              </span>
+            </div>
+            <div class="deck-meta-bar">
+              <div class="song-artist truncate">
+                {currentSong.artist}
+              </div>
+              <div
+                class="progress-bar group relative flex-1 py-2.5 -my-2.5 cursor-pointer select-none touch-none"
+                bind:this={progressBar}
+                on:pointerdown|stopPropagation={handleProgressPointerDown}
+                on:click|stopPropagation={setProgress}
+                on:keydown={(e) => {
+                  const SEEK_STEP_SECONDS = 5;
+                  let newTime: number | null = null;
+                  switch (e.key) {
+                    case "ArrowLeft":
+                      e.preventDefault();
+                      newTime = currentTime - SEEK_STEP_SECONDS;
+                      break;
+                    case "ArrowRight":
+                      e.preventDefault();
+                      newTime = currentTime + SEEK_STEP_SECONDS;
+                      break;
+                    case "Home":
+                      e.preventDefault();
+                      newTime = 0;
+                      break;
+                    case "End":
+                      e.preventDefault();
+                      newTime = duration;
+                      break;
+                    case "Enter":
+                    case " ":
+                      e.preventDefault();
+                      newTime = duration / 2;
+                      break;
+                  }
+                  if (newTime !== null && audio && duration > 0) {
+                    const clamped = Math.min(Math.max(newTime, 0), duration);
+                    audio.currentTime = clamped;
+                    currentTime = clamped;
+                  }
+                }}
+                role="slider"
+                tabindex="0"
+                aria-label={"播放进度"}
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow={progressPercent}
+              >
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    style="width: {progressPercent}%"
+                  >
+                    <span class="progress-thumb" aria-hidden="true"></span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="progress-times tabular-nums">
-              <span>{formatTime(currentTime)}</span>
-              <span>{formatTime(duration)}</span>
+              <div class="progress-times-inline tabular-nums shrink-0">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </div>
             </div>
           </div>
 
           <div class="controls">
             <button
               type="button"
-              class="player-icon-btn w-8 h-8 shrink-0"
+              class="player-icon-btn w-7 h-7 shrink-0"
               class:is-accent={!isShuffled || isRepeating === 1}
               aria-label={isShuffled
                 ? "随机播放"
@@ -995,22 +926,22 @@
               on:click|stopPropagation={toggleRepeat}
             >
               {#if isShuffled}
-                <Icon icon="material-symbols:shuffle" class="text-[1.05rem]" />
+                <Icon icon="material-symbols:shuffle" class="text-[1rem]" />
               {:else if isRepeating === 1}
-                <Icon icon="material-symbols:repeat-one" class="text-[1.05rem]" />
+                <Icon icon="material-symbols:repeat-one" class="text-[1rem]" />
               {:else}
-                <Icon icon="material-symbols:repeat" class="text-[1.05rem]" />
+                <Icon icon="material-symbols:repeat" class="text-[1rem]" />
               {/if}
             </button>
 
             <button
               type="button"
-              class="player-icon-btn w-9 h-9 shrink-0"
+              class="player-icon-btn w-7 h-7 shrink-0"
               on:click={previousSong}
               aria-label={"上一首"}
               disabled={playlist.length <= 1}
             >
-              <Icon icon="material-symbols:skip-previous" class="text-xl" />
+              <Icon icon="material-symbols:skip-previous" class="text-lg" />
             </button>
 
             <button
@@ -1023,38 +954,53 @@
               {#if isLoading}
                 <Icon
                   icon="material-symbols:progress-activity"
-                  class="text-xl orb-loading-icon"
+                  class="text-lg orb-loading-icon"
                 />
               {:else if isPlaying}
-                <Icon icon="material-symbols:pause" class="text-[1.35rem]" />
+                <Icon icon="material-symbols:pause" class="text-[1.2rem]" />
               {:else}
                 <Icon
                   icon="material-symbols:play-arrow"
-                  class="text-[1.45rem] translate-x-[1px]"
+                  class="text-[1.3rem] translate-x-[1px]"
                 />
               {/if}
             </button>
 
             <button
               type="button"
-              class="player-icon-btn w-9 h-9 shrink-0"
+              class="player-icon-btn w-7 h-7 shrink-0"
               aria-label={"下一首"}
               on:click={() => nextSong()}
               disabled={playlist.length <= 1}
             >
-              <Icon icon="material-symbols:skip-next" class="text-xl" />
+              <Icon icon="material-symbols:skip-next" class="text-lg" />
             </button>
 
             <button
               type="button"
-              class="player-icon-btn w-8 h-8 flex items-center justify-center shrink-0"
+              class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
               class:is-accent={showPlaylist}
               aria-label={"播放列表"}
               aria-expanded={showPlaylist}
               on:click={togglePlaylist}
               title={"播放列表"}
             >
-              <Icon icon="material-symbols:queue-music" class="text-[1.1rem]" />
+              <Icon icon="material-symbols:queue-music" class="text-[1.05rem]" />
+            </button>
+
+            <span class="controls-sep" aria-hidden="true"></span>
+
+            <button
+              type="button"
+              class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
+              aria-label={"收起音乐播放器"}
+              on:click={toggleHidden}
+              title={"收起音乐播放器"}
+            >
+              <Icon
+                icon="material-symbols:keyboard-arrow-down-rounded"
+                class="text-lg"
+              />
             </button>
           </div>
         </div>
