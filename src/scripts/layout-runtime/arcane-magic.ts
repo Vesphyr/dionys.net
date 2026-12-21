@@ -248,65 +248,57 @@ function drawNeoclassicismRipple(
   ctx.restore();
 }
 
-// 3. 构成主义：零发光哑光版画裁切框 + 赤红套印滑条（纯硬边几何）
+// 3. 构成主义：C 活版压印回弹（零扩散、零碎片、零发光）
 function drawConstructivismRipple(
   ctx: CanvasRenderingContext2D,
   r: ClickRipple,
 ): void {
   const t = r.life / r.maxLife;
-  const eased = 1 - (1 - t) ** 4; // 利落干脆的机械弹性
-  const alpha = (1 - t) * 0.95;
-  const half = 8 + eased * (r.maxRadius * 0.82 - 8);
-  const arm = Math.max(6, half * 0.36);
+  const alpha = (1 - t) * (1 - t * 0.35);
+  // 模拟铅字轻压版画纸后利落回弹（微缩 1.2px 后回归 18px）
+  const press = Math.sin(Math.min(1, t * 2.2) * Math.PI) * 1.2;
+  const half = 9 - press;
+  const arm = 4.5;
 
   ctx.save();
   ctx.translate(Math.round(r.x), Math.round(r.y));
 
-  // 四角骨白直角裁切框（┌ ┐ └ ┘）
-  ctx.strokeStyle = `rgba(${r.accentRgb}, ${(alpha * 0.95).toFixed(3)})`;
-  ctx.lineWidth = 1.8;
+  // 极淡骨白盲压底色
+  ctx.fillStyle = `rgba(${r.accentRgb}, ${(alpha * 0.085).toFixed(3)})`;
+  ctx.fillRect(-half, -half, half * 2, half * 2);
+
+  // 极细直角方框
+  ctx.strokeStyle = `rgba(${r.accentRgb}, ${(alpha * 0.65).toFixed(3)})`;
+  ctx.lineWidth = 0.85;
+  ctx.strokeRect(-half, -half, half * 2, half * 2);
+
+  // 对角信号红套印 L 形角标
+  ctx.strokeStyle = `rgba(${r.primaryRgb}, ${(alpha * 0.96).toFixed(3)})`;
+  ctx.lineWidth = 1.25;
   ctx.beginPath();
-  // TL
-  ctx.moveTo(-half, -half + arm);
-  ctx.lineTo(-half, -half);
-  ctx.lineTo(-half + arm, -half);
-  // TR
-  ctx.moveTo(half - arm, -half);
-  ctx.lineTo(half, -half);
-  ctx.lineTo(half, -half + arm);
-  // BL
-  ctx.moveTo(-half, half - arm);
-  ctx.lineTo(-half, half);
-  ctx.lineTo(-half + arm, half);
-  // BR
-  ctx.moveTo(half - arm, half);
-  ctx.lineTo(half, half);
-  ctx.lineTo(half, half - arm);
+  ctx.moveTo(-half - 2, -half + arm - 2);
+  ctx.lineTo(-half - 2, -half - 2);
+  ctx.lineTo(-half + arm - 2, -half - 2);
+  ctx.moveTo(half + 2 - arm, half + 2);
+  ctx.lineTo(half + 2, half + 2);
+  ctx.lineTo(half + 2, half + 2 - arm);
   ctx.stroke();
 
-  // 内层细线方框
-  const inner = half * 0.62;
-  ctx.strokeStyle = `rgba(${r.primaryRgb}, ${(alpha * 0.65).toFixed(3)})`;
-  ctx.lineWidth = 0.9;
-  ctx.strokeRect(-inner, -inner, inner * 2, inner * 2);
-
-  // 中心套印十字准星 +
-  const ch = 6 + (1 - t) * 3;
-  ctx.strokeStyle = `rgba(${r.primaryRgb}, ${(alpha * 0.92).toFixed(3)})`;
-  ctx.lineWidth = 1.4;
+  // 另一对角骨白套印角标
+  ctx.strokeStyle = `rgba(${r.accentRgb}, ${(alpha * 0.85).toFixed(3)})`;
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(-ch, 0);
-  ctx.lineTo(ch, 0);
-  ctx.moveTo(0, -ch);
-  ctx.lineTo(0, ch);
+  ctx.moveTo(half + 2 - arm, -half - 2);
+  ctx.lineTo(half + 2, -half - 2);
+  ctx.lineTo(half + 2, -half + arm - 2);
+  ctx.moveTo(-half - 2, half + 2 - arm);
+  ctx.lineTo(-half - 2, half + 2);
+  ctx.lineTo(-half - 2 + arm, half + 2);
   ctx.stroke();
 
-  // 上下边缘反向滑动的赤红哑光色标条
-  const barW = Math.max(8, half * 0.48 * (1 - t * 0.35));
-  const slide = (eased - 0.5) * half * 0.45;
-  ctx.fillStyle = `rgba(${r.primaryRgb}, ${(alpha * 0.92).toFixed(3)})`;
-  ctx.fillRect(-barW * 0.5 + slide, -half - 3, barW, 3);
-  ctx.fillRect(-barW * 0.5 - slide, half, barW, 3);
+  // 中心信号红方芯
+  ctx.fillStyle = `rgba(${r.primaryRgb}, ${alpha.toFixed(3)})`;
+  ctx.fillRect(-1.25, -1.25, 2.5, 2.5);
 
   ctx.restore();
 }
@@ -708,36 +700,13 @@ export function initArcaneMagic(): void {
         x,
         y,
         life: 0,
-        maxLife: 540,
-        maxRadius: 50,
+        maxLife: 280,
+        maxRadius: 18,
         rot: 0,
         spin: 0,
         primaryRgb,
         accentRgb,
       });
-      for (let i = 0; i < 10; i++) {
-        const angle = (i / 10) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
-        const speed = 1.6 + Math.random() * 2.2;
-        const k = i % 3;
-        sparks.push({
-          style,
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: 2.6 + Math.random() * 2.2,
-          life: 0,
-          maxLife: 380 + Math.random() * 200,
-          rgb: k === 0 ? primaryRgb : k === 1 ? accentRgb : "132, 142, 156",
-          rot: k === 0 ? angle + Math.PI * 0.5 : 0,
-          spin: k === 0 ? (Math.random() - 0.5) * 0.12 : 0,
-          tumble: 0,
-          tumbleSpeed: 0,
-          gravity: 0,
-          drag: 0.93,
-          shapeKind: k,
-        });
-      }
     } else {
       // 浪漫主义：海浪水波纹 + 短暂分支微电弧 + 抛物线溅射水珠
       ripples.push({
@@ -801,28 +770,8 @@ export function initArcaneMagic(): void {
       const { primaryRgb, accentRgb } = getStylePalette(style);
 
       if (style === "constructivism") {
-        // 极简无虚化印刷微方块与十字 +
-        const isSquare = Math.random() < 0.62;
-        sparks.push({
-          style,
-          x: event.clientX + (Math.random() - 0.5) * 6,
-          y: event.clientY + (Math.random() - 0.5) * 6,
-          vx: (Math.random() - 0.5) * 0.25,
-          vy: (Math.random() - 0.5) * 0.25,
-          size: isSquare
-            ? 2.4 + Math.random() * 1.4
-            : 2.8 + Math.random() * 1.4,
-          life: 0,
-          maxLife: 320 + Math.random() * 120,
-          rgb: isSquare ? primaryRgb : accentRgb,
-          rot: 0,
-          spin: 0,
-          tumble: 0,
-          tumbleSpeed: 0,
-          gravity: 0,
-          drag: 0.94,
-          shapeKind: isSquare ? 1 : 3,
-        });
+        // 构成主义关闭鼠标移动小方块拖尾，保持画面纯净克制
+        return;
       } else if (style === "neoclassicism") {
         const isFoil = Math.random() < 0.35;
         sparks.push({

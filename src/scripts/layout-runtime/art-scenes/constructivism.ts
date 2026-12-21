@@ -3,7 +3,7 @@ import type { SceneRenderer } from "./types";
 type Point2D = readonly [number, number];
 
 // 构成主义 A0（塔特林建筑极简版，每次换页重播 1.2s 机械组装入场）：
-// 原版直斜双弦塔特林钢塔 + 1 条信号红主斜拉索 + 3 块硬边投影 Proun 几何体
+// 原版直斜双弦塔特林钢塔 + 3 块硬边投影 Proun 几何体
 // + 未来主义塔尖旋转广播节点（1 道淡暗红光楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
 // + 左侧 135° 机械分度盘与步进赤红指针 + 极简外框标尺与四角套印标
 // 零发光、零位图、纯构成主义四色（炭黑 / 钢灰 / 骨白 / 信号红）
@@ -324,22 +324,18 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 原版直斜双弦塔特林钢塔 + 1 条信号红主斜拉索（含首屏与换页机械组装） */
-  const drawTatlinTrussAndCable = (
+  /* 原版直斜双弦塔特林钢塔（含首屏与换页机械组装，已移除跨屏弹射红线） */
+  const drawTatlinTruss = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
     ease: number,
-    rawProgress: number,
   ) => {
     const { isMobile, bx0, by0, tx0, ty0, pt } = getTatlinTrussGeometry(w, h);
-    const rx = getRulerX(w);
     const alphaScale = isMobile ? 0.56 : 1;
     const inv = 1 - ease;
     const trussOffX = inv * 105;
     const trussOffY = inv * 85;
-    const cableFrac = Math.min(1, Math.max(0, (rawProgress - 0.12) / 0.72));
-    const cableEase = easeMechOut(cableFrac);
 
     ctx.save();
 
@@ -357,48 +353,7 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.restore();
     }
 
-    // 1. 单条信号红主斜拉索（自左标尺锚座向钢塔左弦弹射连接）
-    const anchorT = isMobile ? 0.8 : 0.84;
-    const anchorY = h * (isMobile ? 0.26 : 0.24);
-    const [rawSx, rawSy] = pt(anchorT, -1);
-    const sx = rawSx + trussOffX;
-    const sy = rawSy + trussOffY;
-    const curX = rx + (sx - rx) * cableEase;
-    const curY = anchorY + (sy - anchorY) * cableEase;
-
-    ctx.strokeStyle = `rgba(${VERMILION}, ${(0.32 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(rx, anchorY);
-    ctx.lineTo(curX, curY);
-    ctx.stroke();
-
-    // 左侧刻度尺铆接锚座 + 三角张拉卡爪
-    ctx.fillStyle = `rgba(${VERMILION}, ${(0.88 * alphaScale).toFixed(3)})`;
-    ctx.fillRect(rx - 3, anchorY - 3.5, 6, 7);
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.42 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    ctx.moveTo(rx + 6, anchorY - 4);
-    ctx.lineTo(rx + 12, anchorY);
-    ctx.lineTo(rx + 6, anchorY + 4);
-    ctx.stroke();
-
-    // 钢塔左弦连接节点
-    ctx.fillStyle = `rgba(${VERMILION}, ${(0.9 * alphaScale).toFixed(3)})`;
-    ctx.fillRect(curX - 3, curY - 3, 6, 6);
-
-    if (cableEase < 0.99 && !isMobile) {
-      ctx.strokeStyle = `rgba(${VERMILION}, ${(0.32 * (1 - cableEase)).toFixed(3)})`;
-      ctx.setLineDash([4, 5]);
-      ctx.beginPath();
-      ctx.moveTo(curX, curY);
-      ctx.lineTo(sx, sy);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 2. 原版直斜双弦钢桁架
+    // 原版直斜双弦钢桁架
     ctx.translate(trussOffX, trussOffY);
 
     ctx.strokeStyle = `rgba(${SHADOW}, ${(0.7 * alphaScale).toFixed(3)})`;
@@ -714,7 +669,7 @@ export function createConstructivismScene(): SceneRenderer {
 
     drawLeftProtractor(ctx, w, h, now, smoothedScroll, ease, advance);
     drawFuturistBroadcast(ctx, w, h, bOx, bOy, now, advance, ease);
-    drawTatlinTrussAndCable(ctx, w, h, ease, rawProgress);
+    drawTatlinTruss(ctx, w, h, ease);
     drawProunSlabs(ctx, w, h, now, smoothedScroll, ease);
     drawBroadcastCollar(ctx, bOx, bOy, angle, isMobile, now, advance);
     drawMinimalFrame(ctx, w, h, smoothedScroll);
