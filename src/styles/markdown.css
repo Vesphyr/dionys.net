@@ -443,7 +443,7 @@ html[data-art-style="constructivism"] .custom-md h2::before {
 
 html[data-art-style="constructivism"] .custom-md h3 {
   padding-left: 0.7rem;
-  border-left: 2px solid var(--construct-ochre);
+  border-left: 2px solid #e83625;
 }
 
 html[data-art-style="constructivism"] .custom-md .heading-anchor-copy {

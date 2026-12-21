@@ -1027,7 +1027,7 @@ html[data-art-style="constructivism"] .turntable-platter {
 }
 
 html[data-art-style="constructivism"] .tonearm-pivot {
-  fill: var(--construct-ochre);
+  fill: #e83625;
 }
 
 html[data-art-style="constructivism"] .tonearm-head {
@@ -1061,7 +1061,7 @@ html[data-art-style="constructivism"] .deck-spectrum span:nth-child(2),
 html[data-art-style="constructivism"] .deck-spectrum span:nth-child(4) {
   background: repeating-linear-gradient(
     0deg,
-    #d4a23a 0 2px,
+    #e83625 0 2px,
     transparent 2px 3.5px
   );
 }
@@ -1114,7 +1114,7 @@ html[data-art-style="constructivism"] .playlist-item.is-active::before {
 html[data-art-style="constructivism"]
   .playlist-item.is-active
   .playlist-index-cell {
-  color: var(--construct-ochre);
+  color: #e83625;
 }
 
 /* 4. 浪漫主义（Romanticism）：暮色翠金描边 + 暖琥珀余辉 */
