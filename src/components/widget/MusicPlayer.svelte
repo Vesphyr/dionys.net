@@ -102,8 +102,6 @@
 
   $: trackNumber =
     playlist.length > 0 ? String(currentIndex + 1).padStart(2, "0") : "";
-  $: trackTotal =
-    playlist.length > 0 ? String(playlist.length).padStart(2, "0") : "";
   $: progressPercent =
     duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
   $: modeLabel = isShuffled ? "随机" : isRepeating === 1 ? "单曲" : "循环";
@@ -822,34 +820,6 @@
         <div class="player-ambient-veil" aria-hidden="true"></div>
 
         <div class="expanded-player-surface">
-          <div class="player-deck-header">
-            <div class="player-telemetry">
-              <span
-                class="player-status-dot"
-                class:is-playing={isPlaying && !isLoading}
-                aria-hidden="true"
-              ></span>
-              <span class="deck-chassis-code" aria-hidden="true">DECK //</span>
-              <span class="tabular-nums">
-                {trackNumber ? `${trackNumber} / ${trackTotal}` : "-- / --"}
-              </span>
-              <span class="player-mode-sep" aria-hidden="true">·</span>
-              <span class="player-mode-label">{modeLabel}</span>
-            </div>
-            <button
-              type="button"
-              class="player-icon-btn w-7 h-7 flex items-center justify-center"
-              aria-label={"收起音乐播放器"}
-              on:click={toggleHidden}
-              title={"收起音乐播放器"}
-            >
-              <Icon
-                icon="material-symbols:keyboard-arrow-down-rounded"
-                class="text-xl"
-              />
-            </button>
-          </div>
-
           <div class="player-deck-main">
             <div
               class="turntable-stage shrink-0"
@@ -920,8 +890,22 @@
                   {currentSong.title}
                 </span>
               </div>
-              <div class="song-artist truncate">
-                {currentSong.artist}
+              <div class="song-meta-row">
+                <div class="song-artist truncate">
+                  {currentSong.artist}
+                </div>
+                <button
+                  type="button"
+                  class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
+                  aria-label={"收起音乐播放器"}
+                  on:click={toggleHidden}
+                  title={"收起音乐播放器"}
+                >
+                  <Icon
+                    icon="material-symbols:keyboard-arrow-down-rounded"
+                    class="text-xl"
+                  />
+                </button>
               </div>
               <div
                 class="deck-spectrum"

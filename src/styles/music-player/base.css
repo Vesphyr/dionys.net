@@ -471,51 +471,6 @@ html[data-art-style="constructivism"] .music-error-surface {
   box-sizing: border-box;
 }
 
-/* 顶部精密仪表栏 */
-.player-deck-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0.55rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px solid var(--editorial-rule);
-}
-
-.player-telemetry {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.player-status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.34);
-  flex-shrink: 0;
-}
-
-.player-status-dot.is-playing {
-  background: var(--style-rule-solid);
-  box-shadow: 0 0 8px var(--style-rule-solid);
-  animation: status-breathe 2.2s ease-in-out infinite;
-}
-
-.deck-chassis-code {
-  display: none;
-}
-
-.player-mode-sep {
-  opacity: 0.45;
-}
-
-.player-mode-label {
-  color: var(--primary-text);
-}
-
 /* 黑胶唱盘舞台与曲目信息 */
 .player-deck-main {
   display: flex;
@@ -676,11 +631,21 @@ html[data-art-style="constructivism"] .music-error-surface {
     ease-in-out infinite alternate;
 }
 
+.song-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  margin-bottom: 0.35rem;
+}
+
 .song-artist {
+  min-width: 0;
+  flex: 1;
   font-size: 0.82rem;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.68);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0;
 }
 
 .deck-spectrum {
@@ -1038,19 +1003,6 @@ html[data-art-style="constructivism"] .orb-player {
   background: #0f0e0e;
 }
 
-html[data-art-style="constructivism"] .deck-chassis-code {
-  display: inline;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #e83625;
-}
-
-html[data-art-style="constructivism"] .player-mode-label {
-  color: #e83625;
-  font-weight: 600;
-}
-
 html[data-art-style="constructivism"] .player-ambient-art {
   display: none;
 }
@@ -1133,14 +1085,9 @@ html[data-art-style="constructivism"] .deck-spectrum span:nth-child(4) {
   );
 }
 
-html[data-art-style="constructivism"] .player-status-dot,
 html[data-art-style="constructivism"] .orb-status-mark,
 html[data-art-style="constructivism"] .deck-spectrum span {
   border-radius: 0;
-  box-shadow: none;
-}
-
-html[data-art-style="constructivism"] .player-status-dot.is-playing {
   box-shadow: none;
 }
 
@@ -1238,7 +1185,6 @@ html[data-art-style="romanticism"] .progress-fill {
   .turntable-vinyl,
   .deck-spectrum.is-playing span,
   .track-mini-eq span,
-  .player-status-dot.is-playing,
   .orb-status-mark.is-active {
     animation: none !important;
   }
