@@ -1,4 +1,5 @@
 import { initArcaneMagic } from "./layout-runtime/arcane-magic";
+import { initConstructivismWipe } from "./layout-runtime/construct-wipe";
 import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initMediaMasonry } from "./layout-runtime/media-masonry";
@@ -95,6 +96,7 @@ function reinitPageFeatures() {
 if (!window.__layoutRuntimeBound) {
   window.__layoutRuntimeBound = true;
   bindMobileUrlLinks();
+  initConstructivismWipe();
   document.addEventListener("astro:after-swap", () => {
     initFancybox();
     initMediaMasonry();
