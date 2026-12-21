@@ -5,6 +5,7 @@ import SideBar from "@components/widget/SideBar.astro";
 import Icon from "../components/misc/Icon.astro";
 import type { MarkdownHeading } from "astro";
 import { widgetManager } from "../utils/widget-manager";
+import { pathsEqual, url } from "../utils/url-utils";
 import Layout from "./Layout.astro";
 
 function hasVisibleComponents(
@@ -42,6 +43,7 @@ const {
   noindex = false,
   ogImage,
 } = Astro.props;
+const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 const hasLeftSidebarComponents = hasVisibleComponents(
   widgetManager.getComponentsByPosition("top", "left", "desktop"),
   widgetManager.getComponentsByPosition("sticky", "left", "desktop"),
@@ -154,6 +156,7 @@ const mainContentClass = `
         class={`w-full left-0 right-0 grid ${gridCols} grid-rows-none md:grid-rows-[auto] md:items-start mx-auto gap-8 px-1 md:px-4 ${!mobileShowSidebar || !hasMobileDrawerComponents ? "mobile-no-sidebar" : ""}`}
         data-layout-mode="list"
         data-is-post-page={isPostPage ? "true" : "false"}
+        data-is-home-page={isHomePage ? "true" : "false"}
         data-toc-collapsed={isPostPage ? "true" : undefined}
       >
         {

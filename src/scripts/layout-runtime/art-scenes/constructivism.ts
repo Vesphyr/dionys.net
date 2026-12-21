@@ -952,9 +952,9 @@ export function createConstructivismScene(): SceneRenderer {
     ease: number,
   ) => {
     const isMobile = w < 768;
-    // 桌面端位于 01 标题区与右上封面之间的空白走廊（x≈0.708w, y≈0.19h），完整露出黑红喇叭本体
-    const mx = isMobile ? w * 0.91 : w * 0.706;
-    const my = isMobile ? h * 0.14 : h * 0.192;
+    // 桌面端移除封面图后右侧完全开阔，喇叭稍微右移（x≈0.742w, y≈0.19h）留足 01 标题与字数呼吸空间
+    const mx = isMobile ? w * 0.93 : w * 0.742;
+    const my = isMobile ? h * 0.115 : h * 0.19;
     const fanScale = ease * (isMobile ? 0.55 : 1);
     const fanLen = Math.hypot(w, h) * 1.15 * ease;
     const breathe = advance ? 0.9 + 0.1 * Math.sin(now * 0.0014) : 1;

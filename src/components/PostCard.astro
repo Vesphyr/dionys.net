@@ -2,8 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 import Icon from "./misc/Icon.astro";
-import { getFileDirFromPath, getPostUrl } from "@/utils/url-utils";
-import ImageWrapper from "./misc/ImageWrapper.astro";
+import { getPostUrl } from "@/utils/url-utils";
 import PostMetadata from "./PostMeta.astro";
 
 interface Props {
@@ -11,25 +10,15 @@ interface Props {
 	entry: CollectionEntry<"posts">;
 	index?: number;
 	style?: string;
-	priority?: boolean;
 	featured?: boolean;
 }
 
-const {
-	entry,
-	index,
-	style,
-	priority = false,
-	featured = false,
-} = Astro.props;
+const { entry, index, style, featured = false } = Astro.props;
 const indexLabel =
 	typeof index === "number" ? String(index + 1).padStart(2, "0") : null;
 const className = Astro.props.class;
-const { title, published, updated, category, image, description, pinned } =
-	entry.data;
+const { title, published, updated, category, description, pinned } = entry.data;
 const url = getPostUrl(entry);
-const hasCover = image !== undefined && image !== null && image !== "";
-const coverWidth = "28%";
 const { remarkPluginFrontmatter } = await render(entry);
 ---
 
@@ -41,11 +30,8 @@ const { remarkPluginFrontmatter } = await render(entry);
 	]}
 	style={style}
 >
-	<div
-		class="post-card-hover flex flex-col-reverse md:flex-row md:items-center md:justify-between gap-4 md:gap-8 w-full relative"
-	>
-		<div class="post-card-body flex-1 min-w-0 pr-0 md:pr-2 relative">
-			<h2 class="m-0">
+	<div class="post-card-body flex-1 min-w-0 w-full relative">
+		<h2 class="m-0">
 			<a
 				href={url}
 				class="post-card-title-link w-full block font-black mb-2 text-2xl md:text-[1.75rem] leading-snug text-100 transition-colors duration-200"
@@ -79,73 +65,36 @@ const { remarkPluginFrontmatter } = await render(entry);
 					/>
 				</span>
 			</a>
-			</h2>
+		</h2>
 
-			<PostMetadata
-				published={published}
-				updated={updated}
-				category={category || ""}
-				hideUpdateDate={true}
-				className="mb-3"
-				words={remarkPluginFrontmatter.words}
-				imageCount={remarkPluginFrontmatter.imageCount}
-				videoCount={remarkPluginFrontmatter.videoCount}
-				showWordCount={true}
-			/>
+		<PostMetadata
+			published={published}
+			updated={updated}
+			category={category || ""}
+			hideUpdateDate={true}
+			className="mb-3"
+			words={remarkPluginFrontmatter.words}
+			imageCount={remarkPluginFrontmatter.imageCount}
+			videoCount={remarkPluginFrontmatter.videoCount}
+			showWordCount={true}
+		/>
 
-			<div
-				class:list={[
-					"post-card-excerpt transition text-100 leading-8 mb-1 max-w-(--reading-measure)",
-					{ "line-clamp-3 md:line-clamp-2": !description },
-				]}
-			>
-				{description || remarkPluginFrontmatter.excerpt}
-			</div>
+		<div
+			class:list={[
+				"post-card-excerpt transition text-100 leading-8 mb-1",
+				{ "line-clamp-3 md:line-clamp-2": !description },
+			]}
+		>
+			{description || remarkPluginFrontmatter.excerpt}
 		</div>
-
-		{
-			hasCover && (
-				<a
-					href={url}
-					aria-label={title}
-					class:list={[
-						"group post-card-cover",
-						"w-full max-h-[14rem] md:max-h-none md:w-[268px] lg:w-[292px] md:shrink-0 relative rounded-[4px] overflow-hidden active:scale-95",
-					]}
-					style="aspect-ratio: 16/9;"
-				>
-					<div class="absolute pointer-events-none z-10 w-full h-full bg-gradient-to-t from-black/25 via-transparent to-white/[0.04] group-hover:bg-black/15 group-active:bg-black/28 transition" />
-					<div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
-						<Icon
-							name="material-symbols:chevron-right-rounded"
-							class="transition opacity-0 group-hover:opacity-100 scale-75 group-hover:scale-100 text-white text-5xl"
-						/>
-					</div>
-					<ImageWrapper
-						src={image}
-						basePath={getFileDirFromPath(entry.filePath || "")}
-						alt={title}
-						class="post-card-cover-img w-full h-full transition-transform duration-500 ease-out"
-						blur={!priority}
-						loading={priority ? "eager" : "lazy"}
-						fetchpriority={priority ? "high" : "auto"}
-						decoding={priority ? "sync" : "async"}
-						sizes="(max-width: 767px) 92vw, 292px"
-					/>
-				</a>
-			)
-		}
-
 	</div>
 </div>
 
-<style define:vars={{ coverWidth }}>
+<style>
 	.post-card-shell {
 		transition: opacity 280ms ease;
 	}
-</style>
 
-<style>
 	.post-card-body {
 		display: flex;
 		flex-direction: column;
@@ -181,19 +130,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 		font-weight: 430;
 		color: color-mix(in oklch, currentColor 93%, transparent);
 		text-wrap: wrap;
-		max-width: 42rem;
-	}
-
-	.post-card-cover img {
-		transform: scale(1.01);
-		transition:
-			transform 360ms ease,
-			filter 360ms ease;
-	}
-
-	.post-card-cover:hover img {
-		transform: scale(1.045);
-		filter: saturate(1.03) contrast(1.02);
+		max-width: 28rem;
 	}
 
 	@media (max-width: 767px) {

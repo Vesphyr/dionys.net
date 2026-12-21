@@ -182,7 +182,6 @@ html[data-art-style="neoclassicism"] .post-tag-chip {
   border-radius: 3px;
 }
 
-html[data-art-style="constructivism"] .post-card-cover,
 html[data-art-style="constructivism"] .album-plate-frame,
 html[data-art-style="constructivism"] .photo-item,
 html[data-art-style="constructivism"] .about-img,
@@ -193,8 +192,7 @@ html[data-art-style="constructivism"] :focus-visible {
   box-shadow: none !important;
 }
 
-html[data-art-style="constructivism"]
-  :is(.post-card-cover, .album-plate-frame, .photo-item) {
+html[data-art-style="constructivism"] :is(.album-plate-frame, .photo-item) {
   position: relative;
   border: 1px solid rgba(239, 229, 208, 0.42) !important;
   box-shadow:
@@ -207,7 +205,7 @@ html[data-art-style="constructivism"]
 }
 
 html[data-art-style="constructivism"]
-  :is(.post-card-cover, .album-plate-frame, .photo-item)::after {
+  :is(.album-plate-frame, .photo-item)::after {
   content: "";
   position: absolute;
   inset: 6px;
@@ -233,7 +231,6 @@ html[data-art-style="constructivism"]
   transition: background-image 0.18s ease;
 }
 
-html[data-art-style="constructivism"] .post-card-shell:hover .post-card-cover,
 html[data-art-style="constructivism"] .album-card:hover .album-plate-frame,
 html[data-art-style="constructivism"] .photo-item:hover {
   transform: translate(-3px, -3px);
@@ -241,9 +238,6 @@ html[data-art-style="constructivism"] .photo-item:hover {
   box-shadow: 6px 6px 0 #e83625 !important;
 }
 
-html[data-art-style="constructivism"]
-  .post-card-shell:hover
-  .post-card-cover::after,
 html[data-art-style="constructivism"]
   .album-card:hover
   .album-plate-frame::after,

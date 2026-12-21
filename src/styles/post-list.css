@@ -130,30 +130,11 @@ html[data-art-style="romanticism"]
   );
 }
 
-#post-list-container .post-card-cover {
-  border: 1px solid var(--editorial-thumb-border);
-  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.82);
-  transition:
-    border-color 0.28s ease,
-    box-shadow 0.28s ease;
-}
-
-#post-list-container .post-card-shell:hover .post-card-cover {
-  border-color: var(--editorial-rule-accent);
-  box-shadow:
-    0 20px 42px -14px rgba(0, 0, 0, 0.9),
-    0 0 26px -10px color-mix(in oklch, var(--primary) 42%, transparent);
-}
-
 #post-list-container .post-card-shell:hover .post-card-title-link {
   color: var(--primary-text);
   text-shadow:
     0 1px 3px rgba(0, 0, 0, 0.96),
     0 0 18px color-mix(in oklch, var(--primary) 40%, transparent);
-}
-
-#post-list-container .post-card-shell:hover .post-card-cover-img {
-  transform: scale(1.035);
 }
 
 #post-list-container > :global(*) {

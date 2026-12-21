@@ -45,6 +45,14 @@
     padding-right: 1.5rem;
   }
 
+  /* 首页移除文章封面图后收窄正文列，将左侧栏与文章列表整体右移居中对齐导航栏中轴 */
+  #main-grid[data-is-home-page="true"] {
+    max-width: 65rem;
+    grid-template-columns: 19.5rem minmax(0, 1fr);
+    gap: 2.25rem;
+    margin-inline: auto;
+  }
+
   #main-grid:is(
       [data-is-post-page="false"],
       [data-is-post-page="true"][data-toc-collapsed="false"]
