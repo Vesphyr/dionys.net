@@ -15,7 +15,7 @@ type PrintPrimitive = {
 
 type Point2D = readonly [number, number];
 
-// 构成主义海报升级版（1 + 2 + 5 + 6，配合 CSS 红色斜板换页转场 4）：
+// 构成主义海报升级版（1 + 2 + 5 + 6，每次换页重播机械组装入场）：
 // 利西茨基巨型红楔刺骨白裂解圆 + 纯色平涂色域分割 + 首屏机械组装入场 + 罗德琴科喇叭与色带 + 原版塔特林钢塔与斜拉索
 // 零发光、零位图、纯构成主义四色（炭黑 / 钢灰 / 骨白 / 信号红）
 const VERMILION = "232, 54, 37"; // #E83625
@@ -27,6 +27,12 @@ const MONO_FONT =
   'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
 
 const ASSEMBLY_DURATION_MS = 1200;
+
+let assemblyGeneration = 0;
+
+export function triggerConstructivismAssembly(): void {
+  assemblyGeneration += 1;
+}
 
 function readScrollProgress(): number {
   if (typeof window === "undefined" || typeof document === "undefined") {
@@ -103,6 +109,7 @@ function getTatlinTrussGeometry(w: number, h: number) {
 export function createConstructivismScene(): SceneRenderer {
   let prims: PrintPrimitive[] = [];
   let smoothedScroll = readScrollProgress();
+  let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   let assemblyDone = prefersReducedMotion();
 
@@ -1040,7 +1047,14 @@ export function createConstructivismScene(): SceneRenderer {
       smoothedScroll = targetScroll;
     }
 
-    // 灵感 5：首屏机械组装入场进度（约 1.2s 自动咬合锁定；减少动态效果下直接锁定）
+    // 灵感 5：首屏与每次换页触发机械组装入场（约 1.2s 自动咬合锁定；减少动态效果下直接锁定）
+    if (seenGeneration !== assemblyGeneration) {
+      seenGeneration = assemblyGeneration;
+      if (!prefersReducedMotion()) {
+        assemblyStartMs = now;
+        assemblyDone = false;
+      }
+    }
     let rawProgress = 1;
     if (!assemblyDone) {
       if (assemblyStartMs === null) {
