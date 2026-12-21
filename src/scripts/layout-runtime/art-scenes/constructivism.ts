@@ -6,14 +6,16 @@ type PrintPrimitive = {
   size: number;
   speed: number;
   dir: 1 | -1;
-  axis: 0 | 1; // 0: horizontal, 1: vertical
+  angle: number; // aligned to Constructivist axes: 0°, 90°, -17° (Tatlin), 45°
   alpha: number;
-  kind: 0 | 1 | 2; // 0: vermilion triangle, 1: bone square, 2: hollow drafting crosshair
+  kind: 0 | 1 | 2 | 3 | 4 | 5;
+  phase: number;
+  solidRed: boolean;
 };
 
 type Point2D = readonly [number, number];
 
-// 方案 C（黄金组合）：利西茨基《Proun》× 塔特林双螺旋纪念塔 × 未来主义电波 × 罗德琴科版画蓝图
+// 方案 C（定制版）：利西茨基《Proun》× 塔特林斜向钢桁架与斜拉索 × 未来主义电波 × 构成主义复合漂浮构件
 // 零发光、零位图、纯构成主义四色（炭黑 / 钢灰 / 骨白 / 信号红）
 const VERMILION = "232, 54, 37"; // #E83625
 const BONE = "239, 229, 208"; // #EFE5D0
@@ -54,34 +56,6 @@ function tracePoly(ctx: CanvasRenderingContext2D, pts: readonly Point2D[]) {
     else ctx.lineTo(px, py);
   }
   ctx.closePath();
-}
-
-function drawHatchLines(
-  ctx: CanvasRenderingContext2D,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  spacing: number,
-  angleRad: number,
-  strokeStyle: string,
-  lineWidth: number,
-) {
-  ctx.save();
-  ctx.strokeStyle = strokeStyle;
-  ctx.lineWidth = lineWidth;
-  const cx = (x0 + x1) * 0.5;
-  const cy = (y0 + y1) * 0.5;
-  const diag = Math.hypot(x1 - x0, y1 - y0) * 0.75 + 24;
-  ctx.translate(cx, cy);
-  ctx.rotate(angleRad);
-  ctx.beginPath();
-  for (let px = -diag; px <= diag; px += spacing) {
-    ctx.moveTo(px, -diag);
-    ctx.lineTo(px, diag);
-  }
-  ctx.stroke();
-  ctx.restore();
 }
 
 function getDiskGeometry(w: number, h: number) {
@@ -274,7 +248,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  const drawStaticHatchingAndProtractorDial = (
+  const drawStaticProtractorDial = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
@@ -282,81 +256,7 @@ export function createConstructivismScene(): SceneRenderer {
     const { isMobile, cx, cy, pR } = getDiskGeometry(w, h);
     ctx.save();
 
-    // 3a. 桌面端侧栏与正文间通道 Proun 梯形 45° 版画排线（严格裁剪在多边形内）
-    if (!isMobile) {
-      const trapPts: readonly Point2D[] = [
-        [w * 0.232, h * 0.56],
-        [w * 0.326, h * 0.6],
-        [w * 0.304, h * 0.83],
-        [w * 0.232, h * 0.78],
-      ];
-      ctx.save();
-      tracePoly(ctx, trapPts);
-      ctx.fillStyle = "rgba(18, 16, 16, 0.56)";
-      ctx.fill();
-      ctx.save();
-      tracePoly(ctx, trapPts);
-      ctx.clip();
-      drawHatchLines(
-        ctx,
-        w * 0.22,
-        h * 0.54,
-        w * 0.35,
-        h * 0.85,
-        7.5,
-        Math.PI * 0.25,
-        `rgba(${BONE}, 0.16)`,
-        0.95,
-      );
-      ctx.restore();
-      tracePoly(ctx, trapPts);
-      ctx.strokeStyle = `rgba(${BONE}, 0.26)`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(${VERMILION}, 0.74)`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(trapPts[3][0], trapPts[3][1]);
-      ctx.lineTo(trapPts[2][0], trapPts[2][1]);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 3b. 上中建筑楔形 -45° 信号红细排线（严格裁剪在多边形内）
-    const wedgePts: readonly Point2D[] = [
-      [w * 0.43, h * 0.125],
-      [w * 0.635, h * 0.125],
-      [w * 0.585, h * 0.275],
-    ];
-    ctx.save();
-    tracePoly(ctx, wedgePts);
-    ctx.fillStyle = isMobile
-      ? "rgba(24, 16, 16, 0.24)"
-      : "rgba(24, 16, 16, 0.36)";
-    ctx.fill();
-    ctx.save();
-    tracePoly(ctx, wedgePts);
-    ctx.clip();
-    drawHatchLines(
-      ctx,
-      w * 0.42,
-      h * 0.11,
-      w * 0.65,
-      h * 0.29,
-      8,
-      -Math.PI * 0.25,
-      `rgba(${VERMILION}, ${isMobile ? 0.11 : 0.2})`,
-      1.05,
-    );
-    ctx.restore();
-    tracePoly(ctx, wedgePts);
-    ctx.strokeStyle = `rgba(${VERMILION}, ${isMobile ? 0.22 : 0.34})`;
-    ctx.lineWidth = 1.0;
-    ctx.stroke();
-    ctx.restore();
-
-    // 3c. 135° 非闭合机械游标分度弧（抱合斜向主轴）
+    // 135° 非闭合机械游标分度弧（抱合斜向主轴）
     ctx.save();
     ctx.translate(cx, cy);
     ctx.strokeStyle = `rgba(${BONE}, ${isMobile ? 0.16 : 0.24})`;
@@ -550,7 +450,7 @@ export function createConstructivismScene(): SceneRenderer {
     octx.clearRect(0, 0, w, h);
 
     drawMonumentalBackdrop(octx, w, h);
-    drawStaticHatchingAndProtractorDial(octx, w, h);
+    drawStaticProtractorDial(octx, w, h);
     drawStaticTatlinTrussAndCables(octx, w, h);
     drawStaticEdgeFraming(octx, w, h);
     staticCanvas = offscreen;
@@ -559,17 +459,33 @@ export function createConstructivismScene(): SceneRenderer {
   const resize = (w: number, h: number) => {
     const isMobile = w < 768;
     const rand = createRng(1919);
-    const count = isMobile ? 24 : 45;
-    prims = Array.from({ length: count }, (_, i) => ({
-      x: rand() * w,
-      y: rand() * h,
-      size: i % 5 === 0 ? 7 + rand() * 4.5 : 3.5 + rand() * 3.5,
-      speed: 0.22 + rand() * 0.4,
-      dir: (i % 4 < 2 ? 1 : -1) as 1 | -1,
-      axis: (i % 2) as 0 | 1,
-      alpha: 0.34 + rand() * 0.46,
-      kind: (i % 3) as 0 | 1 | 2,
-    }));
+    // 沿构成主义主轴（水平 / 垂直 / -17° 塔轴 / 45° 斜线）定向运动的复合构件
+    const axes = [0, Math.PI * 0.5, -0.3, Math.PI * 0.25] as const;
+    const count = isMobile ? 16 : 30;
+    prims = Array.from({ length: count }, (_, i) => {
+      const kind = (i % 6) as PrintPrimitive["kind"];
+      const angle =
+        kind === 0 || kind === 5
+          ? axes[i % 3 === 0 ? 2 : i % 2 === 0 ? 0 : 3]
+          : kind === 2
+            ? axes[i % 2 === 0 ? 2 : 3]
+            : axes[i % axes.length];
+      return {
+        x: rand() * w,
+        y: rand() * h,
+        size:
+          i % 4 === 0
+            ? (isMobile ? 9 : 13) + rand() * 5
+            : (isMobile ? 6.5 : 8.5) + rand() * 3.5,
+        speed: 0.16 + rand() * 0.28,
+        dir: (i % 2 === 0 ? 1 : -1) as 1 | -1,
+        angle,
+        alpha: 0.44 + rand() * 0.36,
+        kind,
+        phase: rand() * Math.PI * 2,
+        solidRed: i % 3 === 0,
+      };
+    });
     buildStaticCache(w, h);
   };
 
@@ -1086,7 +1002,7 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.drawImage(staticCanvas, 0, 0, w, h);
     } else {
       drawMonumentalBackdrop(ctx, w, h);
-      drawStaticHatchingAndProtractorDial(ctx, w, h);
+      drawStaticProtractorDial(ctx, w, h);
       drawStaticTatlinTrussAndCables(ctx, w, h);
       drawStaticEdgeFraming(ctx, w, h);
     }
@@ -1099,43 +1015,208 @@ export function createConstructivismScene(): SceneRenderer {
     drawProunSlabsAndWedge(ctx, w, h, now, smoothedScroll);
     drawDynamicHudAndHalftone(ctx, w, h, rx, now, smoothedScroll);
 
-    // 锐利版画矢量小图元（严格沿 X/Y 正交轨道平动，零发光）
+    // 构成主义复合漂浮构件（利西茨基红楔 / 套印双块 / 铆接拉杆 / 切割半圆 / 印刷套准靶标 / 工业折箭）
+    const padWrap = 48;
+    const spanW = w + padWrap * 2;
+    const spanH = h + padWrap * 2;
     for (const p of prims) {
       if (advance) {
-        if (p.axis === 0) p.x = (p.x + p.speed * p.dir * dt + w) % w;
-        else p.y = (p.y + p.speed * p.dir * dt + h) % h;
+        const step = p.speed * p.dir * dt;
+        p.x =
+          ((((p.x + Math.cos(p.angle) * step + padWrap) % spanW) + spanW) %
+            spanW) -
+          padWrap;
+        p.y =
+          ((((p.y + Math.sin(p.angle) * step + padWrap) % spanH) + spanH) %
+            spanH) -
+          padWrap;
       }
-      const inCenter = p.x > w * 0.24 && p.x < w * 0.68;
-      const a = p.alpha * (inCenter ? 0.3 : 0.84);
+
+      // 中央阅读通道平滑降透，避免干扰白色正文
+      const distToCenter = Math.abs(p.x - w * 0.47) / Math.max(1, w * 0.25);
+      const centerFactor =
+        distToCenter >= 1 ? 1 : 0.24 + 0.76 * (distToCenter * distToCenter);
+      const pulse = advance ? 0.92 + 0.08 * Math.sin(now * 0.001 + p.phase) : 1;
+      const a = Math.min(0.95, p.alpha * centerFactor * pulse);
+      const sh = Math.min(0.72, a * 0.85);
+      const s = p.size;
+
       ctx.save();
       ctx.translate(p.x, p.y);
+
       if (p.kind === 0) {
-        ctx.fillStyle = `rgba(${VERMILION}, ${a.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(0, -p.size * 0.65);
-        ctx.lineTo(p.size * 0.65, p.size * 0.55);
-        ctx.lineTo(-p.size * 0.65, p.size * 0.55);
-        ctx.closePath();
+        // 0. 利西茨基锐角红楔 + 平衡尾杆（顺行进方向突刺）
+        ctx.rotate(p.angle + (p.dir < 0 ? Math.PI : 0));
+        ctx.fillStyle = `rgba(${SHADOW}, ${sh.toFixed(3)})`;
+        tracePoly(ctx, [
+          [s * 1.15 + 2, 2],
+          [-s * 0.85 + 2, -s * 0.48 + 2],
+          [-s * 0.85 + 2, s * 0.48 + 2],
+        ]);
         ctx.fill();
+
+        ctx.fillStyle = `rgba(${VERMILION}, ${a.toFixed(3)})`;
+        tracePoly(ctx, [
+          [s * 1.15, 0],
+          [-s * 0.85, -s * 0.48],
+          [-s * 0.85, s * 0.48],
+        ]);
+        ctx.fill();
+
+        // 锐利骨白尾线与小锚块
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(-s * 1.45, 0);
+        ctx.lineTo(s * 0.55, 0);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${BONE}, ${(a * 0.78).toFixed(3)})`;
+        ctx.fillRect(-s * 1.55, -1.5, 3, 3);
       } else if (p.kind === 1) {
-        ctx.fillStyle = `rgba(${BONE}, ${(a * 0.72).toFixed(3)})`;
-        ctx.fillRect(
-          -p.size * 0.42,
-          -p.size * 0.42,
-          p.size * 0.84,
-          p.size * 0.84,
-        );
-      } else {
-        const hl = p.size * 0.66;
-        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.76).toFixed(3)})`;
+        // 1. 错位丝网套印 Proun 双色块面（硬边偏移投影 + 骨白/红错位叠印）
+        ctx.rotate(p.angle);
+        const bw = s * 1.15;
+        const bh = s * 0.72;
+        ctx.fillStyle = `rgba(${SHADOW}, ${sh.toFixed(3)})`;
+        ctx.fillRect(-bw * 0.5 + 2.5, -bh * 0.5 + 2.5, bw, bh);
+
+        ctx.fillStyle = `rgba(26, 23, 23, ${(a * 0.9).toFixed(3)})`;
+        ctx.fillRect(-bw * 0.5, -bh * 0.5, bw, bh);
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.78).toFixed(3)})`;
         ctx.lineWidth = 1.1;
+        ctx.strokeRect(-bw * 0.5, -bh * 0.5, bw, bh);
+
+        // 错位信号红小套印块
+        const rw = s * 0.58;
+        const rh = s * 0.58;
+        ctx.fillStyle = `rgba(${p.solidRed ? VERMILION : BONE}, ${(a * 0.9).toFixed(3)})`;
+        ctx.fillRect(bw * 0.14, -bh * 0.78, rw, rh);
+        ctx.strokeStyle = `rgba(${p.solidRed ? BONE : VERMILION}, ${(a * 0.65).toFixed(3)})`;
+        ctx.lineWidth = 0.85;
+        ctx.strokeRect(bw * 0.14, -bh * 0.78, rw, rh);
+      } else if (p.kind === 2) {
+        // 2. 斜向钢构拉杆 + 双端空心铆接座 + 中心信号红节点
+        ctx.rotate(p.angle);
+        const hl = s * 1.3;
+        ctx.strokeStyle = `rgba(${SHADOW}, ${sh.toFixed(3)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-hl + 1.5, 1.5);
+        ctx.lineTo(hl + 1.5, 1.5);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${STEEL}, ${(a * 0.92).toFixed(3)})`;
+        ctx.lineWidth = 1.7;
         ctx.beginPath();
         ctx.moveTo(-hl, 0);
         ctx.lineTo(hl, 0);
-        ctx.moveTo(0, -hl);
-        ctx.lineTo(0, hl);
+        ctx.stroke();
+
+        // 中段细骨白交叉短肋
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.62).toFixed(3)})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.35, -3.5);
+        ctx.lineTo(-s * 0.35, 3.5);
+        ctx.moveTo(s * 0.35, -3.5);
+        ctx.lineTo(s * 0.35, 3.5);
+        ctx.stroke();
+
+        // 双端方框铆座
+        ctx.fillStyle = "rgba(18, 16, 16, 0.95)";
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.8).toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        for (const ex of [-hl, hl]) {
+          ctx.fillRect(ex - 2.5, -2.5, 5, 5);
+          ctx.strokeRect(ex - 2.5, -2.5, 5, 5);
+        }
+        // 中心信号红菱形铆钉
+        ctx.save();
+        ctx.rotate(Math.PI * 0.25);
+        ctx.fillStyle = `rgba(${VERMILION}, ${a.toFixed(3)})`;
+        ctx.fillRect(-2.2, -2.2, 4.4, 4.4);
+        ctx.restore();
+      } else if (p.kind === 3) {
+        // 3. 至上主义切割半圆 + 贯穿切线（无发光哑光平涂）
+        ctx.rotate(p.angle);
+        const rad = s * 0.72;
+        ctx.fillStyle = `rgba(${SHADOW}, ${sh.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(2, 2, rad, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(${p.solidRed ? VERMILION : STEEL}, ${(a * 0.78).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, Math.PI, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.68).toFixed(3)})`;
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+
+        // 延伸切线与对侧小红刻
+        ctx.beginPath();
+        ctx.moveTo(-rad * 1.6, 0);
+        ctx.lineTo(rad * 1.6, 0);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${VERMILION}, ${a.toFixed(3)})`;
+        ctx.fillRect(rad * 0.3, 2, 4, 2.5);
+      } else if (p.kind === 4) {
+        // 4. 丝网印刷套准靶标（圆环 + 悬伸十字 + 红象限弧）
+        const rad = s * 0.56;
+        const arm = rad + 4.5;
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.moveTo(-arm, 0);
+        ctx.lineTo(arm, 0);
+        ctx.moveTo(0, -arm);
+        ctx.lineTo(0, arm);
+        ctx.stroke();
+
+        // 套准象限信号红短弧与红芯
+        ctx.strokeStyle = `rgba(${VERMILION}, ${(a * 0.92).toFixed(3)})`;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, -Math.PI * 0.5, 0);
+        ctx.stroke();
+        ctx.fillStyle = `rgba(${VERMILION}, ${a.toFixed(3)})`;
+        ctx.fillRect(-1.5, -1.5, 3, 3);
+      } else {
+        // 5. 工业导向双折箭（》形构成主义海报指引符）
+        ctx.rotate(p.angle + (p.dir < 0 ? Math.PI : 0));
+        const cw = s * 0.58;
+        const ch = s * 0.58;
+        ctx.lineCap = "square";
+        ctx.lineJoin = "miter";
+
+        ctx.strokeStyle = `rgba(${SHADOW}, ${sh.toFixed(3)})`;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-cw * 0.5 + 1.8, -ch + 1.8);
+        ctx.lineTo(cw * 0.35 + 1.8, 1.8);
+        ctx.lineTo(-cw * 0.5 + 1.8, ch + 1.8);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${VERMILION}, ${a.toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(-cw * 0.5, -ch);
+        ctx.lineTo(cw * 0.35, 0);
+        ctx.lineTo(-cw * 0.5, ch);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${BONE}, ${(a * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-cw * 1.15, -ch * 0.72);
+        ctx.lineTo(-cw * 0.52, 0);
+        ctx.lineTo(-cw * 1.15, ch * 0.72);
         ctx.stroke();
       }
+
       ctx.restore();
     }
   };
