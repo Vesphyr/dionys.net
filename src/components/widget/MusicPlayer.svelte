@@ -754,8 +754,7 @@
 {#if musicPlayerConfig.enable}
   <div
     bind:this={playerRoot}
-    class="music-player fixed right-4 z-50 transition-all duration-300 ease-in-out"
-    style="bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));"
+    class="music-player fixed z-50 transition-all duration-300 ease-in-out"
     class:hidden-mode={isHidden}
   >
     <MusicMiniToggle

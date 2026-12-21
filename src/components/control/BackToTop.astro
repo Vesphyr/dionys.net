@@ -9,17 +9,17 @@ import Icon from "../misc/Icon.astro";
 	aria-hidden="true"
 	tabindex="-1"
 >
-	<Icon name="material-symbols:arrow-upward-rounded" class="text-3xl" />
+	<Icon name="material-symbols:arrow-upward-rounded" class="text-2xl" />
 </button>
 
 <style>
 	.back-to-top-btn {
 		position: fixed;
-		left: 1rem;
-		bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+		left: 2.75rem;
+		bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px));
 		z-index: 40;
-		width: 3.75rem;
-		height: 3.75rem;
+		width: 3.25rem;
+		height: 3.25rem;
 		border-radius: 1rem;
 		display: flex;
 		align-items: center;
@@ -80,6 +80,13 @@ import Icon from "../misc/Icon.astro";
 
 	:global(html[data-art-style="romanticism"]) .back-to-top-btn {
 		border-color: rgba(255, 174, 92, 0.42);
+	}
+
+	@media (min-width: 1280px) {
+		.back-to-top-btn {
+			left: 3.5rem;
+			bottom: 6.75rem;
+		}
 	}
 
 	@media (max-width: 768px) {

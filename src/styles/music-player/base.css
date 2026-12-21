@@ -79,16 +79,83 @@
   --player-width: 19.5rem;
   width: var(--player-width);
   max-width: var(--player-width);
+  right: 2.75rem;
+  bottom: calc(2.75rem + env(safe-area-inset-bottom, 0px));
   user-select: none;
 }
 
 .music-player.hidden-mode {
-  width: 3.75rem;
-  height: 3.75rem;
-  min-width: 3.75rem;
-  max-width: 3.75rem;
-  min-height: 3.75rem;
-  max-height: 3.75rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  min-width: 3.25rem;
+  max-width: 3.25rem;
+  min-height: 3.25rem;
+  max-height: 3.25rem;
+}
+
+/* 桌面宽屏（>= 1280px）：音乐播放器与返回顶部统一停靠左下外留白立柱（x=56px），
+   避开左侧标尺/角标（<=38px）、侧栏（>=192px）以及右侧塔特林钢塔与 3 块 Proun 几何体。 */
+@media (min-width: 1280px) {
+  .music-player {
+    left: 3.5rem;
+    right: auto;
+    bottom: 2.75rem;
+  }
+
+  .music-player .music-player-stack {
+    left: 0;
+    right: auto;
+    align-items: flex-start;
+  }
+
+  .music-player .music-player-stack.is-hidden .music-error-toast {
+    left: 0;
+    right: auto;
+    bottom: calc(3.25rem + 0.65rem);
+  }
+
+  .music-player .orb-now-playing {
+    left: calc(100% + 0.7rem);
+    right: auto;
+    transform: translateY(-50%) translateX(-6px);
+  }
+
+  .music-player .orb-player:hover .orb-now-playing {
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .music-player .expanded-player {
+    transform-origin: bottom left;
+  }
+
+  .music-player .orb-waveform {
+    gap: 3px;
+    height: 1.65rem;
+  }
+
+  .music-player .orb-wave-bar {
+    width: 3px;
+  }
+
+  .music-player .orb-wave-bar-1 {
+    height: 0.72rem;
+  }
+
+  .music-player .orb-wave-bar-2 {
+    height: 1.2rem;
+  }
+
+  .music-player .orb-wave-bar-3 {
+    height: 1.58rem;
+  }
+
+  .music-player .orb-wave-bar-4 {
+    height: 1.12rem;
+  }
+
+  .music-player .orb-wave-bar-5 {
+    height: 0.78rem;
+  }
 }
 
 .music-player-stack {
@@ -123,7 +190,7 @@
 
 .music-player-stack.is-hidden .music-error-toast {
   position: absolute;
-  bottom: calc(3.75rem + 0.65rem);
+  bottom: calc(3.25rem + 0.65rem);
   right: 0;
   width: max-content;
   max-width: min(var(--player-width), calc(100vw - 2rem));
