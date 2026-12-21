@@ -97,6 +97,41 @@ function getRulerX(w: number): number {
   return Math.round(Math.min(w * 0.022, 30)) + 0.5;
 }
 
+function getTatlinTrussGeometry(w: number, h: number) {
+  const isMobile = w < 768;
+  const bx0 = w * 0.96;
+  const by0 = h * 1.02;
+  const tx0 = w * (isMobile ? 0.78 : 0.8);
+  const ty0 = h * 0.04;
+  const dx = tx0 - bx0;
+  const dy = ty0 - by0;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const baseHalfW = isMobile ? 34 : 52;
+  const topHalfW = isMobile ? 16 : 24;
+  const pt = (t: number, side: number): Point2D => {
+    const half = baseHalfW + (topHalfW - baseHalfW) * t;
+    return [bx0 + dx * t + nx * half * side, by0 + dy * t + ny * half * side];
+  };
+  const angle = Math.atan2(uy, ux);
+  const apexT = (by0 - h * 0.09) / (by0 - ty0);
+  const [apexX, apexY] = pt(apexT, 0);
+  return {
+    isMobile,
+    bx0,
+    by0,
+    tx0,
+    ty0,
+    angle,
+    apexX,
+    apexY,
+    pt,
+  };
+}
+
 export function createConstructivismScene(): SceneRenderer {
   let prims: PrintPrimitive[] = [];
   let smoothedScroll = readScrollProgress();
@@ -516,6 +551,7 @@ export function createConstructivismScene(): SceneRenderer {
 
     drawMonumentalBackdrop(octx, w, h);
     drawStaticHatchingAndProtractorDial(octx, w, h);
+    drawStaticTatlinTrussAndCables(octx, w, h);
     drawStaticEdgeFraming(octx, w, h);
     staticCanvas = offscreen;
   };
@@ -571,55 +607,31 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  const drawTatlinDoubleHelix = (
+  const drawStaticTatlinTrussAndCables = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
-    rx: number,
-    scroll: number,
-  ): { apexX: number; apexY: number } => {
-    const isMobile = w < 768;
+  ) => {
+    const { isMobile, bx0, by0, tx0, ty0, pt } = getTatlinTrussGeometry(w, h);
+    const rx = getRulerX(w);
     const alphaScale = isMobile ? 0.62 : 1;
-    const parallaxY = (scroll - 0.5) * (isMobile ? 8 : 14);
-    const helixPhaseOffset = (scroll - 0.5) * 0.42;
-
-    const bx = w * (isMobile ? 0.96 : 0.855);
-    const by = h * 1.03 + parallaxY * 0.45;
-    const ax = w * (isMobile ? 0.76 : 0.705);
-    const ay = h * 0.09 + parallaxY;
-    const dx = ax - bx;
-    const dy = ay - by;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const nx = -uy;
-    const ny = ux;
-    const baseHalf = isMobile ? 58 : 104;
-    const topHalf = isMobile ? 12 : 18;
-
-    const axisPt = (t: number): Point2D => [bx + dx * t, by + dy * t];
-    const halfAt = (t: number) =>
-      baseHalf + (topHalf - baseHalf) * Math.pow(t, 0.92);
 
     ctx.save();
 
-    // 跨屏斜拉钢索（锚定至左侧建筑刻度尺）
+    // 1. 跨屏斜拉钢索（自原版直斜钢塔左弦锚定至左侧建筑刻度尺）
     const anchors = isMobile
       ? [
           { t: 0.8, ly: h * 0.26, red: true, dashed: false },
           { t: 0.48, ly: h * 0.62, red: false, dashed: true },
         ]
       : [
-          { t: 0.82, ly: h * 0.24, red: true, dashed: false },
+          { t: 0.84, ly: h * 0.24, red: true, dashed: false },
           { t: 0.6, ly: h * 0.48, red: false, dashed: true },
-          { t: 0.38, ly: h * 0.76, red: false, dashed: false },
+          { t: 0.36, ly: h * 0.76, red: false, dashed: false },
         ];
 
     for (const a of anchors) {
-      const [cpx, cpy] = axisPt(a.t);
-      const ch = halfAt(a.t);
-      const sx = cpx - nx * ch * 0.96;
-      const sy = cpy - ny * ch * 0.96;
+      const [sx, sy] = pt(a.t, -1);
 
       ctx.strokeStyle = a.red
         ? `rgba(${VERMILION}, ${(0.28 * alphaScale).toFixed(3)})`
@@ -645,171 +657,98 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.lineTo(rx + 6, a.ly + 4);
       ctx.stroke();
 
-      // 塔身索耳环节点
+      // 钢塔左弦索耳节点
       ctx.fillStyle = a.red
         ? `rgba(${VERMILION}, ${(0.92 * alphaScale).toFixed(3)})`
         : `rgba(${BONE}, ${(0.65 * alphaScale).toFixed(3)})`;
       ctx.fillRect(sx - 3, sy - 3, 6, 6);
     }
 
-    // 塔体锥形外轮廓与脊骨中轴
-    ctx.strokeStyle = `rgba(${STEEL}, ${(0.48 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 1.6;
+    // 2. 原版右侧耸立的斜向塔特林双弦工业钢桁架
+    // 钢架暗色平涂投影（硬边偏移阴影，零模糊）
+    ctx.strokeStyle = `rgba(${SHADOW}, ${(0.7 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 4;
+    const [sb0x, sb0y] = pt(0, -1);
+    const [st0x, st0y] = pt(1, -1);
+    ctx.beginPath();
+    ctx.moveTo(sb0x + 8, sb0y + 8);
+    ctx.lineTo(st0x + 8, st0y + 8);
+    ctx.stroke();
+
+    // 双主弦钢梁
+    ctx.strokeStyle = `rgba(${STEEL}, ${(0.72 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 2.6;
     for (const side of [-1, 1]) {
+      const [p0x, p0y] = pt(0, side);
+      const [p1x, p1y] = pt(1, side);
       ctx.beginPath();
-      ctx.moveTo(bx + nx * baseHalf * side, by + ny * baseHalf * side);
-      ctx.lineTo(ax + nx * topHalf * side, ay + ny * topHalf * side);
+      ctx.moveTo(p0x, p0y);
+      ctx.lineTo(p1x, p1y);
       ctx.stroke();
     }
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.24 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 0.9;
+
+    // 脊骨中轴线
+    ctx.strokeStyle = `rgba(${BONE}, ${(0.34 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.0;
     ctx.beginPath();
-    ctx.moveTo(bx, by);
-    ctx.lineTo(ax, ay);
+    ctx.moveTo(bx0, by0);
+    ctx.lineTo(tx0, ty0);
     ctx.stroke();
 
-    // 锥面水平椭圆钢箍（透视盘环）
-    const ringCount = 9;
-    const angle = Math.atan2(uy, ux) + Math.PI * 0.5;
-    for (let r = 1; r <= ringCount; r++) {
-      const rt = r / (ringCount + 0.5);
-      const [rpx, rpy] = axisPt(rt);
-      const rh = halfAt(rt);
-      ctx.save();
-      ctx.translate(rpx, rpy);
-      ctx.rotate(angle);
-      ctx.strokeStyle =
-        r % 3 === 0
-          ? `rgba(${VERMILION}, ${(0.44 * alphaScale).toFixed(3)})`
-          : `rgba(${STEEL}, ${(0.34 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = r % 3 === 0 ? 1.5 : 0.95;
+    // X 形精密交叉桁架 + 交替信号红/骨白铆钉节点
+    const bays = 10;
+    for (let i = 0; i < bays; i++) {
+      const t0 = i / bays;
+      const t1 = (i + 1) / bays;
+      const [l0x, l0y] = pt(t0, -1);
+      const [r0x, r0y] = pt(t0, 1);
+      const [l1x, l1y] = pt(t1, -1);
+      const [r1x, r1y] = pt(t1, 1);
+
+      ctx.strokeStyle = `rgba(${STEEL}, ${(0.52 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rh, Math.max(4, rh * 0.22), 0, 0, Math.PI * 2);
+      ctx.moveTo(l0x, l0y);
+      ctx.lineTo(r0x, r0y);
+      ctx.moveTo(l0x, l0y);
+      ctx.lineTo(r1x, r1y);
+      ctx.moveTo(r0x, r0y);
+      ctx.lineTo(l1x, l1y);
       ctx.stroke();
-      ctx.restore();
-    }
 
-    // 双螺旋几何点位采样
-    const turns = 2.65;
-    const steps = isMobile ? 72 : 96;
-    const sampleHelix = (phase: number) => {
-      const pts: { x: number; y: number; depth: number }[] = new Array(
-        steps + 1,
-      );
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        const [cpx, cpy] = axisPt(t);
-        const ch = halfAt(t);
-        const th = t * turns * Math.PI * 2 + phase + helixPhaseOffset;
-        const sx = Math.cos(th);
-        const depth = Math.sin(th);
-        pts[s] = {
-          x: cpx + nx * ch * sx + ux * depth * ch * 0.16,
-          y: cpy + ny * ch * sx + uy * depth * ch * 0.16,
-          depth,
-        };
+      if (i > 0) {
+        const useRed = i % 3 === 0;
+        ctx.fillStyle = useRed
+          ? `rgba(${VERMILION}, ${(0.88 * alphaScale).toFixed(3)})`
+          : `rgba(${BONE}, ${(0.55 * alphaScale).toFixed(3)})`;
+        const r = useRed ? 2.4 : 1.7;
+        ctx.fillRect(l0x - r, l0y - r, r * 2, r * 2);
+        ctx.fillRect(r0x - r, r0y - r, r * 2, r * 2);
       }
-      return pts;
-    };
-
-    const helixA = sampleHelix(0);
-    const helixB = sampleHelix(Math.PI);
-
-    // 背面螺旋
-    for (let hIdx = 0; hIdx < 2; hIdx++) {
-      const pts = hIdx === 0 ? helixA : helixB;
-      ctx.strokeStyle =
-        hIdx === 0
-          ? `rgba(${STEEL}, ${(0.3 * alphaScale).toFixed(3)})`
-          : `rgba(${BONE}, ${(0.16 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      for (let s = 0; s <= steps; s++) {
-        if (s === 0) ctx.moveTo(pts[s].x, pts[s].y);
-        else ctx.lineTo(pts[s].x, pts[s].y);
-      }
-      ctx.stroke();
     }
 
-    // 双螺旋交织斜腹杆（批量绘制）
-    ctx.strokeStyle = `rgba(${STEEL}, ${(0.28 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    for (let k = 0; k < steps; k += 3) {
-      const k1 = Math.min(steps, k + 3);
-      ctx.moveTo(helixA[k].x, helixA[k].y);
-      ctx.lineTo(helixB[k1].x, helixB[k1].y);
-      ctx.moveTo(helixB[k].x, helixB[k].y);
-      ctx.lineTo(helixA[k1].x, helixA[k1].y);
-    }
-    ctx.stroke();
+    ctx.restore();
+  };
 
-    // 前景双螺旋粗钢梁（按连续可见段批处理 subpath，零接缝且高性能）
-    const strokeVisibleRuns = (
-      pts: readonly { x: number; y: number; depth: number }[],
-      offX: number,
-      offY: number,
-    ) => {
-      ctx.beginPath();
-      for (let s = 0; s < steps; s++) {
-        const p0 = pts[s];
-        const p1 = pts[s + 1];
-        if (p0.depth > -0.15 || p1.depth > -0.15) {
-          const prevVisible =
-            s > 0 && (pts[s - 1].depth > -0.15 || p0.depth > -0.15);
-          if (!prevVisible) {
-            ctx.moveTo(p0.x + offX, p0.y + offY);
-          }
-          ctx.lineTo(p1.x + offX, p1.y + offY);
-        }
-      }
-      ctx.stroke();
-    };
-
-    for (let fIdx = 0; fIdx < 2; fIdx++) {
-      const pts = fIdx === 0 ? helixA : helixB;
-      ctx.strokeStyle = `rgba(${SHADOW}, ${(0.72 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 4.6;
-      strokeVisibleRuns(pts, 2.5, 2.5);
-
-      ctx.strokeStyle =
-        fIdx === 0
-          ? `rgba(${VERMILION}, ${(0.76 * alphaScale).toFixed(3)})`
-          : `rgba(${BONE}, ${(0.58 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = fIdx === 0 ? 3.0 : 2.1;
-      strokeVisibleRuns(pts, 0, 0);
-    }
-
-    // 顶部无线电信号塔尖（伸出于封面左侧）
-    const spLen = isMobile ? 36 : 52;
-    const tx = ax + ux * spLen;
-    const ty = ay + uy * spLen;
-    ctx.strokeStyle = `rgba(${VERMILION}, ${(0.9 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 2.0;
-    ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(tx, ty);
-    ctx.stroke();
-
-    // 尖顶旋转棱框节点
+  const drawBroadcastCollar = (
+    ctx: CanvasRenderingContext2D,
+    apexX: number,
+    apexY: number,
+    angle: number,
+    isMobile: boolean,
+  ) => {
+    const alphaScale = isMobile ? 0.65 : 1;
     ctx.save();
-    ctx.translate(ax, ay);
-    ctx.rotate(angle);
+    ctx.translate(apexX, apexY);
+    ctx.rotate(angle + Math.PI * 0.5);
     ctx.fillStyle = "rgba(22, 19, 19, 0.95)";
-    ctx.fillRect(-10, -10, 20, 20);
+    ctx.fillRect(-8, -8, 16, 16);
     ctx.strokeStyle = `rgba(${BONE}, ${(0.75 * alphaScale).toFixed(3)})`;
     ctx.lineWidth = 1.2;
-    ctx.strokeRect(-10, -10, 20, 20);
+    ctx.strokeRect(-8, -8, 16, 16);
     ctx.fillStyle = `rgba(${VERMILION}, ${(0.96 * alphaScale).toFixed(3)})`;
-    ctx.fillRect(-4, -4, 8, 8);
+    ctx.fillRect(-3, -3, 6, 6);
     ctx.restore();
-
-    // 塔顶发射点小红方
-    ctx.fillStyle = `rgba(${VERMILION}, ${(1 * alphaScale).toFixed(3)})`;
-    ctx.fillRect(tx - 3, ty - 3, 6, 6);
-
-    ctx.restore();
-    return { apexX: tx, apexY: ty };
   };
 
   const drawFuturistBroadcast = (
@@ -926,27 +865,7 @@ export function createConstructivismScene(): SceneRenderer {
     now: number,
     scroll: number,
   ) => {
-    const isMobile = w < 768;
-    const bx0 = w * 0.96;
-    const by0 = h * 1.02;
-    const tx0 = w * (isMobile ? 0.78 : 0.8);
-    const ty0 = h * 0.04;
-    const dx = tx0 - bx0;
-    const dy = ty0 - by0;
-    const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const nx = -uy;
-    const ny = ux;
-    const baseHalfW = isMobile ? 34 : 52;
-    const topHalfW = isMobile ? 16 : 24;
-
-    const pt = (t: number, side: number): Point2D => {
-      const half = baseHalfW + (topHalfW - baseHalfW) * t;
-      return [bx0 + dx * t + nx * half * side, by0 + dy * t + ny * half * side];
-    };
-
-    const angle = Math.atan2(uy, ux);
+    const { isMobile, angle, pt } = getTatlinTrussGeometry(w, h);
     const scrollShift = (scroll - 0.5) * (isMobile ? 16 : 30);
     const pulseShift = mechEase(now * 0.00044) * 14;
 
@@ -1168,19 +1087,15 @@ export function createConstructivismScene(): SceneRenderer {
     } else {
       drawMonumentalBackdrop(ctx, w, h);
       drawStaticHatchingAndProtractorDial(ctx, w, h);
+      drawStaticTatlinTrussAndCables(ctx, w, h);
       drawStaticEdgeFraming(ctx, w, h);
     }
 
     const rx = getRulerX(w);
+    const { isMobile, angle, apexX, apexY } = getTatlinTrussGeometry(w, h);
     drawSteppingProtractorPointer(ctx, w, h, now, smoothedScroll, advance);
-    const { apexX, apexY } = drawTatlinDoubleHelix(
-      ctx,
-      w,
-      h,
-      rx,
-      smoothedScroll,
-    );
     drawFuturistBroadcast(ctx, w, h, apexX, apexY, now, advance);
+    drawBroadcastCollar(ctx, apexX, apexY, angle, isMobile);
     drawProunSlabsAndWedge(ctx, w, h, now, smoothedScroll);
     drawDynamicHudAndHalftone(ctx, w, h, rx, now, smoothedScroll);
 
