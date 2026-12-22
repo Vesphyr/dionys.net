@@ -61,7 +61,7 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
   avatar: "assets/images/avatar.webp",
   name: "Dionys",
-  bio: "行路难！行路难！多歧路，今安在？\n长风破浪会有时，直挂云帆济沧海。",
+  bio: "富在术数，不在劳身；\n利在势居，不在力耕。",
   links: [
     {
       name: "Bilibili",
