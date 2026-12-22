@@ -53,12 +53,12 @@ const skipToContentLabel = "跳转到正文";
 ---
 
 <!doctype html>
-<html lang={siteLang} data-art-style="constructivism" class="bg-(--page-bg)">
+<html lang={siteLang} data-theme="night" class="bg-(--page-bg)">
   <head>
     <title>{pageTitle}</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {/* 移动端地址栏/状态栏取色：默认与构成主义风格顶部（--page-bg-top）一致，切换风格时由脚本动态同步。 */}
+    {/* 移动端地址栏/状态栏取色：默认炭灰夜版，切换骨白海报昼版时由脚本动态同步。 */}
     <meta name="theme-color" content="#121010" />
     {/* 拉丁字母/数字字体：正文字重 450 按 CSS 字重匹配规则会落到 500（Medium），
         因此预加载 Medium 而不是 Regular，避免首屏先下 Regular 再补 Medium。 */}
@@ -137,22 +137,19 @@ const skipToContentLabel = "跳转到正文";
         PAGE_WIDTH,
       }}
     >
-      let storedArtStyle = null;
+      let storedMode = null;
       try {
-        storedArtStyle = localStorage.getItem("art-style-v2");
+        storedMode = localStorage.getItem("construct-mode");
       } catch (_e) {}
-      const validStyles = ["constructivism", "space", "neoclassicism", "romanticism"];
+      const constructMode = storedMode === "day" ? "day" : "night";
       const themeColors = {
-        space: "#071028",
-        neoclassicism: "#18171a",
-        constructivism: "#121010",
-        romanticism: "#0b1e30",
+        night: "#121010",
+        day: "#efe5d0",
       };
-      const artStyle = validStyles.includes(storedArtStyle || "") ? storedArtStyle : "constructivism";
-      document.documentElement.setAttribute("data-art-style", artStyle);
+      document.documentElement.setAttribute("data-theme", constructMode);
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
-        themeColorMeta.setAttribute("content", themeColors[artStyle]);
+        themeColorMeta.setAttribute("content", themeColors[constructMode]);
       }
       (function () {
           function updateViewportHeightVar() {
@@ -169,12 +166,12 @@ const skipToContentLabel = "跳转到正文";
     ></style>
     
     <script>
-      import { getArtStyle, syncThemeColorMeta } from "../utils/setting-utils";
+      import { getConstructMode, syncThemeColorMeta } from "../utils/setting-utils";
 
       document.addEventListener("astro:page-load", () => {
-        const artStyle = getArtStyle();
-        document.documentElement.setAttribute("data-art-style", artStyle);
-        syncThemeColorMeta(artStyle);
+        const mode = getConstructMode();
+        document.documentElement.setAttribute("data-theme", mode);
+        syncThemeColorMeta(mode);
       });
     </script>
 

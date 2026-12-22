@@ -1,10 +1,11 @@
-import { DEFAULT_ART_STYLE, isValidArtStyle } from "../utils/setting-utils";
+import { getConstructMode } from "../utils/setting-utils";
 import { registerPageScript } from "./page-lifecycle.ts";
 
 function getThemeUrl(): string {
-  const rawStyle = document.documentElement.getAttribute("data-art-style");
-  const style = isValidArtStyle(rawStyle) ? rawStyle : DEFAULT_ART_STYLE;
-  return `https://dionys.net/css/giscus-${style}.css`;
+  const mode = getConstructMode();
+  return mode === "day"
+    ? "https://dionys.net/css/giscus-constructivism-day.css"
+    : "https://dionys.net/css/giscus-constructivism.css";
 }
 
 function syncGiscusTheme(): void {
@@ -75,7 +76,7 @@ registerPageScript("giscus-comments", {
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-art-style"],
+      attributeFilter: ["data-theme"],
     });
 
     return () => {

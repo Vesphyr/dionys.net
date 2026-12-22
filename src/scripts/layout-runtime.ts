@@ -3,7 +3,6 @@ import { triggerConstructivismAssembly } from "./layout-runtime/art-scenes/const
 import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initMediaMasonry } from "./layout-runtime/media-masonry";
-import { initializePanelManager } from "./panel-init";
 
 const MOBILE_UA = /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i;
 
@@ -81,7 +80,6 @@ declare global {
 }
 
 registerWidgetLayoutElement();
-void initializePanelManager();
 
 function reinitPageFeatures() {
   initGoldDustBackground();
@@ -104,7 +102,6 @@ if (!window.__layoutRuntimeBound) {
   document.addEventListener("astro:page-load", reinitPageFeatures);
 }
 
-runOnDocumentReady(async () => {
+runOnDocumentReady(() => {
   reinitPageFeatures();
-  await initializePanelManager();
 });

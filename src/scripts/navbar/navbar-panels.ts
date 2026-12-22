@@ -1,34 +1,23 @@
+import {
+  getConstructMode,
+  toggleConstructMode,
+} from "../../utils/setting-utils";
 import { registerPageScript } from "../page-lifecycle.ts";
 
-type NavbarPanelId = "art-style-setting";
-
-async function togglePanel(panelId: NavbarPanelId) {
-  const { panelManager } = await import("../../utils/panel-manager");
-  await panelManager.togglePanel(panelId);
-}
-
-function wirePanelButton(
-  buttonId: string,
-  panelId: NavbarPanelId,
-  cleanups: Array<() => void>,
-) {
-  const button = document.getElementById(buttonId);
-  if (!(button instanceof HTMLElement)) return;
-
-  const handleClick = async (event: MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    try {
-      await togglePanel(panelId);
-    } catch (error) {
-      console.error("Failed to load panel manager:", error);
-      document.getElementById(panelId)?.classList.toggle("float-panel-closed");
-    }
-  };
-
-  button.addEventListener("click", handleClick);
-  cleanups.push(() => button.removeEventListener("click", handleClick));
+function syncToggleButton(btn: HTMLElement | null): void {
+  if (!btn) return;
+  const mode = getConstructMode();
+  const isDay = mode === "day";
+  const nextLabel = isDay ? "夜版" : "昼版";
+  const title = isDay ? "切换至炭灰夜版" : "切换至骨白海报昼版";
+  btn.setAttribute("aria-pressed", String(isDay));
+  btn.setAttribute("aria-label", title);
+  btn.setAttribute("title", title);
+  btn.dataset.mode = mode;
+  const labelEl = btn.querySelector("[data-theme-toggle-label]");
+  if (labelEl) {
+    labelEl.textContent = nextLabel;
+  }
 }
 
 registerPageScript("navbar-interactions", {
@@ -38,7 +27,19 @@ registerPageScript("navbar-interactions", {
   init() {
     const cleanups: Array<() => void> = [];
 
-    wirePanelButton("art-style-switch", "art-style-setting", cleanups);
+    const toggleBtn = document.getElementById("theme-toggle-btn");
+    if (toggleBtn instanceof HTMLElement) {
+      syncToggleButton(toggleBtn);
+
+      const handleClick = (event: MouseEvent) => {
+        event.preventDefault();
+        toggleConstructMode();
+        syncToggleButton(toggleBtn);
+      };
+
+      toggleBtn.addEventListener("click", handleClick);
+      cleanups.push(() => toggleBtn.removeEventListener("click", handleClick));
+    }
 
     const navbar = document.getElementById("navbar");
     if (navbar) {

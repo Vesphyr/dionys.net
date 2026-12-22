@@ -16,43 +16,6 @@
     max-height: 3.25rem !important;
   }
 
-  .orb-waveform {
-    gap: 3px;
-    height: 1.65rem;
-  }
-
-  .orb-wave-bar {
-    width: 3px;
-  }
-
-  html[data-art-style="constructivism"] .orb-waveform {
-    gap: 2.5px;
-  }
-
-  html[data-art-style="constructivism"] .orb-wave-bar {
-    width: 3.5px;
-  }
-
-  .orb-wave-bar-1 {
-    height: 0.72rem;
-  }
-
-  .orb-wave-bar-2 {
-    height: 1.2rem;
-  }
-
-  .orb-wave-bar-3 {
-    height: 1.58rem;
-  }
-
-  .orb-wave-bar-4 {
-    height: 1.12rem;
-  }
-
-  .orb-wave-bar-5 {
-    height: 0.78rem;
-  }
-
   .music-player-stack {
     width: var(--player-width);
     max-width: var(--player-width);
@@ -100,7 +63,7 @@
     width: 100%;
     justify-content: space-between;
     padding-top: 0.2rem;
-    border-top: 1px solid rgba(239, 229, 208, 0.12);
+    border-top: 1px solid var(--player-divider);
   }
 
   .music-player:not(.hidden-mode) .playlist-panel {

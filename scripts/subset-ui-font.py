@@ -37,8 +37,8 @@ DYNAMIC_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",
     ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
     ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
-    ROOT / "src" / "components" / "widget" / "ArtStyleSettings.svelte",
 ]
+EXTRA_UI_TEXT = "昼版夜版切换至炭灰骨白海报"
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 SCRIPT_RE = re.compile(r"<script\b[^>]*>[\s\S]*?</script>", re.IGNORECASE)
@@ -86,7 +86,7 @@ def collect_base_chars() -> set[str]:
 
 
 def collect_dynamic_ui_chars() -> set[str]:
-    chars: set[str] = set()
+    chars: set[str] = set(EXTRA_UI_TEXT)
     if PLAYLIST_JSON.exists():
         data = json.loads(PLAYLIST_JSON.read_text(encoding="utf-8"))
         chars.update(decode_escapes(json.dumps(data, ensure_ascii=False)))

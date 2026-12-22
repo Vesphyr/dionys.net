@@ -14,9 +14,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    var(--editorial-rule) 18%,
-    var(--editorial-rule-accent) 50%,
-    var(--editorial-rule) 82%,
+    var(--nav-rule-edge) 18%,
+    var(--nav-rule-mid) 50%,
+    var(--nav-rule-edge) 82%,
     transparent
   );
 }
@@ -36,228 +36,61 @@
   flex-shrink: 0;
 }
 
-@keyframes nav-state-enter {
-  0% {
-    opacity: 0;
-    transform: scale(0.92);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes nav-mark-enter {
   0% {
     opacity: 0;
-    transform: translateX(-50%) scale(0.5) var(--nav-mark-rot, rotate(0deg));
+    transform: translateX(-50%) scaleX(0.4);
   }
   100% {
     opacity: 1;
-    transform: translateX(-50%) scale(1) var(--nav-mark-rot, rotate(0deg));
+    transform: translateX(-50%) scaleX(1);
   }
 }
 
+/* 构成主义导航链接：去盒子化直角红标（高亮文字 + 底部 2px 信号红短线） */
 #navbar .navbar-nav-link {
   position: relative;
   isolation: isolate;
+  color: var(--nav-link-muted);
   transition:
-    color 0.24s ease,
-    text-shadow 0.24s ease,
+    color 0.2s ease,
     transform 0.2s ease;
 }
 
-#navbar .navbar-nav-link::before {
-  content: "";
-  position: absolute;
-  inset: 0.16rem 0;
-  border-radius: 0.65rem;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.94);
-  background: color-mix(in oklch, var(--primary) 12%, transparent);
-  border: 1px solid var(--editorial-rule);
-  transition:
-    opacity 0.24s ease,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.24s ease;
-}
-
-#navbar .navbar-nav-link:not(.is-active):hover::before {
-  opacity: 0.65;
-  transform: scale(1);
-}
-
-#navbar .navbar-nav-link.is-active {
-  background: transparent !important;
-  color: var(--primary-text) !important;
-  box-shadow: none !important;
-}
-
+#navbar .navbar-nav-link::before,
 #navbar .navbar-nav-link.is-active::before {
-  opacity: 1;
-  transform: scale(1);
-  animation: nav-state-enter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-#navbar .navbar-nav-link.is-active::after {
-  content: "";
-  position: absolute;
-  bottom: -0.2rem;
-  left: 50%;
-  transform: translateX(-50%) var(--nav-mark-rot, rotate(0deg));
-  pointer-events: none;
-  animation: nav-mark-enter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* 1. 太空艺术：青紫轨道胶囊 + 底部冰青菱形信标 */
-html[data-art-style="space"] #navbar .navbar-nav-link.is-active {
-  text-shadow: 0 0 12px rgba(92, 225, 255, 0.56);
-}
-
-html[data-art-style="space"] #navbar .navbar-nav-link::before {
-  border-radius: 0.65rem;
-  border-color: rgba(92, 225, 255, 0.38);
-  background:
-    radial-gradient(
-      120% 140% at 50% 100%,
-      rgba(92, 225, 255, 0.24) 0%,
-      rgba(132, 68, 228, 0.1) 60%,
-      transparent 100%
-    ),
-    linear-gradient(180deg, rgba(168, 232, 255, 0.1) 0%, transparent 55%);
-}
-
-html[data-art-style="space"] #navbar .navbar-nav-link.is-active::before {
-  border-color: rgba(92, 225, 255, 0.62);
-  box-shadow:
-    0 0 16px -4px rgba(92, 225, 255, 0.48),
-    inset 0 1px 0 rgba(212, 246, 255, 0.36);
-}
-
-html[data-art-style="space"] #navbar .navbar-nav-link.is-active::after {
-  --nav-mark-rot: rotate(45deg);
-  width: 5px;
-  height: 5px;
-  bottom: -0.18rem;
-  background: #8beaff;
-  box-shadow: 0 0 8px rgba(92, 225, 255, 0.9);
-}
-
-/* 2. 新古典：建筑铭牌（上下双线饰）+ 镂空古铜菱形拱心石 */
-html[data-art-style="neoclassicism"] #navbar .navbar-nav-link.is-active {
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-}
-
-html[data-art-style="neoclassicism"] #navbar .navbar-nav-link::before {
-  border-radius: 2px;
-  background: linear-gradient(
-    180deg,
-    rgba(232, 206, 152, 0.12) 0%,
-    rgba(24, 22, 20, 0.24) 55%,
-    rgba(232, 206, 152, 0.1) 100%
-  );
-  border: none;
-  border-top: 1px solid rgba(232, 206, 152, 0.45);
-  border-bottom: 1px solid rgba(232, 206, 152, 0.45);
-}
-
-html[data-art-style="neoclassicism"]
-  #navbar
-  .navbar-nav-link.is-active::before {
-  border-top-color: rgba(244, 220, 168, 0.85);
-  border-bottom-color: rgba(244, 220, 168, 0.85);
-  box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.22);
-}
-
-html[data-art-style="neoclassicism"] #navbar .navbar-nav-link.is-active::after {
-  --nav-mark-rot: rotate(45deg);
-  width: 6px;
-  height: 6px;
-  bottom: -0.22rem;
-  background: var(--page-bg);
-  border: 1px solid rgba(244, 220, 168, 0.9);
-}
-
-/* 3. 构成主义：去盒子化直角红标（仅高亮文字 + 底部 2px 信号红短线，零圆角、零发光） */
-html[data-art-style="constructivism"] #navbar .navbar-nav-link {
-  color: rgba(239, 229, 208, 0.72);
-}
-
-html[data-art-style="constructivism"]
-  #navbar
-  .navbar-nav-link:not(.is-active):hover {
-  color: #f5efe2;
-}
-
-html[data-art-style="constructivism"] #navbar .navbar-nav-link.is-active {
-  color: #f5efe2 !important;
-  text-shadow: none !important;
-}
-
-html[data-art-style="constructivism"] #navbar .navbar-nav-link::before,
-html[data-art-style="constructivism"]
-  #navbar
-  .navbar-nav-link.is-active::before {
   display: none;
   background: transparent;
   border: none;
   box-shadow: none;
 }
 
-html[data-art-style="constructivism"]
-  #navbar
-  .navbar-nav-link.is-active::after {
-  --nav-mark-rot: rotate(0deg);
+#navbar .navbar-nav-link:not(.is-active):hover {
+  color: var(--text-main);
+}
+
+#navbar .navbar-nav-link.is-active {
+  background: transparent !important;
+  color: var(--text-main) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+#navbar .navbar-nav-link.is-active::after {
+  content: "";
+  position: absolute;
   width: 28px;
   height: 2px;
   bottom: -0.26rem;
-  background: #e83625;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary);
   box-shadow: none;
-}
-
-html[data-art-style="constructivism"] #navbar .navbar-shell::after {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(239, 229, 208, 0.18) 18%,
-    rgba(239, 229, 208, 0.34) 50%,
-    rgba(239, 229, 208, 0.18) 82%,
-    transparent
-  );
-}
-
-/* 4. 浪漫主义：暮色翠金光晕 + 底部渐隐熔金地平线 */
-html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active {
-  text-shadow: 0 0 12px rgba(255, 168, 86, 0.44);
-}
-
-html[data-art-style="romanticism"] #navbar .navbar-nav-link::before {
-  border-radius: 0.5rem;
-  border-color: rgba(255, 174, 92, 0.38);
-  background: linear-gradient(
-    135deg,
-    rgba(255, 168, 86, 0.18) 0%,
-    rgba(42, 168, 160, 0.14) 100%
-  );
-}
-
-html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::before {
-  border-color: rgba(255, 186, 108, 0.62);
-  box-shadow: 0 0 16px -6px rgba(255, 158, 72, 0.45);
-}
-
-html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
-  --nav-mark-rot: rotate(0deg);
-  width: 28px;
-  height: 2px;
-  bottom: -0.16rem;
-  background: linear-gradient(90deg, transparent, #ffd68a 50%, transparent);
+  pointer-events: none;
+  animation: nav-mark-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #navbar .navbar-nav-link.is-active::before,
   #navbar .navbar-nav-link.is-active::after {
     animation: none !important;
   }
@@ -279,8 +112,8 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
 
 #navbar :is(.dropdown-container > a, .navbar-actions .btn-plain) {
   transition:
-    background-color 300ms ease-in-out,
-    color 300ms ease-in-out;
+    background-color 240ms ease-in-out,
+    color 240ms ease-in-out;
 }
 
 #navbar .navbar-actions .btn-plain {
@@ -288,8 +121,8 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
 }
 
 #navbar .navbar-actions .btn-plain:hover {
-  background-color: color-mix(in oklch, var(--primary) 6%, transparent);
-  color: var(--primary-text);
+  background-color: var(--surface-tint);
+  color: var(--text-main);
 }
 
 #navbar .dropdown-container > a {
@@ -305,13 +138,7 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
   font-size: clamp(2.2rem, 2.35vw, 2.9rem);
   line-height: 1.25;
   letter-spacing: 0.08em;
-  background: linear-gradient(
-    135deg,
-    #f7ead1 0%,
-    #e9cd8b 45%,
-    #d6af5c 78%,
-    #f2e2be 100%
-  );
+  background: var(--brand-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -331,7 +158,7 @@ html[data-art-style="romanticism"] #navbar .navbar-nav-link.is-active::after {
 }
 
 /* 桌面端全站统一：导航栏收窄至 65rem 并居中对齐主体，
-   「Dionys」左缘对齐头像框左缘（4.5rem），「风格」右缘对齐文章区右缘（1rem），中间导航项在两者之间严格等距居中。 */
+   「Dionys」左缘对齐头像框左缘（4.5rem），右侧切换按钮右缘对齐文章区右缘（1rem）。 */
 @media (min-width: 1024px) {
   #top-row:has(#navbar) {
     padding-inline: 0;

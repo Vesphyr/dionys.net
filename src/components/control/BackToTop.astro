@@ -20,18 +20,16 @@ import Icon from "../misc/Icon.astro";
 		z-index: 40;
 		width: 3.25rem;
 		height: 3.25rem;
-		border-radius: 1rem;
+		border-radius: 0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		color: var(--primary);
-		background: var(--display-panel-bg);
+		color: var(--text-main);
+		background: var(--control-surface-bg);
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
 		border: 1px solid var(--control-surface-border);
-		box-shadow:
-			0 10px 26px -10px rgba(0, 0, 0, 0.75),
-			inset 0 1px 0 color-mix(in oklch, var(--primary-text) 16%, transparent);
+		box-shadow: none;
 		opacity: 0.96;
 		cursor: pointer;
 		transition:
@@ -43,43 +41,18 @@ import Icon from "../misc/Icon.astro";
 	}
 
 	.back-to-top-btn:hover {
-		background: var(--display-panel-bg);
-		border-color: var(--style-rule-solid);
+		background: var(--control-surface-bg-hover);
+		border-color: var(--primary);
+		color: var(--primary);
 		opacity: 1;
-		transform: translateY(-2px);
+		transform: translate(-2px, -2px);
+		box-shadow: 4px 4px 0 var(--primary);
 	}
 
 	.back-to-top-btn.is-hidden {
 		opacity: 0;
 		pointer-events: none;
 		transform: scale(0.94);
-	}
-
-	:global(html[data-art-style="neoclassicism"]) .back-to-top-btn {
-		border-radius: 4px;
-		border-color: rgba(232, 206, 152, 0.44);
-		box-shadow:
-			0 10px 26px -10px rgba(0, 0, 0, 0.82),
-			inset 0 1px 0 rgba(255, 244, 214, 0.16);
-	}
-
-	:global(html[data-art-style="constructivism"]) .back-to-top-btn {
-		border-radius: 0 !important;
-		box-shadow: none !important;
-		background: #0f0e0e;
-		border-color: rgba(239, 229, 208, 0.28);
-		color: #f2ead9;
-	}
-
-	:global(html[data-art-style="constructivism"]) .back-to-top-btn:hover {
-		border-color: #e83625;
-		color: #e83625;
-		transform: translate(-2px, -2px);
-		box-shadow: 4px 4px 0 #e83625 !important;
-	}
-
-	:global(html[data-art-style="romanticism"]) .back-to-top-btn {
-		border-color: rgba(255, 174, 92, 0.42);
 	}
 
 	@media (min-width: 1280px) {

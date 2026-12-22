@@ -31,9 +31,9 @@
   background: linear-gradient(
     90deg,
     transparent,
-    var(--editorial-rule) 15%,
-    var(--editorial-rule-accent) 50%,
-    var(--editorial-rule) 85%,
+    var(--editorial-rule-subtle) 15%,
+    color-mix(in srgb, var(--primary) 48%, transparent) 50%,
+    var(--editorial-rule-subtle) 85%,
     transparent
   );
 }
@@ -41,28 +41,16 @@
 #post-list-container .post-card-shell + .post-card-shell::after {
   content: "";
   position: absolute;
-  top: -3px;
+  top: -1px;
   left: 50%;
-  width: 6px;
-  height: 6px;
-  transform: translateX(-50%) rotate(45deg);
-  background: var(--editorial-rule-accent);
+  width: 10px;
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--primary);
   pointer-events: none;
 }
 
-html[data-art-style="neoclassicism"]
-  #post-list-container
-  .post-card-shell
-  + .post-card-shell::after {
-  background: var(--page-bg);
-  border: 1px solid var(--editorial-rule-accent);
-}
-
 .post-index-stamp {
-  display: none;
-}
-
-html[data-art-style="constructivism"] .post-index-stamp {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -72,10 +60,10 @@ html[data-art-style="constructivism"] .post-index-stamp {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.08em;
-  color: #f5efe2;
-  background: rgba(18, 16, 16, 0.88);
-  border: 1px solid rgba(239, 229, 208, 0.28);
-  border-left: 2px solid #e83625;
+  color: var(--index-stamp-fg);
+  background: var(--index-stamp-bg);
+  border: 1px solid var(--editorial-rule);
+  border-left: 2px solid var(--primary);
   transition:
     background-color 0.18s ease,
     border-color 0.18s ease,
@@ -83,39 +71,27 @@ html[data-art-style="constructivism"] .post-index-stamp {
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-art-style="constructivism"] .post-pinned-icon {
-  color: #e83625 !important;
+.post-pinned-icon {
+  color: var(--primary) !important;
 }
 
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell:hover
-  .post-index-stamp {
-  background: #e83625;
-  border-color: #e83625;
-  color: #f5efe2;
+#post-list-container .post-card-shell:hover .post-index-stamp {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--index-stamp-hover-fg);
   transform: translateX(2px);
 }
 
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell:hover
-  .post-card-title-link {
-  color: #ffffff;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.96);
+#post-list-container .post-card-shell:hover .post-card-title-link {
+  color: var(--text-main);
+  text-shadow: var(--text-shadow-panel);
 }
 
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell
-  .post-card-title-arrow {
-  color: #e83625 !important;
+#post-list-container .post-card-shell .post-card-title-arrow {
+  color: var(--primary) !important;
 }
 
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell
-  .post-card-body::after {
+#post-list-container .post-card-shell .post-card-body::after {
   content: "";
   position: absolute;
   left: 0;
@@ -124,8 +100,8 @@ html[data-art-style="constructivism"]
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(232, 54, 37, 0.72) 0%,
-    rgba(232, 54, 37, 0.16) 55%,
+    color-mix(in srgb, var(--primary) 72%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 16%, transparent) 55%,
     transparent 100%
   );
   opacity: 0;
@@ -137,69 +113,15 @@ html[data-art-style="constructivism"]
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell:hover
-  .post-card-body::after {
+#post-list-container .post-card-shell:hover .post-card-body::after {
   opacity: 1;
   transform: scaleX(1);
 }
 
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell
-  .post-card-excerpt {
-  color: rgba(245, 239, 226, 0.84);
+#post-list-container .post-card-shell .post-card-excerpt {
+  color: var(--excerpt-text);
   font-weight: 400;
   line-height: 1.82;
-}
-
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell
-  + .post-card-shell::before {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(239, 229, 208, 0.16) 15%,
-    rgba(232, 54, 37, 0.48) 50%,
-    rgba(239, 229, 208, 0.16) 85%,
-    transparent
-  );
-}
-
-html[data-art-style="constructivism"]
-  #post-list-container
-  .post-card-shell
-  + .post-card-shell::after {
-  top: -1px;
-  width: 10px;
-  height: 2px;
-  transform: translateX(-50%);
-  background: var(--style-rule-solid);
-}
-
-html[data-art-style="romanticism"]
-  #post-list-container
-  .post-card-shell
-  + .post-card-shell::after {
-  top: -1px;
-  width: 24px;
-  height: 2px;
-  transform: translateX(-50%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--editorial-rule-accent),
-    transparent
-  );
-}
-
-#post-list-container .post-card-shell:hover .post-card-title-link {
-  color: var(--primary-text);
-  text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.96),
-    0 0 18px color-mix(in oklch, var(--primary) 40%, transparent);
 }
 
 #post-list-container > :global(*) {

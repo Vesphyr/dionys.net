@@ -1,30 +1,10 @@
-import {
-  type ArtStyleId,
-  DEFAULT_ART_STYLE,
-  isValidArtStyle,
-} from "../../utils/setting-utils";
 import { createConstructivismScene } from "./art-scenes/constructivism";
-import { createNeoclassicismScene } from "./art-scenes/neoclassicism";
-import { createRomanticismScene } from "./art-scenes/romanticism";
-import { createSpaceScene } from "./art-scenes/space";
 import type { SceneRenderer } from "./art-scenes/types";
 
 declare global {
   interface Window {
     __goldDustBgRunning?: boolean;
   }
-}
-
-function readCurrentArtStyle(): ArtStyleId {
-  const attr = document.documentElement.getAttribute("data-art-style");
-  return isValidArtStyle(attr) ? attr : DEFAULT_ART_STYLE;
-}
-
-function createSceneForStyle(style: ArtStyleId): SceneRenderer {
-  if (style === "neoclassicism") return createNeoclassicismScene();
-  if (style === "constructivism") return createConstructivismScene();
-  if (style === "romanticism") return createRomanticismScene();
-  return createSpaceScene();
 }
 
 export function initGoldDustBackground(): void {
@@ -47,8 +27,7 @@ export function initGoldDustBackground(): void {
 
   let width = 0;
   let height = 0;
-  let currentStyle: ArtStyleId = readCurrentArtStyle();
-  let scene: SceneRenderer = createSceneForStyle(currentStyle);
+  const scene: SceneRenderer = createConstructivismScene();
   let rafId: number | null = null;
   let lastTime = 0;
 
@@ -63,7 +42,6 @@ export function initGoldDustBackground(): void {
       window.innerHeight,
     );
 
-    // 移动端工具栏显隐只改变高度；忽略仅高度变小的 resize，避免背景缩放跳动与重置
     if (
       !force &&
       width > 0 &&
@@ -170,18 +148,12 @@ export function initGoldDustBackground(): void {
     { passive: true },
   );
 
-  const styleObserver = new MutationObserver(() => {
-    const nextStyle = readCurrentArtStyle();
-    if (nextStyle !== currentStyle) {
-      currentStyle = nextStyle;
-      scene = createSceneForStyle(currentStyle);
-      scene.resize(width, height);
-      renderFrame(performance.now(), false);
-      start();
-    }
+  // 炭灰夜版 ↔ 骨白海报昼版切换时立即重绘（不打断当前节奏）
+  const themeObserver = new MutationObserver(() => {
+    renderFrame(performance.now(), !reducedMotionQuery.matches);
   });
-  styleObserver.observe(document.documentElement, {
+  themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-art-style"],
+    attributeFilter: ["data-theme"],
   });
 }

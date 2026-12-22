@@ -1,18 +1,275 @@
 /* ==========================================================================
-   四大美术风格全景视觉体系（data-art-style on <html>）
-   标志性史诗级纯代码场景（零位图），四大风格主题、构图、色彩与 UI 语法各成宇宙：
-   1. space          — 太空艺术（卡冈图雅黑洞 · 引力透镜光拱 · 韦伯星云与六芒衍射星）
-   2. neoclassicism  — 新古典（万神殿三阶凹雕穹顶 · 右上天窗天光 · 洞石柱廊镜面地砖）
-   3. constructivism — 构成主义（塔特林斜向钢桁架 · 利西茨基红楔与 Proun · 哑光版画海报）
-   4. romanticism    — 浪漫主义（艾瓦佐夫斯基逆光翠浪 · 透纳破云金霞 · 峡湾礁崖与远雷）
+   纯构成主义双版视觉体系（data-theme="night" | "day" on <html>）
+   - 炭灰夜版（night，默认）：炭黑底 / 钢灰桁架 / 骨白排线 / 信号红
+   - 骨白海报昼版（day）：骨白海报纸底 / 炭墨印字 / 深钢灰桁架 / 活版朱红
+   - 零位图、零发光、零圆角、零 backdrop-filter
    ========================================================================== */
 
+:root,
+html[data-theme="night"] {
+  color-scheme: dark;
+  --hue: 24;
+  --primary: #e83625;
+  --primary-solid: #e83625;
+  --primary-text: #f5efe2;
+  --selection-bg: #b8261a;
+  --selection-fg: #f5efe2;
+
+  --page-bg: #0a0909;
+  --page-bg-top: #121010;
+  --page-bg-bottom: #050404;
+  --card-bg: #111010;
+  --card-bg-transparent: rgba(14, 13, 13, 0.24);
+  --float-panel-bg: #161414;
+  --display-panel-bg: rgba(12, 11, 11, 0.98);
+  --btn-content: #f5efe2;
+  --btn-regular-bg: rgba(20, 18, 18, 0.42);
+  --btn-regular-bg-hover: rgba(46, 20, 18, 0.56);
+  --btn-regular-bg-active: rgba(28, 14, 12, 0.56);
+  --btn-plain-bg-hover: rgba(46, 20, 18, 0.56);
+  --btn-plain-bg-active: rgba(28, 14, 12, 0.56);
+  --btn-card-bg-hover: rgba(46, 20, 18, 0.56);
+  --btn-card-bg-active: rgba(28, 14, 12, 0.56);
+
+  --text-main: #f5efe2;
+  --text-secondary: rgba(245, 239, 226, 0.88);
+  --text-tertiary: rgba(239, 229, 208, 0.72);
+  --text-disabled: rgba(239, 229, 208, 0.44);
+  --content-meta: rgba(239, 229, 208, 0.62);
+  --deep-text: #f5efe2;
+  --article-body-text: rgba(248, 244, 238, 0.95);
+  --excerpt-text: rgba(245, 239, 226, 0.84);
+  --bio-text: rgba(239, 229, 208, 0.82);
+  --meta-icon-color: rgba(239, 229, 208, 0.44);
+  --stat-icon-color: rgba(239, 229, 208, 0.46);
+  --stat-label-color: rgba(239, 229, 208, 0.66);
+  --stat-value-color: #f5efe2;
+  --text-shadow-panel: 0 1px 1px rgba(0, 0, 0, 0.96);
+
+  --control-surface-bg: #0f0e0e;
+  --control-surface-bg-translucent: rgba(14, 13, 13, 0.64);
+  --control-surface-bg-hover: #1b1717;
+  --control-surface-border: rgba(239, 229, 208, 0.28);
+  --control-surface-shadow: none;
+  --control-surface-opacity: 0.96;
+
+  --toc-expand-bg: #121010;
+  --toc-expand-bg-hover: #1f1a1a;
+
+  --editorial-rule: rgba(239, 229, 208, 0.28);
+  --editorial-rule-strong: rgba(239, 229, 208, 0.42);
+  --editorial-rule-subtle: rgba(239, 229, 208, 0.14);
+  --editorial-rule-accent: rgba(232, 54, 37, 0.88);
+  --editorial-scrim: rgba(10, 9, 9, 0.56);
+  --editorial-scrim-soft: rgba(10, 9, 9, 0.44);
+  --editorial-thumb-border: rgba(239, 229, 208, 0.36);
+
+  --style-accent-border: rgba(232, 54, 37, 0.78);
+  --style-frame-glow: none;
+  --style-rule-solid: #e83625;
+  --construct-steel: #6c7684;
+  --construct-corner-alt: #efe5d0;
+
+  --index-stamp-bg: rgba(18, 16, 16, 0.88);
+  --index-stamp-fg: #f5efe2;
+  --index-stamp-hover-fg: #f5efe2;
+  --badge-bg: #141212;
+  --badge-fg: rgba(245, 239, 226, 0.84);
+  --filter-bar-bg: #141212;
+  --surface-tint: rgba(239, 229, 208, 0.04);
+  --surface-tint-strong: rgba(239, 229, 208, 0.1);
+  --plate-bg: rgba(10, 9, 9, 0.4);
+  --plate-shadow:
+    4px 4px 0 rgba(16, 14, 14, 0.96), 4px 4px 0 1px rgba(239, 229, 208, 0.16);
+  --plate-corner-idle: rgba(239, 229, 208, 0.58);
+  --plate-corner-hover-alt: #f5efe2;
+  --mark-fg: #f5efe2;
+
+  --codeblock-bg: #0e0d0d;
+  --codeblock-topbar-bg: #141212;
+  --code-inline-bg: rgba(239, 229, 208, 0.1);
+  --table-bg: #100f0f;
+  --table-header-bg: #1a1717;
+  --blockquote-bg: #111010;
+  --admonition-bg: #121010;
+  --link-underline: #e83625;
+  --link-hover: #f5efe2;
+  --link-active: #ff6e5e;
+
+  --scrollbar-bg: rgba(239, 229, 208, 0.18);
+  --scrollbar-bg-hover: rgba(239, 229, 208, 0.32);
+  --scrollbar-bg-active: rgba(239, 229, 208, 0.44);
+
+  --brand-gradient: linear-gradient(
+    135deg,
+    #f5efe2 0%,
+    #f5efe2 62%,
+    #e83625 100%
+  );
+  --navbar-scrolled-bg: color-mix(in oklch, #0a0909 84%, transparent);
+  --nav-link-muted: rgba(239, 229, 208, 0.72);
+  --nav-rule-mid: rgba(239, 229, 208, 0.34);
+  --nav-rule-edge: rgba(239, 229, 208, 0.18);
+
+  --player-surface: #100f0f;
+  --player-fg: #f5efe2;
+  --player-fg-muted: rgba(239, 229, 208, 0.62);
+  --player-fg-icon: rgba(239, 229, 208, 0.8);
+  --player-track-empty: rgba(239, 229, 208, 0.2);
+  --player-shadow: 6px 6px 0 rgba(0, 0, 0, 0.88);
+  --player-orb-bg: #0f0e0e;
+  --player-vu-bar: #efe5d0;
+  --player-vu-steel: #6c7684;
+  --player-thumb-bg: #f5efe2;
+  --player-cover-bg: #0a0909;
+  --player-hero-fg: #f5efe2;
+  --player-hero-border: #f5efe2;
+  --player-divider: rgba(239, 229, 208, 0.22);
+}
+
+html[data-theme="day"] {
+  color-scheme: light;
+  --hue: 22;
+  --primary: #c8281c;
+  --primary-solid: #d42d1f;
+  --primary-text: #151313;
+  --selection-bg: #c8281c;
+  --selection-fg: #f5ede0;
+
+  --page-bg: #efe5d0;
+  --page-bg-top: #f5ede0;
+  --page-bg-bottom: #e4d7be;
+  --card-bg: #e8dcc6;
+  --card-bg-transparent: rgba(239, 229, 208, 0.72);
+  --float-panel-bg: #f3ead8;
+  --display-panel-bg: rgba(245, 237, 224, 0.98);
+  --btn-content: #151313;
+  --btn-regular-bg: rgba(21, 19, 19, 0.06);
+  --btn-regular-bg-hover: rgba(200, 40, 28, 0.12);
+  --btn-regular-bg-active: rgba(200, 40, 28, 0.2);
+  --btn-plain-bg-hover: rgba(200, 40, 28, 0.1);
+  --btn-plain-bg-active: rgba(200, 40, 28, 0.18);
+  --btn-card-bg-hover: rgba(200, 40, 28, 0.12);
+  --btn-card-bg-active: rgba(200, 40, 28, 0.2);
+
+  --text-main: #151313;
+  --text-secondary: rgba(21, 19, 19, 0.86);
+  --text-tertiary: rgba(21, 19, 19, 0.72);
+  --text-disabled: rgba(21, 19, 19, 0.42);
+  --content-meta: rgba(21, 19, 19, 0.62);
+  --deep-text: #151313;
+  --article-body-text: rgba(21, 19, 19, 0.92);
+  --excerpt-text: rgba(21, 19, 19, 0.82);
+  --bio-text: rgba(21, 19, 19, 0.84);
+  --meta-icon-color: rgba(21, 19, 19, 0.56);
+  --stat-icon-color: rgba(21, 19, 19, 0.56);
+  --stat-label-color: rgba(21, 19, 19, 0.72);
+  --stat-value-color: #151313;
+  --text-shadow-panel: 0 1px 0 rgba(245, 237, 224, 0.78);
+
+  --control-surface-bg: #f5ede0;
+  --control-surface-bg-translucent: rgba(245, 237, 224, 0.82);
+  --control-surface-bg-hover: #fff9ef;
+  --control-surface-border: rgba(21, 19, 19, 0.34);
+  --control-surface-shadow: none;
+  --control-surface-opacity: 0.98;
+
+  --toc-expand-bg: #f5ede0;
+  --toc-expand-bg-hover: #fff9ef;
+
+  --editorial-rule: rgba(21, 19, 19, 0.24);
+  --editorial-rule-strong: rgba(21, 19, 19, 0.42);
+  --editorial-rule-subtle: rgba(21, 19, 19, 0.14);
+  --editorial-rule-accent: rgba(200, 40, 28, 0.92);
+  --editorial-scrim: rgba(239, 229, 208, 0.76);
+  --editorial-scrim-soft: rgba(239, 229, 208, 0.54);
+  --editorial-thumb-border: rgba(21, 19, 19, 0.36);
+
+  --style-accent-border: rgba(200, 40, 28, 0.86);
+  --style-frame-glow: none;
+  --style-rule-solid: #c8281c;
+  --construct-steel: #4a5360;
+  --construct-corner-alt: #151313;
+
+  --index-stamp-bg: #f5ede0;
+  --index-stamp-fg: #151313;
+  --index-stamp-hover-fg: #f5ede0;
+  --badge-bg: #e5d8c0;
+  --badge-fg: #151313;
+  --filter-bar-bg: #e8dcc6;
+  --surface-tint: rgba(21, 19, 19, 0.04);
+  --surface-tint-strong: rgba(21, 19, 19, 0.1);
+  --plate-bg: #e4d7be;
+  --plate-shadow: 4px 4px 0 rgba(21, 19, 19, 0.26);
+  --plate-corner-idle: rgba(21, 19, 19, 0.54);
+  --plate-corner-hover-alt: #151313;
+  --mark-fg: #f5ede0;
+
+  --codeblock-bg: #e4d7be;
+  --codeblock-topbar-bg: #dacbb0;
+  --code-inline-bg: rgba(21, 19, 19, 0.08);
+  --table-bg: #f3ead8;
+  --table-header-bg: #dfd1b8;
+  --blockquote-bg: #ebe0cb;
+  --admonition-bg: #ebe0cb;
+  --link-underline: #c8281c;
+  --link-hover: #a82016;
+  --link-active: #8d1a12;
+
+  --scrollbar-bg: rgba(21, 19, 19, 0.2);
+  --scrollbar-bg-hover: rgba(21, 19, 19, 0.34);
+  --scrollbar-bg-active: rgba(21, 19, 19, 0.48);
+
+  --brand-gradient: linear-gradient(
+    135deg,
+    #151313 0%,
+    #151313 62%,
+    #c8281c 100%
+  );
+  --navbar-scrolled-bg: color-mix(in oklch, #efe5d0 92%, transparent);
+  --nav-link-muted: rgba(21, 19, 19, 0.72);
+  --nav-rule-mid: rgba(21, 19, 19, 0.32);
+  --nav-rule-edge: rgba(21, 19, 19, 0.14);
+
+  --player-surface: #f5ede0;
+  --player-fg: #151313;
+  --player-fg-muted: rgba(21, 19, 19, 0.64);
+  --player-fg-icon: rgba(21, 19, 19, 0.8);
+  --player-track-empty: rgba(21, 19, 19, 0.2);
+  --player-shadow: 6px 6px 0 rgba(21, 19, 19, 0.22);
+  --player-orb-bg: #f5ede0;
+  --player-vu-bar: #151313;
+  --player-vu-steel: #4a5360;
+  --player-thumb-bg: #151313;
+  --player-cover-bg: #e4d7be;
+  --player-hero-fg: #f5ede0;
+  --player-hero-border: #151313;
+  --player-divider: rgba(21, 19, 19, 0.22);
+}
+
 /* ==========================================================================
-   全站统一无卡片杂志编排体系（Editorial Hairline）
-   - 移除矩形卡片外框、圆角、硬描边与磨砂模糊（backdrop-filter: none），
-     让四大艺术背景画作 100% 连贯呈现。
-   - 首屏阅读区依靠无边框羽化暗衬（--editorial-scrim / --editorial-scrim-soft）
-     与清晰字底暗晕保证零滚动时同样通透易读；主视觉聚焦在右翼与外框舞台。
+   丝网版画纸纹 + 工程网格底纹（夜版炭灰 / 昼版骨白海报）
+   ========================================================================== */
+body::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cg)' opacity='0.04'/%3E%3C/svg%3E")
+      0 0 / 160px 160px repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-width='0.5' opacity='0.065'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 120px 120px repeat,
+    linear-gradient(180deg, #121010 0%, #0a0909 56%, #050404 100%);
+}
+
+html[data-theme="day"] body::before {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cg)' opacity='0.055'/%3E%3C/svg%3E")
+      0 0 / 160px 160px repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23151313' stroke-width='0.5' opacity='0.075'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3C/g%3E%3C/svg%3E")
+      0 0 / 120px 120px repeat,
+    linear-gradient(180deg, #f5ede0 0%, #efe5d0 56%, #e4d7be 100%);
+}
+
+/* ==========================================================================
+   全站统一无卡片杂志编排与硬边几何体系
    ========================================================================== */
 :is(
   .card-base,
@@ -22,21 +279,7 @@
   .post-nav-card,
   .album-card
 ) {
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.94),
-    0 0 10px rgba(0, 0, 0, 0.68);
-}
-
-html[data-art-style="constructivism"]
-  :is(
-    .card-base,
-    #post-list-container .post-card-shell,
-    .profile-lacquer-card,
-    widget-layout.sidebar-lacquer-widget,
-    .post-nav-card,
-    .album-card
-  ) {
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.96);
+  text-shadow: var(--text-shadow-panel);
 }
 
 :is(
@@ -56,7 +299,7 @@ html[data-art-style="constructivism"]
   box-shadow: none !important;
 }
 
-/* 长文、关于、归档与 404 页使用宽羽化无边框暗衬，首屏无需滚动也能清晰读字 */
+/* 长文、关于、归档与 404 页使用宽羽化无边框衬底 */
 :is(
   #post-container.post-article-card,
   .about-page-card,
@@ -74,11 +317,7 @@ html[data-art-style="constructivism"]
   -webkit-backdrop-filter: none !important;
 }
 
-/* 长文下滑进入正文阅读态时，柔和压暗静态画作与动态画布（GPU opacity 过渡） */
-html[data-reading-dim="true"] body::before {
-  opacity: 0.46;
-}
-
+/* 长文下滑进入正文阅读态时，柔和压暗动态背景画布 */
 html[data-reading-dim="true"] #bg-gold-dust {
   opacity: 0.34;
 }
@@ -88,88 +327,92 @@ html[data-reading-dim="true"] #bg-gold-dust {
     .about-page-card .about-content
   )
   :where(p, li) {
-  color: rgba(248, 244, 238, 0.95);
+  color: var(--article-body-text);
 }
 
-/* 控件按钮去除模糊，保持通透；复制链接带柔和底衬防止压在亮光环上 */
 .profile-social-btn {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  border-color: var(--control-surface-border);
+  background: var(--control-surface-bg-translucent);
+  color: var(--btn-content);
 }
 
 [data-copy-post-link] {
   background: var(--editorial-scrim) !important;
 }
 
-/* 浮层面板底色 */
-#art-style-setting {
-  background: transparent !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: var(--shadow-sm) !important;
-}
-
-#art-style-setting::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--display-panel-bg);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  pointer-events: none;
-}
-
-/* 构成主义全站硬边几何一致性 */
-html[data-art-style="constructivism"] #navbar[data-scrolled="true"] > div {
+#navbar[data-scrolled="true"] > div {
+  background: var(--navbar-scrolled-bg) !important;
   border-radius: 0 !important;
-  border-bottom: 1px solid rgba(232, 54, 37, 0.55) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 58%, transparent) !important;
   box-shadow: none !important;
 }
 
-html[data-art-style="constructivism"]
-  :is(
-    .profile-social-btn,
-    #art-style-switch,
-    #art-style-setting,
-    #art-style-setting .style-bar,
-    .toc-expand-btn,
-    [data-archive-filter-bar],
-    [data-archive-filter-bar] a,
-    .category-row,
-    .category-badge,
-    .category-pill,
-    .post-reading-meta .rounded-lg,
-    .post-article-title::before,
-    .albums-page-card header h1::before,
-    .link,
-    .link-lg,
-    .btn-regular
-  ) {
-  border-radius: 0 !important;
-  box-shadow: none !important;
+#navbar .navbar-brand-text {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-html[data-art-style="constructivism"]
-  :is(
-    .profile-social-btn,
-    #art-style-switch,
-    .toc-expand-btn.is-visible
-  ):hover {
-  border-color: #e83625;
-  box-shadow: 3px 3px 0 #e83625 !important;
+/* 右上角昼夜切换按钮：纯硬边几何按钮 */
+#theme-toggle-btn {
+  background: var(--control-surface-bg-translucent) !important;
+  border-color: var(--control-surface-border) !important;
+  color: var(--text-main) !important;
+}
+
+#theme-toggle-btn:hover {
+  border-color: var(--primary) !important;
+  box-shadow: 3px 3px 0 var(--primary) !important;
   transform: translate(-1px, -1px);
 }
 
-html[data-art-style="constructivism"] .category-badge {
-  background: #141212;
-  border-color: rgba(239, 229, 208, 0.24);
-  color: rgba(245, 239, 226, 0.84);
+:is(
+  .profile-social-btn,
+  #theme-toggle-btn,
+  .toc-expand-btn,
+  [data-archive-filter-bar],
+  [data-archive-filter-bar] a,
+  .category-row,
+  .category-badge,
+  .category-pill,
+  .post-reading-meta .rounded-lg,
+  .post-article-title::before,
+  .albums-page-card header h1::before,
+  .album-plate-frame,
+  .photo-item,
+  .about-img,
+  .post-tag-chip,
+  .mobile-toc,
+  .link,
+  .link-lg,
+  .btn-regular,
+  :focus-visible
+) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
-/* 构成主义排版降噪与稀缺红：Meta 与统计图标退为骨白低饱和，数字用等宽表格对齐 */
-html[data-art-style="constructivism"] .post-meta-group {
+:is(.profile-social-btn, .toc-expand-btn.is-visible):hover {
+  border-color: var(--primary);
+  box-shadow: 3px 3px 0 var(--primary) !important;
+  transform: translate(-1px, -1px);
+}
+
+.category-row {
+  color: var(--text-secondary);
+}
+
+.category-badge {
+  background: var(--badge-bg);
+  border-color: var(--editorial-rule);
+  color: var(--badge-fg);
+}
+
+/* 排版降噪与等宽表格对齐 */
+.post-meta-group {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.84rem;
   letter-spacing: 0.04em;
@@ -177,383 +420,161 @@ html[data-art-style="constructivism"] .post-meta-group {
   column-gap: 1.15rem;
 }
 
-html[data-art-style="constructivism"] .post-meta-group :is(a, span) {
-  color: rgba(239, 229, 208, 0.62);
+.post-meta-group :is(a, span) {
+  color: var(--content-meta);
   opacity: 1;
   font-weight: 500;
 }
 
-html[data-art-style="constructivism"] .post-meta-group .meta-icon {
-  color: rgba(239, 229, 208, 0.44);
+.post-meta-group .meta-icon {
+  color: var(--meta-icon-color);
   width: 1.25rem;
   height: 1.25rem;
   margin-right: 0.35rem;
 }
 
-html[data-art-style="constructivism"] .post-meta-group .meta-icon svg {
+.post-meta-group .meta-icon svg {
   width: 1rem;
   height: 1rem;
 }
 
-html[data-art-style="constructivism"] #site-stats .text-\(--primary\) {
-  color: rgba(239, 229, 208, 0.46) !important;
+#site-stats .text-\(--primary\) {
+  color: var(--stat-icon-color) !important;
 }
 
-html[data-art-style="constructivism"] #site-stats span.text-75 {
-  color: rgba(239, 229, 208, 0.66);
+#site-stats span.text-75 {
+  color: var(--stat-label-color);
 }
 
-html[data-art-style="constructivism"]
-  #site-stats
-  :is(span.text-90, [data-stat-id="running-days"]) {
+#site-stats :is(span.text-90, [data-stat-id="running-days"]) {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
-  color: #f5efe2;
+  color: var(--stat-value-color);
 }
 
-html[data-art-style="constructivism"] .profile-lacquer-card .italic {
-  color: rgba(239, 229, 208, 0.78);
+.profile-bio-text {
+  color: var(--bio-text);
 }
 
-html[data-art-style="constructivism"] .profile-social-btn {
-  border-color: rgba(239, 229, 208, 0.24);
-  background: rgba(14, 13, 13, 0.56);
+[data-archive-filter-bar] {
+  background: var(--filter-bar-bg);
+  border: 1px solid var(--editorial-rule-strong);
+  border-left: 3px solid var(--primary);
 }
 
-html[data-art-style="constructivism"] [data-archive-filter-bar] {
-  background: #141212;
-  border: 1px solid rgba(239, 229, 208, 0.36);
-  border-left: 3px solid #e83625;
-}
-
-html[data-art-style="neoclassicism"] .about-img {
-  border-radius: 4px;
-}
-
-html[data-art-style="neoclassicism"] .post-tag-chip {
-  border-radius: 3px;
-}
-
-html[data-art-style="constructivism"] .album-plate-frame,
-html[data-art-style="constructivism"] .photo-item,
-html[data-art-style="constructivism"] .about-img,
-html[data-art-style="constructivism"] .post-tag-chip,
-html[data-art-style="constructivism"] .mobile-toc,
-html[data-art-style="constructivism"] :focus-visible {
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-html[data-art-style="constructivism"] :is(.album-plate-frame, .photo-item) {
+/* 相册图版硬边套印框 */
+:is(.album-plate-frame, .photo-item) {
   position: relative;
-  border: 1px solid rgba(239, 229, 208, 0.42) !important;
-  box-shadow:
-    4px 4px 0 rgba(16, 14, 14, 0.96),
-    4px 4px 0 1px rgba(239, 229, 208, 0.16) !important;
+  background: var(--plate-bg) !important;
+  border: 1px solid var(--editorial-rule-strong) !important;
+  box-shadow: var(--plate-shadow) !important;
   transition:
     transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.18s ease,
     box-shadow 0.18s ease;
 }
 
-html[data-art-style="constructivism"]
-  :is(.album-plate-frame, .photo-item)::after {
+:is(.album-plate-frame, .photo-item)::after {
   content: "";
   position: absolute;
   inset: 6px;
   pointer-events: none;
   z-index: 25;
   background:
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) left
       top / 10px 1.5px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) left
       top / 1.5px 10px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) right
       top / 10px 1.5px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) right
       top / 1.5px 10px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) left
       bottom / 10px 1.5px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) left
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) left
       bottom / 1.5px 10px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) right
       bottom / 10px 1.5px no-repeat,
-    linear-gradient(rgba(239, 229, 208, 0.58), rgba(239, 229, 208, 0.58)) right
+    linear-gradient(var(--plate-corner-idle), var(--plate-corner-idle)) right
       bottom / 1.5px 10px no-repeat;
   transition: background-image 0.18s ease;
 }
 
-html[data-art-style="constructivism"] .album-card:hover .album-plate-frame,
-html[data-art-style="constructivism"] .photo-item:hover {
+.album-card:hover .album-plate-frame,
+.photo-item:hover {
   transform: translate(-3px, -3px);
-  border-color: #e83625 !important;
-  box-shadow: 6px 6px 0 #e83625 !important;
+  border-color: var(--primary) !important;
+  box-shadow: 6px 6px 0 var(--primary) !important;
 }
 
-html[data-art-style="constructivism"]
-  .album-card:hover
-  .album-plate-frame::after,
-html[data-art-style="constructivism"] .photo-item:hover::after {
+.album-card:hover .album-plate-frame::after,
+.photo-item:hover::after {
   background:
-    linear-gradient(#e83625, #e83625) left top / 12px 1.5px no-repeat,
-    linear-gradient(#e83625, #e83625) left top / 1.5px 12px no-repeat,
-    linear-gradient(#f5efe2, #f5efe2) right top / 12px 1.5px no-repeat,
-    linear-gradient(#f5efe2, #f5efe2) right top / 1.5px 12px no-repeat,
-    linear-gradient(#f5efe2, #f5efe2) left bottom / 12px 1.5px no-repeat,
-    linear-gradient(#f5efe2, #f5efe2) left bottom / 1.5px 12px no-repeat,
-    linear-gradient(#e83625, #e83625) right bottom / 12px 1.5px no-repeat,
-    linear-gradient(#e83625, #e83625) right bottom / 1.5px 12px no-repeat;
+    linear-gradient(var(--primary), var(--primary)) left top / 12px 1.5px
+      no-repeat,
+    linear-gradient(var(--primary), var(--primary)) left top / 1.5px 12px
+      no-repeat,
+    linear-gradient(
+        var(--plate-corner-hover-alt),
+        var(--plate-corner-hover-alt)
+      )
+      right top / 12px 1.5px no-repeat,
+    linear-gradient(
+        var(--plate-corner-hover-alt),
+        var(--plate-corner-hover-alt)
+      )
+      right top / 1.5px 12px no-repeat,
+    linear-gradient(
+        var(--plate-corner-hover-alt),
+        var(--plate-corner-hover-alt)
+      )
+      left bottom / 12px 1.5px no-repeat,
+    linear-gradient(
+        var(--plate-corner-hover-alt),
+        var(--plate-corner-hover-alt)
+      )
+      left bottom / 1.5px 12px no-repeat,
+    linear-gradient(var(--primary), var(--primary)) right bottom / 12px 1.5px
+      no-repeat,
+    linear-gradient(var(--primary), var(--primary)) right bottom / 1.5px 12px
+      no-repeat;
 }
 
-/* ==========================================================================
-   1. 太空艺术（Space Art）：卡冈图雅黑洞 · 引力透镜光拱 · 韦伯星云
-   ========================================================================== */
-html[data-art-style="space"] {
-  --hue: 222;
-  --primary: oklch(0.77 0.16 222);
-  --primary-text: oklch(0.95 0.05 220);
-  --selection-bg: oklch(0.4 0.17 272);
-  --page-bg: #020510;
-  --page-bg-top: #071028;
-  --page-bg-bottom: #010207;
-  --card-bg: #081024;
-  --card-bg-transparent: rgba(6, 12, 30, 0.2);
-  --float-panel-bg: #0b1530;
-  --display-panel-bg: rgba(5, 10, 24, 0.96);
-  --btn-regular-bg: rgba(12, 22, 50, 0.34);
-  --btn-plain-bg-hover: rgba(24, 42, 88, 0.5);
-  --btn-plain-bg-active: rgba(10, 19, 44, 0.5);
-  --control-surface-bg: rgba(8, 16, 40, 0.3);
-  --control-surface-border: rgba(92, 225, 255, 0.44);
-  --editorial-rule: rgba(92, 225, 255, 0.26);
-  --editorial-rule-accent: rgba(146, 206, 255, 0.64);
-  --editorial-scrim: rgba(2, 5, 16, 0.58);
-  --editorial-scrim-soft: rgba(2, 5, 16, 0.48);
-  --editorial-thumb-border: rgba(92, 225, 255, 0.3);
-  --style-accent-border: rgba(92, 225, 255, 0.44);
-  --style-frame-glow: 0 0 28px -8px rgba(72, 184, 255, 0.42);
-  --style-rule-solid: #5ce1ff;
+/* 昼版下确保 Tailwind 静态浅色工具类与 Prose 正文自动反转成清晰炭墨 */
+html[data-theme="day"] .text-white,
+html[data-theme="day"] .text-white\/95,
+html[data-theme="day"] .text-white\/85,
+html[data-theme="day"] .text-white\/70 {
+  color: var(--text-main);
 }
 
-html[data-art-style="space"] body::before {
-  background:
-    radial-gradient(
-      ellipse 46% 42% at 14% 78%,
-      rgba(218, 84, 212, 0.24),
-      rgba(92, 42, 178, 0.16) 46%,
-      transparent 76%
-    ),
-    radial-gradient(
-      ellipse 48% 46% at 84% 26%,
-      rgba(56, 218, 248, 0.26),
-      rgba(132, 68, 228, 0.16) 48%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 44% 42% at 88% 86%,
-      rgba(138, 68, 234, 0.2),
-      transparent 72%
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23E8F6FF'%3E%3Ccircle cx='120' cy='160' r='1.5' opacity='0.48'/%3E%3Ccircle cx='380' cy='90' r='1.1' opacity='0.34'/%3E%3Ccircle cx='660' cy='130' r='1.2' opacity='0.28'/%3E%3Ccircle cx='960' cy='60' r='1.0' opacity='0.26'/%3E%3Ccircle cx='1290' cy='180' r='1.5' opacity='0.42'/%3E%3Ccircle cx='1620' cy='110' r='1.8' opacity='0.52'/%3E%3Ccircle cx='1820' cy='290' r='1.3' opacity='0.42'/%3E%3Ccircle cx='180' cy='480' r='1.3' opacity='0.36'/%3E%3Ccircle cx='1460' cy='460' r='1.4' opacity='0.38'/%3E%3Ccircle cx='1720' cy='520' r='1.1' opacity='0.34'/%3E%3Ccircle cx='140' cy='820' r='1.5' opacity='0.46'/%3E%3Ccircle cx='420' cy='950' r='1.1' opacity='0.32'/%3E%3Ccircle cx='1420' cy='820' r='1.4' opacity='0.42'/%3E%3Ccircle cx='1760' cy='720' r='1.2' opacity='0.36'/%3E%3C/g%3E%3C/svg%3E")
-      center center / cover no-repeat,
-    radial-gradient(
-      ellipse 120% 100% at 78% 34%,
-      #09183a 0%,
-      #020510 56%,
-      #010207 100%
-    );
+html[data-theme="day"] .avatar-link-frame .text-white {
+  color: #f5ede0;
 }
 
-html[data-art-style="space"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #ffffff 0%, #5ce1ff 48%, #c45cff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+html[data-theme="day"] .prose,
+html[data-theme="day"] .prose-invert {
+  --tw-prose-body: var(--article-body-text);
+  --tw-prose-headings: var(--text-main);
+  --tw-prose-lead: var(--text-secondary);
+  --tw-prose-links: var(--primary);
+  --tw-prose-bold: var(--text-main);
+  --tw-prose-counters: var(--primary);
+  --tw-prose-bullets: var(--primary);
+  --tw-prose-hr: var(--editorial-rule);
+  --tw-prose-quotes: var(--text-main);
+  --tw-prose-quote-borders: var(--primary);
+  --tw-prose-captions: var(--content-meta);
+  --tw-prose-code: var(--text-main);
+  --tw-prose-pre-code: var(--text-main);
+  --tw-prose-pre-bg: var(--codeblock-bg);
+  --tw-prose-th-borders: var(--editorial-rule-strong);
+  --tw-prose-td-borders: var(--editorial-rule-subtle);
 }
 
-/* ==========================================================================
-   2. 新古典（Neoclassicism）：万神殿凹雕穹顶 · 远翼科林斯柱廊 · 象牙与暗金
-   ========================================================================== */
-html[data-art-style="neoclassicism"] {
-  --hue: 84;
-  --primary: oklch(0.84 0.1 84);
-  --primary-text: oklch(0.97 0.03 86);
-  --selection-bg: oklch(0.42 0.07 242);
-  --page-bg: #0c0c0f;
-  --page-bg-top: #18171a;
-  --page-bg-bottom: #050507;
-  --card-bg: #151417;
-  --card-bg-transparent: rgba(18, 17, 20, 0.22);
-  --float-panel-bg: #1c1b1e;
-  --display-panel-bg: rgba(14, 13, 16, 0.96);
-  --btn-regular-bg: rgba(24, 23, 26, 0.34);
-  --btn-plain-bg-hover: rgba(46, 42, 38, 0.5);
-  --btn-plain-bg-active: rgba(22, 20, 19, 0.5);
-  --control-surface-bg: rgba(20, 19, 22, 0.3);
-  --control-surface-border: rgba(232, 206, 152, 0.44);
-  --editorial-rule: rgba(232, 206, 152, 0.3);
-  --editorial-rule-accent: rgba(244, 220, 168, 0.68);
-  --editorial-scrim: rgba(10, 10, 12, 0.56);
-  --editorial-scrim-soft: rgba(10, 10, 12, 0.44);
-  --editorial-thumb-border: rgba(232, 206, 152, 0.32);
-  --style-accent-border: rgba(232, 206, 152, 0.42);
-  --style-frame-glow: 0 0 24px -10px rgba(232, 202, 138, 0.32);
-  --style-rule-solid: #e8ce98;
-}
-
-html[data-art-style="neoclassicism"] body::before {
-  background:
-    radial-gradient(
-      ellipse 46% 44% at 82% 14%,
-      rgba(255, 240, 206, 0.32),
-      rgba(212, 172, 108, 0.14) 44%,
-      transparent 74%
-    ),
-    radial-gradient(
-      ellipse 48% 58% at 10% 42%,
-      rgba(74, 94, 126, 0.24),
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 46% 36% at 74% 94%,
-      rgba(222, 184, 118, 0.18),
-      transparent 70%
-    ),
-    /* 远翼科林斯壁柱严格贴合左右边缘 x=0..108 与 x=1812..1920，绝不切穿头像或缩略图 */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='ncWingL' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%2318171A' stop-opacity='0.86'/%3E%3Cstop offset='42%25' stop-color='%23D8C298' stop-opacity='0.22'/%3E%3Cstop offset='78%25' stop-color='%235B6980' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%230D0D10' stop-opacity='0.82'/%3E%3C/linearGradient%3E%3ClinearGradient id='ncWingR' x1='1' y1='0' x2='0' y2='0'%3E%3Cstop offset='0%25' stop-color='%2318171A' stop-opacity='0.84'/%3E%3Cstop offset='38%25' stop-color='%23F6E6C4' stop-opacity='0.28'/%3E%3Cstop offset='76%25' stop-color='%23A88E64' stop-opacity='0.16'/%3E%3Cstop offset='100%25' stop-color='%230D0D10' stop-opacity='0.8'/%3E%3C/linearGradient%3E%3ClinearGradient id='ncTrim' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%238896AC' stop-opacity='0.26'/%3E%3Cstop offset='50%25' stop-color='%23E8CE98' stop-opacity='0.44'/%3E%3Cstop offset='100%25' stop-color='%23FCE9C2' stop-opacity='0.64'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23ncTrim)'%3E%3Crect x='0' y='0' width='1920' height='74' fill='%23141316' fill-opacity='0.52' stroke-width='1.0'/%3E%3Cline x1='0' y1='74' x2='1920' y2='74' stroke-width='1.4'/%3E%3Cline x1='0' y1='90' x2='1920' y2='90' stroke-width='0.9' opacity='0.65'/%3E%3Cline x1='0' y1='82' x2='1920' y2='82' stroke-width='8' stroke-dasharray='12 16' opacity='0.26'/%3E%3Cpath d='M0,90 L98,90 L98,1030 L0,1030 Z' fill='url(%23ncWingL)' stroke-width='1.4'/%3E%3Cpath d='M26,120 L26,1000 M52,120 L52,1000 M76,120 L76,1000' stroke-width='0.85' opacity='0.45'/%3E%3Crect x='0' y='90' width='108' height='22' fill='%23E8CE98' fill-opacity='0.1' stroke-width='1.2'/%3E%3Crect x='0' y='1030' width='112' height='50' fill='%2318171A' fill-opacity='0.78' stroke-width='1.2'/%3E%3Cpath d='M1822,90 L1920,90 L1920,1030 L1822,1030 Z' fill='url(%23ncWingR)' stroke-width='1.4'/%3E%3Cpath d='M1844,120 L1844,1000 M1868,120 L1868,1000 M1894,120 L1894,1000' stroke-width='0.85' opacity='0.48'/%3E%3Crect x='1812' y='90' width='108' height='22' fill='%23FCE9C2' fill-opacity='0.14' stroke-width='1.2'/%3E%3Crect x='1808' y='1030' width='112' height='50' fill='%2318171A' fill-opacity='0.78' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E")
-      center top / cover no-repeat,
-    linear-gradient(180deg, #18171a 0%, #0c0c0f 56%, #050507 100%);
-}
-
-html[data-art-style="neoclassicism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #ffffff 0%, #f5e6c4 52%, #cfa764 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* ==========================================================================
-   3. 构成主义（Constructivism）：塔特林钢架 × 利西茨基红楔 × 哑光版画海报
-   ========================================================================== */
-html[data-art-style="constructivism"] {
-  --hue: 24;
-  --primary: oklch(0.64 0.22 24);
-  --primary-text: oklch(0.96 0.025 30);
-  --selection-bg: oklch(0.44 0.2 24);
-  --page-bg: #0a0909;
-  --page-bg-top: #121010;
-  --page-bg-bottom: #050404;
-  --card-bg: #111010;
-  --card-bg-transparent: rgba(14, 13, 13, 0.24);
-  --float-panel-bg: #161414;
-  --display-panel-bg: rgba(12, 11, 11, 0.98);
-  --btn-regular-bg: rgba(20, 18, 18, 0.42);
-  --btn-plain-bg-hover: rgba(46, 20, 18, 0.56);
-  --btn-plain-bg-active: rgba(28, 14, 12, 0.56);
-  --control-surface-bg: rgba(16, 15, 15, 0.36);
-  --control-surface-border: rgba(232, 54, 37, 0.68);
-  --editorial-rule: rgba(239, 229, 208, 0.28);
-  --editorial-rule-accent: rgba(232, 54, 37, 0.88);
-  --editorial-scrim: rgba(10, 9, 9, 0.56);
-  --editorial-scrim-soft: rgba(10, 9, 9, 0.44);
-  --editorial-thumb-border: rgba(239, 229, 208, 0.36);
-  --style-accent-border: rgba(232, 54, 37, 0.78);
-  --style-frame-glow: none;
-  --style-rule-solid: #e83625;
-  --construct-steel: #6c7684;
-}
-
-html[data-art-style="constructivism"] body::before {
-  background:
-    /* 极克制的丝网版画纸纹（静态，零动画开销，消解纯黑数码感） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='cg'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23cg)' opacity='0.04'/%3E%3C/svg%3E")
-      0 0 / 160px 160px repeat,
-    /* 极淡 120×120 工程网格暗线（唯一静态背景底纹，把几何舞台留给 Canvas） */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EFE5D0' stroke-width='0.5' opacity='0.065'%3E%3Cpath d='M120,0 L0,0 L0,120'/%3E%3C/g%3E%3C/svg%3E")
-      0 0 / 120px 120px repeat,
-    linear-gradient(180deg, #121010 0%, #0a0909 56%, #050404 100%);
-}
-
-html[data-art-style="constructivism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #f5efe2 0%, #f5efe2 62%, #e83625 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* 构成主义右上「风格」按钮：暗底上保留骨白细框与高对比炭黑底 */
-html[data-art-style="constructivism"] #art-style-switch {
-  background: rgba(16, 14, 14, 0.72) !important;
-  border-color: rgba(239, 229, 208, 0.28) !important;
-  color: #f5efe2 !important;
-}
-
-html[data-art-style="constructivism"] #art-style-switch:hover {
-  border-color: #e83625 !important;
-  box-shadow: 3px 3px 0 #e83625 !important;
-}
-
-/* ==========================================================================
-   4. 浪漫主义（Romanticism）：艾瓦佐夫斯基逆光翠绿怒涛 × 透纳右上金霞破晓
-   ========================================================================== */
-html[data-art-style="romanticism"] {
-  --hue: 46;
-  --primary: oklch(0.78 0.16 46);
-  --primary-text: oklch(0.96 0.05 56);
-  --selection-bg: oklch(0.42 0.1 192);
-  --page-bg: #061320;
-  --page-bg-top: #0b1e30;
-  --page-bg-bottom: #02070e;
-  --card-bg: #0a1b2a;
-  --card-bg-transparent: rgba(8, 22, 34, 0.22);
-  --float-panel-bg: #0e2436;
-  --display-panel-bg: rgba(7, 19, 30, 0.96);
-  --btn-regular-bg: rgba(12, 30, 44, 0.34);
-  --btn-plain-bg-hover: rgba(24, 52, 70, 0.48);
-  --btn-plain-bg-active: rgba(10, 28, 40, 0.48);
-  --control-surface-bg: rgba(10, 26, 38, 0.28);
-  --control-surface-border: rgba(255, 168, 86, 0.46);
-  --editorial-rule: rgba(108, 214, 208, 0.3);
-  --editorial-rule-accent: rgba(255, 174, 92, 0.72);
-  --editorial-scrim: rgba(5, 16, 26, 0.56);
-  --editorial-scrim-soft: rgba(5, 16, 26, 0.44);
-  --editorial-thumb-border: rgba(255, 168, 86, 0.34);
-  --style-accent-border: rgba(255, 168, 86, 0.46);
-  --style-frame-glow: 0 0 26px -10px rgba(255, 152, 72, 0.38);
-  --style-rule-solid: #ffa856;
-}
-
-html[data-art-style="romanticism"] body::before {
-  background:
-    radial-gradient(
-      ellipse 56% 44% at 78% 28%,
-      rgba(255, 222, 146, 0.42),
-      rgba(255, 138, 62, 0.22) 34%,
-      rgba(148, 72, 108, 0.14) 60%,
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 62% 52% at 24% 34%,
-      rgba(18, 44, 72, 0.52),
-      rgba(12, 26, 48, 0.32) 52%,
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 88% 48% at 56% 90%,
-      rgba(36, 178, 166, 0.3),
-      rgba(12, 54, 74, 0.26) 52%,
-      transparent 76%
-    ),
-    /* 弗里德里希峡湾峭壁与海蚀岩柱框架左右底角 */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1920 1080' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='rmCragL' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2318263C' stop-opacity='0.92'/%3E%3Cstop offset='100%25' stop-color='%2303080F' stop-opacity='0.98'/%3E%3C/linearGradient%3E%3ClinearGradient id='rmRimG' x1='0' y1='0' x2='1' y2='0.4'%3E%3Cstop offset='0%25' stop-color='%23FF9A48' stop-opacity='0.14'/%3E%3Cstop offset='56%25' stop-color='%23FFE29E' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='%23FF9A48' stop-opacity='0.46'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0,450 L56,496 L112,562 L176,540 L248,622 L318,708 L382,812 L366,1080 L0,1080 Z' fill='url(%23rmCragL)'/%3E%3Cpath d='M0,450 L56,496 L112,562 L176,540 L248,622 L318,708 L382,812' fill='none' stroke='url(%23rmRimG)' stroke-width='2.0'/%3E%3Cpath d='M1624,704 L1660,642 L1694,658 L1738,596 L1790,626 L1854,548 L1920,510 L1920,1080 L1582,1080 Z' fill='%230A1826' fill-opacity='0.88'/%3E%3Cpath d='M1624,704 L1660,642 L1694,658 L1738,596 L1790,626 L1854,548 L1920,510' fill='none' stroke='%23FFD892' stroke-opacity='0.72' stroke-width='1.6'/%3E%3C/svg%3E")
-      center bottom / cover no-repeat,
-    linear-gradient(180deg, #0b1e30 0%, #061320 52%, #02070e 100%);
-}
-
-html[data-art-style="romanticism"] #navbar .navbar-brand-text {
-  background: linear-gradient(135deg, #fff5df 0%, #ffa04c 48%, #56d4cc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* 骨白海报昼版下，Shiki 暗色代码高亮主题自动切换为清晰深色印刷文字 */
+html[data-theme="day"] .expressive-code pre,
+html[data-theme="day"] pre.astro-code {
+  filter: invert(0.92) hue-rotate(180deg);
 }

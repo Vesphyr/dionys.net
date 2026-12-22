@@ -185,19 +185,19 @@
    又分别有 8.7 / 8.2 / 7.9 :1 的对比度余量（浮层上仍有 7.6 / 7.3 / 7.1）。 */
 .text-100,
 .text-90 {
-  color: color-mix(in oklch, currentColor 95%, transparent);
+  color: var(--text-main);
 }
 
 .text-75,
 .text-70,
 .text-60 {
-  color: color-mix(in oklch, currentColor 90%, transparent);
+  color: var(--text-secondary);
 }
 
 .text-50,
 .text-30,
 .text-25 {
-  color: color-mix(in oklch, currentColor 88%, transparent);
+  color: var(--text-tertiary);
 }
 
 .post-card-item + .post-card-item {
@@ -221,12 +221,12 @@
 }
 
 #navbar[data-scrolled="true"] > div {
-  background: color-mix(in oklch, var(--page-bg) 76%, transparent) !important;
+  background: var(--navbar-scrolled-bg) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border-radius: 0 0 1rem 1rem !important;
-  border-bottom: 1px solid color-mix(in oklch, white 10%, transparent) !important;
-  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.65) !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 58%, transparent) !important;
+  box-shadow: none !important;
 }
 
 /* WCAG AAA 2.5.5 目标尺寸 ≥44×44px：图标按钮视觉保持小巧，

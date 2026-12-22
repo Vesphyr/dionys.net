@@ -5,7 +5,6 @@ import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
-import ArtStyleSettings from "./widget/ArtStyleSettings.svelte";
 import DropdownMenu from "./widget/DropdownMenu.astro";
 
 const className = Astro.props.class;
@@ -27,8 +26,8 @@ const hasNavbarLogo = Boolean(logoSrc);
 const hasNavbarIcon = Boolean(iconSrc);
 const navbarBrandText = siteConfig.navbarTitle?.text || siteConfig.title;
 const primaryNavigationLabel = "主导航";
-const artStyleSettingsLabel = "美术风格设置";
-const artStyleLabel = "风格";
+const themeToggleLabel = "切换至骨白海报昼版";
+const themeToggleDefaultText = "昼版";
 ---
 
 <nav
@@ -124,24 +123,38 @@ const artStyleLabel = "风格";
 
       <button
         type="button"
-        aria-label={artStyleSettingsLabel}
-        aria-controls="art-style-setting"
-        aria-haspopup="dialog"
-        aria-expanded="false"
-        class="mobile-art-style profile-social-btn rounded-lg h-11 px-3 lg:px-5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
-        id="art-style-switch"
-        title={artStyleLabel}
+        aria-label={themeToggleLabel}
+        aria-pressed="false"
+        class="mobile-art-style profile-social-btn h-11 px-3 lg:px-5 active:scale-95 gap-2 font-bold whitespace-nowrap cursor-pointer"
+        id="theme-toggle-btn"
+        data-mode="night"
+        title={themeToggleLabel}
       >
-        <Icon
-          name="material-symbols:brush"
-          class="navbar-action-icon mobile-nav-link-icon text-[1.1rem] shrink-0"
-        />
-        <span class="mobile-nav-label text-[1rem] font-bold leading-none"
-          >{artStyleLabel}</span
+        <svg
+          class="navbar-action-icon mobile-nav-link-icon shrink-0"
+          width="14"
+          height="14"
+          viewBox="0 0 14 14"
+          aria-hidden="true"
+        >
+          <rect
+            x="0.75"
+            y="0.75"
+            width="12.5"
+            height="12.5"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          />
+          <polygon points="0.75,13.25 13.25,0.75 13.25,13.25" fill="var(--primary)" />
+        </svg>
+        <span
+          data-theme-toggle-label
+          class="mobile-nav-label text-[1rem] font-bold leading-none"
+          >{themeToggleDefaultText}</span
         >
       </button>
     </div>
-    <ArtStyleSettings client:idle />
   </div>
 </nav>
 

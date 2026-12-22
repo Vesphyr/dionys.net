@@ -26,8 +26,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.5rem;
-  color: rgba(255, 255, 255, 0.78);
+  border-radius: 0 !important;
+  color: var(--player-fg-icon);
   background: transparent;
   cursor: pointer;
 }
@@ -38,55 +38,27 @@
 }
 
 .player-icon-btn.is-accent {
-  color: var(--style-rule-solid);
+  color: var(--primary);
 }
 
-/* 中央主播放/暂停圆章按键（四风格各具雕塑感） */
+/* 中央主播放/暂停方形按键 */
 .play-hero-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 2.125rem;
   height: 2.125rem;
-  border-radius: 9999px;
+  border-radius: 0 !important;
   cursor: pointer;
-  color: #060812;
-  background: var(--style-rule-solid);
-  border: 1px solid color-mix(in oklch, var(--style-rule-solid) 80%, #ffffff);
-  box-shadow: 0 8px 22px -6px
-    color-mix(in oklch, var(--style-rule-solid) 65%, transparent);
+  color: var(--player-hero-fg);
+  background: var(--primary);
+  border: 1px solid var(--player-hero-border);
+  box-shadow: none !important;
 }
 
 .play-hero-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-html[data-art-style="neoclassicism"] .play-hero-btn {
-  border-radius: 6px;
-  color: #121114;
-  background: linear-gradient(135deg, #f8e5b8 0%, #cfa662 100%);
-  border-color: rgba(255, 244, 214, 0.65);
-  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.7);
-}
-
-html[data-art-style="constructivism"] .play-hero-btn {
-  border-radius: 0 !important;
-  color: #f2ead9;
-  background: #e83625;
-  border: 1px solid #f2ead9;
-  box-shadow: none !important;
-}
-
-html[data-art-style="constructivism"] .player-icon-btn {
-  border-radius: 0 !important;
-}
-
-html[data-art-style="romanticism"] .play-hero-btn {
-  color: #0b1620;
-  background: linear-gradient(135deg, #ffe29e 0%, #ffa04c 68%, #4ac6b8 100%);
-  border-color: rgba(255, 232, 182, 0.62);
-  box-shadow: 0 8px 22px -6px rgba(255, 148, 68, 0.55);
 }
 
 @media (hover: hover) and (pointer: fine) {

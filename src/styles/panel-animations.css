@@ -16,14 +16,7 @@
   pointer-events: none;
 }
 
-/* #art-style-setting 采用纯透明度淡入淡出，保持磨砂底色与位置稳定。 */
-#art-style-setting,
-#art-style-setting:not(.float-panel-closed),
-#art-style-setting.float-panel-closed {
-  transform: none;
-  will-change: opacity;
-  backface-visibility: visible;
-}
+/* Panel enter/exit transitions */
 
 @media (max-width: 768px) {
   .float-panel-closed {

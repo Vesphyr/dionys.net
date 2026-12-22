@@ -1,0 +1,112 @@
+/*!
+ * Dionys custom Giscus theme — Constructivism Day (构成主义 · 骨白海报昼版)
+ */
+main {
+  --color-prettylights-syntax-comment: rgba(21, 19, 19, 0.56);
+  --color-prettylights-syntax-constant: #151313;
+  --color-prettylights-syntax-entity: #c8281c;
+  --color-prettylights-syntax-storage-modifier-import: rgba(21, 19, 19, 0.9);
+  --color-prettylights-syntax-entity-tag: #151313;
+  --color-prettylights-syntax-keyword: #c8281c;
+  --color-prettylights-syntax-string: #3a424d;
+  --color-prettylights-syntax-variable: #a82016;
+  --color-prettylights-syntax-markup-heading: #c8281c;
+  --color-prettylights-syntax-markup-bold: #0f0e0e;
+  --color-prettylights-syntax-markup-italic: rgba(21, 19, 19, 0.88);
+
+  --color-btn-text: #151313;
+  --color-btn-bg: #e8dcc6;
+  --color-btn-border: rgba(21, 19, 19, 0.34);
+  --color-btn-shadow: 0 0 transparent;
+  --color-btn-inset-shadow: 0 0 transparent;
+  --color-btn-hover-bg: #dfd1b8;
+  --color-btn-hover-border: #c8281c;
+  --color-btn-active-bg: #d7c7ab;
+  --color-btn-active-border: #c8281c;
+  --color-btn-selected-bg: #dfd1b8;
+
+  --color-btn-primary-text: #f5ede0;
+  --color-btn-primary-bg: #c8281c;
+  --color-btn-primary-border: #151313;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #a82016;
+  --color-btn-primary-hover-border: #151313;
+  --color-btn-primary-selected-bg: #921b12;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: rgba(245, 237, 224, 0.72);
+  --color-btn-primary-disabled-bg: rgba(200, 40, 28, 0.45);
+  --color-btn-primary-disabled-border: rgba(21, 19, 19, 0.2);
+
+  --color-action-list-item-default-hover-bg: rgba(200, 40, 28, 0.14);
+  --color-segmented-control-bg: #e4d7be;
+  --color-segmented-control-button-bg: #f5ede0;
+  --color-segmented-control-button-selected-border: #c8281c;
+
+  --color-fg-default: #151313;
+  --color-fg-muted: rgba(21, 19, 19, 0.8);
+  --color-fg-subtle: rgba(21, 19, 19, 0.62);
+
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: #f5ede0;
+  --color-canvas-inset: #e8dcc6;
+  --color-canvas-subtle: #e8dcc6;
+
+  --color-border-default: rgba(21, 19, 19, 0.34);
+  --color-border-muted: rgba(21, 19, 19, 0.18);
+
+  --color-neutral-muted: rgba(21, 19, 19, 0.08);
+  --color-accent-fg: #c8281c;
+  --color-accent-emphasis: #c8281c;
+  --color-accent-muted: rgba(200, 40, 28, 0.42);
+  --color-accent-subtle: rgba(200, 40, 28, 0.12);
+
+  --color-success-fg: #151313;
+  --color-attention-fg: #a82016;
+  --color-attention-muted: rgba(200, 40, 28, 0.42);
+  --color-attention-subtle: rgba(200, 40, 28, 0.12);
+  --color-danger-fg: #a82016;
+  --color-danger-muted: rgba(200, 40, 28, 0.56);
+  --color-danger-subtle: rgba(200, 40, 28, 0.16);
+
+  --color-primer-shadow-inset: 0 0 transparent;
+  --color-social-reaction-bg-hover: #dfd1b8;
+  --color-social-reaction-bg-reacted-hover: rgba(200, 40, 28, 0.24);
+
+  background: transparent !important;
+  color-scheme: light;
+  font-family: "Crimson Pro", "ZhuqueFangsong", "FangSong", "STFangsong", serif;
+}
+
+main .gsc-main {
+  gap: 1.25rem;
+}
+
+main .gsc-comment-box,
+main .gsc-comment-box-textarea,
+main .gsc-timeline > .gsc-comment > .color-box-border-info,
+main .gsc-comment > div,
+main .btn,
+main .gsc-reactions-button,
+main .gsc-social-reaction-summary-item,
+main .gsc-comment-box-tabs,
+main .gsc-comment-box-buttons button,
+main .gsc-header {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+main .gsc-comment-box-textarea {
+  background-color: #f5ede0;
+  color: #151313;
+}
+
+main .gsc-comment-box-textarea::placeholder {
+  color: rgba(21, 19, 19, 0.48);
+}
+
+main .gsc-social-reaction-summary-item.has-reacted {
+  border-color: #c8281c;
+  background-color: rgba(200, 40, 28, 0.16);
+  color: #151313;
+}

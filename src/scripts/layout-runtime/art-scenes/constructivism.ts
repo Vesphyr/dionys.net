@@ -2,15 +2,77 @@ import type { SceneRenderer } from "./types";
 
 type Point2D = readonly [number, number];
 
-// 构成主义 A0（塔特林建筑极简版，每次换页重播 1.2s 机械组装入场）：
+type ConstructPalette = {
+  vermilion: string;
+  line: string;
+  steel: string;
+  shadow: string;
+  shadowAlpha: number;
+  slabShadowAlpha: number;
+  cubeFill: string;
+  collarFill: string;
+  subBeamFill: string;
+  subBeamStroke: string;
+  wedgeAlphaDesktop: number;
+  wedgeAlphaMobile: number;
+  rayLightAlpha: number;
+  arcLightAlphaScale: number;
+  frameLineAlpha: number;
+  topLineAlpha: number;
+  cornerAlpha: number;
+};
+
+// 构成主义 A0（塔特林建筑极简版，支持炭灰夜版 / 骨白海报昼版无缝切换）：
 // 原版直斜双弦塔特林钢塔 + 3 块硬边投影 Proun 几何体
-// + 未来主义塔尖旋转广播节点（1 道淡暗红光楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
+// + 未来主义塔尖旋转广播节点（1 道极淡红楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
 // + 左侧 135° 机械分度盘与滚动联动赤红指针 + 极简外框与四角套印标
-// 零发光、零位图、纯构成主义四色（炭黑 / 钢灰 / 骨白 / 信号红）
-const VERMILION = "232, 54, 37"; // #E83625
-const BONE = "239, 229, 208"; // #EFE5D0
-const STEEL = "108, 118, 132"; // #6C7684
-const SHADOW = "8, 7, 7";
+// 零发光、零位图、纯构成主义四色
+const NIGHT_PALETTE: ConstructPalette = {
+  vermilion: "232, 54, 37", // #E83625
+  line: "239, 229, 208", // #EFE5D0 骨白排线
+  steel: "108, 118, 132", // #6C7684 钢灰桁架
+  shadow: "8, 7, 7",
+  shadowAlpha: 0.7,
+  slabShadowAlpha: 0.88,
+  cubeFill: "rgba(28, 30, 34, 0.96)",
+  collarFill: "rgba(18, 16, 16, 0.96)",
+  subBeamFill: "239, 229, 208",
+  subBeamStroke: "232, 54, 37",
+  wedgeAlphaDesktop: 0.055,
+  wedgeAlphaMobile: 0.032,
+  rayLightAlpha: 0.12,
+  arcLightAlphaScale: 1,
+  frameLineAlpha: 0.22,
+  topLineAlpha: 0.14,
+  cornerAlpha: 0.52,
+};
+
+const DAY_PALETTE: ConstructPalette = {
+  vermilion: "200, 40, 28", // #C8281C 活版朱红
+  line: "21, 19, 19", // #151313 炭墨排线
+  steel: "74, 83, 96", // #4A5360 深钢灰桁架
+  shadow: "21, 19, 19",
+  shadowAlpha: 0.22,
+  slabShadowAlpha: 0.26,
+  cubeFill: "rgba(245, 237, 224, 0.98)",
+  collarFill: "rgba(245, 237, 224, 0.98)",
+  subBeamFill: "21, 19, 19",
+  subBeamStroke: "200, 40, 28",
+  wedgeAlphaDesktop: 0.05,
+  wedgeAlphaMobile: 0.03,
+  rayLightAlpha: 0.15,
+  arcLightAlphaScale: 1.05,
+  frameLineAlpha: 0.24,
+  topLineAlpha: 0.16,
+  cornerAlpha: 0.62,
+};
+
+function readPalette(): ConstructPalette {
+  if (typeof document === "undefined") return NIGHT_PALETTE;
+  return document.documentElement.getAttribute("data-theme") === "day"
+    ? DAY_PALETTE
+    : NIGHT_PALETTE;
+}
 
 const MONO_FONT =
   'ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace';
@@ -115,6 +177,7 @@ export function createConstructivismScene(): SceneRenderer {
   /* 左侧 135° 非闭合机械分度盘（纯滚动联动 0° → 135° 满量程） */
   const drawLeftProtractor = (
     ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
     w: number,
     h: number,
     scroll: number,
@@ -130,7 +193,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.save();
     ctx.translate(cx - inv * 60, cy);
 
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.26 * alphaMul).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.26 * alphaMul).toFixed(3)})`;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.arc(
@@ -142,7 +205,7 @@ export function createConstructivismScene(): SceneRenderer {
     );
     ctx.stroke();
 
-    ctx.strokeStyle = `rgba(${STEEL}, ${(0.22 * alphaMul).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.steel}, ${(0.26 * alphaMul).toFixed(3)})`;
     ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.arc(
@@ -164,10 +227,10 @@ export function createConstructivismScene(): SceneRenderer {
       const tLen = major ? 12 : 5.5;
       const accent = rel === 45 || rel === 90;
       ctx.strokeStyle = accent
-        ? `rgba(${VERMILION}, ${(0.86 * alphaMul).toFixed(3)})`
+        ? `rgba(${pal.vermilion}, ${(0.88 * alphaMul).toFixed(3)})`
         : major
-          ? `rgba(${BONE}, ${(0.44 * alphaMul).toFixed(3)})`
-          : `rgba(${BONE}, ${(0.18 * alphaMul).toFixed(3)})`;
+          ? `rgba(${pal.line}, ${(0.46 * alphaMul).toFixed(3)})`
+          : `rgba(${pal.line}, ${(0.2 * alphaMul).toFixed(3)})`;
       ctx.lineWidth = major ? 1.2 : 0.8;
       ctx.beginPath();
       ctx.moveTo(
@@ -178,7 +241,7 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.stroke();
 
       if (!isMobile && rel > 0 && rel % 30 === 0 && rel <= 90) {
-        ctx.fillStyle = `rgba(${BONE}, ${(0.42 * alphaMul).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${pal.line}, ${(0.48 * alphaMul).toFixed(3)})`;
         ctx.fillText(
           `${rel}°`,
           Math.cos(ang) * (pR + 24),
@@ -190,7 +253,7 @@ export function createConstructivismScene(): SceneRenderer {
     // 纯滚动联动赤红三角指针（页面顶部 0° → 底部 135°）
     const ptrDeg = PROTRACTOR_START_DEG + scroll * span;
     ctx.rotate((ptrDeg * Math.PI) / 180);
-    ctx.fillStyle = `rgba(${VERMILION}, ${(0.94 * alphaMul).toFixed(3)})`;
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.95 * alphaMul).toFixed(3)})`;
     tracePoly(ctx, [
       [pR - 1, 0],
       [pR - 13, -5],
@@ -201,9 +264,10 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 未来主义塔尖广播（1 道极淡暗红光楔 + 5 条透视放射力线 + 5 道断续无线电波弧，移动端 3） */
+  /* 未来主义塔尖广播（1 道极淡红楔 + 5 条透视放射力线 + 5 道断续无线电波弧，移动端 3） */
   const drawFuturistBroadcast = (
     ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
     w: number,
     h: number,
     ox: number,
@@ -216,9 +280,8 @@ export function createConstructivismScene(): SceneRenderer {
     const alphaScale = (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease);
     ctx.save();
 
-    // 1 道极淡暗红速度光楔（+y 向下，144°..154° 扇向左中主舞台）
     const rLen0 = Math.hypot(w, h) * 1.15;
-    ctx.fillStyle = `rgba(${VERMILION}, ${(isMobile ? 0.032 : 0.055) * ease})`;
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(isMobile ? pal.wedgeAlphaMobile : pal.wedgeAlphaDesktop) * ease})`;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     ctx.lineTo(
@@ -232,14 +295,13 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // 5 条透视放射力线（移动端 3 条）
     const rays = isMobile ? [134, 152, 170] : [128, 140, 152, 164, 176];
     for (let idx = 0; idx < rays.length; idx++) {
       const rad = (rays[idx] * Math.PI) / 180;
       const isRed = idx % 2 === 0;
       ctx.strokeStyle = isRed
-        ? `rgba(${VERMILION}, ${(0.24 * alphaScale).toFixed(3)})`
-        : `rgba(${BONE}, ${(0.12 * alphaScale).toFixed(3)})`;
+        ? `rgba(${pal.vermilion}, ${(0.26 * alphaScale).toFixed(3)})`
+        : `rgba(${pal.line}, ${(pal.rayLightAlpha * alphaScale).toFixed(3)})`;
       ctx.lineWidth = isRed ? 1.25 : 0.85;
       if (!isRed && idx === 3) ctx.setLineDash([12, 8]);
       ctx.beginPath();
@@ -249,7 +311,6 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.setLineDash([]);
     }
 
-    // 5 道无缝向外扩散的信号红 / 骨白断续无线电波弧（移动端 3 道，带短刻线）
     const arcCount = isMobile ? 3 : 5;
     const arcGap = isMobile ? 104 : 88;
     const rMin = 68;
@@ -273,7 +334,7 @@ export function createConstructivismScene(): SceneRenderer {
       const normIdx = (radius - rMin) / arcGap;
       const baseAlpha = isCrimson
         ? Math.max(0.22, 0.48 - normIdx * 0.045)
-        : Math.max(0.14, 0.28 - normIdx * 0.025);
+        : Math.max(0.14, 0.28 - normIdx * 0.025) * pal.arcLightAlphaScale;
       const finalAlpha = baseAlpha * env * alphaScale;
 
       const parity = ((waveId % 3) + 3) % 3;
@@ -281,8 +342,8 @@ export function createConstructivismScene(): SceneRenderer {
       const aEnd = (182 - parity * 4) * (Math.PI / 180);
 
       ctx.strokeStyle = isCrimson
-        ? `rgba(${VERMILION}, ${finalAlpha.toFixed(3)})`
-        : `rgba(${BONE}, ${finalAlpha.toFixed(3)})`;
+        ? `rgba(${pal.vermilion}, ${finalAlpha.toFixed(3)})`
+        : `rgba(${pal.line}, ${finalAlpha.toFixed(3)})`;
       ctx.lineWidth = isCrimson ? 1.65 : 1.05;
       if (!isCrimson) ctx.setLineDash([9, 7]);
       ctx.beginPath();
@@ -310,9 +371,10 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 原版直斜双弦塔特林钢塔（含首屏与换页机械组装，已移除跨屏弹射红线） */
+  /* 原版直斜双弦塔特林钢塔 */
   const drawTatlinTruss = (
     ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
     w: number,
     h: number,
     ease: number,
@@ -325,10 +387,9 @@ export function createConstructivismScene(): SceneRenderer {
 
     ctx.save();
 
-    // 组装过程导向虚线轨迹（锁定后自动消失）
     if (inv > 0.01) {
       ctx.save();
-      ctx.strokeStyle = `rgba(${VERMILION}, ${(0.42 * inv).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.42 * inv).toFixed(3)})`;
       ctx.setLineDash([8, 6]);
       ctx.lineWidth = 1.25;
       ctx.beginPath();
@@ -339,10 +400,9 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.restore();
     }
 
-    // 原版直斜双弦钢桁架
     ctx.translate(trussOffX, trussOffY);
 
-    ctx.strokeStyle = `rgba(${SHADOW}, ${(0.7 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.shadow}, ${(pal.shadowAlpha * alphaScale).toFixed(3)})`;
     ctx.lineWidth = 4;
     const [sb0x, sb0y] = pt(0, -1);
     const [st0x, st0y] = pt(1, -1);
@@ -351,7 +411,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.lineTo(st0x + 8, st0y + 8);
     ctx.stroke();
 
-    ctx.strokeStyle = `rgba(${STEEL}, ${(0.78 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.steel}, ${(0.82 * alphaScale).toFixed(3)})`;
     ctx.lineWidth = 2.6;
     for (const side of [-1, 1]) {
       const [p0x, p0y] = pt(0, side);
@@ -362,7 +422,7 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.34 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.34 * alphaScale).toFixed(3)})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(bx0, by0);
@@ -378,7 +438,7 @@ export function createConstructivismScene(): SceneRenderer {
       const [l1x, l1y] = pt(t1, -1);
       const [r1x, r1y] = pt(t1, 1);
 
-      ctx.strokeStyle = `rgba(${STEEL}, ${(0.56 * alphaScale).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.58 * alphaScale).toFixed(3)})`;
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.moveTo(l0x, l0y);
@@ -392,8 +452,8 @@ export function createConstructivismScene(): SceneRenderer {
       if (i > 0) {
         const useRed = i % 3 === 0;
         ctx.fillStyle = useRed
-          ? `rgba(${VERMILION}, ${(0.9 * alphaScale).toFixed(3)})`
-          : `rgba(${BONE}, ${(0.56 * alphaScale).toFixed(3)})`;
+          ? `rgba(${pal.vermilion}, ${(0.92 * alphaScale).toFixed(3)})`
+          : `rgba(${pal.line}, ${(0.58 * alphaScale).toFixed(3)})`;
         const r = useRed ? 2.4 : 1.7;
         ctx.fillRect(l0x - r, l0y - r, r * 2, r * 2);
         ctx.fillRect(r0x - r, r0y - r, r * 2, r * 2);
@@ -403,9 +463,10 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 咬合塔特林钢塔的 3 块硬边投影 Proun 几何体（信号红悬臂巨梁 / 骨白轴测副梁 / 炭灰红芯方体） */
+  /* 咬合塔特林钢塔的 3 块硬边投影 Proun 几何体 */
   const drawProunSlabs = (
     ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
     w: number,
     h: number,
     now: number,
@@ -432,7 +493,7 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rot);
-      ctx.fillStyle = `rgba(${SHADOW}, 0.88)`;
+      ctx.fillStyle = `rgba(${pal.shadow}, ${pal.slabShadowAlpha})`;
       ctx.fillRect(-sw * 0.5 + shadowOff, -sh * 0.5 + shadowOff, sw, sh);
       ctx.fillStyle = fill;
       ctx.fillRect(-sw * 0.5, -sh * 0.5, sw, sh);
@@ -453,12 +514,12 @@ export function createConstructivismScene(): SceneRenderer {
       isMobile ? 128 : 216,
       isMobile ? 22 : 30,
       angle + Math.PI * 0.5,
-      `rgba(${VERMILION}, ${isMobile ? 0.46 : 0.92})`,
-      `rgba(${BONE}, ${isMobile ? 0.52 : 0.86})`,
+      `rgba(${pal.vermilion}, ${isMobile ? 0.52 : 0.94})`,
+      `rgba(${pal.line}, ${isMobile ? 0.56 : 0.88})`,
       8,
     );
 
-    // 2. 骨白轴测副梁
+    // 2. 夜版骨白 / 昼版炭墨轴测副梁
     const [wCx, wCy] = pt(0.165, -0.45);
     slab(
       wCx - pulseShift * 0.35 + scrollShift * 0.28,
@@ -466,12 +527,12 @@ export function createConstructivismScene(): SceneRenderer {
       isMobile ? 96 : 168,
       isMobile ? 16 : 22,
       angle + Math.PI * 0.5,
-      `rgba(${BONE}, ${isMobile ? 0.38 : 0.88})`,
-      `rgba(${VERMILION}, ${isMobile ? 0.48 : 0.9})`,
+      `rgba(${pal.subBeamFill}, ${isMobile ? 0.42 : 0.9})`,
+      `rgba(${pal.subBeamStroke}, ${isMobile ? 0.52 : 0.92})`,
       6,
     );
 
-    // 3. 炭灰工业方体 + 信号红内芯
+    // 3. 工业方体 + 信号红内芯
     const [gCx, gCy] = pt(0.693, 0.22);
     const gShiftY = pulseShift * 0.3 + scrollShift * 0.2;
     slab(
@@ -480,14 +541,14 @@ export function createConstructivismScene(): SceneRenderer {
       isMobile ? 44 : 64,
       isMobile ? 44 : 64,
       0.18,
-      "rgba(28, 30, 34, 0.96)",
-      `rgba(${BONE}, 0.78)`,
+      pal.cubeFill,
+      `rgba(${pal.line}, 0.82)`,
       7,
     );
     ctx.save();
     ctx.translate(gCx, gCy + gShiftY);
     ctx.rotate(0.18);
-    ctx.fillStyle = `rgba(${VERMILION}, 0.96)`;
+    ctx.fillStyle = `rgba(${pal.vermilion}, 0.96)`;
     const core = isMobile ? 14 : 18;
     ctx.fillRect(-core * 0.5, -core * 0.5, core, core);
     ctx.restore();
@@ -498,6 +559,7 @@ export function createConstructivismScene(): SceneRenderer {
   /* 钢塔中轴与顶部水平线交汇处的旋转红芯方框广播节点 */
   const drawBroadcastCollar = (
     ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
     apexX: number,
     apexY: number,
     angle: number,
@@ -510,12 +572,12 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.save();
     ctx.translate(apexX, apexY);
     ctx.rotate(angle + Math.PI * 0.5 + spin);
-    ctx.fillStyle = "rgba(18, 16, 16, 0.96)";
+    ctx.fillStyle = pal.collarFill;
     ctx.fillRect(-9, -9, 18, 18);
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.88 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.88 * alphaScale).toFixed(3)})`;
     ctx.lineWidth = 1.4;
     ctx.strokeRect(-9, -9, 18, 18);
-    ctx.fillStyle = `rgba(${VERMILION}, ${(0.98 * alphaScale).toFixed(3)})`;
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.98 * alphaScale).toFixed(3)})`;
     ctx.fillRect(-3.5, -3.5, 7, 7);
     ctx.restore();
   };
@@ -523,6 +585,7 @@ export function createConstructivismScene(): SceneRenderer {
   /* 极简外框：细左标尺 + 顶部水平细线 + 四角 L 形套印标 */
   const drawMinimalFrame = (
     ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
     w: number,
     h: number,
   ) => {
@@ -531,26 +594,23 @@ export function createConstructivismScene(): SceneRenderer {
 
     ctx.save();
 
-    // 左侧全高细标尺
-    ctx.strokeStyle = `rgba(${BONE}, 0.22)`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${pal.frameLineAlpha})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(rx, 0);
     ctx.lineTo(rx, h);
     ctx.stroke();
 
-    // 顶部水平架构细线
-    ctx.strokeStyle = `rgba(${BONE}, 0.14)`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${pal.topLineAlpha})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, topLineY);
     ctx.lineTo(w, topLineY);
     ctx.stroke();
 
-    // 四角干净 L 形套印角标
     const arm = 22;
     const pad = 16;
-    ctx.strokeStyle = `rgba(${BONE}, 0.52)`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${pal.cornerAlpha})`;
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.moveTo(pad, pad + arm);
@@ -578,6 +638,7 @@ export function createConstructivismScene(): SceneRenderer {
     dt: number,
     advance: boolean,
   ) => {
+    const pal = readPalette();
     const targetScroll = readScrollProgress();
     if (advance) {
       const easeScroll = 1 - Math.pow(0.84, Math.max(dt, 0.25));
@@ -586,7 +647,6 @@ export function createConstructivismScene(): SceneRenderer {
       smoothedScroll = targetScroll;
     }
 
-    // 首屏与每次站内切换重播 1.2s 机械组装入场（减少动态效果下直接锁定）
     if (seenGeneration !== assemblyGeneration) {
       seenGeneration = assemblyGeneration;
       if (!prefersReducedMotion()) {
@@ -614,12 +674,12 @@ export function createConstructivismScene(): SceneRenderer {
     const bOx = apexX + inv * 105;
     const bOy = apexY + inv * 85;
 
-    drawLeftProtractor(ctx, w, h, smoothedScroll, ease);
-    drawFuturistBroadcast(ctx, w, h, bOx, bOy, now, advance, ease);
-    drawTatlinTruss(ctx, w, h, ease);
-    drawProunSlabs(ctx, w, h, now, smoothedScroll, ease);
-    drawBroadcastCollar(ctx, bOx, bOy, angle, isMobile, now, advance);
-    drawMinimalFrame(ctx, w, h);
+    drawLeftProtractor(ctx, pal, w, h, smoothedScroll, ease);
+    drawFuturistBroadcast(ctx, pal, w, h, bOx, bOy, now, advance, ease);
+    drawTatlinTruss(ctx, pal, w, h, ease);
+    drawProunSlabs(ctx, pal, w, h, now, smoothedScroll, ease);
+    drawBroadcastCollar(ctx, pal, bOx, bOy, angle, isMobile, now, advance);
+    drawMinimalFrame(ctx, pal, w, h);
   };
 
   return { resize, render };

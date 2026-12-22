@@ -66,7 +66,7 @@ function normalizeCategory(category: string | null | undefined) {
     </div>
     <a
       href="/archive/"
-      class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-xs text-85 hover:border-(--primary)/50 hover:text-(--primary-text) transition-colors"
+      class="inline-flex items-center gap-1 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-2.5 py-0.5 text-xs text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
     >
       <span>查看全部</span>
       <span aria-hidden="true">&times;</span>
@@ -102,7 +102,7 @@ function normalizeCategory(category: string | null | undefined) {
               <a
                 href={getPostHref(post)}
                 aria-label={post.data.title}
-                class="group btn-plain block! [&.hidden]:hidden! min-h-11 md:h-11 w-full rounded-none border-b border-transparent hover:border-[color:var(--editorial-rule)] hover:bg-white/[0.025] transition-all"
+                class="group btn-plain block! [&.hidden]:hidden! min-h-11 md:h-11 w-full rounded-none border-b border-transparent hover:border-[color:var(--editorial-rule)] hover:bg-(--surface-tint) transition-all"
                 data-archive-post
                 data-category={category}
                 data-tags={JSON.stringify(post.data.tags ?? [])}

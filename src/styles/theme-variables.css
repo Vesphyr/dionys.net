@@ -15,171 +15,102 @@
   --font-mono: var(--font-content);
 }
 
-/* 基础色彩与视觉 token：四大美术风格（src/styles/art-styles.css）会按 data-art-style 覆写
-   --hue / --primary / --page-bg* / --card-bg* / --control-surface-* 等变量，此文件仅保留
-   通用排版度量、语义颜料色阶与安全回退默认值。 */
-/* 默认回退：sRGB 十六进制近似，供极早期首绘前与旧浏览器使用 */
+/* 基础排版度量与安全回退默认值：纯构成主义双版（炭灰夜版 / 骨白海报昼版）配色由
+   src/styles/art-styles.css 按 data-theme="night" | "day" 统一覆写。 */
 :root {
-  --radius-large: 1rem;
+  --radius-large: 0;
   /* WCAG AAA 1.4.8「视觉呈现」：中文文本块每行 ≤40 字。
      正文 1.1rem(17.6px) × 40 = 704px = 44rem。用 rem 而非 px，用户放大
      浏览器默认字号时字数上限依然成立。所有页面的长文本块都用这个度量。 */
   --reading-measure: 44rem;
   /* 文章卡片默认宽度（目录展开时 62rem / 992px，收起时 68rem / 1088px）。 */
   --reading-column: 62rem;
-  /* JS（setting-utils.ts）运行前的默认值；正常情况会被内联脚本覆盖 */
-  --hue: 222;
-  --primary: #df7966;
-  --page-bg: #140f0f;
-  --page-bg-top: #1b1312;
-  --page-bg-bottom: #0c0909;
+  --hue: 24;
+  --primary: #e83625;
+  --page-bg: #0a0909;
+  --page-bg-top: #121010;
+  --page-bg-bottom: #050404;
   --page-bg-vignette: rgba(0, 0, 0, 0.42);
-  --page-bg-glow: rgba(168, 66, 52, 0.16);
-  /* 顶光：模拟书房上方柔和光源，让玄漆界面有空间纵深。 */
-  --page-bg-toplight: linear-gradient(
-    180deg,
-    rgba(235, 200, 150, 0.04) 0,
-    rgba(255, 255, 255, 0.01) 96px,
-    transparent 260px
-  );
-  --card-bg: #221918;
-  --card-bg-transparent: rgba(34, 25, 24, 0.9);
-  --btn-content: #ffffff;
-  --btn-regular-bg: #211817;
-  --btn-regular-bg-active: #1a1312;
-  --btn-regular-bg-hover: #2c201e;
-  /* 控件面色默认值（回到顶部按钮 + 侧栏社交图标 + 导航风格按钮共用）：
-     各美术风格会在 art-styles.css 中按自身色调覆写这组 token。 */
-  --control-surface-bg: var(--card-bg);
-  --control-surface-bg-hover: var(--btn-plain-bg-hover);
-  --control-surface-border: rgba(92, 225, 255, 0.36);
-  --control-surface-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
-  --control-surface-opacity: 0.9;
-  --toc-expand-bg: var(--card-bg);
-  --toc-expand-bg-hover: var(--btn-plain-bg-hover);
-  --btn-plain-bg-hover: #2c201e;
-  --btn-plain-bg-active: #1f1615;
-  --btn-card-bg-hover: #2e2220;
-  --btn-card-bg-active: #1d1514;
-  --deep-text: #ffffff;
-  /* 文字层级：正文纯白（卡片上 9.7:1）；次级 0.90（8.2:1）、三级 0.88（7.9:1）、
-     元信息 0.89（8.1:1）—— 全部 ≥7:1（AAA）。白字 α 下限 0.81（卡片）/0.87（浮层），
-     取 0.88 是这套底色下"层级可见"与"余量充足"的平衡点。 */
-  --text-main: #ffffff;
-  /* WCAG AAA：装饰/图标用 --primary（3.3:1，过 3:1 图形件要求），
-     文字级强调一律用 --primary-text（卡片底 7.4:1）。 */
-  --text-secondary: rgba(255, 255, 255, 0.9);
-  --primary-text: #ffe7fe;
+  --page-bg-glow: rgba(232, 54, 37, 0.12);
+  --page-bg-toplight: none;
+  --card-bg: #111010;
+  --card-bg-transparent: rgba(14, 13, 13, 0.24);
+  --btn-content: #f5efe2;
+  --btn-regular-bg: #141212;
+  --btn-regular-bg-active: #1c1412;
+  --btn-regular-bg-hover: #2e1412;
+  --control-surface-bg: #0f0e0e;
+  --control-surface-bg-hover: #1b1717;
+  --control-surface-border: rgba(239, 229, 208, 0.28);
+  --control-surface-shadow: none;
+  --control-surface-opacity: 0.96;
+  --toc-expand-bg: #121010;
+  --toc-expand-bg-hover: #1f1a1a;
+  --btn-plain-bg-hover: #2e1412;
+  --btn-plain-bg-active: #1c1412;
+  --btn-card-bg-hover: #2e1412;
+  --btn-card-bg-active: #1c1412;
+  --deep-text: #f5efe2;
+  --text-main: #f5efe2;
+  --text-secondary: rgba(245, 239, 226, 0.88);
+  --primary-text: #f5efe2;
 
-  /* ---- 传统颜料色阶 ---------------------------------------------------
-     每色五值：装饰（3:1，线/图标/边框）/ 大字（4.5:1，≥24px 或粗体标题）/
-     正文（7:1，AAA）/ 色块（背景，L 0.42，白字 8.7~9.2:1）/ wash（14% 叠底）。
-     背景明度窗口 0.40–0.44：更低会与页面底糊在一起（ΔE<0.12），
-     更高白字跌破 7:1（L 0.50 时仅 6.2–6.5）。彩度压在 0.055~0.15 ——
-     满彩度在 L 0.75 会变霓虹；骨螺紫需 0.15+，因与页面同色相无跳变可借力。 */
-  /* 朱砂 h32 —— 警示、强调、高亮 */
-  --pigment-cinnabar: #df7966;
-  --pigment-cinnabar-strong: #f4a393;
-  --pigment-cinnabar-text: #ffdbd1;
-  --pigment-cinnabar-block: #892312;
-  --pigment-cinnabar-wash: rgba(137, 35, 18, 0.14);
-  /* 群青 h272 —— 信息、链接、引用 */
-  --pigment-ultramarine: #7e92e2;
-  --pigment-ultramarine-strong: #a4b6f7;
-  --pigment-ultramarine-text: #d9e4ff;
-  --pigment-ultramarine-block: #364493;
-  --pigment-ultramarine-wash: rgba(54, 68, 147, 0.14);
-  --pigment-ultramarine-border: rgba(126, 146, 226, 0.45);
-  /* 骨螺紫 h335 —— 品牌主色（与 --hue 同族） */
-  --pigment-tyrian: #ce79bc;
-  --pigment-tyrian-strong: #e4a3d5;
-  --pigment-tyrian-text: #ffd9f5;
-  --pigment-tyrian-block: #7b226d;
-  --pigment-tyrian-wash: rgba(123, 34, 109, 0.14);
+  /* 语义强调色阶统一收束至信号红 / 钢灰 / 骨白 */
+  --pigment-cinnabar: #e83625;
+  --pigment-cinnabar-strong: #ff6e5e;
+  --pigment-cinnabar-text: #ffb6ac;
+  --pigment-cinnabar-block: #a82419;
+  --pigment-cinnabar-wash: rgba(232, 54, 37, 0.14);
+  --pigment-ultramarine: #6c7684;
+  --pigment-ultramarine-strong: #98a2b0;
+  --pigment-ultramarine-text: #efe5d0;
+  --pigment-ultramarine-block: #3a424d;
+  --pigment-ultramarine-wash: rgba(108, 118, 132, 0.14);
+  --pigment-ultramarine-border: rgba(108, 118, 132, 0.45);
+  --pigment-tyrian: #e83625;
+  --pigment-tyrian-strong: #ff6e5e;
+  --pigment-tyrian-text: #ffd6d0;
+  --pigment-tyrian-block: #8f1d14;
+  --pigment-tyrian-wash: rgba(232, 54, 37, 0.14);
 
-  /* 提示框（admonition）按颜料语义分配：信息类走群青、强调走骨螺紫、
-     风险类走朱砂。标题为 1.1rem 粗体，未达"大字"门槛，故一律用正文档（≥7:1）；
-     五种类型靠图标与标签文字区分，不靠色相细分。 */
-  --admonitions-color-tip: var(--pigment-ultramarine-text);
-  --admonitions-color-note: var(--pigment-ultramarine-text);
-  --admonitions-color-important: var(--pigment-tyrian-text);
-  --admonitions-color-warning: var(--pigment-cinnabar-text);
-  --admonitions-color-caution: var(--pigment-cinnabar-text);
-  /* 图标与左侧色条用装饰档（3.5:1 于自身 wash 底，属图形件门槛 3:1） */
-  --admonitions-bar-tip: var(--pigment-ultramarine);
-  --admonitions-bar-note: var(--pigment-ultramarine);
-  --admonitions-bar-important: var(--pigment-tyrian);
-  --admonitions-bar-warning: var(--pigment-cinnabar);
-  --admonitions-bar-caution: var(--pigment-cinnabar);
-  --text-tertiary: rgba(255, 255, 255, 0.88);
-  --text-disabled: rgba(255, 255, 255, 0.45);
-  --line-divider: rgba(255, 255, 255, 0.07);
-  --line-color: rgba(255, 255, 255, 0.09);
-  /* 代码块横向滚动条。此前这三档变量只在 markdown.css 里被引用、从未定义，
-     声明整条失效，滚动条退回浏览器默认灰。 */
-  --scrollbar-bg: rgba(255, 255, 255, 0.16);
-  --scrollbar-bg-hover: rgba(255, 255, 255, 0.28);
-  --scrollbar-bg-active: rgba(255, 255, 255, 0.36);
-  /* 中阶投影（跳过链接等浮起元素用） */
+  --admonitions-color-tip: var(--primary);
+  --admonitions-color-note: var(--text-main);
+  --admonitions-color-important: var(--primary);
+  --admonitions-color-warning: var(--primary);
+  --admonitions-color-caution: var(--primary);
+  --admonitions-bar-tip: var(--construct-steel, #6c7684);
+  --admonitions-bar-note: var(--construct-steel, #6c7684);
+  --admonitions-bar-important: var(--primary);
+  --admonitions-bar-warning: var(--primary);
+  --admonitions-bar-caution: var(--primary);
+  --text-tertiary: rgba(239, 229, 208, 0.72);
+  --text-disabled: rgba(239, 229, 208, 0.44);
+  --line-divider: rgba(239, 229, 208, 0.12);
+  --line-color: rgba(239, 229, 208, 0.16);
+  --scrollbar-bg: rgba(239, 229, 208, 0.18);
+  --scrollbar-bg-hover: rgba(239, 229, 208, 0.32);
+  --scrollbar-bg-active: rgba(239, 229, 208, 0.44);
   --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.3);
-  /* 列表入场动画的公共延时基准；--interval 由 PostPage 按条目下发 */
   --content-delay: 0ms;
-  --content-meta: rgba(255, 255, 255, 0.89);
-  /* sRGB 兜底固定为 h32（朱砂）：现代浏览器走下面 @supports 里的 --hue 动态版本。 */
-  --selection-bg: #892312;
-  --codeblock-bg: #1e1620;
-  --codeblock-topbar-bg: #171119;
-  --link-underline: #7e92e2;
-  --link-hover: #a4b6f7;
-  --link-active: #788de3;
-  --float-panel-bg: #43303f;
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 6px 22px rgba(0, 0, 0, 0.38);
-  --radius-std: 0.75rem;
+  --content-meta: rgba(239, 229, 208, 0.62);
+  --selection-bg: #b8261a;
+  --selection-fg: #f5efe2;
+  --codeblock-bg: #0e0d0d;
+  --codeblock-topbar-bg: #141212;
+  --link-underline: #e83625;
+  --link-hover: #f5efe2;
+  --link-active: #ff6e5e;
+  --float-panel-bg: #161414;
+  --shadow-sm: none;
+  --shadow-lg: none;
+  --radius-std: 0;
   --nav-bg: var(--card-bg);
   --nav-blur: none;
-  --nav-shadow: var(--shadow-sm);
-  --nav-radius: var(--radius-std);
+  --nav-shadow: none;
+  --nav-radius: 0;
   --panel-bg: var(--card-bg-transparent);
-  --display-panel-bg: rgba(67, 48, 63, 0.88);
-  --display-panel-border: rgba(255, 255, 255, 0.12);
-  --display-panel-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  --display-panel-bg: rgba(12, 11, 11, 0.98);
+  --display-panel-border: rgba(239, 229, 208, 0.28);
+  --display-panel-shadow: none;
   --navbar-foreground: var(--deep-text);
-}
-
-/* 支持 oklch / color-mix 的现代浏览器使用精确的感知均匀配色。 */
-@supports (color: oklch(0% 0 0)) {
-  :root {
-    --primary: oklch(0.75 0.14 var(--hue));
-    /* 玄漆透底：压低底色明度与彩度，彻底消除朱砂发褐发泥感，
-       同时让三套颜料成为玄黑大漆上三种不同的温润光韵。 */
-    --page-bg: oklch(0.165 0.015 var(--hue));
-    --page-bg-top: oklch(0.195 0.022 var(--hue));
-    --page-bg-bottom: oklch(0.135 0.011 var(--hue));
-    --page-bg-vignette: color-mix(in oklch, black 42%, transparent);
-    --page-bg-glow: oklch(0.38 0.088 var(--hue) / 0.24);
-    --card-bg: oklch(0.225 0.02 var(--hue));
-    --card-bg-transparent: oklch(0.225 0.02 var(--hue) / 0.9);
-    --toc-expand-bg: oklch(0.25 0.024 var(--hue));
-    --toc-expand-bg-hover: oklch(0.285 0.028 var(--hue));
-    --btn-content: #ffffff;
-    --btn-regular-bg: oklch(0.21 0.018 var(--hue));
-    --btn-regular-bg-active: oklch(0.185 0.016 var(--hue));
-    --btn-regular-bg-hover: oklch(0.255 0.024 var(--hue));
-    --btn-plain-bg-hover: oklch(0.25 0.024 var(--hue));
-    --btn-plain-bg-active: oklch(0.205 0.018 var(--hue));
-    --btn-card-bg-hover: oklch(0.265 0.024 var(--hue));
-    --btn-card-bg-active: oklch(0.2 0.018 var(--hue));
-    --deep-text: #ffffff;
-    --primary-text: oklch(0.95 0.05 var(--hue));
-    /* 选区强调色跟随主题色相：白字对比度 > 8.5:1（WCAG AAA） */
-    --selection-bg: oklch(0.42 0.15 var(--hue));
-    --codeblock-bg: oklch(0.145 0.014 var(--hue));
-    --codeblock-topbar-bg: oklch(0.125 0.012 var(--hue));
-    --link-underline: oklch(0.678 0.12 272);
-    --link-hover: oklch(0.786 0.095 272);
-    --link-active: oklch(0.66 0.14 272);
-    --float-panel-bg: oklch(0.24 0.022 var(--hue));
-    --display-panel-bg: oklch(0.24 0.022 var(--hue) / 0.92);
-  }
 }
