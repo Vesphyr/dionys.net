@@ -61,7 +61,15 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
       <ImageWrapper
         src={profileConfig.avatar || ""}
         alt="作者头像"
-        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        class="avatar-img-night w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        width={300}
+        height={300}
+        aspectRatio="1/1"
+      />
+      <ImageWrapper
+        src="assets/images/avatar-day.webp"
+        alt="作者头像"
+        class="avatar-img-day w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         width={300}
         height={300}
         aspectRatio="1/1"

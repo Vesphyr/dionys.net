@@ -541,6 +541,19 @@ html[data-reading-dim="true"] #bg-gold-dust {
       no-repeat;
 }
 
+/* 头像随炭灰夜版 / 骨白海报昼版无缝切换 */
+.avatar-img-day {
+  display: none;
+}
+
+html[data-theme="day"] .avatar-img-night {
+  display: none;
+}
+
+html[data-theme="day"] .avatar-img-day {
+  display: block;
+}
+
 /* 昼版下确保 Tailwind 静态浅色工具类与 Prose 正文自动反转成清晰炭墨 */
 html[data-theme="day"] .text-white,
 html[data-theme="day"] .text-white\/95,

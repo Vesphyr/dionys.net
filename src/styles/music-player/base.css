@@ -1004,46 +1004,103 @@
   background: var(--player-vu-steel);
 }
 
-/* 暂停态：经典非对称阶梯仪表静态造型 */
+/* 暂停态：经典非对称阶梯仪表静态造型（严格自底向上连续，零悬空格子） */
 .orb-emblem:not(.is-playing) .orb-vu-col-1 .orb-vu-seg:nth-child(-n + 2) {
   opacity: 0;
 }
 
-.orb-emblem:not(.is-playing) .orb-vu-col-2 .orb-vu-seg:nth-child(2) {
+.orb-emblem:not(.is-playing) .orb-vu-col-2 .orb-vu-seg:nth-child(1) {
   opacity: 0;
 }
 
-/* 播放态：离散整数档位硬切亮灭（苏联工业 VU 电平表） */
-@keyframes vu-step-on-1 {
+/* 播放态：同列同周期严格自底向上连续亮灭（顶端红格亮时，下方骨白格必定同步全亮） */
+@keyframes vu-c1-top {
   0%,
-  100% {
+  29% {
     opacity: 0;
   }
   30%,
-  72% {
+  64% {
     opacity: 1;
+  }
+  65%,
+  100% {
+    opacity: 0;
   }
 }
 
-@keyframes vu-step-on-2 {
+@keyframes vu-c1-mid {
   0%,
-  100% {
+  14% {
+    opacity: 0;
+  }
+  15%,
+  82% {
     opacity: 1;
   }
-  42%,
+  83%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vu-c2-top {
+  0%,
+  24% {
+    opacity: 0;
+  }
+  25%,
+  56% {
+    opacity: 1;
+  }
+  57%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vu-c2-mid {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  10%,
+  74% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vu-c3-top {
+  0%,
+  34% {
+    opacity: 0;
+  }
+  35%,
   66% {
+    opacity: 1;
+  }
+  67%,
+  100% {
     opacity: 0;
   }
 }
 
-@keyframes vu-step-peak {
+@keyframes vu-c3-mid {
   0%,
-  100% {
+  17% {
     opacity: 0;
   }
-  20%,
-  58% {
+  18%,
+  84% {
     opacity: 1;
+  }
+  85%,
+  100% {
+    opacity: 0;
   }
 }
 
@@ -1052,27 +1109,27 @@
 }
 
 .orb-emblem.is-playing .orb-vu-col-1 .orb-vu-seg:nth-child(1) {
-  animation: vu-step-peak 0.96s steps(1, end) infinite;
+  animation: vu-c1-top 0.96s steps(1, end) infinite;
 }
 
 .orb-emblem.is-playing .orb-vu-col-1 .orb-vu-seg:nth-child(2) {
-  animation: vu-step-on-1 0.84s steps(1, end) infinite;
+  animation: vu-c1-mid 0.96s steps(1, end) infinite;
 }
 
 .orb-emblem.is-playing .orb-vu-col-2 .orb-vu-seg:nth-child(1) {
-  animation: vu-step-peak 0.72s steps(1, end) infinite;
+  animation: vu-c2-top 0.78s steps(1, end) infinite;
 }
 
 .orb-emblem.is-playing .orb-vu-col-2 .orb-vu-seg:nth-child(2) {
-  animation: vu-step-on-2 0.72s steps(1, end) infinite;
+  animation: vu-c2-mid 0.78s steps(1, end) infinite;
 }
 
 .orb-emblem.is-playing .orb-vu-col-3 .orb-vu-seg:nth-child(1) {
-  animation: vu-step-peak 1.08s steps(1, end) infinite;
+  animation: vu-c3-top 1.08s steps(1, end) infinite;
 }
 
 .orb-emblem.is-playing .orb-vu-col-3 .orb-vu-seg:nth-child(2) {
-  animation: vu-step-on-2 0.9s steps(1, end) infinite;
+  animation: vu-c3-mid 1.08s steps(1, end) infinite;
 }
 
 .orb-player::before,
