@@ -135,6 +135,26 @@
           style="animation-delay: 0.32s; animation-duration: 1.22s;"
         ></span>
       </div>
+      <div class="orb-vu-blocks" aria-hidden="true">
+        <div class="orb-vu-col orb-vu-col-1">
+          <span class="orb-vu-seg is-peak"></span>
+          <span class="orb-vu-seg"></span>
+          <span class="orb-vu-seg"></span>
+          <span class="orb-vu-seg"></span>
+        </div>
+        <div class="orb-vu-col orb-vu-col-2">
+          <span class="orb-vu-seg is-peak"></span>
+          <span class="orb-vu-seg"></span>
+          <span class="orb-vu-seg"></span>
+          <span class="orb-vu-seg"></span>
+          <span class="orb-vu-seg"></span>
+        </div>
+        <div class="orb-vu-col orb-vu-col-3">
+          <span class="orb-vu-seg is-peak is-steel"></span>
+          <span class="orb-vu-seg"></span>
+          <span class="orb-vu-seg"></span>
+        </div>
+      </div>
     </div>
   {/if}
 </div>
