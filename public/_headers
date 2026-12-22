@@ -32,12 +32,12 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 音乐与封面：不设 Cache-Control 时 Pages 回落 max-age=0，CF 边缘不缓存，
-# <audio> 的 Range 请求会退化成 200 整包（无法拖动进度、首播慢）。
-# 设 1 天缓存既能命中边缘（Range → 206），换曲后最多一天自然过期；
-# 播放清单变更时 URL 上的 ?v=<etag> 会立即击穿。
+# 音乐与封面：播放清单 /api/music/playlist 会在每条 URL 上附带 ?v=<etag>，
+# 换曲/改歌单时 URL 立刻变化，因此可安全永久缓存（CF 边缘直接命中并支持 Range → 206，
+# 无需经由 Worker 函数中转读取整包）。
 /music/*
-  Cache-Control: public, max-age=86400
+  Cache-Control: public, max-age=31536000, immutable
+  Access-Control-Allow-Origin: *
 
 # Build-generated assets (post-build script output) - hashed filenames
 /assets/*.css

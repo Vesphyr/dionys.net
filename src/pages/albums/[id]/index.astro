@@ -142,23 +142,41 @@ const photoCount = album.photos.length - videoCount;
 									class="block relative"
 									aria-label={photo.alt || `${album.title} ${index + 1}`}
 								>
-									<img
-										src={photo.thumbnail || photo.src}
-										srcset={
-											photo.thumbnail
-												? `${photo.thumbnail} 840w, ${photo.src} 1600w`
-												: undefined
-										}
-										sizes={
-											photo.thumbnail
-												? "(max-width: 767px) 46vw, 340px"
-												: undefined
-										}
-										alt={photo.alt}
-										class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
-										loading={index < 3 ? "eager" : "lazy"}
-										decoding="async"
-									/>
+									<picture class="block w-full h-full">
+										{(photo.thumbnailSmAvif || photo.thumbnailAvif) && (
+											<source
+												type="image/avif"
+												srcset={[
+													photo.thumbnailSmAvif
+														? `${photo.thumbnailSmAvif} 640w`
+														: "",
+													photo.thumbnailAvif
+														? `${photo.thumbnailAvif} 840w`
+														: "",
+												]
+													.filter(Boolean)
+													.join(", ")}
+												sizes="(max-width: 767px) 46vw, 240px"
+											/>
+										)}
+										<img
+											src={photo.thumbnail || photo.src}
+											srcset={
+												photo.thumbnail
+													? `${photo.thumbnail} 840w`
+													: undefined
+											}
+											sizes={
+												photo.thumbnail
+													? "(max-width: 767px) 46vw, 240px"
+													: undefined
+											}
+											alt={photo.alt}
+											class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
+											loading={index < 3 ? "eager" : "lazy"}
+											decoding="async"
+										/>
+									</picture>
 									<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
 										<div class="flex items-center justify-between gap-2">
 											<span class="truncate font-medium">

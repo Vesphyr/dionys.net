@@ -1,41 +1,54 @@
 #!/usr/bin/env python3
-"""按全站实际用字重新生成「Zhuque Fangsong UI」子集字体。
+"""按全站渲染 HTML 实际用字，将「Zhuque Fangsong UI」拆分为两份互斥子集：
 
-背景：public/assets/fonts/ZhuqueFangsong-Regular-UI.woff2 原本按「约 2000 个
-常用字」切片，体积 403KB，并被 Layout.astro 以 fetchpriority="high" 预加载。
-但站点实际用字远少于 2000（正文长尾字符本就由 185 个 unicode-range 分片兜底），
-于是每次访问都在为一个"大概率用不到"的大子集付出带宽。
+1. ZhuqueFangsong-Regular-UI.woff2（全站低优先级预加载）
+   仅覆盖首页、归档、相册列表、关于、404、播放清单与动态 UI 组件文案，
+   排除源码注释与长尾文章正文冷僻字。
+2. ZhuqueFangsong-Regular-Content.woff2（不预加载，按 unicode-range 按需拉取）
+   覆盖仅出现在文章正文与相册详情页中的剩余字符。
 
-本脚本在构建早期运行：
-  1. 扫描 src/ 与 functions/ 下所有文本源（.md/.astro/.ts/.svelte/.js/.mjs/.css/.json），
-     解析 \\uXXXX 转义后收集全部唯一字符；
-  2. 以 fonts/ZhuqueFangsong-Regular.ttf 为源，subset 出只含这些字符的 woff2；
-  3. 用产物 cmap 重新生成 src/styles/generated-zhuque-ui-font.css 的 unicode-range，
-     保证范围与字形严格一致——将来新增内容里出现子集外的字，浏览器会自动落到
-     ZhuqueFangsong 分片，不会出现豆腐块。
+两份 @font-face 共用 "Zhuque Fangsong UI" 家族名，字形与源字体 100% 一致，
+没有任何缺字或视觉降级。
 
 依赖：fonttools + brotli（CI 中由 workflow 预先 pip install）。
 """
 
 from __future__ import annotations
 
+import html as html_lib
+import json
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+DIST_DIR = ROOT / "dist"
 SOURCE_TTF = ROOT / "fonts" / "ZhuqueFangsong-Regular.ttf"
-TARGET_WOFF2 = ROOT / "public" / "assets" / "fonts" / "ZhuqueFangsong-Regular-UI.woff2"
+PUBLIC_FONTS_DIR = ROOT / "public" / "assets" / "fonts"
+DIST_FONTS_DIR = DIST_DIR / "assets" / "fonts"
+UI_WOFF2 = PUBLIC_FONTS_DIR / "ZhuqueFangsong-Regular-UI.woff2"
+CONTENT_WOFF2 = PUBLIC_FONTS_DIR / "ZhuqueFangsong-Regular-Content.woff2"
 TARGET_CSS = ROOT / "src" / "styles" / "generated-zhuque-ui-font.css"
 
-SCAN_DIRS = [ROOT / "src", ROOT / "functions", ROOT / "public" / "images" / "albums"]
-SCAN_SUFFIXES = {".md", ".astro", ".ts", ".svelte", ".js", ".mjs", ".css", ".json"}
+PLAYLIST_JSON = ROOT / "functions" / "api" / "music" / "playlist.json"
+DYNAMIC_UI_FILES = [
+    ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",
+    ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
+    ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
+    ROOT / "src" / "components" / "widget" / "ArtStyleSettings.svelte",
+]
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
+SCRIPT_RE = re.compile(r"<script\b[^>]*>[\s\S]*?</script>", re.IGNORECASE)
+STYLE_RE = re.compile(r"<style\b[^>]*>[\s\S]*?</style>", re.IGNORECASE)
+COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
+TAG_RE = re.compile(r"<[^>]+>")
+BLOCK_COMMENT_RE = re.compile(r"/\*[\s\S]*?\*/")
+LINE_COMMENT_RE = re.compile(r"(?<!:)//[^\n]*")
 
-# 渲染层可能出现、但源码里不一定以字面量存在的常用标点（弯引号、破折号、
-# 省略号、版权符号等）。零宽字符（U+200B/U+2063）无字形，刻意排除。
+# 渲染层可能出现、但未必以字面量存在的常用标点。
 BASE_PUNCTUATION = (
     "2018-201D"  # ‘ ’ “ ”
     " 2013-2015"  # – — ―
@@ -45,31 +58,80 @@ BASE_PUNCTUATION = (
 )
 
 
-def collect_text() -> set[str]:
-    chars: set[str] = set()
-    # ASCII 可打印区始终保留：数字、字母、标点是 UI 的兜底。
-    chars.update(chr(c) for c in range(0x20, 0x7F))
-    # 常用标点兜底（见 BASE_PUNCTUATION 注释）。
+def extract_visible_html_text(raw_html: str) -> str:
+    cleaned = SCRIPT_RE.sub(" ", raw_html)
+    cleaned = STYLE_RE.sub(" ", cleaned)
+    cleaned = COMMENT_RE.sub(" ", cleaned)
+    cleaned = TAG_RE.sub(" ", cleaned)
+    return html_lib.unescape(cleaned)
+
+
+def decode_escapes(text: str) -> str:
+    return ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)), text)
+
+
+def filter_printable(chars: set[str]) -> set[str]:
+    return {c for c in chars if ord(c) >= 0x20 and c != "\ufffd"}
+
+
+def collect_base_chars() -> set[str]:
+    chars = {chr(c) for c in range(0x20, 0x7F)}
     for part in BASE_PUNCTUATION.split():
         if "-" in part:
             a, b = (int(x, 16) for x in part.split("-"))
             chars.update(chr(c) for c in range(a, b + 1))
         else:
             chars.add(chr(int(part, 16)))
-    files = [
-        p
-        for scan_dir in SCAN_DIRS
-        for p in scan_dir.rglob("*")
-        if p.is_file() and p.suffix.lower() in SCAN_SUFFIXES
-    ]
-    for p in files:
-        raw = p.read_text(encoding="utf-8", errors="ignore")
-        # 源码里的 \uXXXX 字面量（如 config.ts 的 keywords）也要还原成真实字符。
-        raw = ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)), raw)
-        chars.update(raw)
-    # 去掉控制字符与替换符。
-    chars = {c for c in chars if ord(c) >= 0x20 and c != "\ufffd"}
     return chars
+
+
+def collect_dynamic_ui_chars() -> set[str]:
+    chars: set[str] = set()
+    if PLAYLIST_JSON.exists():
+        data = json.loads(PLAYLIST_JSON.read_text(encoding="utf-8"))
+        chars.update(decode_escapes(json.dumps(data, ensure_ascii=False)))
+    for file_path in DYNAMIC_UI_FILES:
+        if not file_path.exists():
+            continue
+        raw = file_path.read_text(encoding="utf-8", errors="ignore")
+        raw = COMMENT_RE.sub(" ", raw)
+        raw = BLOCK_COMMENT_RE.sub(" ", raw)
+        raw = LINE_COMMENT_RE.sub(" ", raw)
+        raw = decode_escapes(raw)
+        # 仅保留非 ASCII 字符（ASCII 已在 base 中完整包含）。
+        chars.update(c for c in raw if ord(c) >= 0x80)
+    return chars
+
+
+def is_content_only_page(rel_posix: str) -> bool:
+    if rel_posix.startswith("posts/"):
+        return True
+    # 相册列表页 albums/index.html 属于 UI 壳；相册详情页 albums/<id>/index.html 归入 Content。
+    if rel_posix.startswith("albums/") and rel_posix != "albums/index.html":
+        return True
+    return False
+
+
+def collect_split_chars() -> tuple[set[str], set[str]]:
+    if not DIST_DIR.exists():
+        raise FileNotFoundError(f"dist directory not found: {DIST_DIR}")
+
+    ui_chars = collect_base_chars()
+    ui_chars.update(collect_dynamic_ui_chars())
+    all_html_chars: set[str] = set()
+
+    for html_file in sorted(DIST_DIR.rglob("*.html")):
+        rel = html_file.relative_to(DIST_DIR).as_posix()
+        visible = extract_visible_html_text(
+            html_file.read_text(encoding="utf-8", errors="ignore")
+        )
+        all_html_chars.update(visible)
+        if not is_content_only_page(rel):
+            ui_chars.update(visible)
+
+    ui_chars = filter_printable(ui_chars)
+    content_chars = filter_printable(all_html_chars) - ui_chars
+    return ui_chars, content_chars
 
 
 def format_unicode_range(codepoints: set[int]) -> str:
@@ -80,9 +142,13 @@ def format_unicode_range(codepoints: set[int]) -> str:
         if cp == prev + 1:
             prev = cp
             continue
-        parts.append(f"U+{run_start:X}" if run_start == prev else f"U+{run_start:X}-{prev:X}")
+        parts.append(
+            f"U+{run_start:X}" if run_start == prev else f"U+{run_start:X}-{prev:X}"
+        )
         run_start = prev = cp
-    parts.append(f"U+{run_start:X}" if run_start == prev else f"U+{run_start:X}-{prev:X}")
+    parts.append(
+        f"U+{run_start:X}" if run_start == prev else f"U+{run_start:X}-{prev:X}"
+    )
     return ", ".join(parts)
 
 
@@ -98,57 +164,106 @@ def read_cmap(font_path: Path) -> set[int]:
     return codepoints
 
 
+def build_subset(chars: set[str], output_path: Path, tag: str) -> set[int]:
+    char_file = ROOT / f".font-subset-{tag}.txt"
+    char_file.write_text("".join(sorted(chars)), encoding="utf-8")
+    try:
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "fontTools.subset",
+                str(SOURCE_TTF),
+                f"--text-file={char_file}",
+                "--flavor=woff2",
+                f"--output-file={output_path}",
+                "--drop-tables+=DSIG",
+                "--no-hinting",
+                "--desubroutinize",
+            ],
+            check=True,
+        )
+    finally:
+        char_file.unlink(missing_ok=True)
+    return read_cmap(output_path)
+
+
+def copy_to_dist(src: Path) -> None:
+    if DIST_DIR.exists():
+        DIST_FONTS_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, DIST_FONTS_DIR / src.name)
+
+
+def render_font_face(filename: str, codepoints: set[int], comment: str) -> str:
+    return (
+        "@font-face {\n"
+        '  font-family: "Zhuque Fangsong UI";\n'
+        f'  src: url("/assets/fonts/{filename}") format("woff2");\n'
+        "  font-weight: 100 900;\n"
+        "  font-style: normal;\n"
+        "  font-display: swap;\n"
+        f"  /* {comment} */\n"
+        f"  unicode-range: {format_unicode_range(codepoints)};\n"
+        "}\n"
+    )
+
+
 def main() -> int:
     if not SOURCE_TTF.exists():
         print(f"subset-ui-font: source not found: {SOURCE_TTF}", file=sys.stderr)
         return 1
 
-    chars = collect_text()
-    text = "".join(sorted(chars))
-    char_file = ROOT / ".font-subset-chars.txt"
-    char_file.write_text(text, encoding="utf-8")
+    ui_chars, content_chars = collect_split_chars()
+    PUBLIC_FONTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    TARGET_WOFF2.parent.mkdir(parents=True, exist_ok=True)
-    old_size = TARGET_WOFF2.stat().st_size if TARGET_WOFF2.exists() else 0
+    old_ui_size = UI_WOFF2.stat().st_size if UI_WOFF2.exists() else 0
+    ui_codepoints = build_subset(ui_chars, UI_WOFF2, "ui")
+    copy_to_dist(UI_WOFF2)
 
-    subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "fontTools.subset",
-            str(SOURCE_TTF),
-            f"--text-file={char_file}",
-            "--flavor=woff2",
-            f"--output-file={TARGET_WOFF2}",
-            "--drop-tables+=DSIG",
-            "--no-hinting",
-            "--desubroutinize",
-        ],
-        check=True,
+    blocks = [
+        render_font_face(
+            UI_WOFF2.name,
+            ui_codepoints,
+            "由 scripts/subset-ui-font.py 生成：UI 壳与非文章页子集（低优先级预加载）。",
+        )
+    ]
+
+    content_summary = "content=0"
+    if content_chars:
+        content_codepoints = build_subset(content_chars, CONTENT_WOFF2, "content")
+        # 严格互斥，确保浏览器只为文章/相册独有字符拉取 Content 分片。
+        content_codepoints -= ui_codepoints
+        if content_codepoints:
+            copy_to_dist(CONTENT_WOFF2)
+            blocks.append(
+                render_font_face(
+                    CONTENT_WOFF2.name,
+                    content_codepoints,
+                    "文章正文与相册详情页独有字符分片（不预加载，按 unicode-range 按需拉取）。",
+                )
+            )
+            content_size = CONTENT_WOFF2.stat().st_size
+            content_summary = (
+                f"content={len(content_chars)} chars -> {len(content_codepoints)} glyphs, "
+                f"{content_size / 1024:.0f}KB"
+            )
+        else:
+            CONTENT_WOFF2.unlink(missing_ok=True)
+    else:
+        CONTENT_WOFF2.unlink(missing_ok=True)
+
+    TARGET_CSS.write_text("\n".join(blocks), encoding="utf-8", newline="\n")
+
+    new_ui_size = UI_WOFF2.stat().st_size
+    delta = (
+        f"{old_ui_size / 1024:.0f}KB -> {new_ui_size / 1024:.0f}KB "
+        f"({(1 - new_ui_size / old_ui_size) * 100:.0f}% smaller)"
+        if old_ui_size
+        else f"{new_ui_size / 1024:.0f}KB"
     )
-    char_file.unlink(missing_ok=True)
-
-    codepoints = read_cmap(TARGET_WOFF2)
-    css = (
-        "@font-face {\n"
-        '  font-family: "Zhuque Fangsong UI";\n'
-        '  src: url("/assets/fonts/ZhuqueFangsong-Regular-UI.woff2") format("woff2");\n'
-        "  font-weight: 100 900;\n"
-        "  font-style: normal;\n"
-        "  font-display: swap;\n"
-        "  /* 由 scripts/subset-ui-font.py 按全站实际用字生成，\n"
-        "     范围与字形一一对应；范围外的字符走 ZhuqueFangsong 分片。 */\n"
-        f"  unicode-range: {format_unicode_range(codepoints)};\n"
-        "}\n"
-    )
-    TARGET_CSS.write_text(css, encoding="utf-8", newline="\n")
-
-    new_size = TARGET_WOFF2.stat().st_size
     print(
-        f"subset-ui-font: {len(chars)} chars -> {len(codepoints)} glyphs, "
-        f"{old_size / 1024:.0f}KB -> {new_size / 1024:.0f}KB "
-        f"({(1 - new_size / old_size) * 100:.0f}% smaller)" if old_size else
-        f"subset-ui-font: {len(chars)} chars -> {len(codepoints)} glyphs, {new_size / 1024:.0f}KB"
+        f"subset-ui-font: ui={len(ui_chars)} chars -> {len(ui_codepoints)} glyphs, "
+        f"{delta} | {content_summary}"
     )
     return 0
 

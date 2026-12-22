@@ -19,17 +19,31 @@ const uiFontFile = path.join(
   root,
   "public/assets/fonts/ZhuqueFangsong-Regular-UI.woff2",
 );
+const contentFontFile = path.join(
+  root,
+  "public/assets/fonts/ZhuqueFangsong-Regular-Content.woff2",
+);
+const distCssOutFile = path.join(root, "dist/css/font-faces.css");
 
 const sources = ["crimson-pro-fonts.css", "generated-zhuque-ui-font.css"];
 
+async function hashFileIfExists(filePath) {
+  try {
+    const bytes = await fs.readFile(filePath);
+    return crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 8);
+  } catch (err) {
+    if (err?.code === "ENOENT") return "";
+    throw err;
+  }
+}
+
 async function main() {
   await fs.mkdir(outDir, { recursive: true });
-  const fontBytes = await fs.readFile(uiFontFile);
-  const fontHash = crypto
-    .createHash("sha256")
-    .update(fontBytes)
-    .digest("hex")
-    .slice(0, 8);
+  const fontHash = await hashFileIfExists(uiFontFile);
+  if (!fontHash) {
+    throw new Error(`Missing required UI font file: ${uiFontFile}`);
+  }
+  const contentHash = await hashFileIfExists(contentFontFile);
 
   let combined = "";
   for (const name of sources) {
@@ -41,10 +55,21 @@ async function main() {
     /\/assets\/fonts\/ZhuqueFangsong-Regular-UI\.woff2(?:\?v=[a-f0-9]+)?/g,
     `/assets/fonts/ZhuqueFangsong-Regular-UI.woff2?v=${fontHash}`,
   );
+  if (contentHash) {
+    combined = combined.replace(
+      /\/assets\/fonts\/ZhuqueFangsong-Regular-Content\.woff2(?:\?v=[a-f0-9]+)?/g,
+      `/assets/fonts/ZhuqueFangsong-Regular-Content.woff2?v=${contentHash}`,
+    );
+  }
   await fs.writeFile(outFile, combined, "utf-8");
+  try {
+    await fs.access(path.join(root, "dist"));
+    await fs.mkdir(path.dirname(distCssOutFile), { recursive: true });
+    await fs.writeFile(distCssOutFile, combined, "utf-8");
+  } catch {}
   const faceCount = (combined.match(/@font-face/g) || []).length;
   console.log(
-    `copy-font-css: wrote ${outFile} (${combined.length} bytes, ${faceCount} @font-face, ui-font v=${fontHash})`,
+    `copy-font-css: wrote ${outFile} (${combined.length} bytes, ${faceCount} @font-face, ui v=${fontHash}${contentHash ? `, content v=${contentHash}` : ""})`,
   );
 }
 

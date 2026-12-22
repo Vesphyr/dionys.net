@@ -30,22 +30,41 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 						<article class="album-card group relative transition-all duration-300">
 							<a href={`/albums/${album.id}/`} class="block h-full">
 								<div class="album-plate-frame aspect-4/3 overflow-hidden rounded-[4px] bg-black/25">
-									<img
-										src={album.coverThumb || album.cover}
-										srcset={
-											album.coverThumb
-												? `${album.coverThumb} 840w, ${album.cover} 1600w`
-												: undefined
-										}
-										sizes={
-											album.coverThumb
-												? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 340px"
-												: undefined
-										}
-										alt={album.title}
-										class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
-										loading="lazy"
-									/>
+									<picture class="block w-full h-full">
+										{(album.coverThumbSmAvif || album.coverThumbAvif) && (
+											<source
+												type="image/avif"
+												srcset={[
+													album.coverThumbSmAvif
+														? `${album.coverThumbSmAvif} 640w`
+														: "",
+													album.coverThumbAvif
+														? `${album.coverThumbAvif} 840w`
+														: "",
+												]
+													.filter(Boolean)
+													.join(", ")}
+												sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 294px"
+											/>
+										)}
+										<img
+											src={album.coverThumb || album.cover}
+											srcset={
+												album.coverThumb
+													? `${album.coverThumb} 840w`
+													: undefined
+											}
+											sizes={
+												album.coverThumb
+													? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 294px"
+													: undefined
+											}
+											alt={album.title}
+											class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
+											loading="lazy"
+											decoding="async"
+										/>
+									</picture>
 								</div>
 
 								<div class="pt-3.5 pb-1 px-0.5">

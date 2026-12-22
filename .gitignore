@@ -89,8 +89,10 @@ twikoo_version.json
 generated-zhuque-ui-font.css
 tmp-music/
 
-# Generated font CSS
+# Generated font CSS & split content font (created on build)
 public/css/font-faces.css
+public/assets/fonts/ZhuqueFangsong-Regular-Content.woff2
 
 # Generated responsive thumbnails (kept out of git, created on build)
 public/assets/posts/**/*.thumb.webp
+public/assets/posts/**/*.thumb*.avif

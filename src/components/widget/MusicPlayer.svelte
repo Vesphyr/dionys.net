@@ -759,7 +759,7 @@
   on:canplay={markAudioReady}
   on:waiting={handleAudioWaiting}
   on:stalled={handleAudioWaiting}
-  preload={currentSong.url ? "auto" : "none"}
+  preload="none"
 ></audio>
 
 {#if musicPlayerConfig.enable}

@@ -5,19 +5,23 @@ import { visit } from "unist-util-visit";
 
 const imageDimensionCache = new Map();
 
-function getPostThumbPath(src) {
+function getPostThumbVariant(src, suffix = ".thumb.webp") {
   if (typeof src !== "string" || !src.startsWith("/assets/posts/")) {
     return null;
   }
   const cleanPath = decodeURIComponent(src.split(/[?#]/, 1)[0]);
   if (!/\.(jpe?g)$/i.test(cleanPath)) return null;
-  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, ".thumb.webp");
+  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, suffix);
   const thumbDiskPath = path.join(
     process.cwd(),
     "public",
     thumbPublicPath.slice(1),
   );
   return fs.existsSync(thumbDiskPath) ? thumbPublicPath : null;
+}
+
+function getPostThumbPath(src) {
+  return getPostThumbVariant(src, ".thumb.webp");
 }
 
 async function getLocalImageDimensions(src) {
@@ -85,7 +89,7 @@ export function rehypeImageWidth() {
         props.loading ??= "lazy";
         props.decoding ??= "async";
         if (!props.width || !props.height) {
-          localImages.push({ props, src });
+          localImages.push({ node, props, src });
         }
       }
 
@@ -117,17 +121,48 @@ export function rehypeImageWidth() {
     });
 
     await Promise.all(
-      localImages.map(async ({ props, src }) => {
+      localImages.map(async ({ node, props, src }) => {
         const dims = await getLocalImageDimensions(src);
         if (!dims) return;
         props.width ??= dims.width;
         props.height ??= dims.height;
         const thumbSrc = getPostThumbPath(src);
         if (thumbSrc && dims.width > 900) {
+          const sizes = props.sizes ?? "(max-width: 767px) 92vw, 760px";
           props["data-src"] ??= src;
           props.src = thumbSrc;
-          props.srcSet = `${thumbSrc} 840w, ${src} ${dims.width}w`;
-          props.sizes ??= "(max-width: 767px) 92vw, 760px";
+          props.srcSet = `${thumbSrc} 840w`;
+          props.sizes = sizes;
+
+          const avifSrc = getPostThumbVariant(src, ".thumb.avif");
+          const smAvifSrc = getPostThumbVariant(src, ".thumb-640.avif");
+          if (avifSrc || smAvifSrc) {
+            const avifSrcSet = [
+              smAvifSrc ? `${smAvifSrc} 640w` : "",
+              avifSrc ? `${avifSrc} 840w` : "",
+            ]
+              .filter(Boolean)
+              .join(", ");
+            const imgClone = {
+              type: "element",
+              tagName: "img",
+              properties: { ...props },
+              children: [],
+            };
+            const sourceNode = {
+              type: "element",
+              tagName: "source",
+              properties: {
+                type: "image/avif",
+                srcSet: avifSrcSet,
+                sizes,
+              },
+              children: [],
+            };
+            node.tagName = "picture";
+            node.properties = {};
+            node.children = [sourceNode, imgClone];
+          }
         }
       }),
     );
@@ -164,7 +199,7 @@ function isStandaloneMediaNode(node) {
     const only = nonWs[0];
     return (
       (only.type === "element" &&
-        ["img", "video", "figure"].includes(only.tagName)) ||
+        ["img", "picture", "video", "figure"].includes(only.tagName)) ||
       isRawVideoNode(only)
     );
   }
@@ -227,7 +262,10 @@ function groupConsecutiveMedia(container) {
       }));
       for (const item of gridItems) {
         visit(item, "element", (el) => {
-          if (el.tagName === "img" && el.properties?.srcSet) {
+          if (
+            (el.tagName === "img" || el.tagName === "source") &&
+            el.properties?.srcSet
+          ) {
             el.properties.sizes = "(max-width: 767px) 46vw, 380px";
           }
         });

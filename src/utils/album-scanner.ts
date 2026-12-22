@@ -5,17 +5,24 @@ import type { AlbumGroup, Photo } from "../types/album";
 const ALBUMS_DIR = path.join(process.cwd(), "public/images/albums");
 const COVER_FILE_NAME = "cover.jpg";
 
-function resolveThumbPath(publicSrc: string): string | undefined {
+function resolveThumbVariant(
+  publicSrc: string,
+  suffix: string,
+): string | undefined {
   if (!publicSrc.startsWith("/assets/posts/")) return undefined;
   const cleanPath = decodeURIComponent(publicSrc.split(/[?#]/, 1)[0]);
   if (!/\.(jpe?g)$/i.test(cleanPath)) return undefined;
-  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, ".thumb.webp");
+  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, suffix);
   const thumbDiskPath = path.join(
     process.cwd(),
     "public",
     thumbPublicPath.slice(1),
   );
   return fs.existsSync(thumbDiskPath) ? thumbPublicPath : undefined;
+}
+
+function resolveThumbPath(publicSrc: string): string | undefined {
+  return resolveThumbVariant(publicSrc, ".thumb.webp");
 }
 const IMAGE_EXTENSIONS = new Set([
   ".jpg",
@@ -108,6 +115,8 @@ async function processAlbumFolder(
     description: info.description || "",
     cover: albumAssets.cover,
     coverThumb: resolveThumbPath(albumAssets.cover),
+    coverThumbAvif: resolveThumbVariant(albumAssets.cover, ".thumb.avif"),
+    coverThumbSmAvif: resolveThumbVariant(albumAssets.cover, ".thumb-640.avif"),
     date: info.date || new Date().toISOString().split("T")[0],
     location: info.location || "",
     tags: Array.isArray(info.tags) ? info.tags : [],
@@ -202,6 +211,8 @@ function processExternalPhotos(
         id: photo.id || `${albumId}-external-photo-${index}`,
         src: photo.src,
         thumbnail: photo.thumbnail || resolveThumbPath(photo.src),
+        thumbnailAvif: resolveThumbVariant(photo.src, ".thumb.avif"),
+        thumbnailSmAvif: resolveThumbVariant(photo.src, ".thumb-640.avif"),
         alt: photo.alt || photo.title || `Photo ${index + 1}`,
         title: photo.title,
         description: photo.description,
