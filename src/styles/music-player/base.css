@@ -149,13 +149,15 @@
   }
 
   .music-player .orb-now-playing {
-    left: calc(100% + 0.7rem);
+    left: 0;
     right: auto;
-    transform: translateY(-50%) translateX(-6px);
+    top: auto;
+    bottom: calc(100% + 0.7rem);
+    transform: translateY(6px);
   }
 
   .music-player .orb-player:hover .orb-now-playing {
-    transform: translateY(-50%) translateX(0);
+    transform: translateY(0);
   }
 
   .music-player .orb-waveform {
