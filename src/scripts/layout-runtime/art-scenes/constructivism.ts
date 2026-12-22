@@ -5,7 +5,7 @@ type Point2D = readonly [number, number];
 // 构成主义 A0（塔特林建筑极简版，每次换页重播 1.2s 机械组装入场）：
 // 原版直斜双弦塔特林钢塔 + 3 块硬边投影 Proun 几何体
 // + 未来主义塔尖旋转广播节点（1 道淡暗红光楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
-// + 左侧 135° 三环机械分度盘与精密游标步进指针 + 极简外框与四角套印标
+// + 左侧 135° 机械分度盘与大幅步进赤红指针 + 极简外框与四角套印标
 // 零发光、零位图、纯构成主义四色（炭黑 / 钢灰 / 骨白 / 信号红）
 const VERMILION = "232, 54, 37"; // #E83625
 const BONE = "239, 229, 208"; // #EFE5D0
@@ -19,9 +19,10 @@ const ASSEMBLY_DURATION_MS = 1200;
 
 const PROTRACTOR_START_DEG = 112;
 const PROTRACTOR_END_DEG = 247; // 135°
-const PROTRACTOR_STEPS = [0, 6, 12, 6, 0, -6] as const;
+// 大幅步进序列（范围 -40° ~ +52°；叠加滚动 0~22° 后仍严格落在 12° ~ 126° 弧段内）
+const PROTRACTOR_STEPS = [0, 36, -34, 52, -16, 22, -40, 44] as const;
 const STEP_PERIOD_MS = 3600;
-const STEP_TRANSITION_MS = 320;
+const STEP_TRANSITION_MS = 360;
 
 let assemblyGeneration = 0;
 
@@ -115,7 +116,7 @@ export function createConstructivismScene(): SceneRenderer {
     // 纯几何结构按实时视口比例绘制，无需粒子缓存
   };
 
-  /* 左侧 135° 三环精密机械分度盘与游标步进指针 */
+  /* 左侧 135° 非闭合机械分度盘与大幅步进赤红三角指针 */
   const drawLeftProtractor = (
     ctx: CanvasRenderingContext2D,
     w: number,
@@ -129,197 +130,88 @@ export function createConstructivismScene(): SceneRenderer {
     const cx = isMobile ? w * 0.42 : w * 0.25;
     const cy = isMobile ? h * 0.56 : h * 0.47;
     const pR = isMobile ? Math.min(w, h) * 0.34 : h * 0.3;
-    const alphaMul = isMobile ? 0.58 : 0.96;
+    const alphaMul = isMobile ? 0.58 : 0.95;
     const inv = 1 - ease;
-    const degToRad = Math.PI / 180;
-    const startRad = PROTRACTOR_START_DEG * degToRad;
-    const endRad = PROTRACTOR_END_DEG * degToRad;
 
     ctx.save();
     ctx.translate(cx - inv * 60, cy);
 
-    // 1. 内环钢灰虚线基准轨（营造仪器景深）
-    ctx.strokeStyle = `rgba(${STEEL}, ${(0.28 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 0.85;
-    ctx.setLineDash([4, 6]);
+    ctx.strokeStyle = `rgba(${BONE}, ${(0.26 * alphaMul).toFixed(3)})`;
+    ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.arc(
       0,
       0,
-      pR - 15,
-      (PROTRACTOR_START_DEG + 3) * degToRad,
-      (PROTRACTOR_END_DEG - 3) * degToRad,
+      pR,
+      (PROTRACTOR_START_DEG * Math.PI) / 180,
+      (PROTRACTOR_END_DEG * Math.PI) / 180,
     );
     ctx.stroke();
-    ctx.setLineDash([]);
 
-    // 2. 信号红工作扇区警示带（40°–70° 相对区段，低饱和度克制点缀）
-    ctx.strokeStyle = `rgba(${VERMILION}, ${(0.52 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = `rgba(${STEEL}, ${(0.22 * alphaMul).toFixed(3)})`;
+    ctx.lineWidth = 0.8;
     ctx.beginPath();
     ctx.arc(
       0,
       0,
-      pR - 5.5,
-      (PROTRACTOR_START_DEG + 40) * degToRad,
-      (PROTRACTOR_START_DEG + 70) * degToRad,
+      pR + 11,
+      ((PROTRACTOR_START_DEG + 4) * Math.PI) / 180,
+      ((PROTRACTOR_END_DEG - 4) * Math.PI) / 180,
     );
     ctx.stroke();
 
-    // 3. 骨白主分度弧
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.34 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.arc(0, 0, pR, startRad, endRad);
-    ctx.stroke();
-
-    // 4. 外环钢灰导轨 + 两端收口挡块
-    ctx.strokeStyle = `rgba(${STEEL}, ${(0.3 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.arc(
-      0,
-      0,
-      pR + 12,
-      (PROTRACTOR_START_DEG + 1.5) * degToRad,
-      (PROTRACTOR_END_DEG - 1.5) * degToRad,
-    );
-    ctx.stroke();
-
-    for (const boundDeg of [PROTRACTOR_START_DEG, PROTRACTOR_END_DEG]) {
-      const ba = boundDeg * degToRad;
-      ctx.strokeStyle = `rgba(${BONE}, ${(0.52 * alphaMul).toFixed(3)})`;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(ba) * (pR - 17), Math.sin(ba) * (pR - 17));
-      ctx.lineTo(Math.cos(ba) * (pR + 15), Math.sin(ba) * (pR + 15));
-      ctx.stroke();
-    }
-
-    // 5. 分级精密刻度（每 5° 细刻 / 每 15° 主刻 / 45° 与 90° 信号红强调刻+方点）
     ctx.font = `600 8.5px ${MONO_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const span = PROTRACTOR_END_DEG - PROTRACTOR_START_DEG;
     for (let rel = 0; rel <= span; rel += 5) {
-      const ang = (PROTRACTOR_START_DEG + rel) * degToRad;
+      const ang = ((PROTRACTOR_START_DEG + rel) * Math.PI) / 180;
       const major = rel % 15 === 0;
-      const halfStep = rel % 5 === 0 && !major;
+      const tLen = major ? 12 : 5.5;
       const accent = rel === 45 || rel === 90;
-      const innerR = accent ? pR - 8 : major ? pR - 5 : pR - 2.5;
-      const outerR = accent
-        ? pR + 14
-        : major
-          ? pR + 10.5
-          : pR + (halfStep ? 4.5 : 3);
-
       ctx.strokeStyle = accent
-        ? `rgba(${VERMILION}, ${(0.9 * alphaMul).toFixed(3)})`
+        ? `rgba(${VERMILION}, ${(0.86 * alphaMul).toFixed(3)})`
         : major
-          ? `rgba(${BONE}, ${(0.5 * alphaMul).toFixed(3)})`
-          : `rgba(${BONE}, ${(0.2 * alphaMul).toFixed(3)})`;
-      ctx.lineWidth = accent ? 1.5 : major ? 1.15 : 0.75;
+          ? `rgba(${BONE}, ${(0.44 * alphaMul).toFixed(3)})`
+          : `rgba(${BONE}, ${(0.18 * alphaMul).toFixed(3)})`;
+      ctx.lineWidth = major ? 1.2 : 0.8;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(ang) * innerR, Math.sin(ang) * innerR);
-      ctx.lineTo(Math.cos(ang) * outerR, Math.sin(ang) * outerR);
+      ctx.moveTo(
+        Math.cos(ang) * (pR - tLen * 0.35),
+        Math.sin(ang) * (pR - tLen * 0.35),
+      );
+      ctx.lineTo(Math.cos(ang) * (pR + tLen), Math.sin(ang) * (pR + tLen));
       ctx.stroke();
 
-      if (accent && !isMobile) {
-        const dotR = pR + 17.5;
-        ctx.fillStyle = `rgba(${VERMILION}, ${(0.92 * alphaMul).toFixed(3)})`;
-        ctx.fillRect(
-          Math.cos(ang) * dotR - 1.6,
-          Math.sin(ang) * dotR - 1.6,
-          3.2,
-          3.2,
-        );
-      }
-
       if (!isMobile && rel > 0 && rel % 30 === 0 && rel <= 90) {
-        ctx.fillStyle =
-          rel === 90
-            ? `rgba(${VERMILION}, ${(0.78 * alphaMul).toFixed(3)})`
-            : `rgba(${BONE}, ${(0.48 * alphaMul).toFixed(3)})`;
+        ctx.fillStyle = `rgba(${BONE}, ${(0.42 * alphaMul).toFixed(3)})`;
         ctx.fillText(
           `${rel}°`,
-          Math.cos(ang) * (pR + 28),
-          Math.sin(ang) * (pR + 28),
+          Math.cos(ang) * (pR + 24),
+          Math.sin(ang) * (pR + 24),
         );
       }
     }
 
-    // 6. 精密游标步进指针（机械卡榫回弹节奏 + 指针尾臂 + 外轨游标刻度 + 方芯节点）
+    // 步进赤红三角指针
     let notchDeg = 0;
     if (advance) {
       const stepIdx = Math.floor(now / STEP_PERIOD_MS);
-      const t = Math.min(1, (now % STEP_PERIOD_MS) / STEP_TRANSITION_MS);
-      // 极轻微的机械卡位过冲回弹（无浮夸弹性）
-      const c1 = 1.15;
-      const c3 = c1 + 1;
-      const detent = 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      const stepFrac = Math.min(1, (now % STEP_PERIOD_MS) / STEP_TRANSITION_MS);
+      const smooth = stepFrac * stepFrac * (3 - 2 * stepFrac);
       const fromDeg = PROTRACTOR_STEPS[stepIdx % PROTRACTOR_STEPS.length];
       const toDeg = PROTRACTOR_STEPS[(stepIdx + 1) % PROTRACTOR_STEPS.length];
-      notchDeg = fromDeg + (toDeg - fromDeg) * detent;
+      notchDeg = fromDeg + (toDeg - fromDeg) * smooth;
     }
     const ptrDeg = PROTRACTOR_START_DEG + 52 + notchDeg + scroll * 22;
-    ctx.rotate(ptrDeg * degToRad);
-
-    // 径向指针尾臂（连接内基准轨与主刻度）
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.72 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(pR - 34, 0);
-    ctx.lineTo(pR - 14, 0);
-    ctx.stroke();
-
-    // 游标小方芯节点（呼应右侧塔尖旋转红芯方框）
-    ctx.fillStyle = "rgba(18, 16, 16, 0.96)";
-    ctx.fillRect(pR - 23.5, -3.5, 7, 7);
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.78 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1;
-    ctx.strokeRect(pR - 23.5, -3.5, 7, 7);
-    ctx.fillStyle = `rgba(${VERMILION}, ${(0.95 * alphaMul).toFixed(3)})`;
-    ctx.fillRect(pR - 21.5, -1.5, 3, 3);
-
-    // 锐利信号红指示三角头（带硬边偏移暗影）
-    ctx.fillStyle = `rgba(${SHADOW}, ${(0.65 * alphaMul).toFixed(3)})`;
+    ctx.rotate((ptrDeg * Math.PI) / 180);
+    ctx.fillStyle = `rgba(${VERMILION}, ${(0.94 * alphaMul).toFixed(3)})`;
     tracePoly(ctx, [
-      [pR + 1, 1.5],
-      [pR - 13, -4],
-      [pR - 13, 6.5],
+      [pR - 1, 0],
+      [pR - 13, -5],
+      [pR - 13, 5],
     ]);
     ctx.fill();
-
-    ctx.fillStyle = `rgba(${VERMILION}, ${(0.98 * alphaMul).toFixed(3)})`;
-    tracePoly(ctx, [
-      [pR - 0.5, 0],
-      [pR - 14.5, -5.2],
-      [pR - 14.5, 5.2],
-    ]);
-    ctx.fill();
-
-    // 指针尾端骨白细槽口（提升仪器机械精度）
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.82 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 0.9;
-    ctx.beginPath();
-    ctx.moveTo(pR - 13, 0);
-    ctx.lineTo(pR - 7.5, 0);
-    ctx.stroke();
-
-    // 外轨同步游标短划（骑跨在外环钢轨上）
-    ctx.strokeStyle = `rgba(${VERMILION}, ${(0.92 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(pR + 2, 0);
-    ctx.lineTo(pR + 14.5, 0);
-    ctx.stroke();
-
-    // 外侧细游标夹弧（±3.5°）
-    ctx.strokeStyle = `rgba(${BONE}, ${(0.42 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(0, 0, pR + 12, -3.5 * degToRad, 3.5 * degToRad);
-    ctx.stroke();
 
     ctx.restore();
   };
