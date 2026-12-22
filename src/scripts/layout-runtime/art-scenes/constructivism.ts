@@ -19,8 +19,8 @@ const ASSEMBLY_DURATION_MS = 1200;
 
 const PROTRACTOR_START_DEG = 112;
 const PROTRACTOR_END_DEG = 247; // 135°
-// 大幅步进序列（范围 -40° ~ +52°；叠加滚动 0~22° 后仍严格落在 12° ~ 126° 弧段内）
-const PROTRACTOR_STEPS = [0, 36, -34, 52, -16, 22, -40, 44] as const;
+// 均匀 30° 步进往复（范围 -45° ~ +45°；叠加滚动 0~22° 后仍严格落在 7° ~ 119° 弧段内）
+const PROTRACTOR_STEPS = [-45, -15, 15, 45, 15, -15] as const;
 const STEP_PERIOD_MS = 3600;
 const STEP_TRANSITION_MS = 360;
 
