@@ -554,10 +554,6 @@ html[data-theme="day"] .avatar-img-day {
   display: block;
 }
 
-html[data-theme="day"] .avatar-link-frame {
-  background: rgba(255, 252, 246, 0.58);
-}
-
 /* 昼版下确保 Tailwind 静态浅色工具类与 Prose 正文自动反转成清晰炭墨 */
 html[data-theme="day"] .text-white,
 html[data-theme="day"] .text-white\/95,
