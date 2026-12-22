@@ -87,7 +87,7 @@ const mediaLabel =
         </div>
       ) : (
         <>
-          {words && (
+          {(words ?? 0) > 0 && (
             <div class="flex items-center">
               <div class="meta-icon">
                 <Icon

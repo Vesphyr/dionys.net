@@ -24,6 +24,9 @@ for (const post of posts) {
 
     text = text.replace(/```[\s\S]*?```/g, "");
     text = text.replace(/`[^`]+`/g, "");
+    text = text.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+    text = text.replace(/<video\b[\s\S]*?<\/video>/gi, "");
+    text = text.replace(/<img\b[^>]*>/gi, "");
 
     const cjkPattern =
       /[\u4e00-\u9fa5\u3040-\u309f\u30a0-\u30ff\uac00-\ud7af\u3000-\u303f\uff00-\uffef]/g;
