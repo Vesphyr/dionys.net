@@ -294,22 +294,16 @@
       });
     };
 
-    if (audio.readyState >= 2) {
-      attemptPlayback();
-      return;
+    // Ensure the browser actually fetches audio bytes when playback is requested
+    // (the element defaults to preload="none" so paused page reloads download 0 bytes).
+    if (audio.preload === "none") {
+      audio.preload = "auto";
     }
 
-    // audio.load() was just scheduled by loadSong; on mobile the media is
-    // almost never ready yet, so an immediate play() is rejected with
-    // AbortError and the muted-autoplay fallback never starts. Wait for the
-    // canplay event, then attempt playback once the data is buffered.
-    clearPendingCanPlay();
-    const onCanPlay = () => {
-      clearPendingCanPlay();
-      attemptPlayback();
-    };
-    pendingCanPlayHandler = onCanPlay;
-    audio.addEventListener("canplay", onCanPlay);
+    // Call play() immediately when preload="none" was just lifted or readyState
+    // already has enough data; calling play() initiates fetching and triggers the
+    // NotAllowedError -> muted-autoplay + user-gesture recovery flow if blocked.
+    attemptPlayback();
   }
 
   async function togglePlay() {
@@ -475,6 +469,7 @@
       const loadingSongUrl = song.url;
       loadSongTimeout = setTimeout(() => {
         if (!audio || currentSong.url !== loadingSongUrl) return;
+        audio.preload = shouldStartPlayback ? "auto" : "none";
         audio.load();
         if (shouldStartPlayback) {
           playCurrentAudio();
