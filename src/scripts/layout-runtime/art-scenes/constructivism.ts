@@ -5,7 +5,7 @@ type Point2D = readonly [number, number];
 // 构成主义 A0（塔特林建筑极简版，每次换页重播 1.2s 机械组装入场）：
 // 原版直斜双弦塔特林钢塔 + 3 块硬边投影 Proun 几何体
 // + 未来主义塔尖旋转广播节点（1 道淡暗红光楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
-// + 左侧 135° 机械分度盘与大幅步进赤红指针 + 极简外框与四角套印标
+// + 左侧 135° 机械分度盘与滚动联动赤红指针 + 极简外框与四角套印标
 // 零发光、零位图、纯构成主义四色（炭黑 / 钢灰 / 骨白 / 信号红）
 const VERMILION = "232, 54, 37"; // #E83625
 const BONE = "239, 229, 208"; // #EFE5D0
@@ -18,11 +18,7 @@ const MONO_FONT =
 const ASSEMBLY_DURATION_MS = 1200;
 
 const PROTRACTOR_START_DEG = 112;
-const PROTRACTOR_END_DEG = 247; // 135°
-// 均匀 30° 步进往复（范围 -45° ~ +45°；叠加滚动 0~22° 后仍严格落在 7° ~ 119° 弧段内）
-const PROTRACTOR_STEPS = [-45, -15, 15, 45, 15, -15] as const;
-const STEP_PERIOD_MS = 3600;
-const STEP_TRANSITION_MS = 360;
+const PROTRACTOR_END_DEG = 247; // 135° 满量程滚动联动进度仪
 
 let assemblyGeneration = 0;
 
@@ -116,15 +112,13 @@ export function createConstructivismScene(): SceneRenderer {
     // 纯几何结构按实时视口比例绘制，无需粒子缓存
   };
 
-  /* 左侧 135° 非闭合机械分度盘与大幅步进赤红三角指针 */
+  /* 左侧 135° 非闭合机械分度盘（纯滚动联动 0° → 135° 满量程） */
   const drawLeftProtractor = (
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
-    now: number,
     scroll: number,
     ease: number,
-    advance: boolean,
   ) => {
     const isMobile = w < 768;
     const cx = isMobile ? w * 0.42 : w * 0.25;
@@ -193,17 +187,8 @@ export function createConstructivismScene(): SceneRenderer {
       }
     }
 
-    // 步进赤红三角指针
-    let notchDeg = 0;
-    if (advance) {
-      const stepIdx = Math.floor(now / STEP_PERIOD_MS);
-      const stepFrac = Math.min(1, (now % STEP_PERIOD_MS) / STEP_TRANSITION_MS);
-      const smooth = stepFrac * stepFrac * (3 - 2 * stepFrac);
-      const fromDeg = PROTRACTOR_STEPS[stepIdx % PROTRACTOR_STEPS.length];
-      const toDeg = PROTRACTOR_STEPS[(stepIdx + 1) % PROTRACTOR_STEPS.length];
-      notchDeg = fromDeg + (toDeg - fromDeg) * smooth;
-    }
-    const ptrDeg = PROTRACTOR_START_DEG + 52 + notchDeg + scroll * 22;
+    // 纯滚动联动赤红三角指针（页面顶部 0° → 底部 135°）
+    const ptrDeg = PROTRACTOR_START_DEG + scroll * span;
     ctx.rotate((ptrDeg * Math.PI) / 180);
     ctx.fillStyle = `rgba(${VERMILION}, ${(0.94 * alphaMul).toFixed(3)})`;
     tracePoly(ctx, [
@@ -629,7 +614,7 @@ export function createConstructivismScene(): SceneRenderer {
     const bOx = apexX + inv * 105;
     const bOy = apexY + inv * 85;
 
-    drawLeftProtractor(ctx, w, h, now, smoothedScroll, ease, advance);
+    drawLeftProtractor(ctx, w, h, smoothedScroll, ease);
     drawFuturistBroadcast(ctx, w, h, bOx, bOy, now, advance, ease);
     drawTatlinTruss(ctx, w, h, ease);
     drawProunSlabs(ctx, w, h, now, smoothedScroll, ease);
