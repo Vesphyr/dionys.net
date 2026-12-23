@@ -25,7 +25,7 @@ type ConstructPalette = {
 // 构成主义 A0（塔特林建筑极简版，支持炭灰夜版 / 骨白海报昼版无缝切换）：
 // 原版直斜双弦塔特林钢塔 + 3 块硬边投影 Proun 几何体
 // + 未来主义塔尖旋转广播节点（1 道极淡红楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
-// + 左侧 135° 机械分度盘与滚动联动赤红指针 + 极简外框与四角套印标
+// + 左侧 120° 机械分度盘与滚动联动赤红指针 + 极简外框与四角套印标
 // 零发光、零位图、纯构成主义四色
 const NIGHT_PALETTE: ConstructPalette = {
   vermilion: "232, 54, 37", // #E83625
@@ -79,8 +79,8 @@ const MONO_FONT =
 
 const ASSEMBLY_DURATION_MS = 1200;
 
-const PROTRACTOR_START_DEG = 112;
-const PROTRACTOR_END_DEG = 247; // 135° 满量程滚动联动进度仪
+const PROTRACTOR_START_DEG = 127;
+const PROTRACTOR_END_DEG = 247; // 120° 满量程滚动联动进度仪
 
 let assemblyGeneration = 0;
 
@@ -174,7 +174,7 @@ export function createConstructivismScene(): SceneRenderer {
     // 纯几何结构按实时视口比例绘制，无需粒子缓存
   };
 
-  /* 左侧 135° 非闭合机械分度盘（纯滚动联动 0° → 135° 满量程） */
+  /* 左侧 120° 非闭合机械分度盘（纯滚动联动 0° → 120° 满量程） */
   const drawLeftProtractor = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -250,7 +250,7 @@ export function createConstructivismScene(): SceneRenderer {
       }
     }
 
-    // 纯滚动联动赤红三角指针（页面顶部 0° → 底部 135°）
+    // 纯滚动联动赤红三角指针（页面顶部 0° → 底部 120°）
     const ptrDeg = PROTRACTOR_START_DEG + scroll * span;
     ctx.rotate((ptrDeg * Math.PI) / 180);
     ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.95 * alphaMul).toFixed(3)})`;
