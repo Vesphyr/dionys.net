@@ -24,10 +24,9 @@ type ConstructPalette = {
   stayAlpha: number;
 };
 
-// 构成主义 A0（弗拉基米尔·塔特林《第三国际纪念碑》精细工程图纸版，支持炭灰夜版 / 骨白海报昼版无缝切换）：
-// 双层宽幅螺旋桁架钢带 + 交叉斜撑编织网壳 + 三弦倾斜中轴核心 + 8 道双翼缘椭圆环梁
-// + 精细幕墙分格的四大悬吊几何舱室（立方体会议厅 / 金字塔执委会 / 圆柱新闻中心 / 半球无线电穹顶）
-// + 未来主义塔尖偶极天线与旋转广播节点（1 道极淡红楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
+// 构成主义 A0（方案 B · 轴测 Proun 双层桁架发射塔版，支持炭灰夜版 / 骨白海报昼版无缝切换）：
+// 双跨立体钢桁架 + 真实工字钢截面朱红悬臂巨梁 + 厚框镂空等轴测立方体与悬浮红芯
+// + 阶梯黑配重板与钢夹板 + 塔尖八面体广播节点与双侧张力钢索
 // + 左侧竖向滚动联动游标标尺 + 极简外框与四角套印标
 // 零发光、零位图、纯构成主义四色
 const NIGHT_PALETTE: ConstructPalette = {
@@ -130,15 +129,13 @@ function getRulerX(w: number): number {
   return Math.round(Math.min(w * 0.022, 30)) + 0.5;
 }
 
-const TATLIN_TILT_RAD = (23.5 * Math.PI) / 180; // 地球地轴倾角 23.5°
-
 function getTatlinTrussGeometry(w: number, h: number) {
   const isMobile = w < 768;
-  const tx0 = w * (isMobile ? 0.72 : 0.755);
-  const ty0 = h * 0.085;
-  const towerLen = h * (isMobile ? 0.92 : 0.96);
-  const bx0 = tx0 + Math.sin(TATLIN_TILT_RAD) * towerLen;
-  const by0 = ty0 + Math.cos(TATLIN_TILT_RAD) * towerLen;
+  // 还原方案 B 的动势：从右下偏中向右上角倾斜，塔尖避开导航栏右侧主题按钮
+  const bx0 = w * (isMobile ? 0.62 : 0.775);
+  const by0 = h * 1.03;
+  const tx0 = w * (isMobile ? 0.91 : 0.925);
+  const ty0 = h * 0.125;
   const dx = tx0 - bx0;
   const dy = ty0 - by0;
   const len = Math.hypot(dx, dy) || 1;
@@ -146,14 +143,14 @@ function getTatlinTrussGeometry(w: number, h: number) {
   const uy = dy / len;
   const nx = -uy;
   const ny = ux;
-  const baseRadius = isMobile ? Math.min(w, 360) * 0.34 : 222;
-  const axisPt = (t: number): Point2D => [bx0 + dx * t, by0 + dy * t];
-  const radiusAt = (t: number): number => {
-    const c = Math.max(0, Math.min(1, t));
-    return baseRadius * Math.pow(1 - c * 0.87, 0.86);
+  const baseHalfW = isMobile ? 34 : 50;
+  const topHalfW = isMobile ? 13 : 19;
+  const pt = (t: number, side: number): Point2D => {
+    const half = baseHalfW + (topHalfW - baseHalfW) * t;
+    return [bx0 + dx * t + nx * half * side, by0 + dy * t + ny * half * side];
   };
   const angle = Math.atan2(uy, ux);
-  const [apexX, apexY] = axisPt(0.995);
+  const [apexX, apexY] = [tx0 + ux * 16, ty0 + uy * 16];
   return {
     isMobile,
     bx0,
@@ -167,8 +164,7 @@ function getTatlinTrussGeometry(w: number, h: number) {
     angle,
     apexX,
     apexY,
-    axisPt,
-    radiusAt,
+    pt,
   };
 }
 
@@ -289,7 +285,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 弗拉基米尔·塔特林《第三国际纪念碑》精细网壳：12 道纵肋 + 反向斜撑编织网 + 三弦中轴核心 + 8 道双翼缘环梁 */
+  /* 方案 B：轴测双跨立体钢桁架（前双跨三弦 + 偏移后立体面 + X 斜腹杆） */
   const drawTatlinTruss = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -297,41 +293,17 @@ export function createConstructivismScene(): SceneRenderer {
     h: number,
     ease: number,
   ) => {
-    const {
-      isMobile,
-      bx0,
-      by0,
-      tx0,
-      ty0,
-      ux,
-      uy,
-      nx,
-      ny,
-      angle,
-      axisPt,
-      radiusAt,
-    } = getTatlinTrussGeometry(w, h);
+    const { isMobile, bx0, by0, tx0, ty0, ux, uy, pt } = getTatlinTrussGeometry(
+      w,
+      h,
+    );
     const alphaScale = isMobile ? 0.56 : 1;
     const inv = 1 - ease;
     const trussOffX = inv * 105;
     const trussOffY = inv * 85;
-    const rot = angle + Math.PI * 0.5;
-    const squash = 0.25;
-    const turns = 2.2;
-    const steps = isMobile ? 120 : 210;
-    const phaseOffsets = [0, Math.PI];
-
-    const helixPt = (t: number, theta: number, rMul = 1) => {
-      const [cx, cy] = axisPt(t);
-      const r = radiusAt(t) * rMul;
-      const xLocal = Math.cos(theta) * r;
-      const yLocal = Math.sin(theta) * r * squash;
-      return {
-        x: cx + nx * xLocal + ux * yLocal,
-        y: cy + ny * xLocal + uy * yLocal,
-        z: Math.sin(theta),
-      };
-    };
+    const depthX = isMobile ? 12 : 18;
+    const depthY = isMobile ? 6 : 9;
+    const bays = 12;
 
     ctx.save();
 
@@ -350,149 +322,124 @@ export function createConstructivismScene(): SceneRenderer {
 
     ctx.translate(trussOffX, trussOffY);
 
-    // 1. 12 道锥形外骨架纵向斜肋
-    const ribCount = 12;
-    for (let i = 0; i < ribCount; i++) {
-      const ang = (i / ribCount) * Math.PI * 2;
-      const p0 = helixPt(0, ang, 1.0);
-      const p1 = helixPt(0.94, ang, 1.0);
-      const isFront = Math.sin(ang) >= 0;
-      ctx.strokeStyle = `rgba(${pal.steel}, ${((isFront ? 0.44 : 0.18) * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = isFront ? 1.15 : 0.8;
-      ctx.beginPath();
-      ctx.moveTo(p0.x, p0.y);
-      ctx.lineTo(p1.x, p1.y);
-      ctx.stroke();
-    }
-
-    // 2. 塔特林标志性反向斜拉编织钢索（构建密集网壳感）
-    const braceCount = isMobile ? 6 : 10;
-    ctx.strokeStyle = `rgba(${pal.steel}, ${(0.2 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 0.8;
-    for (let i = 0; i < braceCount; i++) {
-      const baseAng = (i / braceCount) * Math.PI * 2;
-      ctx.beginPath();
-      for (let s = 0; s <= 40; s++) {
-        const t = (s / 40) * 0.92;
-        const p = helixPt(t, baseAng - t * 1.6 * Math.PI, 0.99);
-        if (s === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      }
-      ctx.stroke();
-    }
-
-    // 3. 双层螺旋背面桁架钢带
-    for (const ph of phaseOffsets) {
-      for (let i = 0; i < steps; i++) {
-        const t0 = i / steps;
-        const t1 = (i + 1) / steps;
-        if (t1 > 0.94) continue;
-        const a0 = t0 * turns * Math.PI * 2 + ph;
-        const a1 = t1 * turns * Math.PI * 2 + ph;
-        const p0 = helixPt(t0, a0, 1.0);
-        const p1 = helixPt(t1, a1, 1.0);
-        const p0i = helixPt(t0, a0, 0.81);
-        const p1i = helixPt(t1, a1, 0.81);
-        if (p0.z < 0 && p1.z < 0) {
-          ctx.strokeStyle = `rgba(${pal.steel}, ${(0.34 * alphaScale).toFixed(3)})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(${pal.steel}, ${(0.24 * alphaScale).toFixed(3)})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(p0i.x, p0i.y);
-          ctx.lineTo(p1i.x, p1i.y);
-          if (i % 4 === 0) {
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p0i.x, p0i.y);
-          }
-          if (i % 8 === 0) {
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1i.x, p1i.y);
-          }
-          ctx.stroke();
-        }
-      }
-    }
-
-    // 4. 三弦倾斜中轴核心桁架（主朱红轴 + 左右伴随钢弦 + 横向连杆）
-    ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.82 * alphaScale).toFixed(3)})`;
+    // 1. 后层立体桁架面（营造厚重三维盒式钢架体积）
+    ctx.strokeStyle = `rgba(${pal.steel}, ${(0.44 * alphaScale).toFixed(3)})`;
     ctx.lineWidth = isMobile ? 1.5 : 2.1;
-    ctx.beginPath();
-    ctx.moveTo(bx0, by0);
-    ctx.lineTo(tx0 + ux * 18, ty0 + uy * 18);
-    ctx.stroke();
-
-    ctx.strokeStyle = `rgba(${pal.steel}, ${(0.58 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 1.15;
     for (const side of [-1, 1]) {
-      const [p0x, p0y] = axisPt(0);
-      const [p1x, p1y] = axisPt(0.95);
+      const [p0x, p0y] = pt(0, side);
+      const [p1x, p1y] = pt(0.95, side);
       ctx.beginPath();
-      ctx.moveTo(p0x + nx * side * 14, p0y + ny * side * 14);
-      ctx.lineTo(p1x + nx * side * 5, p1y + ny * side * 5);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = `rgba(${pal.steel}, ${(0.38 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 0.85;
-    for (let i = 1; i <= 18; i++) {
-      const t = i * 0.05;
-      const [cx, cy] = axisPt(t);
-      const hw = 14 + (5 - 14) * t;
-      ctx.beginPath();
-      ctx.moveTo(cx - nx * hw, cy - ny * hw);
-      ctx.lineTo(cx + nx * hw, cy + ny * hw);
+      ctx.moveTo(p0x + depthX, p0y + depthY);
+      ctx.lineTo(p1x + depthX, p1y + depthY);
       ctx.stroke();
     }
 
-    // 5. 8 道双翼缘椭圆压缩环梁（带细刻度筋板）
-    const ringTs = [0.06, 0.16, 0.31, 0.42, 0.54, 0.65, 0.77, 0.88];
-    for (const [rIdx, tRing] of ringTs.entries()) {
-      const [cx, cy] = axisPt(tRing);
-      const rxE = radiusAt(tRing) * 1.0;
-      const ryE = rxE * squash;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
+    for (let i = 0; i < bays; i++) {
+      const t0 = (i / bays) * 0.95;
+      const t1 = ((i + 1) / bays) * 0.95;
+      const [l0x, l0y] = pt(t0, -1);
+      const [r0x, r0y] = pt(t0, 1);
+      const [l1x, l1y] = pt(t1, -1);
+      const [r1x, r1y] = pt(t1, 1);
 
-      ctx.strokeStyle = `rgba(${pal.line}, ${((rIdx % 2 === 0 ? 0.5 : 0.34) * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = rIdx % 2 === 0 ? 1.55 : 1.05;
+      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.34 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rxE, ryE, 0, 0, Math.PI * 2);
+      ctx.moveTo(l0x, l0y);
+      ctx.lineTo(l0x + depthX, l0y + depthY);
+      ctx.moveTo(r0x, r0y);
+      ctx.lineTo(r0x + depthX, r0y + depthY);
+      ctx.moveTo(r0x + depthX, r0y + depthY);
+      ctx.lineTo(l1x + depthX, l1y + depthY);
+      ctx.moveTo(l0x + depthX, l0y + depthY);
+      ctx.lineTo(r1x + depthX, r1y + depthY);
+      ctx.moveTo(r0x + depthX, r0y + depthY);
+      ctx.lineTo(r1x, r1y);
+      ctx.stroke();
+    }
+
+    // 2. 前层双跨三弦主钢架（左弦 / 中央主脊 / 右弦）
+    const chordWidths = isMobile ? [2.4, 1.8, 2.4] : [3.2, 2.2, 3.2];
+    const chordSides = [-1, 0, 1] as const;
+    for (let k = 0; k < chordSides.length; k++) {
+      const side = chordSides[k];
+      const [p0x, p0y] = pt(0, side);
+      const [p1x, p1y] = pt(0.95, side);
+      // 外轮廓描边增强硬核工程感
+      ctx.strokeStyle = `rgba(${pal.line}, ${(0.88 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = chordWidths[k] + 1.8;
+      ctx.beginPath();
+      ctx.moveTo(p0x, p0y);
+      ctx.lineTo(p1x, p1y);
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.36 * alphaScale).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.96 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = chordWidths[k];
+      ctx.beginPath();
+      ctx.moveTo(p0x, p0y);
+      ctx.lineTo(p1x, p1y);
+      ctx.stroke();
+    }
+
+    // 双跨内部密集 X 交叉斜腹杆
+    for (let i = 0; i < bays; i++) {
+      const t0 = (i / bays) * 0.95;
+      const t1 = ((i + 1) / bays) * 0.95;
+      const [l0x, l0y] = pt(t0, -1);
+      const [m0x, m0y] = pt(t0, 0);
+      const [r0x, r0y] = pt(t0, 1);
+      const [l1x, l1y] = pt(t1, -1);
+      const [m1x, m1y] = pt(t1, 0);
+      const [r1x, r1y] = pt(t1, 1);
+
+      ctx.strokeStyle = `rgba(${pal.line}, ${(0.76 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = isMobile ? 1.15 : 1.5;
+      ctx.beginPath();
+      // 横杆
+      ctx.moveTo(l0x, l0y);
+      ctx.lineTo(r0x, r0y);
+      // 左跨 X 腹杆
+      ctx.moveTo(l0x, l0y);
+      ctx.lineTo(m1x, m1y);
+      ctx.moveTo(m0x, m0y);
+      ctx.lineTo(l1x, l1y);
+      // 右跨 X 腹杆
+      ctx.moveTo(m0x, m0y);
+      ctx.lineTo(r1x, r1y);
+      ctx.moveTo(r0x, r0y);
+      ctx.lineTo(m1x, m1y);
+      ctx.stroke();
+
+      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.78 * alphaScale).toFixed(3)})`;
       ctx.lineWidth = 0.85;
       ctx.beginPath();
-      ctx.ellipse(0, 0, rxE * 0.92, ryE * 0.86, 0, 0, Math.PI * 2);
+      ctx.moveTo(l0x, l0y);
+      ctx.lineTo(r0x, r0y);
       ctx.stroke();
-      ctx.restore();
     }
 
-    // 6. 塔顶偶极广播天线横杆
-    const [mastX, mastY] = axisPt(0.95);
-    ctx.strokeStyle = `rgba(${pal.line}, ${(0.76 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 1.2;
-    for (const [offT, lenArm] of [
-      [0.015, 22],
-      [0.03, 14],
-    ] as const) {
-      const px = mastX + ux * offT * 60;
-      const py = mastY + uy * offT * 60;
-      ctx.beginPath();
-      ctx.moveTo(px - nx * lenArm, py - ny * lenArm);
-      ctx.lineTo(px + nx * lenArm, py + ny * lenArm);
-      ctx.stroke();
-    }
+    // 3. 尖顶收口锥架
+    const [tlx, tly] = pt(0.95, -1);
+    const [trx, tryy] = pt(0.95, 1);
+    const tipX = tx0 + ux * 16;
+    const tipY = ty0 + uy * 16;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = isMobile ? 1.8 : 2.2;
+    ctx.beginPath();
+    ctx.moveTo(tlx, tly);
+    ctx.lineTo(tipX, tipY);
+    ctx.moveTo(trx, tryy);
+    ctx.lineTo(tipX, tipY);
+    ctx.moveTo(tlx + depthX, tly + depthY);
+    ctx.lineTo(tipX, tipY);
+    ctx.moveTo(trx + depthX, tryy + depthY);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
 
     ctx.restore();
   };
 
-  /* 塔特林塔精细玻璃幕墙四大悬吊几何舱室 + 宽幅双层螺旋前景钢带 */
+  /* 方案 B：真实工字钢红梁 + 厚框镂空红芯立方体 + 阶梯黑配重板 + 钢夹板 + 双侧张力钢索 */
   const drawProunSlabs = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -502,411 +449,298 @@ export function createConstructivismScene(): SceneRenderer {
     scroll: number,
     ease: number,
   ) => {
-    const { isMobile, ux, uy, nx, ny, angle, axisPt, radiusAt } =
-      getTatlinTrussGeometry(w, h);
+    const { isMobile, tx0, ty0, ux, uy, pt } = getTatlinTrussGeometry(w, h);
     const inv = 1 - ease;
     const trussOffX = inv * 105;
     const trussOffY = inv * 85;
-    const scrollShift = (scroll - 0.5) * (isMobile ? 5 : 10);
-    const pulseShift = mechEase(now * 0.00044) * 3;
-    const alphaScale = isMobile ? 0.64 : 1;
-    const rot = angle + Math.PI * 0.5;
-    const squash = 0.25;
-    const turns = 2.2;
-    const steps = isMobile ? 120 : 210;
-    const phaseOffsets = [0, Math.PI];
-
-    const helixPt = (t: number, theta: number, rMul = 1) => {
-      const [cx, cy] = axisPt(t);
-      const r = radiusAt(t) * rMul;
-      const xLocal = Math.cos(theta) * r;
-      const yLocal = Math.sin(theta) * r * squash;
-      return {
-        x: cx + nx * xLocal + ux * yLocal,
-        y: cy + ny * xLocal + uy * yLocal,
-        z: Math.sin(theta),
-      };
-    };
-
-    const lerp2 = (a: Point2D, b: Point2D, t: number): Point2D => [
-      a[0] + (b[0] - a[0]) * t,
-      a[1] + (b[1] - a[1]) * t,
-    ];
-
-    // 给四边形面绘制工程玻璃幕墙分格线
-    const drawMullionGrid = (
-      p00: Point2D,
-      p10: Point2D,
-      p11: Point2D,
-      p01: Point2D,
-      cols: number,
-      rows: number,
-      strokeAlpha: number,
-    ) => {
-      ctx.strokeStyle = `rgba(${pal.line}, ${(strokeAlpha * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 0.8;
-      ctx.beginPath();
-      for (let c = 1; c < cols; c++) {
-        const f = c / cols;
-        const a = lerp2(p00, p10, f);
-        const b = lerp2(p01, p11, f);
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo(b[0], b[1]);
-      }
-      for (let r = 1; r < rows; r++) {
-        const f = r / rows;
-        const a = lerp2(p00, p01, f);
-        const b = lerp2(p10, p11, f);
-        ctx.moveTo(a[0], a[1]);
-        ctx.lineTo(b[0], b[1]);
-      }
-      ctx.stroke();
-    };
+    const scrollShift = (scroll - 0.5) * (isMobile ? 8 : 16);
+    const pulseShift = mechEase(now * 0.00044) * 5;
+    const alphaScale = isMobile ? 0.68 : 1;
 
     ctx.save();
     ctx.translate(trussOffX, trussOffY);
 
-    // 1. 底部大型悬吊立方体会议厅（每年旋转一周）——带 4×4 幕墙分格 + 斜撑吊杆
-    {
-      const [cx, cy] = axisPt(0.21);
-      const s = (isMobile ? 42 : 68) * (1 + pulseShift * 0.003);
-      const iso = (x: number, y: number, z: number): Point2D => {
-        const lx = (x - z) * s * 0.866;
-        const ly = (x + z) * s * 0.44 - y * s * 0.94;
-        return [
-          cx + nx * lx + ux * (-ly + scrollShift * 0.25),
-          cy + ny * lx + uy * (-ly + scrollShift * 0.25),
-        ];
-      };
-      const v = {
-        a: iso(-1, -1, -1),
-        b: iso(1, -1, -1),
-        c: iso(1, 1, -1),
-        d: iso(-1, 1, -1),
-        e: iso(-1, -1, 1),
-        f: iso(1, -1, 1),
-        g: iso(1, 1, 1),
-        h: iso(-1, 1, 1),
-      };
+    // 塔尖节点坐标
+    const apexX = tx0 + ux * 16;
+    const apexY = ty0 + uy * 16;
 
-      // 四角斜撑吊杆连接至上下环台
-      const [topRingX, topRingY] = axisPt(0.31);
-      const [botRingX, botRingY] = axisPt(0.16);
-      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.62 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.05;
+    // 梁中心与倾角（向左上方微微抬起，完全还原参考图轴测感）
+    const [bAnchorX, bAnchorY] = pt(0.38, 0);
+    const beamTilt = 0.255; // rad (~14.6°)
+    const cosB = Math.cos(beamTilt);
+    const sinB = Math.sin(beamTilt);
+    const beamLeftLen = isMobile ? 132 : 230;
+    const beamRightLen = isMobile ? 64 : 112;
+    const beamH = isMobile ? 28 : 42;
+    const flange = Math.round(beamH * 0.2);
+    const bdx = isMobile ? 18 : 30;
+    const bdy = isMobile ? -9 : -15;
+    const beamYOff = scrollShift * 0.22 + pulseShift * 0.15;
+
+    const beamPt = (lx: number, ly: number): Point2D => [
+      bAnchorX + lx * cosB - ly * sinB,
+      bAnchorY + beamYOff + lx * sinB + ly * cosB,
+    ];
+
+    // 1. 下方支撑斜杆（从梁底连回钢塔主弦）
+    const [supL0x, supL0y] = beamPt(-beamLeftLen * 0.68, beamH * 0.5);
+    const [supL1x, supL1y] = beamPt(-beamLeftLen * 0.72, beamH * 0.5);
+    const [tLowLx, tLowLy] = pt(0.16, -1);
+    const [tLowRx, tLowRy] = pt(0.19, 1);
+    const [supR0x, supR0y] = beamPt(beamRightLen * 0.78, beamH * 0.5);
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.72 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(supL0x, supL0y);
+    ctx.lineTo(tLowLx, tLowLy);
+    ctx.moveTo(supL1x + 8, supL1y);
+    ctx.lineTo(tLowLx + 10, tLowLy - 12);
+    ctx.moveTo(supR0x, supR0y);
+    ctx.lineTo(tLowRx, tLowRy);
+    ctx.stroke();
+
+    // 2. 梁左侧与右侧的张力吊索（直连塔尖）
+    const [leftCableX, leftCableY] = beamPt(-beamLeftLen * 0.72, -beamH * 0.5);
+    const [rightCableX, rightCableY] = beamPt(
+      beamRightLen * 0.88,
+      -beamH * 0.5,
+    );
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.82 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(apexX, apexY);
+    ctx.lineTo(leftCableX, leftCableY);
+    ctx.moveTo(apexX + 10, apexY + 18);
+    ctx.lineTo(leftCableX + 10, leftCableY - 4);
+    ctx.moveTo(apexX + 12, apexY + 8);
+    ctx.lineTo(rightCableX, rightCableY);
+    ctx.stroke();
+
+    // 右侧延伸至画布边缘的两条极细辅助张力线
+    const [deckX, deckY] = pt(0.58, 1);
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.34 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(deckX + 26, deckY + 12);
+    ctx.lineTo(w + 10, deckY + 58);
+    ctx.moveTo(deckX + 16, deckY + 34);
+    ctx.lineTo(w + 10, deckY + 88);
+    ctx.stroke();
+
+    // 3. 真实工字钢截面朱红悬臂巨梁（I-Beam）
+    const topFL = beamPt(-beamLeftLen, -beamH * 0.5);
+    const topFR = beamPt(beamRightLen, -beamH * 0.5);
+    const botFL = beamPt(-beamLeftLen, beamH * 0.5);
+    const botFR = beamPt(beamRightLen, beamH * 0.5);
+    const topBL: Point2D = [topFL[0] + bdx, topFL[1] + bdy];
+    const topBR: Point2D = [topFR[0] + bdx, topFR[1] + bdy];
+    const botBL: Point2D = [botFL[0] + bdx, botFL[1] + bdy];
+
+    // 顶翼缘受光斜面
+    tracePoly(ctx, [topFL, topFR, topBR, topBL]);
+    ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 正面腹板
+    tracePoly(ctx, [topFL, topFR, botFR, botFL]);
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+
+    // 上下翼缘阴影线
+    const flTopL = beamPt(-beamLeftLen, -beamH * 0.5 + flange);
+    const flTopR = beamPt(beamRightLen, -beamH * 0.5 + flange);
+    const flBotL = beamPt(-beamLeftLen, beamH * 0.5 - flange);
+    const flBotR = beamPt(beamRightLen, beamH * 0.5 - flange);
+    tracePoly(ctx, [topFL, topFR, flTopR, flTopL]);
+    ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    tracePoly(ctx, [flBotL, flBotR, botFR, botFL]);
+    ctx.fillStyle = `rgba(${pal.vermilionLo}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+    tracePoly(ctx, [topFL, topFR, botFR, botFL]);
+    ctx.stroke();
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(flTopL[0], flTopL[1]);
+    ctx.lineTo(flTopR[0], flTopR[1]);
+    ctx.moveTo(flBotL[0], flBotL[1]);
+    ctx.lineTo(flBotR[0], flBotR[1]);
+    ctx.stroke();
+
+    // 左侧真实「工」字钢端面截面
+    const webIn = beamH * 0.28;
+    const p1 = topFL;
+    const p2 = topBL;
+    const p3: Point2D = [flTopL[0] + bdx, flTopL[1] + bdy];
+    const p4: Point2D = [
+      flTopL[0] + bdx - (bdx * webIn) / beamH,
+      flTopL[1] + bdy - (bdy * webIn) / beamH,
+    ];
+    const p5: Point2D = [
+      flBotL[0] + bdx - (bdx * webIn) / beamH,
+      flBotL[1] + bdy - (bdy * webIn) / beamH,
+    ];
+    const p6: Point2D = [flBotL[0] + bdx, flBotL[1] + bdy];
+    const p7 = botBL;
+    const p8 = botFL;
+    const p9 = flBotL;
+    const p10: Point2D = [
+      flBotL[0] + (bdx * webIn) / beamH,
+      flBotL[1] + (bdy * webIn) / beamH,
+    ];
+    const p11: Point2D = [
+      flTopL[0] + (bdx * webIn) / beamH,
+      flTopL[1] + (bdy * webIn) / beamH,
+    ];
+    const p12 = flTopL;
+    tracePoly(ctx, [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12]);
+    ctx.fillStyle = `rgba(${pal.subBeamFill}, ${(0.94 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.95 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 4. 塔身中段黑色钢夹板（咬合红梁交汇处）
+    const [clampX, clampY] = pt(0.36, 0.35);
+    ctx.save();
+    ctx.translate(clampX, clampY);
+    ctx.rotate(beamTilt - Math.PI * 0.5);
+    const cw = isMobile ? 54 : 84;
+    const ch = isMobile ? 22 : 34;
+    ctx.fillStyle = `rgba(${pal.subBeamFill}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.fillRect(-cw * 0.5, -ch * 0.5, cw, ch);
+    ctx.strokeRect(-cw * 0.5, -ch * 0.5, cw, ch);
+    ctx.restore();
+
+    // 5. 上中段阶梯黑配重平台（带浅色顶板）
+    const [platX, platY] = pt(0.58, 0.92);
+    ctx.save();
+    ctx.translate(platX, platY - scrollShift * 0.14);
+    ctx.rotate(beamTilt * 0.85);
+    const pw1 = isMobile ? 48 : 78;
+    const ph1 = isMobile ? 12 : 18;
+    ctx.fillStyle = `rgba(${pal.subBeamFill}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.3;
+    ctx.fillRect(-pw1 * 0.5, -ph1 * 0.5, pw1, ph1);
+    ctx.strokeRect(-pw1 * 0.5, -ph1 * 0.5, pw1, ph1);
+    // 顶部骨白/纸白台阶板
+    ctx.fillStyle = pal.collarFill;
+    ctx.fillRect(-pw1 * 0.42, -ph1 * 0.5 - 7, pw1 * 0.84, 7);
+    ctx.strokeRect(-pw1 * 0.42, -ph1 * 0.5 - 7, pw1 * 0.84, 7);
+    // 上阶深灰钢块
+    ctx.fillStyle = `rgba(${pal.steel}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.fillRect(-pw1 * 0.28, -ph1 * 0.5 - 16, pw1 * 0.56, 9);
+    ctx.strokeRect(-pw1 * 0.28, -ph1 * 0.5 - 16, pw1 * 0.56, 9);
+    ctx.restore();
+
+    // 6. 厚框镂空等轴测立方体 + 悬浮立体朱红内芯（挂在红梁左臂上方吊索上）
+    const [cubeBaseX, cubeBaseY] = beamPt(-beamLeftLen * 0.42, -beamH * 0.5);
+    const cubeCx = cubeBaseX - (isMobile ? 6 : 12);
+    const cubeCy =
+      cubeBaseY - (isMobile ? 54 : 92) - scrollShift * 0.16 + pulseShift * 0.35;
+    const outerS = isMobile ? 30 : 46;
+    const innerS = isMobile ? 12.5 : 19;
+    const iso = (x: number, y: number, z: number, sz: number): Point2D => [
+      cubeCx + (x - z) * sz * 0.866,
+      cubeCy + (x + z) * sz * 0.5 - y * sz,
+    ];
+    const v = {
+      a: iso(-1, -1, -1, outerS),
+      b: iso(1, -1, -1, outerS),
+      c: iso(1, 1, -1, outerS),
+      d: iso(-1, 1, -1, outerS),
+      e: iso(-1, -1, 1, outerS),
+      f: iso(1, -1, 1, outerS),
+      g: iso(1, 1, 1, outerS),
+      h: iso(-1, 1, 1, outerS),
+    };
+
+    const drawThickEdge = (
+      p: Point2D,
+      q: Point2D,
+      width: number,
+      fill: string,
+    ) => {
+      ctx.lineCap = "square";
+      ctx.strokeStyle = `rgba(${pal.line}, ${(0.95 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = width + 2.4;
       ctx.beginPath();
-      ctx.moveTo(v.d[0], v.d[1]);
-      ctx.lineTo(
-        topRingX - nx * radiusAt(0.31) * 0.72,
-        topRingY - ny * radiusAt(0.31) * 0.72,
-      );
-      ctx.moveTo(v.c[0], v.c[1]);
-      ctx.lineTo(
-        topRingX + nx * radiusAt(0.31) * 0.72,
-        topRingY + ny * radiusAt(0.31) * 0.72,
-      );
-      ctx.moveTo(v.e[0], v.e[1]);
-      ctx.lineTo(
-        botRingX - nx * radiusAt(0.16) * 0.78,
-        botRingY - ny * radiusAt(0.16) * 0.78,
-      );
-      ctx.moveTo(v.f[0], v.f[1]);
-      ctx.lineTo(
-        botRingX + nx * radiusAt(0.16) * 0.78,
-        botRingY + ny * radiusAt(0.16) * 0.78,
-      );
+      ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(q[0], q[1]);
       ctx.stroke();
 
-      // 顶面 + 左侧面 + 右侧面（三面玻璃分格幕墙）
-      tracePoly(ctx, [v.c, v.d, v.h, v.g]);
-      ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.22 * alphaScale).toFixed(3)})`;
-      ctx.fill();
-      drawMullionGrid(v.c, v.d, v.h, v.g, 4, 4, 0.44);
-
-      tracePoly(ctx, [v.g, v.h, v.e, v.f]);
-      ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.36 * alphaScale).toFixed(3)})`;
-      ctx.fill();
-      drawMullionGrid(v.g, v.h, v.e, v.f, 4, 4, 0.5);
-
-      tracePoly(ctx, [v.b, v.c, v.g, v.f]);
-      ctx.fillStyle = `rgba(${pal.vermilionLo}, ${(0.58 * alphaScale).toFixed(3)})`;
-      ctx.fill();
-      drawMullionGrid(v.b, v.c, v.g, v.f, 4, 4, 0.52);
-
-      // 加粗结构外框棱边
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.88 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.6;
-      tracePoly(ctx, [v.c, v.d, v.h, v.g]);
-      ctx.stroke();
-      tracePoly(ctx, [v.g, v.h, v.e, v.f]);
-      ctx.stroke();
-      tracePoly(ctx, [v.b, v.c, v.g, v.f]);
-      ctx.stroke();
-
-      // 内部背棱虚线透视
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.32 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = fill;
+      ctx.lineWidth = width;
       ctx.beginPath();
-      for (const [p, q] of [
-        [v.a, v.b],
-        [v.a, v.d],
-        [v.a, v.e],
-      ] as const) {
-        ctx.moveTo(p[0], p[1]);
-        ctx.lineTo(q[0], q[1]);
-      }
+      ctx.moveTo(p[0], p[1]);
+      ctx.lineTo(q[0], q[1]);
       ctx.stroke();
-      ctx.setLineDash([]);
+    };
+
+    // 后棱（细）
+    for (const [p, q] of [
+      [v.a, v.b],
+      [v.a, v.d],
+      [v.a, v.e],
+    ] as const) {
+      drawThickEdge(p, q, isMobile ? 2 : 3, pal.collarFill);
     }
 
-    // 2. 中部大型悬吊金字塔执委会（每月旋转一周）——带多层水平环带幕墙 + 脊棱
-    {
-      const [cx, cy] = axisPt(0.45);
-      const pr = isMobile ? 39 : 62;
-      const ph = isMobile ? 50 : 80;
-      const offY = -scrollShift * 0.2;
-      const basePt = (lx: number, ly: number): Point2D => [
-        cx + nx * lx + ux * (-ly + offY),
-        cy + ny * lx + uy * (-ly + offY),
-      ];
-      const apex = basePt(0, -ph * 0.62);
-      const b1 = basePt(-pr, ph * 0.34);
-      const b2 = basePt(0, ph * 0.56);
-      const b3 = basePt(pr, ph * 0.3);
-      const b4 = basePt(0, ph * 0.12);
+    // 中心悬浮立体朱红内芯
+    const cv = {
+      b: iso(1, -1, -1, innerS),
+      c: iso(1, 1, -1, innerS),
+      d: iso(-1, 1, -1, innerS),
+      e: iso(-1, -1, 1, innerS),
+      f: iso(1, -1, 1, innerS),
+      g: iso(1, 1, 1, innerS),
+      h: iso(-1, 1, 1, innerS),
+    };
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.9 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.3;
+    tracePoly(ctx, [cv.c, cv.d, cv.h, cv.g]);
+    ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.98 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    ctx.stroke();
 
-      // 左右前立面填充
-      tracePoly(ctx, [apex, b1, b2]);
-      ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.66 * alphaScale).toFixed(3)})`;
-      ctx.fill();
+    tracePoly(ctx, [cv.g, cv.h, cv.e, cv.f]);
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.98 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    ctx.stroke();
 
-      tracePoly(ctx, [apex, b2, b3]);
-      ctx.fillStyle = `rgba(${pal.vermilionLo}, ${(0.76 * alphaScale).toFixed(3)})`;
-      ctx.fill();
+    tracePoly(ctx, [cv.b, cv.c, cv.g, cv.f]);
+    ctx.fillStyle = `rgba(${pal.vermilionLo}, ${(0.98 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    ctx.stroke();
 
-      // 水平玻璃幕墙分格横带 + 纵向放射筋
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.48 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      for (let r = 1; r <= 4; r++) {
-        const f = r / 5;
-        const l1 = lerp2(apex, b1, f);
-        const l2 = lerp2(apex, b2, f);
-        const l3 = lerp2(apex, b3, f);
-        ctx.moveTo(l1[0], l1[1]);
-        ctx.lineTo(l2[0], l2[1]);
-        ctx.lineTo(l3[0], l3[1]);
-      }
-      for (let c = 1; c <= 2; c++) {
-        const f = c / 3;
-        const mL = lerp2(b1, b2, f);
-        const mR = lerp2(b2, b3, f);
-        ctx.moveTo(apex[0], apex[1]);
-        ctx.lineTo(mL[0], mL[1]);
-        ctx.moveTo(apex[0], apex[1]);
-        ctx.lineTo(mR[0], mR[1]);
-      }
-      ctx.stroke();
-
-      // 加粗外棱
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.9 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.55;
-      tracePoly(ctx, [apex, b1, b2]);
-      ctx.stroke();
-      tracePoly(ctx, [apex, b2, b3]);
-      ctx.stroke();
-
-      // 背面虚线棱
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.34 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.moveTo(b1[0], b1[1]);
-      ctx.lineTo(b4[0], b4[1]);
-      ctx.moveTo(b3[0], b3[1]);
-      ctx.lineTo(b4[0], b4[1]);
-      ctx.moveTo(apex[0], apex[1]);
-      ctx.lineTo(b4[0], b4[1]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 3. 上部大型悬吊圆柱体新闻宣传中心（每日旋转一周）——带竖向幕墙骨料 + 双层腰环
-    {
-      const [cx, cy] = axisPt(0.67);
-      const cr = isMobile ? 28 : 45;
-      const ch = isMobile ? 40 : 62;
-      ctx.save();
-      ctx.translate(
-        cx + ux * (scrollShift * 0.15),
-        cy + uy * (scrollShift * 0.15),
-      );
-      ctx.rotate(rot);
-
-      // 圆柱主体填充
-      ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.32 * alphaScale).toFixed(3)})`;
-      ctx.fillRect(-cr, -ch * 0.5, cr * 2, ch);
-
-      // 竖向玻璃幕墙骨料
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.45 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      for (let i = -3; i <= 3; i++) {
-        const vx = Math.sin((i / 4) * Math.PI * 0.5) * cr;
-        ctx.moveTo(vx, -ch * 0.5);
-        ctx.lineTo(vx, ch * 0.5);
-      }
-      ctx.stroke();
-
-      // 水平腰环
-      for (const fy of [-0.18, 0.18]) {
-        ctx.beginPath();
-        ctx.ellipse(0, ch * fy, cr, cr * 0.25, 0, 0, Math.PI);
-        ctx.stroke();
-      }
-
-      // 顶底双椭圆面 + 外轮廓
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.88 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(-cr, -ch * 0.5);
-      ctx.lineTo(-cr, ch * 0.5);
-      ctx.moveTo(cr, -ch * 0.5);
-      ctx.lineTo(cr, ch * 0.5);
-      ctx.stroke();
-
-      ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.48 * alphaScale).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.ellipse(0, -ch * 0.5, cr, cr * 0.28, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = `rgba(${pal.vermilionLo}, ${(0.58 * alphaScale).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.ellipse(0, ch * 0.5, cr, cr * 0.28, 0, 0, Math.PI);
-      ctx.stroke();
-
-      // 顶部一圈护栏细环
-      ctx.strokeStyle = `rgba(${pal.steel}, ${(0.72 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 0.9;
-      ctx.beginPath();
-      ctx.ellipse(0, -ch * 0.5 - 5, cr * 1.04, cr * 0.29, 0, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.restore();
-    }
-
-    // 4. 塔顶半球无线电穹顶（带经纬网格骨料）
-    {
-      const [cx, cy] = axisPt(0.835);
-      const hr = isMobile ? 16 : 24;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(rot);
-
-      ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.86 * alphaScale).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.arc(0, 5, hr, Math.PI, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      // 穹顶经线与纬线
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.52 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.ellipse(0, 5, hr * 0.42, hr, 0, Math.PI, 0);
-      ctx.ellipse(0, 5, hr * 0.78, hr, 0, Math.PI, 0);
-      ctx.moveTo(-hr * 0.86, 5 - hr * 0.5);
-      ctx.lineTo(hr * 0.86, 5 - hr * 0.5);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.9 * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(0, 5, hr, Math.PI, 0);
-      ctx.closePath();
-      ctx.stroke();
-
-      ctx.fillStyle = `rgba(${pal.vermilionLo}, ${(0.92 * alphaScale).toFixed(3)})`;
-      ctx.beginPath();
-      ctx.ellipse(0, 5, hr, hr * 0.28, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 5. 宽幅双层螺旋前景桁架钢带（外主弦 + 内副弦 + 密集 X 斜腹杆 + 朱红铆接节点）
-    for (const ph of phaseOffsets) {
-      for (let i = 0; i < steps; i++) {
-        const t0 = i / steps;
-        const t1 = (i + 1) / steps;
-        if (t1 > 0.94) continue;
-        const a0 = t0 * turns * Math.PI * 2 + ph;
-        const a1 = t1 * turns * Math.PI * 2 + ph;
-        const p0 = helixPt(t0, a0, 1.0);
-        const p1 = helixPt(t1, a1, 1.0);
-        const p0i = helixPt(t0, a0, 0.81);
-        const p1i = helixPt(t1, a1, 0.81);
-
-        if (p0.z >= 0 || p1.z >= 0) {
-          ctx.fillStyle = `rgba(${pal.line}, ${(0.065 * alphaScale).toFixed(3)})`;
-          tracePoly(ctx, [
-            [p0.x, p0.y],
-            [p1.x, p1.y],
-            [p1i.x, p1i.y],
-            [p0i.x, p0i.y],
-          ]);
-          ctx.fill();
-
-          ctx.strokeStyle = `rgba(${pal.line}, ${(0.94 * alphaScale).toFixed(3)})`;
-          ctx.lineWidth = isMobile ? 2.0 : 2.6;
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-
-          ctx.strokeStyle = `rgba(${pal.steel}, ${(0.9 * alphaScale).toFixed(3)})`;
-          ctx.lineWidth = isMobile ? 1.2 : 1.55;
-          ctx.beginPath();
-          ctx.moveTo(p0i.x, p0i.y);
-          ctx.lineTo(p1i.x, p1i.y);
-          ctx.stroke();
-
-          if (i % 3 === 0) {
-            ctx.strokeStyle = `rgba(${pal.steel}, ${(0.76 * alphaScale).toFixed(3)})`;
-            ctx.lineWidth = 1.05;
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p0i.x, p0i.y);
-            ctx.stroke();
-          }
-          if (i % 6 === 0) {
-            ctx.strokeStyle = `rgba(${pal.line}, ${(0.42 * alphaScale).toFixed(3)})`;
-            ctx.lineWidth = 0.85;
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1i.x, p1i.y);
-            ctx.moveTo(p0i.x, p0i.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.stroke();
-          }
-          if (i % 9 === 0) {
-            ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.96 * alphaScale).toFixed(3)})`;
-            const r = isMobile ? 2.1 : 2.6;
-            ctx.fillRect(p0.x - r, p0.y - r, r * 2, r * 2);
-            ctx.fillStyle = `rgba(${pal.line}, ${(0.88 * alphaScale).toFixed(3)})`;
-            const ri = isMobile ? 1.4 : 1.7;
-            ctx.fillRect(p0i.x - ri, p0i.y - ri, ri * 2, ri * 2);
-          }
-        }
-      }
+    // 前棱（厚实纸白/骨白方框，极具利西茨基 Proun 质感）
+    for (const [p, q] of [
+      [v.b, v.c],
+      [v.c, v.d],
+      [v.e, v.f],
+      [v.f, v.g],
+      [v.g, v.h],
+      [v.h, v.e],
+      [v.b, v.f],
+      [v.c, v.g],
+      [v.d, v.h],
+    ] as const) {
+      drawThickEdge(p, q, isMobile ? 3.2 : 4.5, pal.collarFill);
     }
 
     ctx.restore();
   };
 
-  /* 钢塔中轴与顶部水平线交汇处的旋转红芯方框广播节点 */
+  /* 塔尖双面明暗八面体广播节点（还原方案 B） */
   const drawBroadcastCollar = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -918,17 +752,46 @@ export function createConstructivismScene(): SceneRenderer {
     advance: boolean,
   ) => {
     const alphaScale = isMobile ? 0.72 : 1;
-    const spin = advance ? now * 0.00055 : 0;
+    const sway = advance ? Math.sin(now * 0.0007) * 0.08 : 0;
+    const r = isMobile ? 10 : 14;
     ctx.save();
     ctx.translate(apexX, apexY);
-    ctx.rotate(angle + Math.PI * 0.5 + spin);
+    ctx.rotate(angle + Math.PI * 0.5 + sway);
+
+    const top: Point2D = [0, -r * 1.25];
+    const bot: Point2D = [0, r * 1.15];
+    const left: Point2D = [-r, 0];
+    const right: Point2D = [r, 0];
+    const mid: Point2D = [0, r * 0.12];
+
+    // 亮左面
+    tracePoly(ctx, [top, left, mid]);
     ctx.fillStyle = pal.collarFill;
-    ctx.fillRect(-9, -9, 18, 18);
-    ctx.strokeStyle = `rgba(${pal.line}, ${(0.88 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    tracePoly(ctx, [bot, left, mid]);
+    ctx.fillStyle = `rgba(${pal.steel}, ${(0.72 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+
+    // 暗右面
+    tracePoly(ctx, [top, right, mid]);
+    ctx.fillStyle = `rgba(${pal.subBeamFill}, ${(0.95 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+    tracePoly(ctx, [bot, right, mid]);
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.96 * alphaScale).toFixed(3)})`;
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.95 * alphaScale).toFixed(3)})`;
     ctx.lineWidth = 1.4;
-    ctx.strokeRect(-9, -9, 18, 18);
-    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.98 * alphaScale).toFixed(3)})`;
-    ctx.fillRect(-3.5, -3.5, 7, 7);
+    tracePoly(ctx, [top, right, bot, left]);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(top[0], top[1]);
+    ctx.lineTo(bot[0], bot[1]);
+    ctx.moveTo(left[0], left[1]);
+    ctx.lineTo(mid[0], mid[1]);
+    ctx.lineTo(right[0], right[1]);
+    ctx.stroke();
+
     ctx.restore();
   };
 
