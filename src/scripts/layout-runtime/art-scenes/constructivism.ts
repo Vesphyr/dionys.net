@@ -27,7 +27,7 @@ type ConstructPalette = {
 // 构成主义 A0（立体双弦 Proun 发射塔版，支持炭灰夜版 / 骨白海报昼版无缝切换）：
 // 前后双层立体钢塔 + 2 根收边张力拉索 + 阶梯配重板 + 倒角工字钢红梁 + 镂空线框红芯立方体
 // + 未来主义塔尖旋转广播节点（1 道极淡红楔 + 5 条放射力线 + 5 道断续无线电波弧，移动端 3）
-// + 极简外框与四角套印标
+// + 左侧竖向滚动联动游标标尺 + 极简外框与四角套印标
 // 零发光、零位图、纯构成主义四色
 const NIGHT_PALETTE: ConstructPalette = {
   vermilion: "232, 54, 37", // #E83625
@@ -652,6 +652,78 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
+  /* 左侧竖向游标标尺（紧贴左边框细竖线，纯滚动联动赤红游标） */
+  const drawLeftVernierRuler = (
+    ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
+    w: number,
+    h: number,
+    scroll: number,
+    ease: number,
+  ) => {
+    const isMobile = w < 768;
+    const rx = getRulerX(w);
+    const topY = Math.round(h * 0.14) + 0.5;
+    const botY = Math.round(h * (isMobile ? 0.88 : 0.84)) + 0.5;
+    const spanY = Math.max(40, botY - topY);
+    const alphaMul = isMobile ? 0.62 : 0.92;
+    const inv = 1 - ease;
+
+    ctx.save();
+    ctx.translate(-inv * 24, 0);
+
+    // 标尺主轨与上下端帽
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.42 * alphaMul).toFixed(3)})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(rx - 4, topY);
+    ctx.lineTo(rx + 12, topY);
+    ctx.moveTo(rx - 4, botY);
+    ctx.lineTo(rx + 12, botY);
+    ctx.stroke();
+
+    // 等距工程刻度（每 14px 一小格，每 4 格中刻度，每 8 格主刻度）
+    const step = isMobile ? 16 : 14;
+    const count = Math.floor(spanY / step);
+    for (let i = 1; i < count; i++) {
+      const y = Math.round(topY + i * step) + 0.5;
+      const major = i % 8 === 0;
+      const mid = i % 4 === 0;
+      const tickLen = major ? 12 : mid ? 8.5 : 4.5;
+      ctx.strokeStyle = major
+        ? `rgba(${pal.line}, ${(0.52 * alphaMul).toFixed(3)})`
+        : mid
+          ? `rgba(${pal.line}, ${(0.34 * alphaMul).toFixed(3)})`
+          : `rgba(${pal.steel}, ${(0.28 * alphaMul).toFixed(3)})`;
+      ctx.lineWidth = major ? 1.15 : 0.85;
+      ctx.beginPath();
+      ctx.moveTo(rx, y);
+      ctx.lineTo(rx + tickLen, y);
+      ctx.stroke();
+    }
+
+    // 纯滚动联动赤红游标（顶部 0% → 底部 100%）
+    const cy = topY + scroll * spanY;
+    ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.9 * alphaMul).toFixed(3)})`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(rx - 5, cy);
+    ctx.lineTo(rx + 16, cy);
+    ctx.stroke();
+
+    // 左侧小方标 + 右侧赤红三角游标指针
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.96 * alphaMul).toFixed(3)})`;
+    ctx.fillRect(rx - 5, cy - 2, 4, 4);
+    tracePoly(ctx, [
+      [rx + 1, cy],
+      [rx + 9, cy - 4.5],
+      [rx + 9, cy + 4.5],
+    ]);
+    ctx.fill();
+
+    ctx.restore();
+  };
+
   /* 极简外框：细左标尺 + 顶部水平细线 + 四角 L 形套印标 */
   const drawMinimalFrame = (
     ctx: CanvasRenderingContext2D,
@@ -749,6 +821,7 @@ export function createConstructivismScene(): SceneRenderer {
     drawProunSlabs(ctx, pal, w, h, now, smoothedScroll, ease);
     drawBroadcastCollar(ctx, pal, bOx, bOy, angle, isMobile, now, advance);
     drawMinimalFrame(ctx, pal, w, h);
+    drawLeftVernierRuler(ctx, pal, w, h, smoothedScroll, ease);
   };
 
   return { resize, render };
