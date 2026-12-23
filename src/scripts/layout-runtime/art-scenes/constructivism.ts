@@ -130,12 +130,15 @@ function getRulerX(w: number): number {
   return Math.round(Math.min(w * 0.022, 30)) + 0.5;
 }
 
+const TATLIN_TILT_RAD = (23.5 * Math.PI) / 180; // 地球地轴倾角 23.5°
+
 function getTatlinTrussGeometry(w: number, h: number) {
   const isMobile = w < 768;
-  const bx0 = w * (isMobile ? 0.94 : 0.875);
-  const by0 = h * 1.015;
-  const tx0 = w * (isMobile ? 0.78 : 0.775);
+  const tx0 = w * (isMobile ? 0.72 : 0.755);
   const ty0 = h * 0.085;
+  const towerLen = h * (isMobile ? 0.92 : 0.96);
+  const bx0 = tx0 + Math.sin(TATLIN_TILT_RAD) * towerLen;
+  const by0 = ty0 + Math.cos(TATLIN_TILT_RAD) * towerLen;
   const dx = tx0 - bx0;
   const dy = ty0 - by0;
   const len = Math.hypot(dx, dy) || 1;
@@ -143,11 +146,11 @@ function getTatlinTrussGeometry(w: number, h: number) {
   const uy = dy / len;
   const nx = -uy;
   const ny = ux;
-  const baseRadius = isMobile ? Math.min(w, 360) * 0.31 : 204;
+  const baseRadius = isMobile ? Math.min(w, 360) * 0.34 : 222;
   const axisPt = (t: number): Point2D => [bx0 + dx * t, by0 + dy * t];
   const radiusAt = (t: number): number => {
     const c = Math.max(0, Math.min(1, t));
-    return baseRadius * Math.pow(1 - c * 0.89, 0.9);
+    return baseRadius * Math.pow(1 - c * 0.87, 0.86);
   };
   const angle = Math.atan2(uy, ux);
   const [apexX, apexY] = axisPt(0.995);
@@ -313,8 +316,8 @@ export function createConstructivismScene(): SceneRenderer {
     const trussOffX = inv * 105;
     const trussOffY = inv * 85;
     const rot = angle + Math.PI * 0.5;
-    const squash = 0.27;
-    const turns = 2.6;
+    const squash = 0.25;
+    const turns = 2.2;
     const steps = isMobile ? 120 : 210;
     const phaseOffsets = [0, Math.PI];
 
@@ -508,8 +511,8 @@ export function createConstructivismScene(): SceneRenderer {
     const pulseShift = mechEase(now * 0.00044) * 3;
     const alphaScale = isMobile ? 0.64 : 1;
     const rot = angle + Math.PI * 0.5;
-    const squash = 0.27;
-    const turns = 2.6;
+    const squash = 0.25;
+    const turns = 2.2;
     const steps = isMobile ? 120 : 210;
     const phaseOffsets = [0, Math.PI];
 
@@ -565,8 +568,8 @@ export function createConstructivismScene(): SceneRenderer {
 
     // 1. 底部大型悬吊立方体会议厅（每年旋转一周）——带 4×4 幕墙分格 + 斜撑吊杆
     {
-      const [cx, cy] = axisPt(0.22);
-      const s = (isMobile ? 38 : 60) * (1 + pulseShift * 0.003);
+      const [cx, cy] = axisPt(0.21);
+      const s = (isMobile ? 42 : 68) * (1 + pulseShift * 0.003);
       const iso = (x: number, y: number, z: number): Point2D => {
         const lx = (x - z) * s * 0.866;
         const ly = (x + z) * s * 0.44 - y * s * 0.94;
@@ -660,8 +663,8 @@ export function createConstructivismScene(): SceneRenderer {
     // 2. 中部大型悬吊金字塔执委会（每月旋转一周）——带多层水平环带幕墙 + 脊棱
     {
       const [cx, cy] = axisPt(0.45);
-      const pr = isMobile ? 35 : 54;
-      const ph = isMobile ? 44 : 68;
+      const pr = isMobile ? 39 : 62;
+      const ph = isMobile ? 50 : 80;
       const offY = -scrollShift * 0.2;
       const basePt = (lx: number, ly: number): Point2D => [
         cx + nx * lx + ux * (-ly + offY),
@@ -731,9 +734,9 @@ export function createConstructivismScene(): SceneRenderer {
 
     // 3. 上部大型悬吊圆柱体新闻宣传中心（每日旋转一周）——带竖向幕墙骨料 + 双层腰环
     {
-      const [cx, cy] = axisPt(0.66);
-      const cr = isMobile ? 25 : 40;
-      const ch = isMobile ? 38 : 58;
+      const [cx, cy] = axisPt(0.67);
+      const cr = isMobile ? 28 : 45;
+      const ch = isMobile ? 40 : 62;
       ctx.save();
       ctx.translate(
         cx + ux * (scrollShift * 0.15),
@@ -796,8 +799,8 @@ export function createConstructivismScene(): SceneRenderer {
 
     // 4. 塔顶半球无线电穹顶（带经纬网格骨料）
     {
-      const [cx, cy] = axisPt(0.815);
-      const hr = isMobile ? 14 : 21;
+      const [cx, cy] = axisPt(0.835);
+      const hr = isMobile ? 16 : 24;
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(rot);
