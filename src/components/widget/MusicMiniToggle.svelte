@@ -11,10 +11,7 @@
   export let ariaLabel = "显示音乐播放器";
   export let onToggle: () => void = () => {};
 
-  const RING_RADIUS = 26;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   $: clampedProgress = Math.min(100, Math.max(0, progressPercent || 0));
-  $: dashOffset = RING_CIRCUMFERENCE * (1 - clampedProgress / 100);
 </script>
 
 <div
@@ -36,29 +33,6 @@
   aria-hidden={!isHidden}
   aria-label={ariaLabel}
 >
-  <svg
-    class="orb-progress-ring"
-    viewBox="0 0 60 60"
-    aria-hidden="true"
-  >
-    <circle
-      class="orb-progress-track"
-      cx="30"
-      cy="30"
-      r={RING_RADIUS}
-      fill="none"
-    />
-    <circle
-      class="orb-progress-fill"
-      cx="30"
-      cy="30"
-      r={RING_RADIUS}
-      fill="none"
-      stroke-dasharray={RING_CIRCUMFERENCE}
-      stroke-dashoffset={dashOffset}
-    />
-  </svg>
-
   <svg
     class="orb-progress-square"
     viewBox="0 0 60 60"
@@ -113,28 +87,6 @@
       class:is-playing={isPlaying && !isLoading}
       aria-hidden="true"
     >
-      <div class="orb-waveform" aria-hidden="true">
-        <span
-          class="orb-wave-bar orb-wave-bar-1"
-          style="animation-delay: 0s; animation-duration: 1.15s;"
-        ></span>
-        <span
-          class="orb-wave-bar orb-wave-bar-2"
-          style="animation-delay: 0.22s; animation-duration: 0.92s;"
-        ></span>
-        <span
-          class="orb-wave-bar orb-wave-bar-3"
-          style="animation-delay: 0.4s; animation-duration: 1.05s;"
-        ></span>
-        <span
-          class="orb-wave-bar orb-wave-bar-4"
-          style="animation-delay: 0.14s; animation-duration: 0.88s;"
-        ></span>
-        <span
-          class="orb-wave-bar orb-wave-bar-5"
-          style="animation-delay: 0.32s; animation-duration: 1.22s;"
-        ></span>
-      </div>
       <div class="orb-vu-blocks" aria-hidden="true">
         <div class="orb-vu-col orb-vu-col-1">
           <span class="orb-vu-seg is-peak"></span>

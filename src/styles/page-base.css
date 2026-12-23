@@ -294,7 +294,6 @@ canvas {
 @media print {
   .no-print,
   #navbar-wrapper,
-  .float-panel,
   .music-player {
     display: none !important;
   }

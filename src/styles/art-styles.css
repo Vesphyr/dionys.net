@@ -20,7 +20,6 @@ html[data-theme="night"] {
   --page-bg-bottom: #050404;
   --card-bg: #111010;
   --card-bg-transparent: rgba(14, 13, 13, 0.24);
-  --float-panel-bg: #161414;
   --display-panel-bg: rgba(12, 11, 11, 0.98);
   --btn-content: #f5efe2;
   --btn-regular-bg: rgba(20, 18, 18, 0.42);
@@ -141,7 +140,6 @@ html[data-theme="day"] {
   --page-bg-bottom: #e4d7be;
   --card-bg: #e8dcc6;
   --card-bg-transparent: rgba(239, 229, 208, 0.72);
-  --float-panel-bg: #f3ead8;
   --display-panel-bg: rgba(245, 237, 224, 0.98);
   --btn-content: #151313;
   --btn-regular-bg: rgba(21, 19, 19, 0.06);

@@ -79,10 +79,6 @@
   box-shadow: none;
 }
 
-.avatar-arcane-halo {
-  display: none;
-}
-
 .avatar-arcane-stage > a {
   z-index: 2;
 }

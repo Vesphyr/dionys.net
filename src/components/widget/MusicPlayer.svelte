@@ -820,13 +820,6 @@
         class:pointer-events-none={isHidden}
         aria-hidden={isHidden}
       >
-        {#if currentCoverSrc}
-          <div class="player-ambient-art" aria-hidden="true">
-            <img src={currentCoverSrc} alt="" decoding="async" />
-          </div>
-        {/if}
-        <div class="player-ambient-veil" aria-hidden="true"></div>
-
         <div class="expanded-player-surface">
           <div class="deck-cover" class:is-playing={isPlaying && !isLoading}>
             {#if currentCoverSrc}

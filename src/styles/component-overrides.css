@@ -59,19 +59,6 @@
     background: var(--btn-plain-bg-active);
   }
 
-  .float-panel {
-    @apply top-21 rounded-(--radius-large) overflow-hidden transition-colors duration-150;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  .float-panel-closed {
-    @apply -translate-y-1 opacity-0 pointer-events-none;
-  }
-
   .btn-card {
     @apply transition-colors duration-150 flex items-center justify-center bg-(--card-bg-transparent) hover:bg-(--btn-card-bg-hover) active:bg-(--btn-card-bg-active);
   }
