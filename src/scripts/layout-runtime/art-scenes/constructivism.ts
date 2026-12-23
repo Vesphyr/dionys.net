@@ -134,8 +134,8 @@ function barPoly(a: Point2D, b: Point2D, width: number): readonly Point2D[] {
 // 原图 1344×756 空间到当前视口的等比右下锚定变换
 function getOptionBTransform(w: number, h: number) {
   const isMobile = w < 768;
-  const scale = isMobile ? Math.min(h / 756, w / 640) * 0.82 : (h / 756) * 0.86;
-  const offX = (isMobile ? w + 10 : w + 62) - 1265 * scale;
+  const scale = isMobile ? Math.min(h / 756, w / 640) * 0.78 : (h / 756) * 0.78;
+  const offX = (isMobile ? w - 6 : w - 14) - 1265 * scale;
   const offY = h - 756 * scale;
   const apexX = 1221 * scale + offX;
   const apexY = 62 * scale + offY;
