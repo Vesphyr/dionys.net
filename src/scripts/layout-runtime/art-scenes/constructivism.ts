@@ -7,6 +7,9 @@ type ConstructPalette = {
   vermilionHi: string;
   vermilionLo: string;
   line: string;
+  ink: string;
+  wire: string;
+  rim: string;
   steel: string;
   steelDark: string;
   white: string;
@@ -21,20 +24,23 @@ type ConstructPalette = {
 };
 
 // 构成主义 A0（方案 B 塔体 + 原版未来主义塔尖广播，支持炭灰夜版 / 骨白海报昼版无缝切换）：
-// 原图坐标空间 1344×756 精确拟合：四棱透视钢桁架（L 倾角 27.7°、M 倾角 23.8°、R 倾角 20.4°）
-// + 红梁穿插层次（主红梁压前弦杆 L 与背层腹杆，仅主前弦杆 M 从红梁前跨过）+ 线框立方体套红芯
-// + 右侧阶梯黑白配重台与斜立框 + 底部靴形黑配重块 + 塔顶平台与八面体广播帽
+// 原图坐标空间 1344×756 全高 1:1 拟合：仰视共线朱红工字钢梁（无额外顶板、六条透视棱线贯通左右两段）
+// + 四棱透视钢桁架（前立面 L/M 弦杆与 LM 交叉腹杆从红梁前方跨过）+ 斜面黑白双色调镂空立方体套红芯
+// + 右侧四层阶梯黑白配重台与斜立框 + 哑光黑 T 形夹板 + 塔顶平台与四面八面体广播帽
 // + 未来主义塔尖广播（1 道极淡红楔 + 5 条贯通全屏红/墨放射力线 + 5 道无缝扩散红/墨断续波弧，移动端 3）
 // + 左侧竖向滚动联动游标标尺 + 极简外框与四角套印标
 const NIGHT_PALETTE: ConstructPalette = {
-  vermilion: "232, 54, 37", // #E83625
-  vermilionHi: "245, 95, 79",
-  vermilionLo: "158, 30, 20",
-  line: "239, 229, 208", // #EFE5D0 骨白排线
-  steel: "104, 117, 132", // #687584 钢灰桁架
-  steelDark: "43, 50, 59", // #2B323B 深钢暗面
-  white: "239, 229, 208", // #EFE5D0 骨白
-  black: "22, 20, 20", // #161414 炭黑
+  vermilion: "224, 52, 36",
+  vermilionHi: "242, 82, 66",
+  vermilionLo: "148, 26, 18",
+  line: "239, 229, 208", // #EFE5D0 骨白排线（广播 / 标尺 / 外框）
+  ink: "14, 13, 13", // 深炭墨结构描边（避免夜版红梁与钢桁架变成荧光白边）
+  wire: "226, 216, 196", // 悬索与细框线（炭黑底上保持清晰）
+  rim: "226, 216, 196", // 哑光黑配重板极细高光棱
+  steel: "108, 122, 138",
+  steelDark: "52, 60, 70",
+  white: "239, 229, 208",
+  black: "30, 30, 34", // 哑光石墨（与 #0a0909 炭黑背景保持层次）
   wedgeAlphaDesktop: 0.055,
   wedgeAlphaMobile: 0.032,
   rayLightAlpha: 0.12,
@@ -46,13 +52,16 @@ const NIGHT_PALETTE: ConstructPalette = {
 
 const DAY_PALETTE: ConstructPalette = {
   vermilion: "200, 40, 28", // #C8281C 活版朱红
-  vermilionHi: "223, 58, 44", // #DF3A2C
-  vermilionLo: "145, 26, 17", // #911A11
+  vermilionHi: "222, 56, 42",
+  vermilionLo: "140, 25, 17",
   line: "21, 19, 19", // #151313 炭墨排线
-  steel: "86, 102, 116", // #566674 钢蓝灰桁架
-  steelDark: "42, 50, 59", // #2A323B 深钢暗面
-  white: "244, 236, 220", // #F4ECDC 骨白高光
-  black: "19, 18, 18", // #131212 哑光碳黑
+  ink: "21, 19, 19",
+  wire: "21, 19, 19",
+  rim: "244, 236, 218", // #F4ECDC 骨白高光棱
+  steel: "92, 108, 122",
+  steelDark: "44, 52, 61",
+  white: "242, 234, 215",
+  black: "20, 19, 19",
   wedgeAlphaDesktop: 0.05,
   wedgeAlphaMobile: 0.03,
   rayLightAlpha: 0.15,
@@ -127,11 +136,16 @@ function barPoly(a: Point2D, b: Point2D, width: number): readonly Point2D[] {
   ];
 }
 
-// 原图 1344×756 空间到当前视口的等比右下锚定变换（保持右侧留白安全区，零文字遮挡）
+// 原图 1344×756 空间到当前视口的全高右下锚定变换（恢复塔体应有巍峨高度，塔尖直抵视口上部）
 function getOptionBTransform(w: number, h: number) {
   const isMobile = w < 768;
-  const scale = isMobile ? Math.min(h / 756, w / 640) * 0.78 : (h / 756) * 0.78;
-  const offX = (isMobile ? w - 6 : w - 14) - 1265 * scale;
+  // 16:9 桌面端（1280×720 / 1536×864 / 1920×1080 / 2560×1440）严格保持 100% 原图满高（h/756）；
+  // 16:10 等偏窄宽比视口（如 1440×900）通过 w/1290 温和适配（93.8% 高度），既保通天高度又避开正文右侧文字
+  const scale = isMobile
+    ? Math.min(h / 756, w / 660) * 0.94
+    : Math.min(h / 756, w / 1290);
+  const rightMargin = isMobile ? 8 : Math.max(8, Math.round(w * 0.006));
+  const offX = w - rightMargin - 1260 * scale;
   const offY = h - 756 * scale;
   const apexX = 1236 * scale + offX;
   const apexY = 68 * scale + offY;
@@ -143,13 +157,13 @@ function chordX(y: number, xBottom: number, xTop: number, yTop = 124): number {
   return xBottom + ((xTop - xBottom) * (756 - y)) / (756 - yTop);
 }
 
-// 横撑透视斜率（向右侧灭点收敛：顶部 -0.22 渐变到底部 0.01）
+// 横撑透视斜率（向右侧灭点收敛：顶部 -0.18 渐变到底部 0.02）
 function rungSlopeAt(y: number): number {
-  return -0.22 + ((y - 126) * 0.23) / (589 - 126);
+  return -0.18 + ((y - 126) * 0.2) / (670 - 126);
 }
 
 const NODE_YS: readonly number[] = [
-  126, 170, 215, 261, 314, 371, 435, 508, 589, 674, 744,
+  126, 166, 210, 257, 310, 368, 432, 504, 584, 670, 756,
 ];
 
 export function createConstructivismScene(): SceneRenderer {
@@ -281,8 +295,11 @@ export function createConstructivismScene(): SceneRenderer {
   ) => {
     const { isMobile, scale, offX, offY } = getOptionBTransform(w, h);
     const inv = 1 - ease;
+    const isNight = pal === NIGHT_PALETTE;
     const alphaScale = isMobile ? 0.62 : 1;
-    const cInk = `rgba(${pal.line}, ${(0.96 * alphaScale).toFixed(3)})`;
+    const cInk = `rgba(${pal.ink}, ${(0.96 * alphaScale).toFixed(3)})`;
+    const cWire = `rgba(${pal.wire}, ${((isNight ? 0.72 : 0.92) * alphaScale).toFixed(3)})`;
+    const cRim = `rgba(${pal.rim}, ${((isNight ? 0.8 : 0.96) * alphaScale).toFixed(3)})`;
     const cSteel = `rgba(${pal.steel}, ${(0.98 * alphaScale).toFixed(3)})`;
     const cSteelDark = `rgba(${pal.steelDark}, ${(0.98 * alphaScale).toFixed(3)})`;
     const cVerm = `rgba(${pal.vermilion}, ${(0.98 * alphaScale).toFixed(3)})`;
@@ -361,38 +378,16 @@ export function createConstructivismScene(): SceneRenderer {
       }
     };
 
-    // 双面明暗 3D 方管棱（受光主面 + 背光厚度面，用于线框立方体）
-    const twoToneStrut = (
-      p: Point2D,
-      q: Point2D,
-      lightW: number,
-      darkOff: readonly [number, number],
-      lightFill: string,
-      darkFill: string,
-    ) => {
-      poly(
-        barPoly(
-          [p[0] + darkOff[0], p[1] + darkOff[1]],
-          [q[0] + darkOff[0], q[1] + darkOff[1]],
-          lightW,
-        ),
-        darkFill,
-        cInk,
-        1.0,
-      );
-      poly(barPoly(p, q, lightW), lightFill, cInk, 1.15);
-    };
-
     const lerp = (a: Point2D, b: Point2D, t: number): Point2D => [
       a[0] + (b[0] - a[0]) * t,
       a[1] + (b[1] - a[1]) * t,
     ];
 
-    // 两根弦杆上同一节间节点的连线（带透视横撑斜率）
-    const xChordL = (y: number) => chordX(y, 853, 1183);
-    const xChordM = (y: number) => chordX(y, 940, 1218);
-    const xChordR = (y: number) => chordX(y, 1013, 1250);
-    const xChordBL = (y: number) => chordX(y, 898, 1197, 126);
+    // 四根透视弦杆中心线方程（1344×756 像素空间）
+    const xChordL = (y: number) => chordX(y, 854, 1181, 124);
+    const xChordM = (y: number) => chordX(y, 938, 1216, 124);
+    const xChordR = (y: number) => chordX(y, 1012, 1242, 126);
+    const xChordBL = (y: number) => chordX(y, 895, 1196, 126);
 
     const nodeL = (i: number): Point2D => {
       const y = NODE_YS[i];
@@ -414,38 +409,127 @@ export function createConstructivismScene(): SceneRenderer {
       return [xChordBL(ym), ym];
     };
 
-    // 共线红梁棱线函数（LSD 拟合原图边缘直线）
-    const yBackTop = (x: number) => 420 + (x - 757) * 0.381;
-    const yFrontTop = (x: number) => 431 + (x - 729) * 0.37;
-    const yWebBot = (x: number) => 478.5 + (x - 729) * 0.328;
+    // 仰视工字钢梁 6 条共线透视棱线（精确拟合原图 [760,426]→[850,456]→[1240,606]，零错位、零额外顶板）
+    const yTop = (x: number) => 456 + (x - 850) * 0.375;
+    const yFlangeTopBot = (x: number) => 461.5 + (x - 850) * 0.372;
+    const yWebTop = (x: number) => 480 + (x - 850) * 0.354;
+    const yWebBot = (x: number) => 513.5 + (x - 850) * 0.326;
+    const yFlangeBotBot = (x: number) => 519.5 + (x - 850) * 0.322;
+    const yUnderBot = (x: number) => 536.5 + (x - 850) * 0.312;
 
-    const leftPin: Point2D = [804, 434];
-    const rightPin: Point2D = [1231, 602];
+    const drawIBeamSpan = (x0: number, x1: number) => {
+      // 1. 下翼缘实心哑光黑底面
+      poly(
+        [
+          [x0, yFlangeBotBot(x0)],
+          [x1, yFlangeBotBot(x1)],
+          [x1, yUnderBot(x1)],
+          [x0, yUnderBot(x0)],
+        ],
+        cBlack,
+        cInk,
+        1.3,
+      );
+      // 2. 主朱红腹板（中下受光亮带 + 顶部内缩暗线）
+      poly(
+        [
+          [x0, yWebTop(x0)],
+          [x1, yWebTop(x1)],
+          [x1, yWebBot(x1)],
+          [x0, yWebBot(x0)],
+        ],
+        cVerm,
+        cInk,
+        1.35,
+      );
+      poly(
+        [
+          [x0, yWebTop(x0) + 0.25 * (yWebBot(x0) - yWebTop(x0))],
+          [x1, yWebTop(x1) + 0.25 * (yWebBot(x1) - yWebTop(x1))],
+          [x1, yWebBot(x1)],
+          [x0, yWebBot(x0)],
+        ],
+        cVermHi,
+        null,
+        0,
+      );
+      poly(
+        [
+          [x0, yWebTop(x0)],
+          [x1, yWebTop(x1)],
+          [x1, yWebTop(x1) + 2],
+          [x0, yWebTop(x0) + 2],
+        ],
+        cVermLo,
+        null,
+        0,
+      );
+      // 3. 上翼缘内侧深哑光黑投影带（仰视工字钢核心立体层次）
+      poly(
+        [
+          [x0, yFlangeTopBot(x0)],
+          [x1, yFlangeTopBot(x1)],
+          [x1, yWebTop(x1)],
+          [x0, yWebTop(x0)],
+        ],
+        cBlack,
+        cInk,
+        1.2,
+      );
+      drawLine(
+        [x0, (yFlangeTopBot(x0) + yWebTop(x0)) * 0.5],
+        [x1, (yFlangeTopBot(x1) + yWebTop(x1)) * 0.5],
+        `rgba(${pal.vermilionLo}, 0.55)`,
+        1.1,
+      );
+      // 4. 上翼缘红前唇
+      poly(
+        [
+          [x0, yTop(x0)],
+          [x1, yTop(x1)],
+          [x1, yFlangeTopBot(x1)],
+          [x0, yFlangeTopBot(x0)],
+        ],
+        cVermHi,
+        cInk,
+        1.3,
+      );
+      // 5. 下翼缘红前唇
+      poly(
+        [
+          [x0, yWebBot(x0)],
+          [x1, yWebBot(x1)],
+          [x1, yFlangeBotBot(x1)],
+          [x0, yFlangeBotBot(x0)],
+        ],
+        cVerm,
+        cInk,
+        1.3,
+      );
+    };
+
+    const cableATop: Point2D = [1214, 68];
+    const cableBTop: Point2D = [1204, 90];
+    const leftPin: Point2D = [804, yTop(804) - 2];
+    const leftPinB: Point2D = [799, yTop(799) - 4];
+    const rightPin: Point2D = [1226, yTop(1226) - 2];
 
     ctx.save();
     ctx.translate(offX + inv * 105, offY + inv * 85);
     ctx.scale(scale, scale);
 
-    // 1. 右侧延伸张力细线、两条主平行悬吊钢索与右下双斜拉杆
-    const cableATop: Point2D = [1214, 68];
-    const cableBTop: Point2D = [1204, 90];
-    const leftPinB: Point2D = [800, 430];
-    drawLine([1245, 476], [1390, 556], cInk, 1.0);
-    drawLine([1240, 480], [1390, 574], cInk, 1.0);
-    drawLine(cableATop, leftPin, cInk, 1.5);
-    drawLine(cableBTop, leftPinB, cInk, 1.35);
-    drawLine([1236, 86], rightPin, cInk, 1.5);
-    // 右下耳板连向红梁右段底面的双斜拉杆
-    drawLine([1094, 676], [1186, 626], cInk, 1.25);
-    drawLine([1098, 690], [1202, 634], cInk, 1.15);
+    // 1. 悬索、透视延伸细线与立方体辅助拉线（位于最底层）
+    drawLine([1245, 466], [1390, 548], cWire, 1.0);
+    drawLine([1230, 482], [1390, 574], cWire, 1.0);
+    drawLine([1021, 304], [1112, 356], cWire, 0.9);
+    drawLine([947, 434], [1038, 486], cWire, 0.9);
+    drawLine(cableATop, leftPin, cWire, 1.45);
+    drawLine(cableBTop, leftPinB, cWire, 1.3);
+    drawLine([1236, 86], rightPin, cWire, 1.45);
+    drawLine([795, yUnderBot(795) - 2], [904, 646], cWire, 1.55);
+    drawLine([808, yUnderBot(808) - 2], [916, 654], cWire, 1.4);
 
-    // 左下平行斜拉钢丝（汇聚于梁下横撑节点）与配重台下支钢柱
-    drawLine([795, 490], [902, 640], cInk, 1.65);
-    drawLine([806, 495], [914, 648], cInk, 1.5);
-    steelTube([1130, 476], [1116, 526], 3.4, cSteel, 1.0);
-    steelTube([1152, 482], [1138, 530], 3.4, cSteel, 1.0);
-
-    // 2. 背层左弦杆 BL 与背面暗钢腹杆（在红梁后方形成纵深）
+    // 2. 后侧钢桁架纵深层（BL..M 暗钢腹杆 + BL 弦杆 + M..R 腹杆 + R 右后弦杆）
     for (let i = 0; i < NODE_YS.length - 1; i++) {
       const bl0 = nodeBL(i);
       const bl1 = nodeBL(i + 1);
@@ -457,7 +541,6 @@ export function createConstructivismScene(): SceneRenderer {
     }
     steelTube([xChordBL(772), 772], [xChordBL(126), 126], 4.2, cSteelDark, 1.0);
 
-    // 3. 右侧纵深面（M 至 R 弦杆间的横撑与交叉斜杆）及右后弦杆 R
     for (let i = 0; i < NODE_YS.length - 1; i++) {
       const m0 = nodeM(i);
       const m1 = nodeM(i + 1);
@@ -467,52 +550,16 @@ export function createConstructivismScene(): SceneRenderer {
       steelTube(m0, r1, 3.2, cSteelDark, 1.0);
       steelTube(r0, m1, 3.2, cSteelDark, 1.0);
     }
-    steelTube([xChordR(772), 772], [xChordR(124), 124], 7.5, cSteel, 1.2, true);
+    steelTube([xChordR(772), 772], [xChordR(124), 124], 7.2, cSteel, 1.2, true);
 
-    // 4. 主立面 LM 节间（X 交叉腹杆 + 短中立柱 + 透视横撑，位于红梁后方）
-    for (let i = 0; i < NODE_YS.length - 1; i++) {
-      const l0 = nodeL(i);
-      const l1 = nodeL(i + 1);
-      const m0 = nodeM(i);
-      const m1 = nodeM(i + 1);
-      steelTube(l0, m1, 4.2, cSteel, 1.0);
-      steelTube(m0, l1, 4.2, cSteel, 1.0);
-      const mid0 = lerp(l0, m0, 0.5);
-      const mid1 = lerp(l1, m1, 0.5);
-      steelTube(mid0, mid1, 3.0, cSteelDark, 0.95);
-      steelTube(l0, m0, 4.6, cSteel, 1.0);
-    }
-    steelTube(
-      nodeL(NODE_YS.length - 1),
-      (() => {
-        const yb = NODE_YS[NODE_YS.length - 1];
-        const ym = yb + rungSlopeAt(yb) * (xChordM(yb) - xChordL(yb));
-        return [xChordM(ym), ym] as Point2D;
-      })(),
-      4.6,
-      cSteel,
-      1.0,
-    );
-
-    // 左前弦杆 L（在红梁后方，被红梁主段利落遮挡）
-    steelTube(
-      [xChordL(772), 772],
-      [xChordL(124), 124],
-      10.5,
-      cSteel,
-      1.4,
-      true,
-    );
-
-    // 5. 右侧共线红梁尾段（从黑 T 夹板后方连续伸出，消除悬空裂隙）
-    const rx0 = 1106;
-    const rx1 = 1258;
+    // 3. 右侧共线红梁尾段 + 右端外挑「工」字钢端帽
+    drawIBeamSpan(1134, 1247);
     poly(
       [
-        [rx0, yWebBot(rx0) + 9],
-        [rx1 - 10, yWebBot(rx1 - 10) + 9],
-        [rx1 - 10, yWebBot(rx1 - 10) + 21],
-        [rx0, yWebBot(rx0) + 21],
+        [1246, yFlangeBotBot(1246)],
+        [1259, yFlangeBotBot(1259)],
+        [1259, yUnderBot(1259) - 2],
+        [1246, yUnderBot(1246)],
       ],
       cBlack,
       cInk,
@@ -520,67 +567,39 @@ export function createConstructivismScene(): SceneRenderer {
     );
     poly(
       [
-        [rx0, yFrontTop(rx0) + 4],
-        [rx1 - 8, yFrontTop(rx1 - 8) + 4],
-        [rx1 - 8, yWebBot(rx1 - 8)],
-        [rx0, yWebBot(rx0)],
+        [1246, yFlangeTopBot(1246)],
+        [1259, yFlangeTopBot(1259)],
+        [1247, yWebTop(1247)],
       ],
-      cVerm,
+      cBlack,
       cInk,
-      1.3,
+      1.1,
     );
+    drawLine([1247, yWebTop(1247)], [1247, yWebBot(1247)], cInk, 1.6);
     poly(
       [
-        [rx0, yFrontTop(rx0) + 4],
-        [rx1 - 8, yFrontTop(rx1 - 8) + 4],
-        [rx1 - 8, yFrontTop(rx1 - 8) + 11],
-        [rx0, yFrontTop(rx0) + 11],
-      ],
-      cVermLo,
-      null,
-      0,
-    );
-    poly(
-      [
-        [rx0 - 2, yWebBot(rx0)],
-        [rx1 - 2, yWebBot(rx1 - 2)],
-        [rx1 - 2, yWebBot(rx1 - 2) + 8],
-        [rx0 - 2, yWebBot(rx0) + 8],
-      ],
-      cVerm,
-      cInk,
-      1.3,
-    );
-    poly(
-      [
-        [rx0 - 2, yFrontTop(rx0) - 3],
-        [rx1, yFrontTop(rx1) - 3],
-        [rx1, yFrontTop(rx1) + 5],
-        [rx0 - 2, yFrontTop(rx0) + 5],
+        [1246, yTop(1246)],
+        [1259, yTop(1259)],
+        [1259, yFlangeTopBot(1259)],
+        [1246, yFlangeTopBot(1246)],
       ],
       cVermHi,
       cInk,
       1.3,
     );
-    const rcx = rx1 - 8;
     poly(
       [
-        [rcx - 4, yFrontTop(rcx - 4) - 2],
-        [rcx + 6, yFrontTop(rcx + 6) - 1],
-        [rcx + 6, yFrontTop(rcx + 6) + 5],
-        [rcx + 1, yFrontTop(rcx + 1) + 6],
-        [rcx + 1, yWebBot(rcx + 1) - 1],
-        [rcx + 6, yWebBot(rcx + 6) + 1],
-        [rcx + 6, yWebBot(rcx + 6) + 9],
-        [rcx - 4, yWebBot(rcx - 4) + 8],
+        [1246, yWebBot(1246)],
+        [1259, yWebBot(1259)],
+        [1259, yFlangeBotBot(1259)],
+        [1246, yFlangeBotBot(1246)],
       ],
-      cVermLo,
+      cVerm,
       cInk,
-      1.2,
+      1.3,
     );
 
-    // 6. 右侧 3× 校准四层阶梯黑白配重台与上方斜立框（位于 M 主前弦杆后方）
-    // 顶部斜立支架耳框（位于第 1 层后方）
+    // 4. 右侧四层阶梯黑白配重台、斜立支架、下支双钢柱与右后弦杆小耳座
     poly(
       [
         [1160, 366],
@@ -617,30 +636,30 @@ export function createConstructivismScene(): SceneRenderer {
     drawLine([1188, 368], [1174, 408], cInk, 1.4);
     drawLine([1192, 368], [1178, 408], cWhite, 1.1);
 
-    // 第 4 层（最底层哑光黑底座 + 细白底棱高光）
+    // 第 4 层（底层哑光黑底座 + 细亮棱）
     poly(
       [
-        [1076, 458],
+        [1076, 459],
         [1160, 452],
-        [1216, 484],
-        [1216, 490],
-        [1124, 498],
+        [1218, 484],
+        [1218, 490],
+        [1126, 498],
         [1076, 474],
       ],
       cBlack,
       cInk,
       1.4,
     );
-    drawLine([1160, 452], [1216, 484], cWhite, 1.3);
-    drawLine([1132, 466], [1186, 492], cWhite, 1.15);
+    drawLine([1160, 452], [1218, 484], cRim, 1.3);
+    drawLine([1132, 466], [1188, 492], cRim, 1.15);
 
-    // 第 3 层（钢蓝左立面 + 宽黑悬挑板底面）
+    // 第 3 层（钢蓝左立面 + 哑光黑右悬挑底面）
     poly(
       [
         [1080, 444],
-        [1160, 438],
+        [1160, 437],
         [1160, 452],
-        [1080, 458],
+        [1080, 459],
       ],
       cSteel,
       cInk,
@@ -648,10 +667,10 @@ export function createConstructivismScene(): SceneRenderer {
     );
     poly(
       [
-        [1160, 438],
-        [1247, 464],
-        [1247, 476],
-        [1216, 480],
+        [1160, 437],
+        [1247, 466],
+        [1247, 474],
+        [1216, 478],
         [1160, 452],
       ],
       cBlack,
@@ -659,51 +678,51 @@ export function createConstructivismScene(): SceneRenderer {
       1.4,
     );
 
-    // 第 2 层（贯穿左右的标志性骨白水平悬挑中带）
-    poly(
-      [
-        [1100, 416],
-        [1169, 406],
-        [1169, 422],
-        [1100, 430],
-      ],
-      cWhite,
-      cInk,
-      1.35,
-    );
-    poly(
-      [
-        [1169, 406],
-        [1247, 464],
-        [1247, 476],
-        [1169, 422],
-      ],
-      cWhite,
-      cInk,
-      1.35,
-    );
-
     // 黑楔分隔层
     poly(
       [
-        [1100, 430],
+        [1096, 430],
         [1169, 422],
-        [1222, 458],
-        [1160, 444],
+        [1247, 466],
+        [1160, 441],
         [1080, 444],
       ],
       cBlack,
       cInk,
       1.3,
+    );
+
+    // 第 2 层（骨白水平悬挑中带）
+    poly(
+      [
+        [1100, 416],
+        [1169, 408],
+        [1169, 422],
+        [1100, 430],
+      ],
+      cWhite,
+      cInk,
+      1.35,
+    );
+    poly(
+      [
+        [1169, 408],
+        [1247, 456],
+        [1247, 467],
+        [1169, 422],
+      ],
+      cWhite,
+      cInk,
+      1.35,
     );
 
     // 第 1 层（顶层钢蓝左面 + 哑光黑右面）
     poly(
       [
         [1100, 402],
-        [1163, 392],
-        [1163, 406],
-        [1100, 416],
+        [1164, 392],
+        [1164, 408],
+        [1100, 417],
       ],
       cSteel,
       cInk,
@@ -711,182 +730,176 @@ export function createConstructivismScene(): SceneRenderer {
     );
     poly(
       [
-        [1163, 392],
-        [1222, 428],
-        [1222, 442],
-        [1163, 406],
+        [1164, 392],
+        [1224, 428],
+        [1224, 442],
+        [1164, 408],
       ],
       cBlack,
       cInk,
       1.4,
     );
 
-    // 7. 底部靴形黑配重块、底脚托板与右下三角加劲耳板（位于主红梁与 M 弦杆后方）
+    // 配重台下支双钢柱 + 迎光细白高光棱
+    steelTube([1152, 474], [1132, 522], 4.4, cSteel, 1.1);
+    drawLine([1150, 475], [1130, 521], cWhite, 1.0);
+    steelTube([1172, 476], [1152, 522], 4.4, cSteel, 1.1);
+    drawLine([1170, 477], [1150, 521], cWhite, 1.0);
+
+    // 紧抱右后弦杆 R 的小斜角耳座与右下双斜拉杆
     poly(
       [
-        [1052, 526],
-        [1152, 520],
-        [1166, 525],
-        [1126, 643],
-        [1096, 645],
+        [1092, 682],
+        [1118, 694],
+        [1102, 712],
         [1082, 704],
-        [1050, 700],
-        [1066, 644],
       ],
       cBlack,
       cInk,
-      1.5,
+      1.3,
     );
-    drawLine([1156, 526], [1126, 643], cWhite, 1.8);
-    drawLine([1126, 643], [1096, 645], cWhite, 1.8);
-    drawLine([1066, 646], [1051, 698], cWhite, 1.6);
-    drawLine([1094, 648], [1080, 702], cWhite, 1.8);
-
-    // 底脚钢托小底板
     poly(
       [
-        [1044, 698],
-        [1096, 702],
-        [1093, 710],
-        [1046, 706],
+        [1082, 704],
+        [1102, 712],
+        [1098, 720],
+        [1078, 712],
+      ],
+      cWhite,
+      cInk,
+      1.1,
+    );
+    drawLine([1102, 692], [1192, yUnderBot(1192) - 2], cWire, 1.2);
+    drawLine([1108, 702], [1206, yUnderBot(1206) - 2], cWire, 1.2);
+    // 夹板下沿垂向拉杆与落地连线（消除底部悬空断线）
+    drawLine([1066, 696], [1048, 756], cWire, 1.15);
+    drawLine([1094, 648], [1062, 756], cWire, 1.15);
+
+    // 5. 修长哑光黑 T 形夹板 + 厚度斜切面 + 极细亮棱 + 右侧细框呼应线
+    poly(
+      [
+        [1082, 524],
+        [1160, 520],
+        [1121, 642],
+        [1082, 642],
+        [1064, 697],
+        [1038, 695],
+        [1062, 624],
+      ],
+      cBlack,
+      cInk,
+      1.4,
+    );
+    poly(
+      [
+        [1160, 520],
+        [1170, 526],
+        [1131, 648],
+        [1121, 642],
+      ],
+      cBlack,
+      cInk,
+      1.2,
+    );
+    poly(
+      [
+        [1121, 642],
+        [1131, 648],
+        [1091, 648],
+        [1082, 642],
+      ],
+      cBlack,
+      cInk,
+      1.2,
+    );
+    drawLine([1160, 520], [1121, 642], cRim, 1.6);
+    drawLine([1121, 642], [1082, 642], cRim, 1.6);
+    drawLine([1082, 642], [1064, 697], cRim, 1.6);
+    drawLine([1064, 697], [1038, 695], cRim, 1.6);
+    ctx.strokeStyle = cWire;
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    ctx.moveTo(1166, 536);
+    ctx.lineTo(1178, 536);
+    ctx.lineTo(1114, 710);
+    ctx.lineTo(1092, 708);
+    ctx.stroke();
+
+    // 6. 左侧主朱红工字钢梁（从 x=757 精确接驳左端「工」字面，消除上方尖突）
+    drawIBeamSpan(757, 1106);
+    // 上下翼缘微突咬合唇（贴合黑夹板表面，无多余暗红竖块）
+    poly(
+      [
+        [1096, yTop(1096)],
+        [1116, yTop(1116)],
+        [1116, yFlangeTopBot(1116)],
+        [1096, yFlangeTopBot(1096)],
+      ],
+      cVermHi,
+      cInk,
+      1.25,
+    );
+    poly(
+      [
+        [1096, yWebBot(1096)],
+        [1110, yWebBot(1110)],
+        [1110, yFlangeBotBot(1110)],
+        [1096, yFlangeBotBot(1096)],
+      ],
+      cVerm,
+      cInk,
+      1.25,
+    );
+    drawLine(
+      [1086, yFlangeBotBot(1086) + 4],
+      [1110, yFlangeBotBot(1110)],
+      cInk,
+      1.3,
+    );
+    // 左端上/下翼缘黑底面衔接
+    poly(
+      [
+        [730, 435],
+        [748, 431],
+        [747, 443],
+        [739, 441],
+        [730, 437],
       ],
       cBlack,
       cInk,
       1.1,
     );
-    drawLine([1046, 706], [1093, 710], cWhite, 1.3);
-
-    // 右下方正斜配重耳板（仅留细白高光棱线，消除尖刺造型）
     poly(
       [
-        [1076, 678],
-        [1106, 690],
-        [1090, 720],
-        [1062, 708],
+        [726, 494],
+        [756, 486],
+        [756, yUnderBot(756)],
+        [726, 498],
       ],
       cBlack,
-      cInk,
-      1.35,
-    );
-    drawLine([1106, 690], [1090, 720], cWhite, 1.25);
-    drawLine([1090, 720], [1062, 708], cWhite, 1.15);
-
-    // 8. 左侧主朱红工字钢梁（在红梁正面层，完整覆盖左弦杆 L 与背层腹杆）
-    const X0 = 729;
-    const X1 = 1084;
-    const BX1 = X1 + 28;
-
-    // 底部黑色 3D 底影面
-    poly(
-      [
-        [X0 - 1, yWebBot(X0) + 9],
-        [X1, yWebBot(X1) + 9],
-        [BX1, yWebBot(BX1) + 8],
-        [BX1, yWebBot(BX1) + 20],
-        [X1, yWebBot(X1) + 21],
-        [X0 - 1, yWebBot(X0) + 21],
-      ],
-      cBlack,
-      cInk,
-      1.3,
-    );
-    // 腹板红面
-    poly(
-      [
-        [X0, yFrontTop(X0)],
-        [X1, yFrontTop(X1)],
-        [X1, yWebBot(X1)],
-        [X0, yWebBot(X0)],
-      ],
-      cVerm,
-      cInk,
-      1.5,
-    );
-    // 上翼缘内侧黑色投影带
-    poly(
-      [
-        [X0 + 10, yFrontTop(X0) + 3],
-        [X1, yFrontTop(X1) + 3],
-        [X1, yFrontTop(X1) + 12],
-        [X0 + 10, yFrontTop(X0) + 11],
-      ],
-      cBlack,
-      null,
-      0,
-    );
-    drawLine(
-      [X0 + 10, yFrontTop(X0) + 12],
-      [X1, yFrontTop(X1) + 12],
-      cVermLo,
-      2.0,
-    );
-    // 下翼缘正面
-    poly(
-      [
-        [X0, yWebBot(X0)],
-        [X1, yWebBot(X1)],
-        [X1, yWebBot(X1) + 9],
-        [X0, yWebBot(X0) + 9],
-      ],
-      cVerm,
-      cInk,
-      1.4,
-    );
-    // 上翼缘 3D 顶面亮红平行四边形
-    poly(
-      [
-        [X0, yFrontTop(X0) - 7],
-        [X1, yFrontTop(X1) - 7],
-        [BX1, yBackTop(BX1)],
-        [X0 + 28, yBackTop(X0 + 28)],
-      ],
-      cVermHi,
-      cInk,
-      1.3,
-    );
-    // 上翼缘前立唇面
-    poly(
-      [
-        [X0, yFrontTop(X0) - 7],
-        [X1, yFrontTop(X1) - 7],
-        [X1, yFrontTop(X1)],
-        [X0, yFrontTop(X0)],
-      ],
-      cVerm,
-      cInk,
-      1.3,
-    );
-    // 左端清晰竖直工字钢端面（参考原图精确 12 顶点）
-    poly(
-      [
-        [729, 431],
-        [757, 420],
-        [757, 429],
-        [748, 433],
-        [748, 479],
-        [757, 484],
-        [757, 492],
-        [728, 495],
-        [728, 485],
-        [738, 481],
-        [738, 441],
-        [729, 438],
-      ],
-      cVermHi,
-      cInk,
-      1.6,
-    );
-    // 右端咬合小翼缘端头
-    poly(
-      [
-        [X1 - 4, yFrontTop(X1 - 4) - 6],
-        [X1 + 5, yFrontTop(X1 + 5) - 6],
-        [X1 + 5, yWebBot(X1 + 5) + 9],
-        [X1 - 4, yWebBot(X1 - 4) + 9],
-      ],
-      cVermLo,
       cInk,
       1.2,
+    );
+    // 左端清晰 12 顶点「工」字钢端面（顶部平整切齐 yTop(757)=421.1，无多余尖角）
+    poly(
+      [
+        [729, 431.5],
+        [756, 421.2],
+        [758, 421.5],
+        [758, 427],
+        [748, 431],
+        [746, 481],
+        [757, 485],
+        [757, 490.5],
+        [726, 495],
+        [726, 489],
+        [740, 484],
+        [741.5, 436.5],
+        [729, 436.5],
+      ],
+      cVermHi,
+      cInk,
+      1.5,
     );
 
     // 梁顶椭圆形吊索锚固铆钉座
@@ -903,130 +916,199 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.restore();
     }
 
-    // 9. 唯一跨过红梁前方的粗主前弦杆 M（还原原图红梁从桁架中穿过的穿插层次）
+    // 7. 前立面钢桁架（绘制在红梁、配重台与夹板左缘前方，还原原图真实前后穿插关系）
+    for (let i = 0; i < NODE_YS.length - 1; i++) {
+      const l0 = nodeL(i);
+      const l1 = nodeL(i + 1);
+      const m0 = nodeM(i);
+      const m1 = nodeM(i + 1);
+      steelTube(l0, m1, 4.2, cSteel, 1.0);
+      steelTube(m0, l1, 4.2, cSteel, 1.0);
+      const mid0 = lerp(l0, m0, 0.5);
+      const mid1 = lerp(l1, m1, 0.5);
+      steelTube(mid0, mid1, 2.8, cSteelDark, 0.95);
+      steelTube(l0, m0, 4.5, cSteel, 1.0);
+    }
+    steelTube(
+      nodeL(NODE_YS.length - 1),
+      nodeM(NODE_YS.length - 1),
+      4.5,
+      cSteel,
+      1.0,
+    );
+    steelTube(
+      [xChordL(772), 772],
+      [xChordL(124), 124],
+      9.8,
+      cSteel,
+      1.35,
+      true,
+    );
     steelTube(
       [xChordM(772), 772],
       [xChordM(124), 124],
-      10.5,
+      9.8,
       cSteel,
-      1.4,
+      1.35,
       true,
     );
 
-    // 10. 塔顶平台盖与四棱收尖锥段 + 八面体广播帽
-    steelTube([1174, 126], [1233, 84], 4.5, cSteel, 1.0);
-    steelTube([1218, 122], [1235, 88], 3.6, cSteel, 1.0);
-    steelTube([1240, 128], [1237, 88], 4.0, cSteelDark, 1.0);
-    steelTube([1246, 132], [1238, 86], 4.0, cSteelDark, 1.0);
+    // 8. 塔顶紧凑收口领圈、四棱收尖锥段与四面明暗八面体广播帽
+    steelTube([1184, 126], [1235, 86], 4.2, cSteel, 1.0);
+    steelTube([1216, 122], [1235, 88], 3.4, cSteel, 1.0);
+    steelTube([1240, 126], [1237, 88], 3.8, cSteelDark, 1.0);
+    steelTube([1244, 130], [1238, 86], 3.8, cSteelDark, 1.0);
 
     poly(
       [
-        [1168, 123],
-        [1214, 112],
-        [1244, 124],
-        [1194, 136],
+        [1180, 124],
+        [1222, 118],
+        [1245, 125],
+        [1202, 132],
       ],
       cSteel,
       cInk,
-      1.4,
+      1.3,
     );
     poly(
       [
-        [1168, 123],
-        [1194, 136],
-        [1244, 124],
-        [1242, 133],
-        [1196, 145],
-        [1174, 133],
+        [1180, 124],
+        [1202, 132],
+        [1245, 125],
+        [1244, 131],
+        [1202, 137],
+        [1181, 130],
       ],
       cSteelDark,
       cInk,
-      1.3,
+      1.25,
     );
 
-    // 11. 3D 黑白方管线框立方体 + 悬浮立体朱红内芯（锁定在主吊索线上，不随滚动脱节）
-    const cT: Point2D = [948, 262];
-    const cL: Point2D = [873, 305];
-    const cR: Point2D = [1021, 305];
-    const cF: Point2D = [948, 348];
-    const cLB: Point2D = [873, 391];
+    // 9. 斜切无缝 3D 黑白方管线框立方体 + 悬浮立体朱红内芯（零圆角、零菱形补丁）
+    const cT: Point2D = [947, 261];
+    const cL: Point2D = [872, 304];
+    const cR: Point2D = [1021, 304];
+    const cF: Point2D = [947, 347];
+    const cLB: Point2D = [872, 391];
     const cRB: Point2D = [1021, 391];
-    const cFB: Point2D = [948, 434];
-    const cTB: Point2D = [948, 348]; // 背底内角（等轴测下与前顶角投影重合）
+    const cFB: Point2D = [947, 434];
+    const cTB: Point2D = [947, 348];
 
     // 后 3 条纯黑内棱（位于红芯后方）
-    poly(barPoly(cT, cTB, 6.5), cBlack, cInk, 1.0);
-    poly(barPoly(cTB, cLB, 7.0), cBlack, cInk, 1.0);
-    poly(barPoly(cTB, cRB, 7.0), cBlack, cInk, 1.0);
+    poly(barPoly(cT, cTB, 5.5), cBlack, cInk, 0.95);
+    poly(barPoly(cTB, cLB, 5.5), cBlack, cInk, 0.95);
+    poly(barPoly(cTB, cRB, 5.5), cBlack, cInk, 0.95);
 
-    // 悬浮三色朱红内芯（参考图实测六外角）
-    const rT: Point2D = [948, 300];
-    const rL: Point2D = [907, 322];
-    const rR: Point2D = [988, 322];
-    const rC: Point2D = [948, 344];
-    const rBL: Point2D = [907, 375];
-    const rBC: Point2D = [948, 397];
-    const rBR: Point2D = [988, 375];
+    // 悬浮三色朱红内芯
+    const rT: Point2D = [947, 301];
+    const rL: Point2D = [906, 323];
+    const rR: Point2D = [987, 323];
+    const rC: Point2D = [947, 345];
+    const rBL: Point2D = [906, 370];
+    const rBC: Point2D = [947, 392];
+    const rBR: Point2D = [987, 370];
     poly([rT, rL, rC, rR], cVermHi, cInk, 1.3);
     poly([rL, rC, rBC, rBL], cVerm, cInk, 1.3);
     poly([rC, rR, rBR, rBC], cVermLo, cInk, 1.3);
 
-    // 与主吊索严格共线的穿心细拉线段（覆盖在红芯前左下角）
-    drawLine(leftPin, lerp(leftPin, cableATop, 0.31), cInk, 1.35);
-    drawLine(leftPinB, lerp(leftPinB, cableBTop, 0.3), cInk, 1.2);
+    // 穿过红芯前左下角的双吊索共线段
+    drawLine(leftPin, lerp(leftPin, cableATop, 0.31), cWire, 1.35);
+    drawLine(leftPinB, lerp(leftPinB, cableBTop, 0.3), cWire, 1.2);
 
-    // 前 9 条双面黑白方管棱
-    twoToneStrut(cT, cL, 8.5, [2.8, 2.6], cWhite, cBlack);
-    twoToneStrut(cT, cR, 8.5, [-2.8, 2.6], cWhite, cBlack);
-    twoToneStrut(cL, cLB, 8.5, [3.0, 0.4], cWhite, cBlack);
+    // 洁净无接缝 3D 立方体边框辅助函数（分别填充四边无内缝 + 独立描边内外环）
+    const frameRing = (
+      outer: readonly [Point2D, Point2D, Point2D, Point2D],
+      inner: readonly [Point2D, Point2D, Point2D, Point2D],
+      fill: string,
+      stroke: string,
+      sw: number,
+    ) => {
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        poly([outer[i], outer[j], inner[j], inner[i]], fill, null, 0);
+      }
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = sw;
+      ctx.lineJoin = "miter";
+      tracePoly(ctx, outer);
+      ctx.stroke();
+      tracePoly(ctx, inner);
+      ctx.stroke();
+    };
 
-    // 右立棱：外侧粗黑面 + 内侧细骨白芯
-    poly(barPoly(cR, cRB, 9.5), cBlack, cInk, 1.2);
-    drawLine([cR[0] - 2.5, cR[1] + 2], [cRB[0] - 2.5, cRB[1] - 3], cWhite, 2.4);
+    const sTop = 0.088;
+    const tT: Point2D = [cT[0], cT[1] + 2 * sTop * 43];
+    const tL: Point2D = [cL[0] + 2 * sTop * 75, cL[1]];
+    const tR: Point2D = [cR[0] - 2 * sTop * 74, cR[1]];
+    const tF: Point2D = [cF[0], cF[1] - 2 * sTop * 43];
 
-    twoToneStrut(cL, cF, 8.5, [0, 3.2], cWhite, cBlack);
-    twoToneStrut(cR, cF, 8.5, [0, 3.2], cWhite, cBlack);
-    twoToneStrut(cLB, cFB, 8.5, [1.4, -2.8], cWhite, cBlack);
+    const sFace = 0.09;
+    const flTL: Point2D = [cL[0] + sFace * 75, cL[1] + sFace * 43 + sFace * 87];
+    const flTR: Point2D = [cF[0] - sFace * 75, cF[1] - sFace * 43 + sFace * 87];
+    const flBL: Point2D = [
+      cLB[0] + sFace * 75,
+      cLB[1] + sFace * 43 - sFace * 87,
+    ];
+    const flBR: Point2D = [
+      cFB[0] - sFace * 75,
+      cFB[1] - sFace * 43 - sFace * 87,
+    ];
+    const frTL: Point2D = [cF[0] + sFace * 74, cF[1] - sFace * 43 + sFace * 87];
+    const frTR: Point2D = [cR[0] - sFace * 74, cR[1] + sFace * 43 + sFace * 87];
+    const frBL: Point2D = [
+      cFB[0] + sFace * 74,
+      cFB[1] - sFace * 43 - sFace * 87,
+    ];
+    const frBR: Point2D = [
+      cRB[0] - sFace * 74,
+      cRB[1] + sFace * 43 - sFace * 87,
+    ];
 
-    // 右下棱：外侧粗黑底面 + 内侧细骨白芯
-    poly(barPoly(cRB, cFB, 9.5), cBlack, cInk, 1.2);
-    drawLine(
-      [cRB[0] - 2.4, cRB[1] - 2.6],
-      [cFB[0] + 3.0, cFB[1] - 3.4],
-      cWhite,
-      2.4,
+    // 先绘制顶面与前左窗的内侧黑色厚度壁
+    poly([tL, tT, [tT[0], tT[1] + 5], [tL[0], tL[1] + 5]], cBlack, cInk, 0.9);
+    poly([tT, tR, [tR[0], tR[1] + 5], [tT[0], tT[1] + 5]], cBlack, cInk, 0.9);
+    poly(
+      [
+        flTL,
+        flBL,
+        [flBL[0] + 4.2, flBL[1] - 2.4],
+        [flTL[0] + 4.2, flTL[1] - 2.4],
+      ],
+      cBlack,
+      cInk,
+      0.9,
+    );
+    poly(
+      [
+        flBL,
+        flBR,
+        [flBR[0] + 4.2, flBR[1] - 2.4],
+        [flBL[0] + 4.2, flBL[1] - 2.4],
+      ],
+      cBlack,
+      cInk,
+      0.9,
     );
 
-    twoToneStrut(cF, cFB, 9.0, [3.4, 0], cWhite, cBlack);
+    // 三面洁净无斜缝外框：前左白框 + 前右黑框 + 顶面骨白菱框
+    frameRing([cL, cF, cFB, cLB], [flTL, flTR, flBR, flBL], cWhite, cInk, 1.2);
+    frameRing([cF, cR, cRB, cFB], [frTL, frTR, frBR, frBL], cBlack, cInk, 1.2);
+    // 右立棱与右下棱内侧连续斜切骨白高光边（转角零溢出）
+    ctx.strokeStyle = cRim;
+    ctx.lineWidth = 2.0;
+    ctx.lineJoin = "miter";
+    ctx.beginPath();
+    ctx.moveTo(frTR[0] + 1.6, frTR[1] + 0.5);
+    ctx.lineTo(frBR[0] + 1.6, frBR[1] + 1.0);
+    ctx.lineTo(frBL[0] + 0.2, frBL[1] + 1.5);
+    ctx.stroke();
+    frameRing([cT, cR, cF, cL], [tT, tR, tF, tL], cWhite, cInk, 1.2);
 
-    // 角点封口（消除方管端头毛刺）
-    for (const [cx, cy, fill] of [
-      [cT[0], cT[1], cWhite],
-      [cL[0], cL[1], cWhite],
-      [cR[0], cR[1], cBlack],
-      [cF[0], cF[1], cWhite],
-      [cLB[0], cLB[1], cWhite],
-      [cRB[0], cRB[1], cBlack],
-      [cFB[0], cFB[1], cWhite],
-    ] as const) {
-      poly(
-        [
-          [cx - 3.2, cy],
-          [cx, cy - 3.2],
-          [cx + 3.2, cy],
-          [cx, cy + 3.2],
-        ],
-        fill,
-        cInk,
-        0.9,
-      );
-    }
-
-    // 12. 塔尖八面体四面明暗帽（左半亮白/钢灰 + 右半暗深钢/纯黑）
+    // 10. 塔尖八面体四面明暗帽（左半亮白/钢灰 + 右半暗深钢/纯黑）
     const aT: Point2D = [1237, 45];
-    const aL: Point2D = [1214, 67];
+    const aL: Point2D = [1212, 67];
     const aR: Point2D = [1257, 71];
-    const aC: Point2D = [1237, 73];
+    const aC: Point2D = [1236, 72];
     const aB: Point2D = [1236, 88];
     poly([aT, aL, aC], cWhite, cInk, 1.6);
     poly([aL, aB, aC], cSteel, cInk, 1.6);
