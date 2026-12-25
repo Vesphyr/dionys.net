@@ -20,10 +20,12 @@ type ConstructPalette = {
   cornerAlpha: number;
 };
 
-// 构成主义 A0（方案 B · 按参考原图像素坐标 1:1 复刻塔形，支持炭灰夜版 / 骨白海报昼版无缝切换）：
+// 构成主义 A0（方案 B 塔体 + 原版未来主义塔尖广播，支持炭灰夜版 / 骨白海报昼版无缝切换）：
 // 原图坐标空间 1344×756 精确拟合：四棱透视钢桁架（L 倾角 27.7°、M 倾角 23.8°、R 倾角 20.4°）
 // + 红梁穿插层次（主红梁压前弦杆 L 与背层腹杆，仅主前弦杆 M 从红梁前跨过）+ 线框立方体套红芯
-// + 右侧阶梯黑白配重台与斜立框 + 底部靴形黑配重块 + 塔顶平台与八面体广播帽 + 同心虚线波弧
+// + 右侧阶梯黑白配重台与斜立框 + 底部靴形黑配重块 + 塔顶平台与八面体广播帽
+// + 未来主义塔尖广播（1 道极淡红楔 + 5 条贯通全屏红/墨放射力线 + 5 道无缝扩散红/墨断续波弧，移动端 3）
+// + 左侧竖向滚动联动游标标尺 + 极简外框与四角套印标
 const NIGHT_PALETTE: ConstructPalette = {
   vermilion: "232, 54, 37", // #E83625
   vermilionHi: "245, 95, 79",
@@ -33,9 +35,9 @@ const NIGHT_PALETTE: ConstructPalette = {
   steelDark: "43, 50, 59", // #2B323B 深钢暗面
   white: "239, 229, 208", // #EFE5D0 骨白
   black: "22, 20, 20", // #161414 炭黑
-  wedgeAlphaDesktop: 0.04,
-  wedgeAlphaMobile: 0.025,
-  rayLightAlpha: 0.14,
+  wedgeAlphaDesktop: 0.055,
+  wedgeAlphaMobile: 0.032,
+  rayLightAlpha: 0.12,
   arcLightAlphaScale: 1,
   frameLineAlpha: 0.22,
   topLineAlpha: 0.14,
@@ -51,9 +53,9 @@ const DAY_PALETTE: ConstructPalette = {
   steelDark: "42, 50, 59", // #2A323B 深钢暗面
   white: "244, 236, 220", // #F4ECDC 骨白高光
   black: "19, 18, 18", // #131212 哑光碳黑
-  wedgeAlphaDesktop: 0.04,
-  wedgeAlphaMobile: 0.025,
-  rayLightAlpha: 0.16,
+  wedgeAlphaDesktop: 0.05,
+  wedgeAlphaMobile: 0.03,
+  rayLightAlpha: 0.15,
   arcLightAlphaScale: 1.05,
   frameLineAlpha: 0.24,
   topLineAlpha: 0.16,
@@ -131,7 +133,9 @@ function getOptionBTransform(w: number, h: number) {
   const scale = isMobile ? Math.min(h / 756, w / 640) * 0.78 : (h / 756) * 0.78;
   const offX = (isMobile ? w - 6 : w - 14) - 1265 * scale;
   const offY = h - 756 * scale;
-  return { isMobile, scale, offX, offY };
+  const apexX = 1236 * scale + offX;
+  const apexY = 68 * scale + offY;
+  return { isMobile, scale, offX, offY, apexX, apexY };
 }
 
 // 参考图实测弦杆中心线方程（1344×756 像素空间）
@@ -156,6 +160,113 @@ export function createConstructivismScene(): SceneRenderer {
 
   const resize = (_w: number, _h: number) => {
     // 纯矢量几何按实时视口比例绘制，无需粒子缓存
+  };
+
+  /* 未来主义塔尖广播（1 道极淡红楔 + 5 条透视放射力线 + 5 道断续无线电波弧，移动端 3） */
+  const drawFuturistBroadcast = (
+    ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
+    w: number,
+    h: number,
+    ox: number,
+    oy: number,
+    now: number,
+    advance: boolean,
+    ease: number,
+  ) => {
+    const isMobile = w < 768;
+    const alphaScale = (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease);
+    ctx.save();
+
+    const rLen0 = Math.hypot(w, h) * 1.15;
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(isMobile ? pal.wedgeAlphaMobile : pal.wedgeAlphaDesktop) * ease})`;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(
+      ox + Math.cos((144 * Math.PI) / 180) * rLen0,
+      oy + Math.sin((144 * Math.PI) / 180) * rLen0,
+    );
+    ctx.lineTo(
+      ox + Math.cos((154 * Math.PI) / 180) * rLen0,
+      oy + Math.sin((154 * Math.PI) / 180) * rLen0,
+    );
+    ctx.closePath();
+    ctx.fill();
+
+    const rays = isMobile ? [134, 152, 170] : [128, 140, 152, 164, 176];
+    for (let idx = 0; idx < rays.length; idx++) {
+      const rad = (rays[idx] * Math.PI) / 180;
+      const isRed = idx % 2 === 0;
+      ctx.strokeStyle = isRed
+        ? `rgba(${pal.vermilion}, ${(0.26 * alphaScale).toFixed(3)})`
+        : `rgba(${pal.line}, ${(pal.rayLightAlpha * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = isRed ? 1.25 : 0.85;
+      if (!isRed && idx === 3) ctx.setLineDash([12, 8]);
+      ctx.beginPath();
+      ctx.moveTo(ox + Math.cos(rad) * 28, oy + Math.sin(rad) * 28);
+      ctx.lineTo(ox + Math.cos(rad) * rLen0, oy + Math.sin(rad) * rLen0);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const arcCount = isMobile ? 3 : 5;
+    const arcGap = isMobile ? 104 : 88;
+    const rMin = 68;
+    const rMax = rMin + arcCount * arcGap;
+    const rawTravel = advance ? now * 0.011 : 0;
+    const cycleIdx = Math.floor(rawTravel / arcGap);
+    const waveShift = rawTravel % arcGap;
+
+    for (let i = 0; i < arcCount; i++) {
+      const radius = rMin + i * arcGap + waveShift;
+      const waveId = i - cycleIdx;
+      const isCrimson = ((waveId % 2) + 2) % 2 === 0;
+      const fadeIn = Math.min(1, Math.max(0, (radius - rMin) / (arcGap * 0.6)));
+      const fadeOut = Math.min(
+        1,
+        Math.max(0, (rMax - radius) / (arcGap * 0.8)),
+      );
+      const env = fadeIn * fadeOut;
+      if (env <= 0.01) continue;
+
+      const normIdx = (radius - rMin) / arcGap;
+      const baseAlpha = isCrimson
+        ? Math.max(0.22, 0.48 - normIdx * 0.045)
+        : Math.max(0.14, 0.28 - normIdx * 0.025) * pal.arcLightAlphaScale;
+      const finalAlpha = baseAlpha * env * alphaScale;
+
+      const parity = ((waveId % 3) + 3) % 3;
+      const aStart = (118 + (isCrimson ? 0 : 5)) * (Math.PI / 180);
+      const aEnd = (182 - parity * 4) * (Math.PI / 180);
+
+      ctx.strokeStyle = isCrimson
+        ? `rgba(${pal.vermilion}, ${finalAlpha.toFixed(3)})`
+        : `rgba(${pal.line}, ${finalAlpha.toFixed(3)})`;
+      ctx.lineWidth = isCrimson ? 1.65 : 1.05;
+      if (!isCrimson) ctx.setLineDash([9, 7]);
+      ctx.beginPath();
+      ctx.arc(ox, oy, radius, aStart, aEnd);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (isCrimson) {
+        ctx.beginPath();
+        for (let d = 132; d <= 172; d += 20) {
+          const dr = (d * Math.PI) / 180;
+          ctx.moveTo(
+            ox + Math.cos(dr) * (radius - 4),
+            oy + Math.sin(dr) * (radius - 4),
+          );
+          ctx.lineTo(
+            ox + Math.cos(dr) * (radius + 4),
+            oy + Math.sin(dr) * (radius + 4),
+          );
+        }
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
   };
 
   /* 方案 B 原图 1:1 像素拟合复刻（坐标全部来自参考原图 1344×756 测量） */
@@ -315,61 +426,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.translate(offX + inv * 105, offY + inv * 85);
     ctx.scale(scale, scale);
 
-    // 1. 原图左上广播放射力线（渐变淡出避免硬截断）与同心虚线波弧
-    const origin: Point2D = [1214, 68];
-    const rayEnds: readonly Point2D[] = isMobile
-      ? [
-          [448, 66],
-          [475, 260],
-          [545, 448],
-        ]
-      : [
-          [448, 66],
-          [460, 172],
-          [475, 262],
-          [504, 358],
-          [545, 448],
-        ];
-    for (const end of rayEnds) {
-      const grad = ctx.createLinearGradient(
-        origin[0],
-        origin[1],
-        end[0],
-        end[1],
-      );
-      grad.addColorStop(
-        0,
-        `rgba(${pal.line}, ${(0.28 * alphaScale).toFixed(3)})`,
-      );
-      grad.addColorStop(1, `rgba(${pal.line}, 0)`);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.15;
-      ctx.lineCap = "butt";
-      ctx.beginPath();
-      ctx.moveTo(origin[0], origin[1]);
-      ctx.lineTo(end[0], end[1]);
-      ctx.stroke();
-    }
-
-    ctx.save();
-    ctx.strokeStyle = `rgba(${pal.line}, ${(0.26 * alphaScale * pal.arcLightAlphaScale).toFixed(3)})`;
-    ctx.lineWidth = 1.25;
-    ctx.setLineDash([10, 8]);
-    const arcCenter: Point2D = [1233, 50];
-    for (const radius of [565, 388, 208]) {
-      ctx.beginPath();
-      ctx.arc(
-        arcCenter[0],
-        arcCenter[1],
-        radius,
-        (153 * Math.PI) / 180,
-        (178 * Math.PI) / 180,
-      );
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    // 右侧延伸张力细线、两条主平行悬吊钢索与右下双斜拉杆
+    // 1. 右侧延伸张力细线、两条主平行悬吊钢索与右下双斜拉杆
     const cableATop: Point2D = [1214, 68];
     const cableBTop: Point2D = [1204, 90];
     const leftPinB: Point2D = [800, 430];
@@ -1134,6 +1191,19 @@ export function createConstructivismScene(): SceneRenderer {
     }
     const ease = assemblyDone ? 1 : easeMechOut(rawProgress);
 
+    const inv = 1 - ease;
+    const { apexX, apexY } = getOptionBTransform(w, h);
+    drawFuturistBroadcast(
+      ctx,
+      pal,
+      w,
+      h,
+      apexX + inv * 105,
+      apexY + inv * 85,
+      now,
+      advance,
+      ease,
+    );
     drawExactOptionBTower(ctx, pal, w, h, now, smoothedScroll, ease);
     drawMinimalFrame(ctx, pal, w, h);
     drawLeftVernierRuler(ctx, pal, w, h, smoothedScroll, ease);
