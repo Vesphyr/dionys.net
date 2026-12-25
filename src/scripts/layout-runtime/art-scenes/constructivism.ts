@@ -97,11 +97,6 @@ function easeMechOut(p: number): number {
   return 1 - Math.pow(1 - c, 3.2);
 }
 
-function mechEase(t: number): number {
-  const s = Math.sin(t);
-  return Math.sign(s) * Math.pow(Math.abs(s), 0.78);
-}
-
 function tracePoly(ctx: CanvasRenderingContext2D, pts: readonly Point2D[]) {
   ctx.beginPath();
   for (let i = 0; i < pts.length; i++) {
@@ -169,8 +164,8 @@ export function createConstructivismScene(): SceneRenderer {
     pal: ConstructPalette,
     w: number,
     h: number,
-    now: number,
-    scroll: number,
+    _now: number,
+    _scroll: number,
     ease: number,
   ) => {
     const { isMobile, scale, offX, offY } = getOptionBTransform(w, h);
@@ -320,28 +315,44 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.translate(offX + inv * 105, offY + inv * 85);
     ctx.scale(scale, scale);
 
-    // 1. 原图左上广播放射力线（5 条汇聚于塔尖左下汇点 [1214,68]）与同心虚线波弧
+    // 1. 原图左上广播放射力线（渐变淡出避免硬截断）与同心虚线波弧
     const origin: Point2D = [1214, 68];
-    const guideStroke = `rgba(${pal.line}, ${(0.42 * alphaScale).toFixed(3)})`;
     const rayEnds: readonly Point2D[] = isMobile
       ? [
-          [548, 66],
-          [575, 238],
-          [635, 398],
+          [448, 66],
+          [475, 260],
+          [545, 448],
         ]
       : [
-          [548, 66],
-          [560, 159],
-          [575, 238],
-          [600, 320],
-          [635, 398],
+          [448, 66],
+          [460, 172],
+          [475, 262],
+          [504, 358],
+          [545, 448],
         ];
     for (const end of rayEnds) {
-      drawLine(end, origin, guideStroke, 1.15);
+      const grad = ctx.createLinearGradient(
+        origin[0],
+        origin[1],
+        end[0],
+        end[1],
+      );
+      grad.addColorStop(
+        0,
+        `rgba(${pal.line}, ${(0.28 * alphaScale).toFixed(3)})`,
+      );
+      grad.addColorStop(1, `rgba(${pal.line}, 0)`);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.15;
+      ctx.lineCap = "butt";
+      ctx.beginPath();
+      ctx.moveTo(origin[0], origin[1]);
+      ctx.lineTo(end[0], end[1]);
+      ctx.stroke();
     }
 
     ctx.save();
-    ctx.strokeStyle = `rgba(${pal.line}, ${(0.38 * alphaScale * pal.arcLightAlphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.line}, ${(0.26 * alphaScale * pal.arcLightAlphaScale).toFixed(3)})`;
     ctx.lineWidth = 1.25;
     ctx.setLineDash([10, 8]);
     const arcCenter: Point2D = [1233, 50];
@@ -358,13 +369,18 @@ export function createConstructivismScene(): SceneRenderer {
     }
     ctx.restore();
 
-    // 右侧延伸张力细线与塔后斜拉索
+    // 右侧延伸张力细线、两条主平行悬吊钢索与右下双斜拉杆
+    const cableATop: Point2D = [1214, 68];
+    const cableBTop: Point2D = [1204, 90];
+    const leftPinB: Point2D = [800, 430];
     drawLine([1245, 476], [1390, 556], cInk, 1.0);
     drawLine([1240, 480], [1390, 574], cInk, 1.0);
-    drawLine([1214, 68], leftPin, cInk, 1.65);
-    drawLine([1204, 90], [800, 430], cInk, 1.55);
-    drawLine([842, 408], leftPin, cInk, 1.45);
-    drawLine([1236, 86], rightPin, cInk, 1.65);
+    drawLine(cableATop, leftPin, cInk, 1.5);
+    drawLine(cableBTop, leftPinB, cInk, 1.35);
+    drawLine([1236, 86], rightPin, cInk, 1.5);
+    // 右下耳板连向红梁右段底面的双斜拉杆
+    drawLine([1094, 676], [1186, 626], cInk, 1.25);
+    drawLine([1098, 690], [1202, 634], cInk, 1.15);
 
     // 左下平行斜拉钢丝（汇聚于梁下横撑节点）与配重台下支钢柱
     drawLine([795, 490], [902, 640], cInk, 1.65);
@@ -431,8 +447,8 @@ export function createConstructivismScene(): SceneRenderer {
       true,
     );
 
-    // 5. 右侧共线红梁尾段（在黑配重台右后方伸出，与主梁严格共线）
-    const rx0 = 1152;
+    // 5. 右侧共线红梁尾段（从黑 T 夹板后方连续伸出，消除悬空裂隙）
+    const rx0 = 1106;
     const rx1 = 1258;
     poly(
       [
@@ -506,78 +522,147 @@ export function createConstructivismScene(): SceneRenderer {
       1.2,
     );
 
-    // 6. 右侧阶梯黑白配重台与上方斜立框（位于 M 主前弦杆后方）
-    const frameBar = (a: Point2D, b: Point2D, w: number) => {
-      poly(barPoly(a, b, w), cBlack, cInk, 1.1);
-    };
-    frameBar([1149, 386], [1212, 360], 7.5);
-    frameBar([1104, 446], [1149, 386], 6.5);
-    frameBar([1166, 450], [1212, 360], 6.5);
-    drawLine([1210, 363], [1167, 447], cWhite, 1.8);
-    drawLine([1147, 389], [1106, 444], cWhite, 1.8);
-
+    // 6. 右侧 3× 校准四层阶梯黑白配重台与上方斜立框（位于 M 主前弦杆后方）
+    // 顶部斜立支架耳框（位于第 1 层后方）
     poly(
       [
-        [1106, 408],
-        [1166, 392],
-        [1223, 422],
-        [1223, 434],
-        [1247, 464],
-        [1247, 480],
-        [1184, 494],
-        [1124, 490],
-        [1080, 468],
+        [1160, 366],
+        [1214, 358],
+        [1214, 364],
+        [1160, 372],
       ],
       cBlack,
       cInk,
-      1.6,
+      1.3,
     );
     poly(
       [
-        [1106, 408],
-        [1166, 392],
-        [1223, 422],
-        [1158, 434],
-      ],
-      cSteel,
-      cInk,
-      1.2,
-    );
-    poly(
-      [
-        [1106, 408],
-        [1158, 434],
-        [1158, 446],
-        [1106, 424],
-      ],
-      cSteel,
-      cInk,
-      1.2,
-    );
-    poly(
-      [
-        [1223, 422],
-        [1229, 426],
-        [1229, 441],
-        [1223, 438],
+        [1208, 362],
+        [1213, 364],
+        [1195, 412],
+        [1190, 410],
       ],
       cBlack,
       cInk,
       1.1,
     );
-    // 原图醒目白色斜阶带（标准平行四边形）
     poly(
       [
-        [1156, 412],
-        [1247, 466],
-        [1247, 478],
-        [1156, 424],
+        [1213, 364],
+        [1218, 364],
+        [1200, 412],
+        [1195, 412],
       ],
       cWhite,
       cInk,
+      1.1,
+    );
+    drawLine([1188, 368], [1174, 408], cInk, 1.4);
+    drawLine([1192, 368], [1178, 408], cWhite, 1.1);
+
+    // 第 4 层（最底层哑光黑底座 + 细白底棱高光）
+    poly(
+      [
+        [1076, 458],
+        [1160, 452],
+        [1216, 484],
+        [1216, 490],
+        [1124, 498],
+        [1076, 474],
+      ],
+      cBlack,
+      cInk,
+      1.4,
+    );
+    drawLine([1160, 452], [1216, 484], cWhite, 1.3);
+    drawLine([1132, 466], [1186, 492], cWhite, 1.15);
+
+    // 第 3 层（钢蓝左立面 + 宽黑悬挑板底面）
+    poly(
+      [
+        [1080, 444],
+        [1160, 438],
+        [1160, 452],
+        [1080, 458],
+      ],
+      cSteel,
+      cInk,
+      1.35,
+    );
+    poly(
+      [
+        [1160, 438],
+        [1247, 464],
+        [1247, 476],
+        [1216, 480],
+        [1160, 452],
+      ],
+      cBlack,
+      cInk,
+      1.4,
+    );
+
+    // 第 2 层（贯穿左右的标志性骨白水平悬挑中带）
+    poly(
+      [
+        [1100, 416],
+        [1169, 406],
+        [1169, 422],
+        [1100, 430],
+      ],
+      cWhite,
+      cInk,
+      1.35,
+    );
+    poly(
+      [
+        [1169, 406],
+        [1247, 464],
+        [1247, 476],
+        [1169, 422],
+      ],
+      cWhite,
+      cInk,
+      1.35,
+    );
+
+    // 黑楔分隔层
+    poly(
+      [
+        [1100, 430],
+        [1169, 422],
+        [1222, 458],
+        [1160, 444],
+        [1080, 444],
+      ],
+      cBlack,
+      cInk,
       1.3,
     );
-    drawLine([1140, 446], [1218, 478], cWhite, 1.5);
+
+    // 第 1 层（顶层钢蓝左面 + 哑光黑右面）
+    poly(
+      [
+        [1100, 402],
+        [1163, 392],
+        [1163, 406],
+        [1100, 416],
+      ],
+      cSteel,
+      cInk,
+      1.4,
+    );
+    poly(
+      [
+        [1163, 392],
+        [1222, 428],
+        [1222, 442],
+        [1163, 406],
+      ],
+      cBlack,
+      cInk,
+      1.4,
+    );
 
     // 7. 底部靴形黑配重块、底脚托板与右下三角加劲耳板（位于主红梁与 M 弦杆后方）
     poly(
@@ -614,19 +699,20 @@ export function createConstructivismScene(): SceneRenderer {
     );
     drawLine([1046, 706], [1093, 710], cWhite, 1.3);
 
-    // 右下三角加劲耳板
+    // 右下方正斜配重耳板（仅留细白高光棱线，消除尖刺造型）
     poly(
       [
-        [1088, 680],
-        [1126, 668],
-        [1112, 726],
+        [1076, 678],
+        [1106, 690],
+        [1090, 720],
+        [1062, 708],
       ],
       cBlack,
       cInk,
-      1.3,
+      1.35,
     );
-    drawLine([1092, 684], [1110, 722], cWhite, 1.4);
-    drawLine([1100, 684], [1136, 674], cInk, 1.1);
+    drawLine([1106, 690], [1090, 720], cWhite, 1.25);
+    drawLine([1090, 720], [1062, 708], cWhite, 1.15);
 
     // 8. 左侧主朱红工字钢梁（在红梁正面层，完整覆盖左弦杆 L 与背层腹杆）
     const X0 = 729;
@@ -801,12 +887,7 @@ export function createConstructivismScene(): SceneRenderer {
       1.3,
     );
 
-    // 11. 3D 黑白方管线框立方体 + 悬浮立体朱红内芯（实测精确顶点闭合）
-    const cubeDy =
-      mechEase(now * 0.00044) * 2.6 + (scroll - 0.5) * (isMobile ? 3 : 6);
-    ctx.save();
-    ctx.translate(0, cubeDy);
-
+    // 11. 3D 黑白方管线框立方体 + 悬浮立体朱红内芯（锁定在主吊索线上，不随滚动脱节）
     const cT: Point2D = [948, 262];
     const cL: Point2D = [873, 305];
     const cR: Point2D = [1021, 305];
@@ -833,9 +914,9 @@ export function createConstructivismScene(): SceneRenderer {
     poly([rL, rC, rBC, rBL], cVerm, cInk, 1.3);
     poly([rC, rR, rBR, rBC], cVermLo, cInk, 1.3);
 
-    // 穿过左面的两条平行细拉线（原图细节）
-    drawLine([870, 382], [938, 336], cInk, 1.1);
-    drawLine([866, 392], [930, 348], cInk, 1.1);
+    // 与主吊索严格共线的穿心细拉线段（覆盖在红芯前左下角）
+    drawLine(leftPin, lerp(leftPin, cableATop, 0.31), cInk, 1.35);
+    drawLine(leftPinB, lerp(leftPinB, cableBTop, 0.3), cInk, 1.2);
 
     // 前 9 条双面黑白方管棱
     twoToneStrut(cT, cL, 8.5, [2.8, 2.6], cWhite, cBlack);
@@ -883,17 +964,16 @@ export function createConstructivismScene(): SceneRenderer {
         0.9,
       );
     }
-    ctx.restore();
 
-    // 12. 塔尖八面体线框帽（左上骨白亮面 + 右下纯黑背光面，按原图顶点位置）
+    // 12. 塔尖八面体四面明暗帽（左半亮白/钢灰 + 右半暗深钢/纯黑）
     const aT: Point2D = [1237, 45];
     const aL: Point2D = [1214, 67];
     const aR: Point2D = [1257, 71];
     const aC: Point2D = [1237, 73];
     const aB: Point2D = [1236, 88];
     poly([aT, aL, aC], cWhite, cInk, 1.6);
-    poly([aL, aB, aC], cWhite, cInk, 1.6);
-    poly([aT, aR, aC], cWhite, cInk, 1.6);
+    poly([aL, aB, aC], cSteel, cInk, 1.6);
+    poly([aT, aR, aC], cSteelDark, cInk, 1.6);
     poly([aC, aR, aB], cBlack, cInk, 1.6);
 
     ctx.restore();
@@ -1005,6 +1085,9 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.lineTo(w - pad, pad);
     ctx.lineTo(w - pad, pad + arm);
     ctx.moveTo(pad, h - pad - arm);
+    ctx.lineTo(pad, h - pad);
+    ctx.lineTo(pad + arm, h - pad);
+    ctx.moveTo(w - pad - arm, h - pad);
     ctx.lineTo(w - pad, h - pad);
     ctx.lineTo(w - pad, h - pad - arm);
     ctx.stroke();
