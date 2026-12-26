@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  buildProunTowerGeometry,
+  computeTowerLayout,
+  renderProunCoreDynamic,
+  renderTowerBackLayer,
+  renderTowerFrontLayer,
+  type TowerPalette,
+} from "../src/scripts/layout-runtime/art-scenes/proun-tower-3d";
+
+const MOCK_PALETTE: TowerPalette = {
+  isNight: true,
+  vermilion: "218, 52, 35",
+  vermilionHi: "238, 76, 56",
+  vermilionLo: "146, 28, 20",
+  line: "239, 229, 208",
+  ink: "12, 11, 12",
+  wire: "226, 216, 196",
+  rim: "234, 224, 204",
+  steelHi: "134, 148, 164",
+  steel: "106, 120, 136",
+  steelDark: "68, 78, 92",
+  steelBack: "48, 56, 68",
+  white: "239, 230, 209",
+  black: "24, 24, 28",
+};
+
+function createMockCtx() {
+  let ops = 0;
+  const noop = () => {
+    ops += 1;
+  };
+  const ctx = {
+    miterLimit: 10,
+    fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    lineJoin: "miter",
+    lineCap: "butt",
+    save: noop,
+    restore: noop,
+    beginPath: noop,
+    closePath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    fill: noop,
+    stroke: noop,
+    setLineDash: noop,
+  };
+  return {
+    ctx: ctx as unknown as CanvasRenderingContext2D,
+    getOps: () => ops,
+  };
+}
+
+test("proun tower geometry produces finite coordinates across target viewports", () => {
+  const viewports = [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+    [390, 844],
+  ] as const;
+
+  for (const [w, h] of viewports) {
+    const geom = buildProunTowerGeometry(w, h);
+    assert.ok(geom.backBuckets.length === 7, `expected 7 back buckets for ${w}x${h}`);
+    assert.ok(geom.frontBucket.polys.length > 0, `expected front polygons for ${w}x${h}`);
+
+    const checkFinite = (n: number, label: string) => {
+      assert.ok(Number.isFinite(n), `non-finite ${label} for ${w}x${h}: ${n}`);
+    };
+    checkFinite(geom.layout.apexX, "apexX");
+    checkFinite(geom.layout.apexY, "apexY");
+    checkFinite(geom.layout.tipX, "tipX");
+    checkFinite(geom.layout.tipY, "tipY");
+    checkFinite(geom.crownRadiusPx, "crownRadiusPx");
+
+    for (const bucket of [...geom.backBuckets, geom.frontBucket]) {
+      for (const poly of bucket.polys) {
+        for (const [px, py] of poly.pts) {
+          checkFinite(px, "poly.x");
+          checkFinite(py, "poly.y");
+        }
+      }
+      for (const line of bucket.lines) {
+        checkFinite(line.a[0], "line.a.x");
+        checkFinite(line.a[1], "line.a.y");
+        checkFinite(line.b[0], "line.b.x");
+        checkFinite(line.b[1], "line.b.y");
+      }
+    }
+  }
+});
+
+test("proun tower apex stays inside upper-right sky across desktop and mobile", () => {
+  for (const [w, h] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+    [390, 844],
+  ] as const) {
+    const layout = computeTowerLayout(w, h);
+    assert.ok(
+      layout.apexX >= w * 0.85 && layout.apexX <= w - 12,
+      `apexX out of upper-right range for ${w}x${h}: ${layout.apexX}`,
+    );
+    if (w >= 768) {
+      assert.ok(
+        layout.apexY >= 24 && layout.apexY <= h * 0.2,
+        `desktop apexY out of upper range for ${w}x${h}: ${layout.apexY}`,
+      );
+    } else {
+      assert.ok(
+        layout.apexY > 0 && layout.apexY < h * 0.6,
+        `mobile apexY out of range for ${w}x${h}: ${layout.apexY}`,
+      );
+    }
+  }
+});
+
+test("desktop cantilever I-beam tip stays clear on the right side of the viewport", () => {
+  const layout = computeTowerLayout(1280, 720);
+  assert.ok(
+    layout.tipX >= 1280 * 0.48,
+    `expected tipX >= ${1280 * 0.48}, got ${layout.tipX}`,
+  );
+  const wide = computeTowerLayout(1920, 1080);
+  assert.ok(
+    wide.tipX >= 1920 * 0.48,
+    `expected wide tipX >= ${1920 * 0.48}, got ${wide.tipX}`,
+  );
+});
+
+test("inner vermilion Proun core sits strictly inside outer wireframe cage bounding box", () => {
+  const geom = buildProunTowerGeometry(1280, 720);
+  const core = geom.coreCube.bboxRest;
+  const cage = geom.cageBBox;
+  assert.ok(core.minX > cage.minX, `core.minX (${core.minX}) should be > cage.minX (${cage.minX})`);
+  assert.ok(core.maxX < cage.maxX, `core.maxX (${core.maxX}) should be < cage.maxX (${cage.maxX})`);
+  assert.ok(core.minY > cage.minY, `core.minY (${core.minY}) should be > cage.minY (${cage.minY})`);
+  assert.ok(core.maxY < cage.maxY, `core.maxY (${core.maxY}) should be < cage.maxY (${cage.maxY})`);
+});
+
+test("double-layer space-truss emits both outer and inner layers with back-face culling", () => {
+  const geom = buildProunTowerGeometry(1280, 720);
+  assert.ok(geom.stats.outerTrussMembers >= 100, `expected >= 100 outer truss members, got ${geom.stats.outerTrussMembers}`);
+  assert.ok(geom.stats.innerTrussMembers >= 80, `expected >= 80 inner truss members, got ${geom.stats.innerTrussMembers}`);
+  assert.ok(
+    geom.stats.keptQuadCount > 0 && geom.stats.keptQuadCount < geom.stats.rawQuadCount,
+    `expected back-face culling to reduce quads (${geom.stats.keptQuadCount}/${geom.stats.rawQuadCount})`,
+  );
+});
+
+test("tower render passes execute cleanly against mock canvas 2D context", () => {
+  const geom = buildProunTowerGeometry(1280, 720);
+  const mock = createMockCtx();
+  renderTowerBackLayer(mock.ctx, geom, MOCK_PALETTE, 1);
+  renderProunCoreDynamic(mock.ctx, geom, MOCK_PALETTE, 1, 2400, true);
+  renderTowerFrontLayer(mock.ctx, geom, MOCK_PALETTE, 1);
+  assert.ok(mock.getOps() > 500, `expected substantial draw operations, got ${mock.getOps()}`);
+});
