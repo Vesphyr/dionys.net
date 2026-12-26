@@ -35,9 +35,17 @@ html[data-theme="night"] {
   --text-secondary: rgba(245, 239, 226, 0.88);
   --text-tertiary: rgba(239, 229, 208, 0.72);
   --text-disabled: rgba(239, 229, 208, 0.44);
-  --content-meta: rgba(239, 229, 208, 0.62);
+  --content-meta: rgba(239, 229, 208, 0.65);
   --deep-text: #f5efe2;
-  --article-body-text: rgba(248, 244, 238, 0.95);
+  --article-heading-color: #f7f1e6;
+  --article-body-text: rgba(239, 229, 208, 0.87);
+  --article-muted-text: rgba(239, 229, 208, 0.78);
+  --article-h4-color: #f0c4b6;
+  --article-strong-color: #ffd4c4;
+  --article-strong-underline: rgba(232, 54, 37, 0.34);
+  --article-link-color: #f3998b;
+  --article-link-hover: #ffb7ac;
+  --article-link-underline: rgba(232, 54, 37, 0.62);
   --excerpt-text: rgba(245, 239, 226, 0.84);
   --bio-text: rgba(239, 229, 208, 0.82);
   --meta-icon-color: rgba(239, 229, 208, 0.44);
@@ -87,6 +95,8 @@ html[data-theme="night"] {
   --codeblock-bg: #0e0d0d;
   --codeblock-topbar-bg: #141212;
   --code-inline-bg: rgba(239, 229, 208, 0.1);
+  --code-inline-color: #f4beb2;
+  --code-inline-border: rgba(239, 229, 208, 0.18);
   --table-bg: #100f0f;
   --table-header-bg: #1a1717;
   --blockquote-bg: #111010;
@@ -155,9 +165,17 @@ html[data-theme="day"] {
   --text-secondary: rgba(21, 19, 19, 0.86);
   --text-tertiary: rgba(21, 19, 19, 0.72);
   --text-disabled: rgba(21, 19, 19, 0.42);
-  --content-meta: rgba(21, 19, 19, 0.7);
+  --content-meta: rgba(24, 21, 19, 0.66);
   --deep-text: #151313;
-  --article-body-text: rgba(21, 19, 19, 0.92);
+  --article-heading-color: #12100f;
+  --article-body-text: rgba(24, 21, 19, 0.88);
+  --article-muted-text: rgba(24, 21, 19, 0.78);
+  --article-h4-color: #7a1c15;
+  --article-strong-color: #8c1c13;
+  --article-strong-underline: rgba(200, 40, 28, 0.14);
+  --article-link-color: #9e1f15;
+  --article-link-hover: #7a150d;
+  --article-link-underline: rgba(200, 40, 28, 0.48);
   --excerpt-text: rgba(21, 19, 19, 0.82);
   --bio-text: rgba(21, 19, 19, 0.84);
   --meta-icon-color: rgba(21, 19, 19, 0.56);
@@ -212,7 +230,9 @@ html[data-theme="day"] {
 
   --codeblock-bg: #e4d7be;
   --codeblock-topbar-bg: #dacbb0;
-  --code-inline-bg: rgba(21, 19, 19, 0.08);
+  --code-inline-bg: rgba(21, 19, 19, 0.055);
+  --code-inline-color: #8f1d14;
+  --code-inline-border: rgba(21, 19, 19, 0.16);
   --table-bg: #f3ead8;
   --table-header-bg: #dfd1b8;
   --blockquote-bg: #ebe0cb;
@@ -318,7 +338,7 @@ body.is-post-page #bg-gold-dust {
     #post-container.post-article-card .markdown-content,
     .about-page-card .about-content
   )
-  :where(p, li) {
+  :where(p, li):not(blockquote p, blockquote li) {
   color: var(--article-body-text);
 }
 
@@ -591,17 +611,17 @@ html[data-theme="day"] .pagination-active {
 html[data-theme="day"] .prose,
 html[data-theme="day"] .prose-invert {
   --tw-prose-body: var(--article-body-text);
-  --tw-prose-headings: var(--text-main);
+  --tw-prose-headings: var(--article-heading-color);
   --tw-prose-lead: var(--text-secondary);
-  --tw-prose-links: var(--primary);
-  --tw-prose-bold: var(--text-main);
+  --tw-prose-links: var(--article-link-color);
+  --tw-prose-bold: var(--article-strong-color);
   --tw-prose-counters: var(--primary);
   --tw-prose-bullets: var(--primary);
   --tw-prose-hr: var(--editorial-rule);
-  --tw-prose-quotes: var(--text-main);
+  --tw-prose-quotes: var(--article-muted-text);
   --tw-prose-quote-borders: var(--primary);
   --tw-prose-captions: var(--content-meta);
-  --tw-prose-code: var(--text-main);
+  --tw-prose-code: var(--code-inline-color);
   --tw-prose-pre-code: var(--text-main);
   --tw-prose-pre-bg: var(--codeblock-bg);
   --tw-prose-th-borders: var(--editorial-rule-strong);

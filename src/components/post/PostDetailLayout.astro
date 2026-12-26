@@ -78,7 +78,7 @@ const articleMeta = {
 			]}
 		>
 			<div
-				class="post-reading-meta content-panel-meta flex flex-row text-50 gap-5 md:gap-6 mb-4 md:mb-5 transition onload-animation"
+				class="post-reading-meta content-panel-meta flex flex-row text-(--content-meta) gap-5 md:gap-6 mb-4 md:mb-5 transition onload-animation"
 			>
 				{
 					isPhotoOnly ? (
@@ -88,7 +88,7 @@ const articleMeta = {
 							>
 								<Icon name="material-symbols:photo-library" />
 							</div>
-							<div class="text-base tabular-nums">
+							<div class="tabular-nums">
 								{photoDetailLabel}
 							</div>
 						</div>
@@ -100,7 +100,7 @@ const articleMeta = {
 								>
 									<Icon name="material-symbols:notes-rounded" />
 								</div>
-								<div class="text-base tabular-nums">
+								<div class="tabular-nums">
 									{wordCount} 字
 								</div>
 							</div>
@@ -111,7 +111,7 @@ const articleMeta = {
 									>
 										<Icon name="material-symbols:photo-library" />
 									</div>
-									<div class="text-base tabular-nums">
+									<div class="tabular-nums">
 										{mediaCompactLabel}
 									</div>
 								</div>
@@ -129,7 +129,7 @@ const articleMeta = {
 									name="material-symbols:schedule-outline-rounded"
 								/>
 							</div>
-							<div class="text-base tabular-nums">
+							<div class="tabular-nums">
 								{remarkPluginFrontmatter.minutes} 分钟
 							</div>
 						</div>
@@ -148,16 +148,13 @@ const articleMeta = {
 
 			<div class="relative onload-animation">
 				<h1
-					class="content-panel-title post-article-title transition w-full block font-bold mb-4 md:mb-5
-                    text-90
-                    md:before:w-1 before:h-5 before:rounded-md before:bg-(--primary)
-                    before:absolute before:top-4 before:-left-5"
+					class="content-panel-title post-article-title transition w-full block font-bold mb-4 md:mb-5"
 				>
 					{entry.data.title}
 				</h1>
 			</div>
 
-			<div class="onload-animation border-b border-[color:var(--editorial-rule)] pb-5 mb-6">
+			<div class="onload-animation border-b border-[color:var(--editorial-rule)] pb-5 mb-7">
 				<PostMetadata
 					className="mb-1"
 					published={entry.data.published}

@@ -56,6 +56,16 @@
   --text-main: #f5efe2;
   --text-secondary: rgba(245, 239, 226, 0.88);
   --primary-text: #f5efe2;
+  --article-heading-color: #f7f1e6;
+  --article-muted-text: rgba(239, 229, 208, 0.78);
+  --article-h4-color: #f0c4b6;
+  --article-strong-color: #ffd4c4;
+  --article-strong-underline: rgba(232, 54, 37, 0.34);
+  --article-link-color: #f3998b;
+  --article-link-hover: #ffb7ac;
+  --article-link-underline: rgba(232, 54, 37, 0.62);
+  --code-inline-color: #f4beb2;
+  --code-inline-border: rgba(239, 229, 208, 0.18);
 
   /* 语义强调色阶统一收束至信号红 / 钢灰 / 骨白 */
   --pigment-cinnabar: #e83625;

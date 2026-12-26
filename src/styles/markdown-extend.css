@@ -157,11 +157,6 @@
   border-radius: 0.45rem;
 }
 
-.custom-md hr {
-  border-color: var(--line-divider);
-  border-style: dashed;
-}
-
 .custom-md iframe {
   border-radius: 0.75rem;
   margin-left: auto;

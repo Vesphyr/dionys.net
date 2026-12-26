@@ -1,90 +1,32 @@
 @reference "tailwindcss";
 
 .custom-md {
-  /* Tailwind typography 的 prose 变量改指本站文字色（默认 zinc-300 仅 5.7:1） */
-  --tw-prose-body: var(--text-main);
-  --tw-prose-headings: var(--text-main);
-  --tw-prose-bold: var(--text-main);
+  --tw-prose-body: var(--article-body-text);
+  --tw-prose-headings: var(--article-heading-color);
+  --tw-prose-bold: var(--article-strong-color);
+  --tw-prose-quotes: var(--article-muted-text);
+  --tw-prose-links: var(--article-link-color);
+  --tw-prose-code: var(--code-inline-color);
   font-family: var(--font-content);
-  font-size: 0.98rem;
-  line-height: 1.86;
-  letter-spacing: 0.005em;
-
-  @media (max-width: 767px) {
-    font-size: 1rem;
-    line-height: 1.92;
-  }
+  font-size: 1.02rem;
+  line-height: 1.92;
+  letter-spacing: 0.008em;
+  color: var(--article-body-text);
 
   @media (min-width: 768px) {
     font-size: 1.1rem;
-    line-height: 1.98;
-  }
-
-  h1 {
-    @apply text-3xl;
-    font-size: clamp(1.75rem, 2.1vw, 2.15rem);
-    line-height: 1.32;
+    line-height: 1.96;
     letter-spacing: 0.01em;
-    margin-top: 2.75rem;
-    margin-bottom: 1rem;
   }
 
-  @media (max-width: 767px) {
-    h1 {
-      font-size: 1.45rem;
-      line-height: 1.35;
-      letter-spacing: 0.01em;
-      margin-top: 2.2rem;
-      margin-bottom: 0.85rem;
-    }
-
-    h2 {
-      font-size: 1.32rem;
-      line-height: 1.38;
-      letter-spacing: 0.01em;
-      margin-top: 2rem;
-      margin-bottom: 0.75rem;
-      padding-bottom: 0.35rem;
-      border-bottom: 1px solid var(--editorial-rule);
-    }
-
-    h3 {
-      font-size: 1.18rem;
-      line-height: 1.4;
-      margin-top: 1.7rem;
-      margin-bottom: 0.65rem;
-    }
-  }
-
-  @media (min-width: 768px) {
-    h2 {
-      font-size: 1.55rem;
-      line-height: 1.35;
-      letter-spacing: 0.01em;
-      margin-top: 2.75rem;
-      margin-bottom: 0.9rem;
-      padding-bottom: 0.45rem;
-      border-bottom: 1px solid var(--editorial-rule);
-    }
-
-    h3 {
-      font-size: 1.28rem;
-      line-height: 1.4;
-      margin-top: 2.1rem;
-      margin-bottom: 0.75rem;
-    }
-  }
-
-  p,
-  ul,
-  ol,
-  blockquote,
-  .table-wrapper {
-    margin-top: 1.15rem;
-    margin-bottom: 1.15rem;
+  > :first-child {
+    margin-top: 0;
   }
 
   :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--article-heading-color);
+    text-wrap: balance;
+
     .anchor {
       @apply transition -m-0.5 ms-[0.2ch] p-0.5 select-none opacity-0 no-underline;
 
@@ -106,7 +48,7 @@
       margin-left: 0.45rem;
       padding: 0 0.35rem;
       border: none;
-      border-radius: 0.35rem;
+      border-radius: 0;
       background: transparent;
       color: var(--primary-text);
       font-size: 0.8em;
@@ -144,29 +86,229 @@
     }
   }
 
+  h1 {
+    font-size: 1.55rem;
+    line-height: 1.34;
+    letter-spacing: 0.015em;
+    margin-top: 2.4rem;
+    margin-bottom: 0.9rem;
+
+    @media (min-width: 768px) {
+      font-size: clamp(1.85rem, 2.3vw, 2.25rem);
+      line-height: 1.3;
+      margin-top: 3.25rem;
+      margin-bottom: 1.1rem;
+    }
+  }
+
+  h2 {
+    position: relative;
+    font-size: 1.38rem;
+    line-height: 1.36;
+    letter-spacing: 0.015em;
+    margin-top: 2.5rem;
+    margin-bottom: 0.8rem;
+    padding-left: 0;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--editorial-rule);
+    background-image: linear-gradient(
+      90deg,
+      var(--primary) 0,
+      var(--primary) 2.75rem,
+      transparent 2.75rem
+    );
+    background-size: 100% 2px;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+
+    @media (min-width: 768px) {
+      font-size: 1.6rem;
+      line-height: 1.34;
+      margin-top: 3.25rem;
+      margin-bottom: 0.95rem;
+      padding-bottom: 0.5rem;
+    }
+  }
+
+  h3 {
+    position: relative;
+    font-size: 1.18rem;
+    line-height: 1.42;
+    letter-spacing: 0.012em;
+    margin-top: 1.85rem;
+    margin-bottom: 0.6rem;
+    padding-left: 0.95rem;
+    border-left: none;
+
+    @media (min-width: 768px) {
+      font-size: 1.28rem;
+      line-height: 1.4;
+      margin-top: 2.25rem;
+      margin-bottom: 0.65rem;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.53em;
+      width: 0.34em;
+      height: 0.34em;
+      background: var(--primary);
+    }
+  }
+
+  h4 {
+    font-size: 1.08rem;
+    line-height: 1.48;
+    letter-spacing: 0.03em;
+    margin-top: 1.45rem;
+    margin-bottom: 0.4rem;
+    padding-left: 0.65rem;
+    border-left: 2px solid var(--editorial-rule-strong);
+    color: var(--article-h4-color);
+
+    @media (min-width: 768px) {
+      font-size: 1.14rem;
+      margin-top: 1.65rem;
+      margin-bottom: 0.45rem;
+    }
+  }
+
+  h5 {
+    font-size: 1.02rem;
+    line-height: 1.52;
+    letter-spacing: 0.06em;
+    margin-top: 1.35rem;
+    margin-bottom: 0.35rem;
+    color: var(--text-secondary);
+  }
+
+  h6 {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    letter-spacing: 0.08em;
+    margin-top: 1.15rem;
+    margin-bottom: 0.3rem;
+    color: var(--content-meta);
+  }
+
+  /* 上疏下密：让标题紧贴所属内容 */
+  h2 + h3 {
+    margin-top: 1.25rem;
+  }
+
+  h3 + h4 {
+    margin-top: 1rem;
+  }
+
+  :is(h2, h3, h4, h5, h6) + :is(p, ul, ol, blockquote, .table-wrapper) {
+    margin-top: 0.55rem;
+  }
+
+  p,
+  blockquote,
+  .table-wrapper {
+    margin-top: 1.1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  ul,
+  ol {
+    margin-top: 1rem;
+    margin-bottom: 1.25rem;
+    padding-left: 1.55rem;
+
+    > li {
+      margin-top: 0.65rem;
+      margin-bottom: 0.65rem;
+      padding-left: 0.25rem;
+    }
+  }
+
+  ol > li::marker {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  ul > li::marker {
+    color: var(--primary);
+  }
+
+  li > :is(ul, ol) {
+    margin-top: 0.4rem;
+    margin-bottom: 0.45rem;
+    padding-left: 1.35rem;
+  }
+
+  li :is(ul, ol) > li {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+
+    &::marker {
+      color: var(--editorial-rule-strong);
+      font-weight: 400;
+    }
+  }
+
+  /* 中文（朱雀仿宋）仅提供 400 单字重：禁用伪粗后，用朱批墨色 + 细底衬确立明确锚点；
+     西文仍走 Crimson Pro Bold 真实加粗字形。 */
+  :is(strong, b) {
+    color: var(--article-strong-color);
+    font-weight: 700;
+    box-shadow: inset 0 -0.24em 0 var(--article-strong-underline);
+    padding-inline: 0.06em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6, a, mark) :is(strong, b) {
+    color: inherit;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  :is(th, td) :is(strong, b) {
+    box-shadow: none;
+    padding-inline: 0;
+  }
+
+  /* 中文不伪造斜体（font-synthesis-style: none），改用点状底线提示语气强调 */
+  :is(em, i) {
+    color: var(--article-heading-color);
+    text-decoration: underline dotted var(--editorial-rule-strong);
+    text-underline-offset: 0.28em;
+    text-decoration-thickness: 1px;
+  }
+
   mark {
-    /* 朱砂色块：白字 9.8:1，是最接近真实朱砂的用法（色块而非文字） */
-    background: var(--pigment-cinnabar-block);
-    color: #fff;
+    background: var(--primary-fill, var(--primary));
+    color: var(--mark-fg);
     padding: 0.1em 0.25em;
-    border-radius: 0.25em;
+    border-radius: 0;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
 
   a:not(.no-styling) {
-    /* 群青承担"信息/外部"语义：文字用正文档（7.7:1），下划线用装饰档（3.6:1） */
-    @apply relative bg-none font-medium text-(--pigment-ultramarine-text)
-        underline decoration-(--link-underline) decoration-1 decoration-dashed underline-offset-4;
+    position: relative;
+    background: none;
+    font-weight: 500;
+    color: var(--article-link-color);
+    text-decoration: underline;
+    text-decoration-style: solid;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--article-link-underline);
+    text-underline-offset: 0.28em;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
 
     &:hover,
     &:active {
-      @apply decoration-transparent;
+      color: var(--article-link-hover);
+      text-decoration-color: var(--primary);
       background: var(--btn-plain-bg-hover);
-      border-bottom: 1px dashed var(--pigment-ultramarine-strong);
-      text-decoration: none;
+      border-bottom: none;
     }
 
     &[target="_blank"]::after {
@@ -179,12 +321,13 @@
   }
 
   code {
-    /* 行内代码底色略深于卡片，白字对比度 8.4:1（AAA） */
-    --inline-code-bg: rgba(0, 0, 0, 0.18);
-    --inline-code-color: #ffffff;
-    @apply bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-md overflow-hidden;
-
     font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--code-inline-color);
+    background: var(--code-inline-bg);
+    border: 1px solid var(--code-inline-border);
+    border-radius: 0;
+    padding: 0.06em 0.34em;
 
     &:before,
     &:after {
@@ -206,10 +349,19 @@
     }
   }
 
-  ul,
-  ol {
-    li::marker {
-      @apply text-(--primary);
+  pre {
+    border-radius: 0 !important;
+    background: var(--codeblock-bg) !important;
+    border: 1px solid var(--editorial-rule-strong);
+    border-top: 2px solid var(--primary);
+    box-shadow: var(--plate-shadow);
+
+    code {
+      font-size: 0.92rem;
+      color: inherit;
+      background: transparent;
+      border: none;
+      padding: 0;
     }
   }
 
@@ -217,50 +369,85 @@
     position: relative;
     border: none;
     height: 1px;
-    margin: 2.25rem auto;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--editorial-rule) 25%,
-      var(--editorial-rule-accent) 50%,
-      var(--editorial-rule) 75%,
-      transparent 100%
-    );
+    margin: 2.75rem auto;
+    background: var(--editorial-rule);
     overflow: visible;
-  }
 
-  hr::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 0.45rem;
-    height: 0.45rem;
-    transform: translate(-50%, -50%) rotate(45deg);
-    background: var(--page-bg);
-    border: 1px solid var(--editorial-rule-accent);
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      height: 4px;
+      transform: translate(-50%, -50%);
+      background: var(--primary);
+      border: none;
+    }
   }
 
   blockquote {
-    @apply not-italic border-transparent relative;
+    position: relative;
+    font-style: normal;
     font-weight: inherit;
-    padding: 0.75rem 1.15rem 0.75rem 1.35rem;
-    border-radius: 0 0.75rem 0.75rem 0;
-    background: color-mix(in oklch, var(--primary) 8%, transparent);
-    color: color-mix(in oklch, currentColor 90%, transparent);
+    font-size: 0.98rem;
+    line-height: 1.88;
+    color: var(--article-muted-text);
+    background: var(--blockquote-bg);
+    border: none;
+    border-left: 3px solid var(--primary);
+    border-radius: 0;
+    padding: 0.9rem 1.25rem 0.9rem 1.35rem;
 
-    /* 普通引用块跟随当前美术风格主题色 */
-    &:before {
-      @apply content-[''] absolute left-0 block transition bg-(--primary) h-full w-1 rounded-full;
+    @media (min-width: 768px) {
+      font-size: 1.04rem;
     }
 
-    /* 提示框：14% 颜料 wash 作底（白字 11.5:1），色相只作提示、不压正文 */
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    :is(p, li) {
+      color: inherit;
+    }
+
+    p:before,
+    p:after {
+      @apply content-none;
+    }
+
+    &::before,
+    &::after {
+      content: none;
+    }
+
     &.admonition {
       --adm-wash: var(--pigment-ultramarine-wash);
       overflow: hidden;
       padding: 0.85rem 1rem 0.85rem 1.5rem;
-      border-radius: 0.75rem;
-      background: var(--adm-wash);
+      border-radius: 0;
+      background: var(--admonition-bg);
+      border: 1px solid var(--editorial-rule);
+      border-left: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 4px;
+        height: 100%;
+        border-radius: 0;
+        background: var(--primary);
+      }
+
+      &::after {
+        display: none;
+      }
 
       &.bdm-tip {
         --adm-wash: var(--pigment-ultramarine-wash);
@@ -278,29 +465,16 @@
         --adm-wash: var(--pigment-cinnabar-wash);
       }
     }
-
-    p:before,
-    p:after {
-      @apply content-none;
-    }
-  }
-
-  /* strong 的中文不伪造加粗（font-synthesis-weight: none，见 page-base.css），
-     强调改由浅色主色承担；西文仍走 Crimson Pro Bold 的真实加粗字形。
-     颜色取 primary 提亮版（卡片底对比度 5.4:1，过 AA；原 primary 仅 3.3:1 不达标）。 */
-  strong,
-  b {
-    color: #fff4ff;
-    color: var(--primary-text);
   }
 
   .table-wrapper {
-    @apply overflow-x-auto m-0 rounded-(--radius-large);
+    @apply overflow-x-auto m-0;
     width: fit-content;
     max-width: 100%;
-    background: rgba(0, 0, 0, 0.16);
-    border: 1px solid var(--editorial-thumb-border);
-    box-shadow: inset 0 1px 0 var(--editorial-rule);
+    border-radius: 0;
+    background: var(--table-bg);
+    border: 1px solid var(--editorial-rule-strong);
+    box-shadow: none;
     -webkit-overflow-scrolling: touch;
 
     &::-webkit-scrollbar {
@@ -330,11 +504,12 @@
     background: transparent;
     border-spacing: 0;
     border: none;
+    font-size: 0.98rem;
+    line-height: 1.6;
   }
 
   th,
   td {
-    padding: 0.72rem 1.35rem;
     border: none;
     white-space: normal;
     word-break: break-word;
@@ -347,21 +522,20 @@
   }
 
   th {
-    background: color-mix(
-      in oklch,
-      var(--primary) 10%,
-      rgba(255, 255, 255, 0.03)
-    );
-    color: var(--primary-text);
-    font-size: 0.9375rem;
+    background: var(--table-header-bg);
+    color: var(--article-heading-color);
+    font-size: 0.95rem;
     font-weight: 600;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     text-align: left;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 0.72rem 1.15rem;
+    border-bottom: 2px solid var(--primary);
   }
 
   tbody td {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    color: var(--article-body-text);
+    padding: 0.68rem 1.15rem;
+    border-bottom: 1px solid var(--editorial-rule-subtle);
   }
 
   tbody tr:last-child td {
@@ -369,15 +543,11 @@
   }
 
   tbody tr:nth-child(even) {
-    background-color: rgba(255, 255, 255, 0.025);
+    background-color: var(--surface-tint);
   }
 
   tbody tr:hover td {
-    background-color: color-mix(
-      in oklch,
-      var(--primary) 7%,
-      rgba(255, 255, 255, 0.03)
-    );
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
     transition: background-color 0.15s ease;
   }
 
@@ -400,8 +570,9 @@
 .md-figcaption {
   margin-top: 0.6rem;
   text-align: center;
-  font-size: 0.9rem;
-  line-height: 1.7;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  letter-spacing: 0.015em;
   color: var(--content-meta);
 }
 
@@ -411,154 +582,6 @@
 
 .mobile-toc[open] .mobile-toc-chevron {
   transform: rotate(180deg);
-}
-
-/* ==========================================================================
-   纯构成主义正文 Markdown 专属排版（自适应炭灰夜版 / 骨白海报昼版）
-   ========================================================================== */
-.custom-md h2 {
-  position: relative;
-  padding-left: 0.95rem;
-  padding-bottom: 0.52rem;
-  border-bottom: 1px solid var(--editorial-rule);
-  background-image: linear-gradient(
-    90deg,
-    var(--primary) 0,
-    var(--primary) 3.6rem,
-    transparent 3.6rem
-  );
-  background-size: 100% 2px;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-}
-
-.custom-md h2::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.16em;
-  width: 5px;
-  height: 0.98em;
-  background: var(--primary);
-}
-
-.custom-md h3 {
-  padding-left: 0.7rem;
-  border-left: 2px solid var(--primary);
-}
-
-.custom-md .heading-anchor-copy {
-  border-radius: 0;
-}
-
-.custom-md hr {
-  border: none;
-  height: 1px;
-  background: var(--editorial-rule);
-}
-
-.custom-md hr::after {
-  width: 28px;
-  height: 4px;
-  transform: translate(-50%, -50%);
-  background: var(--primary);
-  border: none;
-}
-
-.custom-md blockquote {
-  border-radius: 0;
-  background: var(--blockquote-bg);
-  border: 1px solid var(--editorial-rule);
-  border-left: none;
-  padding: 0.85rem 1.2rem 0.85rem 1.55rem;
-}
-
-.custom-md blockquote::before {
-  top: 0;
-  width: 3px;
-  border-radius: 0;
-  background: var(--primary);
-}
-
-.custom-md blockquote::after {
-  content: "";
-  position: absolute;
-  left: 6px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--editorial-rule-strong);
-}
-
-.custom-md blockquote.admonition {
-  border-radius: 0;
-  background: var(--admonition-bg);
-  border: 1px solid var(--editorial-rule);
-  border-left: none;
-}
-
-.custom-md blockquote.admonition::before {
-  width: 4px;
-  border-radius: 0;
-}
-
-.custom-md blockquote.admonition::after {
-  display: none;
-}
-
-.custom-md code {
-  border-radius: 0;
-  background: var(--code-inline-bg);
-  border: 1px solid var(--editorial-rule);
-  color: var(--text-main);
-  padding: 0.08em 0.34em;
-}
-
-.custom-md pre {
-  border-radius: 0 !important;
-  background: var(--codeblock-bg) !important;
-  border: 1px solid var(--editorial-rule-strong);
-  border-top: 2px solid var(--primary);
-  box-shadow: var(--plate-shadow);
-}
-
-.custom-md pre code {
-  border: none;
-  background: transparent;
-  padding: 0;
-}
-
-.custom-md .table-wrapper {
-  border-radius: 0;
-  background: var(--table-bg);
-  border: 1px solid var(--editorial-rule-strong);
-  box-shadow: none;
-}
-
-.custom-md th {
-  background: var(--table-header-bg);
-  color: var(--text-main);
-  border-bottom: 2px solid var(--primary);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-}
-
-.custom-md tbody td {
-  border-bottom: 1px solid var(--editorial-rule-subtle);
-}
-
-.custom-md tbody tr:nth-child(even) {
-  background-color: var(--surface-tint);
-}
-
-.custom-md tbody tr:hover td {
-  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
-}
-
-.custom-md mark {
-  border-radius: 0;
-  background: var(--primary-fill, var(--primary));
-  color: var(--mark-fg);
 }
 
 .custom-md img,
@@ -572,8 +595,4 @@
 .custom-md img,
 .custom-md .md-media-grid img {
   border: 1px solid var(--editorial-rule);
-}
-
-.custom-md :is(ul, ol) li::marker {
-  color: var(--primary);
 }
