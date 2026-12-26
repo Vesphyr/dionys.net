@@ -13,12 +13,6 @@
   padding: 1.65rem 0.75rem;
   border: none !important;
   box-shadow: none !important;
-  background: linear-gradient(
-    90deg,
-    var(--editorial-scrim-soft) 0%,
-    var(--editorial-scrim-soft) 86%,
-    transparent 100%
-  ) !important;
 }
 
 #post-list-container .post-card-shell + .post-card-shell::before {

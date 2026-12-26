@@ -59,8 +59,6 @@ html[data-theme="night"] {
   --editorial-rule-strong: rgba(239, 229, 208, 0.42);
   --editorial-rule-subtle: rgba(239, 229, 208, 0.14);
   --editorial-rule-accent: rgba(232, 54, 37, 0.88);
-  --editorial-scrim: rgba(10, 9, 9, 0.84);
-  --editorial-scrim-soft: rgba(10, 9, 9, 0.76);
   --editorial-thumb-border: rgba(239, 229, 208, 0.36);
 
   --style-accent-border: rgba(232, 54, 37, 0.78);
@@ -179,8 +177,6 @@ html[data-theme="day"] {
   --editorial-rule-strong: rgba(21, 19, 19, 0.42);
   --editorial-rule-subtle: rgba(21, 19, 19, 0.14);
   --editorial-rule-accent: rgba(200, 40, 28, 0.92);
-  --editorial-scrim: rgba(239, 229, 208, 0.9);
-  --editorial-scrim-soft: rgba(239, 229, 208, 0.84);
   --editorial-thumb-border: rgba(21, 19, 19, 0.36);
 
   --pigment-ultramarine: #2b5b84;
@@ -304,25 +300,6 @@ html[data-theme="day"] body::before {
   box-shadow: none !important;
 }
 
-/* 长文、关于、归档、相册与 404 页使用宽羽化无边框衬底 */
-:is(
-  #post-container.post-article-card,
-  .about-page-card,
-  #archive-panel,
-  .albums-page-card,
-  .error-page-card
-) {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    var(--editorial-scrim) 4%,
-    var(--editorial-scrim) 96%,
-    transparent 100%
-  ) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
 /* 长文下滑进入正文阅读态时，柔和压暗动态背景画布 */
 html[data-reading-dim="true"] #bg-gold-dust {
   opacity: 0.34;
@@ -342,10 +319,6 @@ html[data-reading-dim="true"] #bg-gold-dust {
   border-color: var(--control-surface-border);
   background: var(--control-surface-bg-translucent);
   color: var(--btn-content);
-}
-
-[data-copy-post-link] {
-  background: var(--editorial-scrim) !important;
 }
 
 #navbar[data-scrolled="true"] > div {
