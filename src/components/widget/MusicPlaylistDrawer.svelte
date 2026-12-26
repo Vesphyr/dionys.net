@@ -81,7 +81,12 @@
   } else if (wasOpen) {
     wasOpen = false;
     tick().then(() => {
-      restoreFocusEl?.focus();
+      if (
+        restoreFocusEl?.isConnected &&
+        !restoreFocusEl.closest("[inert], [aria-hidden='true']")
+      ) {
+        restoreFocusEl.focus();
+      }
     });
   }
 </script>

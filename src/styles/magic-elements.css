@@ -159,11 +159,6 @@
   border-radius: 0;
 }
 
-.profile-social-btn:hover {
-  border-color: var(--primary);
-  box-shadow: none;
-}
-
 /* 归档时间轴节点：锐利正方 */
 .archive-node {
   transform: rotate(0deg) !important;

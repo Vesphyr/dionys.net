@@ -68,7 +68,9 @@ async function processFile(filePath, stats) {
 
   const input = await fsp.readFile(filePath);
   const meta = await sharp(input).metadata();
-  const width = meta.width ?? 0;
+  const orientation = meta.orientation ?? 1;
+  const width =
+    orientation >= 5 && orientation <= 8 ? (meta.height ?? 0) : (meta.width ?? 0);
 
   if (width <= MIN_SOURCE_WIDTH) {
     stats.ignoredSmall += 1;

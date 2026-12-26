@@ -26,6 +26,7 @@
   :is(h1, h2, h3, h4, h5, h6) {
     color: var(--article-heading-color);
     text-wrap: balance;
+    scroll-margin-top: 5.5rem;
 
     .anchor {
       @apply transition -m-0.5 ms-[0.2ch] p-0.5 select-none opacity-0 no-underline;
@@ -81,7 +82,7 @@
   }
 
   @media (hover: none) {
-    :is(h2, h3) .heading-anchor-copy {
+    :is(h2, h3, h4) .heading-anchor-copy {
       opacity: 0.45;
     }
   }
@@ -337,7 +338,11 @@
     counter-reset: line;
     span.line {
       &:before {
-        @apply text-white mr-4 w-4 inline-block select-none;
+        color: var(--content-meta);
+        margin-right: 1rem;
+        width: 1rem;
+        display: inline-block;
+        user-select: none;
         content: counter(line);
         counter-increment: line;
         direction: rtl;
@@ -468,7 +473,7 @@
   }
 
   .table-wrapper {
-    @apply overflow-x-auto m-0;
+    @apply overflow-x-auto;
     width: fit-content;
     max-width: 100%;
     border-radius: 0;

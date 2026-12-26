@@ -240,7 +240,7 @@
             ? persisted.currentTime
             : null;
         willAutoPlay = autoPlay;
-        loadSong(playlist[currentIndex]);
+        loadSong(playlist[currentIndex], true);
         return true;
       } else {
         setPlayerFallback("播放列表中没有可用歌曲");
@@ -280,6 +280,7 @@
       return;
     }
 
+    clearLoadSongTimeout();
     isLoading = true;
     startAudioLoadTimeout();
     const expectedSongId = currentSong.id;
@@ -321,8 +322,11 @@
       userPaused = false;
       const loaded = await lazyLoadPlaylist(true);
       if (!loaded) return;
-      if (wasInFlight && audio && currentSong.url && !isPlaying) {
-        playCurrentAudio();
+      if (wasInFlight) {
+        await tick();
+        if (audio && currentSong.url && !isPlaying) {
+          playCurrentAudio();
+        }
       }
       return;
     }
@@ -367,15 +371,19 @@
   }
 
   function toggleHidden() {
+    const hadFocusInside =
+      typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement &&
+      Boolean(playerRoot?.contains(document.activeElement));
     isHidden = !isHidden;
     if (isHidden) {
       showPlaylist = false;
-      if (
-        typeof document !== "undefined" &&
-        document.activeElement instanceof HTMLElement &&
-        playerRoot?.contains(document.activeElement)
-      ) {
-        document.activeElement.blur();
+      if (hadFocusInside) {
+        tick().then(() => {
+          playerRoot
+            ?.querySelector<HTMLElement>(".orb-player")
+            ?.focus({ preventScroll: true });
+        });
       }
     } else if (!playlistLoaded) {
       void lazyLoadPlaylist(false);
@@ -471,11 +479,16 @@
     willAutoPlay = autoPlay;
     currentIndex = index;
     failedPlaybackAttempts = 0;
-    loadSong(playlist[currentIndex]);
+    pendingSeekTime = null;
+    loadSong(playlist[currentIndex], false);
   }
 
-  function loadSong(song: Song) {
+  function loadSong(song: Song, preservePendingSeek = false) {
     if (!song) return;
+
+    if (!preservePendingSeek) {
+      pendingSeekTime = null;
+    }
 
     clearTimeout(skipTimeout);
     skipTimeout = undefined;
@@ -550,6 +563,7 @@
 
   function handleAudioWaiting() {
     if (!isPlaying || !currentSong.url) return;
+    if (audio && audio.readyState >= 3) return;
     isLoading = true;
     startAudioLoadTimeout();
   }
@@ -573,6 +587,9 @@
 
   function handleTimeUpdate() {
     if (!audio) return;
+    if (isLoading && !audio.paused && audio.readyState >= 3) {
+      markAudioReady();
+    }
     if (!isDraggingProgress) currentTime = audio.currentTime;
     const wholeSeconds = Math.floor(audio.currentTime);
     if (Math.abs(wholeSeconds - lastSavedTime) >= 2) {
@@ -769,7 +786,6 @@
   on:loadeddata={handleLoadSuccess}
   on:canplay={markAudioReady}
   on:waiting={handleAudioWaiting}
-  on:stalled={handleAudioWaiting}
   preload="none"
 ></audio>
 

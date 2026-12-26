@@ -50,7 +50,7 @@
 @media (min-width: 1024px) {
   #main-grid[data-is-post-page="false"] #left-sidebar-column {
     position: sticky;
-    top: 1rem;
+    top: 5.5rem;
     padding-right: 1.5rem;
     padding-bottom: 5.5rem;
   }

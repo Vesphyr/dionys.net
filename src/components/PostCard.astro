@@ -112,7 +112,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 		color: var(--primary-text);
 	}
 
-	.post-card-title-link * {
+	.post-card-title-link > :not(.post-card-title-arrow) {
 		transition-duration: 0s;
 	}
 

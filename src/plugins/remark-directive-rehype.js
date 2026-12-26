@@ -18,7 +18,20 @@ export function parseDirectiveNode() {
         node.type === "leafDirective" ||
         node.type === "textDirective"
       ) {
-        if (!ALLOWED_DIRECTIVES.has(node.name)) return;
+        if (!ALLOWED_DIRECTIVES.has(node.name)) {
+          if (node.type === "textDirective") {
+            const label =
+              Array.isArray(node.children) && node.children.length > 0
+                ? `[${node.children.map((c) => c.value ?? "").join("")}]`
+                : "";
+            node.type = "text";
+            node.value = `:${node.name}${label}`;
+            delete node.children;
+            delete node.attributes;
+            delete node.data;
+          }
+          return;
+        }
         const data = node.data || (node.data = {});
         node.attributes = node.attributes || {};
         if (

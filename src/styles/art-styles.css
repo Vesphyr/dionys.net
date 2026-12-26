@@ -115,7 +115,7 @@ html[data-theme="night"] {
     #f5efe2 62%,
     #e83625 100%
   );
-  --navbar-scrolled-bg: color-mix(in oklch, #0a0909 84%, transparent);
+  --navbar-scrolled-bg: #0a0909;
   --nav-link-muted: rgba(239, 229, 208, 0.72);
   --nav-rule-mid: rgba(239, 229, 208, 0.34);
   --nav-rule-edge: rgba(239, 229, 208, 0.18);
@@ -244,6 +244,8 @@ html[data-theme="day"] {
   --scrollbar-bg: rgba(21, 19, 19, 0.2);
   --scrollbar-bg-hover: rgba(21, 19, 19, 0.34);
   --scrollbar-bg-active: rgba(21, 19, 19, 0.48);
+  --line-divider: rgba(21, 19, 19, 0.1);
+  --line-color: rgba(21, 19, 19, 0.16);
 
   --brand-gradient: linear-gradient(
     135deg,
@@ -251,7 +253,7 @@ html[data-theme="day"] {
     #151313 62%,
     #c8281c 100%
   );
-  --navbar-scrolled-bg: color-mix(in oklch, #efe5d0 92%, transparent);
+  --navbar-scrolled-bg: #efe5d0;
   --nav-link-muted: rgba(21, 19, 19, 0.72);
   --nav-rule-mid: rgba(21, 19, 19, 0.32);
   --nav-rule-edge: rgba(21, 19, 19, 0.14);
@@ -377,9 +379,19 @@ body.is-post-page #bg-gold-dust {
   transform: translate(-1px, -1px);
 }
 
-:is(
+#theme-toggle-btn {
+  border-radius: 0 !important;
+  box-shadow: none;
+}
+
+.post-article-title::before,
+.albums-page-card h1::before {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:where(
   .profile-social-btn,
-  #theme-toggle-btn,
   .toc-expand-btn,
   [data-archive-filter-bar],
   [data-archive-filter-bar] a,
@@ -387,8 +399,6 @@ body.is-post-page #bg-gold-dust {
   .category-badge,
   .category-pill,
   .post-reading-meta .rounded-lg,
-  .post-article-title::before,
-  .albums-page-card h1::before,
   .album-plate-frame,
   .photo-item,
   .about-img,
@@ -400,7 +410,24 @@ body.is-post-page #bg-gold-dust {
   :focus-visible
 ) {
   border-radius: 0 !important;
-  box-shadow: none !important;
+}
+
+:where(
+  .toc-expand-btn,
+  [data-archive-filter-bar],
+  [data-archive-filter-bar] a,
+  .category-row,
+  .category-badge,
+  .category-pill,
+  .post-reading-meta .rounded-lg,
+  .about-img,
+  .post-tag-chip,
+  .mobile-toc,
+  .link,
+  .link-lg,
+  .btn-regular
+) {
+  box-shadow: none;
 }
 
 .theme-label-day {

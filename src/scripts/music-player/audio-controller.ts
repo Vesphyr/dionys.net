@@ -36,11 +36,16 @@ export function savePersistedPlayerState(patch: PersistedPlayerState): void {
 }
 
 let activeFadeRaf: number | null = null;
+let activeFadeTimer: ReturnType<typeof setTimeout> | null = null;
 
 export function cancelAudioFade(): void {
   if (activeFadeRaf !== null && typeof cancelAnimationFrame === "function") {
     cancelAnimationFrame(activeFadeRaf);
     activeFadeRaf = null;
+  }
+  if (activeFadeTimer !== null) {
+    clearTimeout(activeFadeTimer);
+    activeFadeTimer = null;
   }
 }
 
@@ -59,8 +64,13 @@ export function fadeAudioVolume(
 
   const startVol = Math.min(1, Math.max(0, from));
   const endVol = Math.min(1, Math.max(0, to));
+  const isHidden = typeof document !== "undefined" && document.hidden;
 
-  if (durationMs <= 0 || typeof requestAnimationFrame !== "function") {
+  if (
+    durationMs <= 0 ||
+    isHidden ||
+    typeof requestAnimationFrame !== "function"
+  ) {
     audio.volume = endVol;
     onComplete?.();
     return;
@@ -69,15 +79,21 @@ export function fadeAudioVolume(
   const startTime = performance.now();
   audio.volume = startVol;
 
+  const finish = () => {
+    cancelAudioFade();
+    audio.volume = endVol;
+    onComplete?.();
+  };
+
+  activeFadeTimer = setTimeout(finish, durationMs + 60);
+
   const step = (now: number) => {
     const progress = Math.min(1, Math.max(0, (now - startTime) / durationMs));
     audio.volume = startVol + (endVol - startVol) * progress;
     if (progress < 1) {
       activeFadeRaf = requestAnimationFrame(step);
     } else {
-      activeFadeRaf = null;
-      audio.volume = endVol;
-      onComplete?.();
+      finish();
     }
   };
 

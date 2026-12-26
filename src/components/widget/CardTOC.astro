@@ -248,7 +248,7 @@ const visibleHeadings = headings
 				? "auto"
 				: "smooth";
 			window.scrollTo({ top, behavior });
-			window.history.replaceState(null, "", `#${id}`);
+			window.history.replaceState(window.history.state, "", `#${id}`);
 		};
 
 		constructor(wrapper: HTMLElement) {
@@ -260,17 +260,25 @@ const visibleHeadings = headings
 
 		private init() {
 			if (!this.content) return;
-			this.tocItems = Array.from(this.content.querySelectorAll(".card-toc-item"));
+			const rawItems = Array.from(
+				this.content.querySelectorAll<HTMLElement>(".card-toc-item"),
+			);
+			const matchedPairs = rawItems
+				.map((item) => {
+					const id = item.getAttribute("data-heading-id");
+					const heading = id ? document.getElementById(id) : null;
+					return heading ? { item, heading } : null;
+				})
+				.filter(
+					(pair): pair is { item: HTMLElement; heading: HTMLElement } =>
+						pair !== null,
+				);
+			this.tocItems = matchedPairs.map((pair) => pair.item);
+			this.headings = matchedPairs.map((pair) => pair.heading);
 			if (this.tocItems.length === 0) {
 				this.wrapper.classList.add("hidden");
 				return;
 			}
-			this.headings = this.tocItems
-				.map((item) => {
-					const id = item.getAttribute("data-heading-id");
-					return id ? document.getElementById(id) : null;
-				})
-				.filter((el): el is HTMLElement => el !== null);
 			this.activeIndex = -1;
 			this.updateActive();
 			this.bindEvents();

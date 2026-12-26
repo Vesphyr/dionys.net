@@ -3,6 +3,7 @@ import type { APIContext, ImageMetadata } from "astro";
 import { parse as htmlParser } from "node-html-parser";
 import type { CollectionEntry } from "astro:content";
 import { absolutizeFeedMediaAndLinks, renderFeedMarkdown } from "./feed-html";
+import { resolveFeedImageImportPath } from "./feed-image-path";
 
 const imagesGlob = import.meta.glob<{
   default: ImageMetadata;
@@ -31,29 +32,8 @@ export async function processImagesInContent(
       continue;
     }
 
-    if (
-      src.startsWith("./") ||
-      src.startsWith("../") ||
-      (!src.startsWith("http") && !src.startsWith("/"))
-    ) {
-      let importPath: string | null = null;
-      if (src.startsWith("./")) {
-        const prefixRemoved = src.slice(2);
-        const postPath = post.id;
-        const postDir = postPath.includes("/") ? postPath.split("/")[0] : "";
-        importPath = postDir
-          ? `/src/content/posts/${postDir}/${prefixRemoved}`
-          : `/src/content/posts/${prefixRemoved}`;
-      } else if (src.startsWith("../")) {
-        importPath = `/src/content/${src.replace(/^\.\.\//, "")}`;
-      } else {
-        const postPath = post.id;
-        const postDir = postPath.includes("/") ? postPath.split("/")[0] : "";
-        importPath = postDir
-          ? `/src/content/posts/${postDir}/${src}`
-          : `/src/content/posts/${src}`;
-      }
-
+    const importPath = resolveFeedImageImportPath(src, post.id);
+    if (importPath) {
       const imageMod = await imagesGlob[importPath]?.()?.then(
         (result) => result.default,
       );

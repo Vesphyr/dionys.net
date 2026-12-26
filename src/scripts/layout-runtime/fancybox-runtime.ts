@@ -1,4 +1,4 @@
-import type { Fancybox as FancyboxType } from "@fancyapps/ui";
+import type { Fancybox as FancyboxType, FancyboxOptions } from "@fancyapps/ui";
 
 const ARTICLE_IMAGES_SELECTOR = ".custom-md img";
 const GALLERY_SELECTOR = "[data-fancybox]";
@@ -8,12 +8,6 @@ let loadedFancybox: typeof FancyboxType | null = null;
 let fancyboxLoadPromise: Promise<typeof FancyboxType> | null = null;
 let isOpening = false;
 
-type FancyboxBind = (
-  container: HTMLElement | null,
-  selector: string,
-  options?: unknown,
-) => void;
-
 declare global {
   interface Window {
     __fancyboxNavBound?: boolean;
@@ -21,28 +15,15 @@ declare global {
   }
 }
 
-function getFancyboxConfig() {
+function getFancyboxConfig(): Partial<FancyboxOptions> {
   const prefersReducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   return {
-    Thumbs: { autoStart: true, showOnStart: "yes" },
-    Toolbar: {
-      display: {
-        left: ["infobar"],
-        middle: [
-          "zoomIn",
-          "zoomOut",
-          "toggle1to1",
-          "rotateCCW",
-          "rotateCW",
-          "flipX",
-          "flipY",
-        ],
-        right: ["slideshow", "thumbs", "close"],
-      },
-    },
-    animated: !prefersReducedMotion,
+    Hash: false,
+    fadeEffect: !prefersReducedMotion,
+    zoomEffect: !prefersReducedMotion,
+    ...(prefersReducedMotion ? { showClass: false, hideClass: false } : {}),
     dragToClose: true,
     keyboard: {
       Escape: "close",
@@ -54,12 +35,42 @@ function getFancyboxConfig() {
       ArrowDown: "prev",
       ArrowRight: "next",
       ArrowLeft: "prev",
-    } as const,
-    fitToView: true,
-    preload: 3,
-    infinite: true,
-    Panzoom: { maxScale: 3, minScale: 1 },
+    },
+    Carousel: {
+      infinite: true,
+      transition: prefersReducedMotion ? false : "slide",
+      Thumbs: {
+        showOnStart: true,
+      },
+      Toolbar: {
+        display: {
+          left: ["counter"],
+          middle: [
+            "zoomIn",
+            "zoomOut",
+            "toggle1to1",
+            "rotateCCW",
+            "rotateCW",
+            "flipX",
+            "flipY",
+          ],
+          right: ["autoplay", "thumbs", "close"],
+        },
+      },
+      Zoomable: {
+        Panzoom: {
+          maxScale: 3,
+        },
+      },
+    },
   };
+}
+
+function unbindPreviousBody(Fancybox: typeof FancyboxType): void {
+  if (!boundBody) return;
+  Fancybox.unbind(boundBody, ARTICLE_IMAGES_SELECTOR);
+  Fancybox.unbind(boundBody, GALLERY_SELECTOR);
+  boundBody = null;
 }
 
 function loadFancybox(): Promise<typeof FancyboxType> {
@@ -86,21 +97,19 @@ function bindBody(
   targetBody: HTMLElement,
 ): void {
   if (boundBody === targetBody) return;
-  const config = getFancyboxConfig();
-  const bindFancybox = Fancybox.bind as unknown as FancyboxBind;
+  unbindPreviousBody(Fancybox);
 
-  // Astro View Transitions 每次切页都会替换 document.body，需在当前 body 上同步重绑并先解绑防重
+  const config = getFancyboxConfig();
+
+  // Astro View Transitions 每次切页都会替换 document.body，需在当前 body 上重绑并提前解绑旧 body 防泄漏
   Fancybox.unbind(targetBody, ARTICLE_IMAGES_SELECTOR);
-  bindFancybox(targetBody, ARTICLE_IMAGES_SELECTOR, {
+  Fancybox.bind(targetBody, ARTICLE_IMAGES_SELECTOR, {
     ...config,
     groupAll: true,
-    Carousel: {
-      transition: "slide",
-    },
   });
 
   Fancybox.unbind(targetBody, GALLERY_SELECTOR);
-  bindFancybox(targetBody, GALLERY_SELECTOR, config);
+  Fancybox.bind(targetBody, GALLERY_SELECTOR, config);
   boundBody = targetBody;
 }
 
@@ -139,8 +148,9 @@ async function handleLazyFancyboxClick(event: MouseEvent): Promise<void> {
 
     bindBody(Fancybox, clickBody);
 
-    const instance = Fancybox.fromTriggerEl(triggerEl);
-    if (!instance) {
+    // @fancyapps/ui v6 init() returns undefined despite its .d.ts signature; check getInstance() to avoid opening a duplicate dialog.
+    Fancybox.fromTriggerEl(triggerEl);
+    if (!Fancybox.getInstance()) {
       Fancybox.fromNodes([triggerEl], getFancyboxConfig());
     }
   } catch {
@@ -155,6 +165,11 @@ export function initFancybox(): void {
     window.__fancyboxNavBound = true;
     document.addEventListener("astro:before-preparation", () => {
       loadedFancybox?.close();
+    });
+    document.addEventListener("astro:before-swap", () => {
+      if (loadedFancybox) {
+        unbindPreviousBody(loadedFancybox);
+      }
     });
   }
 
@@ -177,6 +192,8 @@ export function initFancybox(): void {
       document.querySelector(GALLERY_SELECTOR);
     if (hasImages) {
       bindBody(loadedFancybox, document.body);
+    } else if (boundBody) {
+      unbindPreviousBody(loadedFancybox);
     }
   }
 }
