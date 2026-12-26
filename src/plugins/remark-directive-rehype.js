@@ -1,5 +1,15 @@
 import { h } from "hastscript";
 import { visit } from "unist-util-visit";
+
+const ALLOWED_DIRECTIVES = new Set([
+  "note",
+  "tip",
+  "important",
+  "caution",
+  "warning",
+  "spoiler",
+]);
+
 export function parseDirectiveNode() {
   return (tree, { _data }) => {
     visit(tree, (node) => {
@@ -8,6 +18,7 @@ export function parseDirectiveNode() {
         node.type === "leafDirective" ||
         node.type === "textDirective"
       ) {
+        if (!ALLOWED_DIRECTIVES.has(node.name)) return;
         const data = node.data || (node.data = {});
         node.attributes = node.attributes || {};
         if (

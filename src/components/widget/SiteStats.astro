@@ -77,7 +77,7 @@ const stats = [
 >
   <div class="flex flex-col gap-1">
     {/* 第一行：文章数 和 总字数 并排 */}
-    <div class="flex items-center gap-1.5 px-1.5 py-2">
+    <div class="flex items-center gap-x-4 px-1.5 py-2">
       <div class="flex items-center justify-between gap-2 px-1 py-1 shrink-0">
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="text-(--primary) text-xl shrink-0">
@@ -91,7 +91,7 @@ const stats = [
           {stats[0].value}
         </span>
       </div>
-      <div class="flex items-center justify-between gap-1.5 px-1 py-1 flex-1 min-w-0">
+      <div class="flex items-center justify-between gap-2 px-1 py-1 flex-1 min-w-0">
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="text-(--primary) text-xl shrink-0">
             <Icon name={stats[1].icon} />

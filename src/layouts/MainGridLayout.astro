@@ -26,6 +26,13 @@ interface Props {
   description?: string;
   lang?: string;
   setOGTypeArticle?: boolean;
+  articleMeta?: {
+    publishedTime: string;
+    modifiedTime?: string;
+    section?: string;
+    tags?: string[];
+  };
+  includeBlogPostingJsonLd?: boolean;
   canonicalUrl?: string;
   headings?: MarkdownHeading[];
   isPostPage?: boolean;
@@ -37,6 +44,8 @@ const {
   description,
   lang,
   setOGTypeArticle,
+  articleMeta,
+  includeBlogPostingJsonLd = true,
   canonicalUrl,
   headings = [],
   isPostPage = false,
@@ -94,6 +103,8 @@ const mainContentClass = `
   description={description}
   lang={lang}
   setOGTypeArticle={setOGTypeArticle}
+  articleMeta={articleMeta}
+  includeBlogPostingJsonLd={includeBlogPostingJsonLd}
   canonicalUrl={canonicalUrl}
   noindex={noindex}
   ogImage={ogImage}
@@ -187,15 +198,12 @@ const mainContentClass = `
         >
           <div id="content-wrapper" class="onload-animation">
             <slot />
-            <div class="footer col-span-full onload-animation hidden lg:block">
-              <Footer />
-            </div>
           </div>
         </main>
+      </div>
 
-        <div class="footer col-span-full onload-animation block lg:hidden">
-          <Footer />
-        </div>
+      <div class="footer w-full onload-animation px-1 md:px-4">
+        <Footer />
       </div>
     </div>
   </div>

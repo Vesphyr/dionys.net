@@ -25,6 +25,13 @@ test("music playlist api returns local tracks without contacting upstream", asyn
       /^\/music\/\d+\.m4a\?v=[0-9a-f]{8}$/,
       `url ${song.url} should point at the local static m4a with a version param`,
     );
+    if (typeof song.pic === "string" && song.pic.length > 0) {
+      assert.match(
+        song.pic,
+        /\?v=[0-9a-f]{8}$/,
+        `pic ${song.pic} should include a version param`,
+      );
+    }
   }
 
   assert.match(response.headers.get("cache-control") ?? "", /s-maxage=\d+/);
@@ -42,6 +49,12 @@ test("music playlist api returns 304 when the etag matches", async () => {
       headers: { "if-none-match": etag },
     }),
   });
-
   assert.equal(second.status, 304);
+
+  const weakAndList = await onRequestGet({
+    request: new Request("https://dionys.com/api/music/playlist", {
+      headers: { "if-none-match": `"other", W/${etag}` },
+    }),
+  });
+  assert.equal(weakAndList.status, 304);
 });

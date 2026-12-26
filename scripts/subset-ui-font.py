@@ -38,7 +38,7 @@ DYNAMIC_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
     ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
 ]
-EXTRA_UI_TEXT = "昼版夜版切换至炭灰骨白海报"
+EXTRA_UI_TEXT = "昼版夜版切换至炭灰骨白海报未分类已复制复制失败"
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 SCRIPT_RE = re.compile(r"<script\b[^>]*>[\s\S]*?</script>", re.IGNORECASE)

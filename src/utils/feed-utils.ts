@@ -2,7 +2,7 @@ import { getImage } from "astro:assets";
 import type { APIContext, ImageMetadata } from "astro";
 import { parse as htmlParser } from "node-html-parser";
 import type { CollectionEntry } from "astro:content";
-import { renderFeedMarkdown, sanitizeFeedHtml } from "./feed-html";
+import { absolutizeFeedMediaAndLinks, renderFeedMarkdown } from "./feed-html";
 
 const imagesGlob = import.meta.glob<{
   default: ImageMetadata;
@@ -66,17 +66,7 @@ export async function processImagesInContent(
     }
   }
 
-  html.querySelectorAll("a").forEach((anchor) => {
-    const href = anchor.getAttribute("href");
-    if (!href || href.startsWith("#") || href.startsWith("mailto:")) {
-      return;
-    }
-    if (href.startsWith("/")) {
-      anchor.setAttribute("href", absolutizeLink(href, context));
-    }
-  });
-
-  return sanitizeFeedHtml(html.toString());
+  return absolutizeFeedMediaAndLinks(html.toString(), context.site);
 }
 
 export function parseMarkdown(content: string | undefined): string {

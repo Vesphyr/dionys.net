@@ -56,6 +56,11 @@ async function cssRuleSet(filename) {
   let set = null;
   try {
     const css = await fs.readFile(path.join(distDir, "assets", filename), "utf-8");
+    // 简化正则无法正确解析嵌套的 @media / @layer / @supports 规则，遇到时跳过冗余消除以免误删样式。
+    if (/@(?:media|layer|supports)\b/i.test(css)) {
+      cssRuleCache.set(filename, null);
+      return null;
+    }
     set = new Set(
       (css.match(/(?:@[^{}]+\{[^{}]*\}|[^{}]+\{[^{}]*\})/g) || []).map((rule) =>
         rule.trim(),
@@ -199,13 +204,30 @@ async function optimizeHtmlFile(htmlPath, cssManifest, fontHashes) {
   for (const link of toRemove) {
     link.remove();
   }
+  const existingNoscriptHrefs = new Set(
+    head
+      .querySelectorAll("noscript")
+      .flatMap((ns) =>
+        [...ns.innerHTML.matchAll(/href=["']([^"']+)["']/gi)].map((m) => m[1]),
+      ),
+  );
   for (const { link, rel, href, as, onload } of toModify) {
     link.setAttribute("rel", rel);
     link.setAttribute("href", href);
     if (as) link.setAttribute("as", as);
     else link.removeAttribute("as");
-    if (onload) link.setAttribute("onload", onload);
-    else link.removeAttribute("onload");
+    if (onload) {
+      link.setAttribute("onload", onload);
+      if (!existingNoscriptHrefs.has(href)) {
+        link.insertAdjacentHTML(
+          "afterend",
+          `<noscript><link rel="stylesheet" href="${href}"></noscript>`,
+        );
+        existingNoscriptHrefs.add(href);
+      }
+    } else {
+      link.removeAttribute("onload");
+    }
   }
   if (fontHashes) {
     for (const link of root.querySelectorAll("link[href]")) {

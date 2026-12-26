@@ -43,6 +43,7 @@
     position: sticky;
     top: 1rem;
     padding-right: 1.5rem;
+    padding-bottom: 5.5rem;
   }
 
   /* 除文章页外的全部页面统一使用居中 65rem 主体宽度，与顶部导航栏对齐 */
@@ -102,14 +103,14 @@
   }
 }
 
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1535px) {
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #left-sidebar-column {
     background: var(--display-panel-bg);
     border: 1px solid var(--control-surface-border);
-    border-radius: 0.75rem;
-    padding: 0.75rem 0.5rem 0.5rem;
-    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.78);
+    border-radius: 0;
+    padding: 0.75rem 0.65rem 0.65rem;
+    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.58);
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]

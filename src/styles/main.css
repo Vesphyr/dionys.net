@@ -7,7 +7,5 @@
 @import "./theme-variables.css";
 @import "./page-base.css";
 @import "./component-overrides.css";
-@import "@fancyapps/ui/dist/fancybox/fancybox.css";
-@import "./fancybox-custom.css";
 @import "./art-styles.css";
 @import "./magic-elements.css";

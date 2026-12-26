@@ -84,6 +84,7 @@ const jsonLd = buildBlogPostingJsonLd({
   updated: entry.data.updated,
   lang: entry.data.lang,
   authorName: profileConfig.name,
+  siteTitle: siteConfig.title,
   siteUrl: Astro.site,
   pageUrl: canonicalUrl,
   imageUrl: imageAbsoluteUrl,

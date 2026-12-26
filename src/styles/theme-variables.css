@@ -12,7 +12,9 @@
     serif;
   --font-sans: var(--font-content);
   --font-serif: var(--font-content);
-  --font-mono: var(--font-content);
+  --font-mono:
+    ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
 }
 
 /* 基础排版度量与安全回退默认值：纯构成主义双版（炭灰夜版 / 骨白海报昼版）配色由

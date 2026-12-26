@@ -21,7 +21,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "type-check": "astro sync && tsc --noEmit",
-    "test": "tsx --test ./tests/post-sort.test.mjs ./tests/post-routes.test.mjs ./tests/post-metadata.test.mjs ./tests/page-lifecycle.test.ts ./tests/atom-feed.test.ts ./tests/date-utils.test.ts ./tests/media-masonry.test.ts ./tests/music-playlist-api.integration.test.ts ./tests/music-audio-api.integration.test.ts",
+    "test": "tsx --test ./tests/post-sort.test.mjs ./tests/post-routes.test.mjs ./tests/post-metadata.test.mjs ./tests/page-lifecycle.test.ts ./tests/atom-feed.test.ts ./tests/date-utils.test.ts ./tests/media-masonry.test.ts ./tests/music-playlist-api.integration.test.ts ./tests/music-audio-api.integration.test.ts ./tests/csp-script-hashes.test.mjs ./tests/music-file-range.test.ts ./tests/feed-and-plugins.test.ts",
     "verify:content": "tsx scripts/verify-post-metadata.mjs",
     "verify": "pnpm run test && pnpm run verify:content && pnpm run type-check && pnpm run check && pnpm run format:check",
     "format": "prettier --write ./src",

@@ -237,6 +237,10 @@ export function initArcaneMagic(): void {
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stop();
+    if (document.hidden) {
+      stamps.length = 0;
+      ctx.clearRect(0, 0, width, height);
+      stop();
+    }
   });
 }

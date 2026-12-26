@@ -1,4 +1,9 @@
 import { formatDateToYYYYMMDD } from "./date-utils";
+
+export function serializeJsonLd(schema: unknown): string {
+  return JSON.stringify(schema).replace(/</g, "\\u003c");
+}
+
 type BlogPostingSchemaInput = {
   title: string;
   description?: string;
@@ -6,6 +11,7 @@ type BlogPostingSchemaInput = {
   updated?: Date;
   lang?: string;
   authorName: string;
+  siteTitle?: string;
   siteUrl: string | URL | undefined;
   pageUrl?: string | URL;
   imageUrl?: string;
@@ -14,6 +20,7 @@ type BlogPostingSchemaInput = {
   category?: string;
   defaultLang: string;
 };
+
 export function buildBlogPostingJsonLd({
   title,
   description,
@@ -21,6 +28,7 @@ export function buildBlogPostingJsonLd({
   updated,
   lang,
   authorName,
+  siteTitle,
   siteUrl,
   pageUrl,
   imageUrl,
@@ -29,6 +37,7 @@ export function buildBlogPostingJsonLd({
   category,
   defaultLang,
 }: BlogPostingSchemaInput): Record<string, unknown> {
+  const siteUrlString = siteUrl ? String(siteUrl) : undefined;
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -37,11 +46,22 @@ export function buildBlogPostingJsonLd({
     author: {
       "@type": "Person",
       name: authorName,
-      url: siteUrl ? String(siteUrl) : undefined,
+      url: siteUrlString,
     },
     datePublished: formatDateToYYYYMMDD(published),
     inLanguage: (lang || defaultLang).replace("_", "-"),
   };
+  if (siteTitle && siteUrlString) {
+    schema.publisher = {
+      "@type": "Organization",
+      name: siteTitle,
+      url: siteUrlString,
+      logo: {
+        "@type": "ImageObject",
+        url: new URL("/favicon/favicon.png", siteUrlString).toString(),
+      },
+    };
+  }
   if (pageUrl) {
     schema.url = String(pageUrl);
     schema.mainEntityOfPage = {

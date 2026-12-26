@@ -8,8 +8,8 @@ html {
   font-size: 100%;
   font-family: var(--font-content);
   color-scheme: dark;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-bg) transparent;
   background-color: var(--page-bg);
   background: var(--page-bg);
   color: var(--text-main);
@@ -28,8 +28,8 @@ html {
 
 body {
   font-family: var(--font-content);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-bg) transparent;
   font-weight: 450;
   font-variant-numeric: tabular-nums;
   position: relative;
@@ -92,7 +92,6 @@ body::before {
   pointer-events: none;
   transform: translateZ(0);
   backface-visibility: hidden;
-  will-change: transform;
   transition: opacity 420ms ease;
 }
 
@@ -149,13 +148,13 @@ body
     tfoot,
     tr,
     th,
-    td,
-    code,
-    pre,
-    kbd,
-    samp
+    td
   ) {
   font-family: var(--font-content);
+}
+
+body :where(code, pre, kbd, samp) {
+  font-family: var(--font-mono);
 }
 
 /* 中文（朱雀仿宋）仅提供 400 单字重：禁用浏览器伪造加粗（faux bold），
@@ -184,9 +183,23 @@ dfn {
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
+  width: 6px;
+  height: 6px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-bg);
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-bg-hover);
 }
 
 ::selection {

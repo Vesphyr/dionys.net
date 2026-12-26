@@ -26,15 +26,20 @@ export async function GET(context: APIContext): Promise<Response> {
       description: post.data.description,
       pubDate: post.data.published,
       link: getPostUrl(post),
+      categories: post.data.category ? [post.data.category] : undefined,
       content,
     });
   }
 
+  const selfUrl = new URL("rss.xml", context.site).href;
   return rss({
     title: siteConfig.title,
     description: siteConfig.subtitle,
     site: context.site,
+    xmlns: {
+      atom: "http://www.w3.org/2005/Atom",
+    },
     items: feed,
-    customData: `<language>${siteConfig.lang.replace("_", "-")}</language>`,
+    customData: `<language>${siteConfig.lang.replace("_", "-")}</language><atom:link href="${selfUrl}" rel="self" type="application/rss+xml" />`,
   });
 }

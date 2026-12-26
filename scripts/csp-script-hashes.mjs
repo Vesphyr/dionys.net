@@ -1,41 +1,37 @@
 // Post-build: tighten CSP script-src from 'unsafe-inline' to exact SHA-256 hashes.
 //
-// Scans dist/**/*.html for inline <script> blocks and inline event-handler
-// attributes (on*="..."), hashes their exact (entity-decoded) content, and
-// rewrites the CSP header in dist/_headers:
+// Parses dist/**/*.html using node-html-parser (ignoring non-executable data
+// scripts like application/ld+json and ignoring on* strings inside prose/code),
+// hashes executable inline <script> blocks and HTML event-handler attributes,
+// and rewrites the CSP header in dist/_headers while preserving allowed external
+// script hosts (e.g. Cloudflare Insights, Giscus).
 //
-//   script-src 'self' 'unsafe-inline'            (public/_headers, fallback)
-//     -> script-src 'self' 'sha256-...' ...      (dist/_headers, deployed)
-//     +  script-src-attr 'unsafe-hashes' 'sha256-...' ...
-//
-// New inline scripts added to pages are picked up automatically on the next
-// build; anything NOT hashed is blocked by the browser. Note: once hashes are
-// present, CSP2+ browsers ignore 'unsafe-inline', so the deployed policy is
-// strictly allowlisted.
-//
-// Runs last in the build chain (after optimize-render-blocking.js), because it
-// must hash the final HTML. Fails the build loudly if the CSP line is missing.
+// Fails loudly if the CSP directive is missing, unchanged, still allows
+// 'unsafe-inline' in script-src, or exceeds Cloudflare Pages' header line limit.
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "node-html-parser";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const distDir = path.resolve(__dirname, "..", "dist");
-const headersFile = path.join(distDir, "_headers");
+const EXECUTABLE_SCRIPT_TYPES = new Set([
+  "",
+  "text/javascript",
+  "application/javascript",
+  "module",
+]);
+const EVENT_ATTR_NAME_RE = /^on[a-z]+$/i;
+const MAX_CSP_LINE_LENGTH = 1900;
 
-const INLINE_SCRIPT_RE = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-const EVENT_HANDLER_RE = /\s(on[a-z]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-
-function sha256Csp(content) {
+export function sha256Csp(content) {
   return `'sha256-${crypto.createHash("sha256").update(content, "utf8").digest("base64")}'`;
 }
 
-// Attribute values are HTML-entity-encoded in source but executed decoded;
-// CSP hashes must be computed over the decoded value.
-function decodeEntities(s) {
+export function decodeEntities(s) {
   return s
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) =>
+      String.fromCodePoint(parseInt(h, 16)),
+    )
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
     .replace(/&quot;/g, '"')
     .replace(/&#39;|&apos;/g, "'")
@@ -44,52 +40,143 @@ function decodeEntities(s) {
     .replace(/&amp;/g, "&");
 }
 
-async function* walk(dir) {
+function collectElementHashes(node, scriptHashes, attrHashes) {
+  if (!node || node.nodeType !== 1) return;
+
+  const tagName = (node.tagName || "").toLowerCase();
+  const attrs = node.attributes || {};
+
+  if (tagName === "script" && !("src" in attrs)) {
+    const rawType = (attrs.type || "").trim().toLowerCase();
+    const baseType = rawType.split(";", 1)[0].trim();
+    if (EXECUTABLE_SCRIPT_TYPES.has(baseType)) {
+      scriptHashes.add(sha256Csp(node.rawText ?? ""));
+    }
+  }
+
+  for (const [attrName, attrValue] of Object.entries(attrs)) {
+    if (EVENT_ATTR_NAME_RE.test(attrName)) {
+      attrHashes.add(sha256Csp(decodeEntities(String(attrValue ?? ""))));
+    }
+  }
+
+  for (const child of node.childNodes || []) {
+    collectElementHashes(child, scriptHashes, attrHashes);
+  }
+}
+
+export function extractScriptHashes(html) {
+  const scriptHashes = new Set();
+  const attrHashes = new Set();
+  const root = parse(html, {
+    blockTextElements: {
+      script: true,
+      noscript: true,
+      style: true,
+      pre: true,
+    },
+  });
+  collectElementHashes(root, scriptHashes, attrHashes);
+  for (const child of root.childNodes || []) {
+    collectElementHashes(child, scriptHashes, attrHashes);
+  }
+  return { scriptHashes, attrHashes };
+}
+
+export function rewriteHeadersCsp(headers, scriptHashes, attrHashes) {
+  if (!headers.includes("Content-Security-Policy:")) {
+    throw new Error(
+      "csp-script-hashes: no Content-Security-Policy header found in dist/_headers",
+    );
+  }
+
+  const scriptSrcRe = /script-src\s+'self'\s+'unsafe-inline'([^;]*);/;
+  const match = scriptSrcRe.exec(headers);
+  if (!match) {
+    throw new Error(
+      `csp-script-hashes: expected "script-src 'self' 'unsafe-inline'...;" directive in dist/_headers`,
+    );
+  }
+
+  const extraHosts = match[1].trim();
+  const parts = ["script-src 'self'", ...[...scriptHashes].sort()];
+  if (extraHosts) {
+    parts.push(extraHosts);
+  }
+  const scriptSrcDirective = `${parts.join(" ")};`;
+  const scriptSrcAttrDirective =
+    attrHashes.size > 0
+      ? ` script-src-attr 'unsafe-hashes' ${[...attrHashes].sort().join(" ")};`
+      : "";
+
+  const updated = headers.replace(
+    scriptSrcRe,
+    `${scriptSrcDirective}${scriptSrcAttrDirective}`,
+  );
+
+  if (updated === headers) {
+    throw new Error("csp-script-hashes: CSP header was not modified");
+  }
+  const cspLine = updated
+    .split(/\r?\n/)
+    .find((line) => /^\s*Content-Security-Policy:/i.test(line));
+  if (!cspLine) {
+    throw new Error(
+      "csp-script-hashes: Content-Security-Policy line missing after rewrite",
+    );
+  }
+  if (/script-src[^;]*'unsafe-inline'/.test(cspLine)) {
+    throw new Error(
+      "csp-script-hashes: resulting script-src still contains 'unsafe-inline'",
+    );
+  }
+  if (cspLine.length > MAX_CSP_LINE_LENGTH) {
+    throw new Error(
+      `csp-script-hashes: Content-Security-Policy line length (${cspLine.length}) exceeds safe Cloudflare Pages limit (${MAX_CSP_LINE_LENGTH})`,
+    );
+  }
+
+  return updated;
+}
+
+async function* walkHtml(dir) {
   for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
     const p = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* walk(p);
+    if (entry.isDirectory()) yield* walkHtml(p);
     else if (entry.name.endsWith(".html")) yield p;
   }
 }
 
-const scriptHashes = new Set();
-const attrHashes = new Set();
-let htmlCount = 0;
+async function runCli() {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const distDir = path.resolve(__dirname, "..", "dist");
+  const headersFile = path.join(distDir, "_headers");
 
-for await (const file of walk(distDir)) {
-  htmlCount++;
-  const html = await fs.readFile(file, "utf8");
-  for (const m of html.matchAll(INLINE_SCRIPT_RE)) {
-    scriptHashes.add(sha256Csp(m[1]));
-  }
-  for (const m of html.matchAll(EVENT_HANDLER_RE)) {
-    attrHashes.add(sha256Csp(decodeEntities(m[2] ?? m[3] ?? "")));
-  }
-}
+  const scriptHashes = new Set();
+  const attrHashes = new Set();
+  let htmlCount = 0;
 
-const headers = await fs.readFile(headersFile, "utf8");
-if (!headers.includes("Content-Security-Policy:")) {
-  throw new Error("csp-script-hashes: no Content-Security-Policy header found in dist/_headers");
-}
-if (!headers.includes("script-src 'self' 'unsafe-inline'")) {
-  throw new Error(
-    "csp-script-hashes: expected \"script-src 'self' 'unsafe-inline'\" placeholder in dist/_headers",
+  for await (const file of walkHtml(distDir)) {
+    htmlCount++;
+    const html = await fs.readFile(file, "utf8");
+    const extracted = extractScriptHashes(html);
+    for (const h of extracted.scriptHashes) scriptHashes.add(h);
+    for (const h of extracted.attrHashes) attrHashes.add(h);
+  }
+
+  const headers = await fs.readFile(headersFile, "utf8");
+  const updated = rewriteHeadersCsp(headers, scriptHashes, attrHashes);
+  await fs.writeFile(headersFile, updated, "utf8");
+
+  console.log(
+    `csp-script-hashes: scanned ${htmlCount} html files -> ` +
+      `${scriptHashes.size} inline script hashes, ${attrHashes.size} handler hashes`,
   );
 }
 
-const scriptSrc = ["script-src 'self'", ...[...scriptHashes].sort()].join(" ");
-const scriptSrcAttr =
-  attrHashes.size > 0
-    ? ` script-src-attr 'unsafe-hashes' ${[...attrHashes].sort().join(" ")};`
-    : "";
-
-const updated = headers.replace(
-  "script-src 'self' 'unsafe-inline';",
-  `${scriptSrc};${scriptSrcAttr}`,
-);
-await fs.writeFile(headersFile, updated, "utf8");
-
-console.log(
-  `csp-script-hashes: scanned ${htmlCount} html files -> ` +
-    `${scriptHashes.size} inline script hashes, ${attrHashes.size} handler hashes`,
-);
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  await runCli();
+}

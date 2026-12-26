@@ -45,7 +45,9 @@ const mediaLabel =
         class="text-xl"
       />
     </div>
-    <span class="text-50 font-medium">{formatDateToYYYYMMDD(published)}</span>
+    <time datetime={published.toISOString()} class="text-50 font-medium">
+      {formatDateToYYYYMMDD(published)}
+    </time>
   </div>
 
   {
@@ -57,7 +59,9 @@ const mediaLabel =
             class="text-xl"
           />
         </div>
-        <span class="text-50 font-medium">{formatDateToYYYYMMDD(updated)}</span>
+        <time datetime={updated.toISOString()} class="text-50 font-medium">
+          {formatDateToYYYYMMDD(updated)}
+        </time>
       </div>
     )
   }

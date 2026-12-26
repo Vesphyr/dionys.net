@@ -3,7 +3,7 @@ import Icon from "./misc/Icon.astro";
 import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
-import { url } from "../utils/url-utils";
+import { pathsEqual, url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import DropdownMenu from "./widget/DropdownMenu.astro";
 
@@ -100,24 +100,32 @@ const themeToggleDefaultText = "夜";
         class="mobile-navbar-links flex items-center gap-1 shrink-0 lg:hidden"
       >
         {
-          mobileLinks.map((link) => (
-            <a
-              href={link.external ? link.url : url(link.url)}
-              target={link.external ? "_blank" : null}
-              rel={link.external ? "noopener noreferrer" : null}
-              aria-label={link.name}
-              title={link.name}
-              class="mobile-nav-link btn-plain scale-animation rounded-lg active:scale-90 flex items-center justify-center"
-            >
-              {link.icon && (
-                <Icon
-                  name={link.icon}
-                  class="navbar-link-icon mobile-nav-link-icon shrink-0"
-                />
-              )}
-              <span class="mobile-nav-label">{link.name}</span>
-            </a>
-          ))
+          mobileLinks.map((link) => {
+            const isActive =
+              !link.external && pathsEqual(Astro.url.pathname, url(link.url));
+            return (
+              <a
+                href={link.external ? link.url : url(link.url)}
+                target={link.external ? "_blank" : null}
+                rel={link.external ? "noopener noreferrer" : null}
+                aria-label={link.name}
+                aria-current={isActive ? "page" : undefined}
+                title={link.name}
+                class:list={[
+                  "mobile-nav-link btn-plain scale-animation rounded-lg active:scale-90 flex items-center justify-center",
+                  { "is-active": isActive },
+                ]}
+              >
+                {link.icon && (
+                  <Icon
+                    name={link.icon}
+                    class="navbar-link-icon mobile-nav-link-icon shrink-0"
+                  />
+                )}
+                <span class="mobile-nav-label">{link.name}</span>
+              </a>
+            );
+          })
         }
       </div>
 

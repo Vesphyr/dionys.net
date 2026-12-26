@@ -14,9 +14,7 @@
   } from "../../scripts/music-player/audio-controller";
   import { fetchLocalPlaylistSongs } from "../../scripts/music-player/player-meting";
   import {
-    bindAutoplayRecovery,
     bindPlayerDocumentEvents,
-    scheduleInitialPlaylistLoad,
   } from "../../scripts/music-player/player-runtime";
   import {
     createSong,
@@ -41,12 +39,12 @@
   let isRepeating = 2;
   let errorMessage = "";
   let showError = false;
-  let autoplayFailed = false;
   let willAutoPlay = false;
   let playlistLoaded = false;
+  let playlistLoadPromise: Promise<boolean> | null = null;
   let isDraggingProgress = false;
   let pendingSeekTime: number | null = null;
-  let userPaused = false;
+  let userPaused = true;
   let lastSavedTime = 0;
 
   let currentSong: Song = createSong({
@@ -61,6 +59,7 @@
   let progressBar: HTMLElement;
   let playerRoot: HTMLDivElement;
   let playlistPanel: HTMLElement | undefined;
+  let playlistToggleButton: HTMLButtonElement | undefined;
   let songTitleViewport: HTMLDivElement;
   let songTitleText: HTMLSpanElement;
   let shouldScrollSongTitle = false;
@@ -199,7 +198,7 @@
     willAutoPlay = false;
   }
 
-  async function fetchMetingPlaylist(): Promise<boolean> {
+  async function fetchMetingPlaylist(autoPlay: boolean): Promise<boolean> {
     if (!playlistEndpoint) {
       setPlayerFallback("音乐暂不可用");
       return false;
@@ -228,7 +227,7 @@
           persisted.currentTime > 0
             ? persisted.currentTime
             : null;
-        willAutoPlay = !userPaused;
+        willAutoPlay = autoPlay;
         loadSong(playlist[currentIndex]);
         return true;
       } else {
@@ -246,13 +245,20 @@
     return false;
   }
 
-  function lazyLoadPlaylist(): Promise<boolean> {
-    if (playlistLoaded) return Promise.resolve(playlist.length > 0);
+  function lazyLoadPlaylist(autoPlay = false): Promise<boolean> {
+    if (playlistLoaded && playlist.length > 0) {
+      return Promise.resolve(true);
+    }
+    if (playlistLoadPromise) {
+      return playlistLoadPromise;
+    }
     playlistLoaded = true;
-    return fetchMetingPlaylist().then((ok) => {
+    playlistLoadPromise = fetchMetingPlaylist(autoPlay).then((ok) => {
       if (!ok) playlistLoaded = false;
+      playlistLoadPromise = null;
       return ok;
     });
+    return playlistLoadPromise;
   }
 
   function playCurrentAudio() {
@@ -269,25 +275,19 @@
     const attemptPlayback = () => {
       if (!audio || currentSong.id !== expectedSongId) return;
 
+      audio.muted = false;
       const playPromise = audio.play();
       if (playPromise === undefined) return;
 
       playPromise.catch((error) => {
         if (currentSong.id !== expectedSongId) return;
-        console.warn("Audio playback was blocked or failed.", error);
-        if (error.name === "NotAllowedError" || error.name === "AbortError") {
-          // Autoplay blocked, or the media was still buffering (common on
-          // mobile): browsers allow MUTED autoplay, so start the track muted
-          // so it visibly plays on load; the first interaction unmutes it
-          // (recovery handler). Never surface a misleading error toast.
-          autoplayFailed = true;
-          audio.muted = true;
-          audio.play().catch(() => {
-            // Even muted play failed (media still buffering) — the recovery
-            // handler retries on the next user gesture.
-          });
-          isLoading = false;
-          clearAudioLoadTimeout();
+        isLoading = false;
+        isPlaying = false;
+        clearAudioLoadTimeout();
+        if (error.name === "NotAllowedError") {
+          showErrorMessage("浏览器阻止了自动播放，请点击播放按钮开始");
+        } else if (error.name === "AbortError") {
+          return;
         } else {
           handlePlaybackFailure("该歌曲暂未提供离线版本，请稍后重试", false);
         }
@@ -300,29 +300,23 @@
       audio.preload = "auto";
     }
 
-    // Call play() immediately when preload="none" was just lifted or readyState
-    // already has enough data; calling play() initiates fetching and triggers the
-    // NotAllowedError -> muted-autoplay + user-gesture recovery flow if blocked.
     attemptPlayback();
   }
 
   async function togglePlay() {
-    if (!playlistLoaded) {
-      const loaded = await lazyLoadPlaylist();
+    if (!playlistLoaded || playlist.length === 0) {
+      const wasInFlight = playlistLoadPromise !== null;
+      userPaused = false;
+      const loaded = await lazyLoadPlaylist(true);
       if (!loaded) return;
-      // loadSong 已在 50ms 超时中调度 playCurrentAudio，此处不再重复调用
+      if (wasInFlight && audio && currentSong.url && !isPlaying) {
+        playCurrentAudio();
+      }
       return;
     }
     if (!audio || !currentSong.url) return;
 
     if (isPlaying) {
-      // If this is still the muted-autoplay fallback, treat the gesture
-      // as "unmute" instead of pausing.
-      if (audio.muted) {
-        audio.muted = false;
-        fadeAudioVolume(audio, 0, DEFAULT_AUDIO_VOLUME, 240);
-        return;
-      }
       userPaused = true;
       savePersistedPlayerState({
         songId: currentSong.id,
@@ -346,7 +340,7 @@
 
   function togglePlaylist() {
     if (!playlistLoaded) {
-      lazyLoadPlaylist();
+      void lazyLoadPlaylist(false);
     }
 
     const willOpen = !showPlaylist;
@@ -364,6 +358,8 @@
     isHidden = !isHidden;
     if (isHidden) {
       showPlaylist = false;
+    } else if (!playlistLoaded) {
+      void lazyLoadPlaylist(false);
     }
   }
 
@@ -662,27 +658,6 @@
     }
 
     cleanups.push(
-      bindAutoplayRecovery({
-        getAudio: () => audio,
-        shouldRecover: () => autoplayFailed,
-        onRecovered: () => {
-          autoplayFailed = false;
-          // Unmute now that the play() succeeded inside a user gesture.
-          if (audio) {
-            audio.muted = false;
-            fadeAudioVolume(audio, 0, DEFAULT_AUDIO_VOLUME, 240);
-          }
-        },
-        onRecoveryFailed: () => {
-          // A transient play() rejection (still buffering) is the common case
-          // on mobile — keep the recovery armed and stay silent; genuine media
-          // failures surface through the audio element's error event instead.
-          autoplayFailed = true;
-        },
-      }),
-    );
-
-    cleanups.push(
       bindPlayerDocumentEvents({
         getPlayerRoot: () => playerRoot,
         getPlaylistPanel: () => playlistPanel,
@@ -721,12 +696,6 @@
     cleanups.push(() =>
       window.removeEventListener("dionys:overlay-open", handleOverlayOpen),
     );
-
-    scheduleInitialPlaylistLoad({
-      enabled: musicPlayerConfig.enable,
-      isMobileViewport: window.innerWidth < 768,
-      lazyLoadPlaylist,
-    });
 
     return () => {
       cancelAudioFade();
@@ -787,7 +756,7 @@
             <button
               type="button"
               on:click={hideError}
-              class="text-white/70 hover:text-white transition-colors shrink-0"
+              class="w-9 h-9 flex items-center justify-center text-white/70 hover:text-white transition-colors shrink-0"
               aria-label="关闭"
             >
               <Icon icon="material-symbols:close" class="text-base" />
@@ -798,6 +767,7 @@
 
       <MusicPlaylistDrawer
         bind:panelRef={playlistPanel}
+        restoreFocusEl={playlistToggleButton}
         show={showPlaylist && !isHidden}
         {playlist}
         {currentIndex}
@@ -882,8 +852,8 @@
                     case "Enter":
                     case " ":
                       e.preventDefault();
-                      newTime = duration / 2;
-                      break;
+                      void togglePlay();
+                      return;
                   }
                   if (newTime !== null && audio && duration > 0) {
                     const clamped = Math.min(Math.max(newTime, 0), duration);
@@ -896,7 +866,8 @@
                 aria-label={"播放进度"}
                 aria-valuemin="0"
                 aria-valuemax="100"
-                aria-valuenow={progressPercent}
+                aria-valuenow={Math.round(progressPercent)}
+                aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
               >
                 <div class="progress-track">
                   <div
@@ -916,7 +887,7 @@
           <div class="controls">
             <button
               type="button"
-              class="player-icon-btn w-7 h-7 shrink-0"
+              class="player-icon-btn w-9 h-9 shrink-0"
               class:is-accent={!isShuffled || isRepeating === 1}
               aria-label={isShuffled
                 ? "随机播放"
@@ -937,7 +908,7 @@
 
             <button
               type="button"
-              class="player-icon-btn w-7 h-7 shrink-0"
+              class="player-icon-btn w-9 h-9 shrink-0"
               on:click={previousSong}
               aria-label={"上一首"}
               disabled={playlist.length <= 1}
@@ -969,7 +940,7 @@
 
             <button
               type="button"
-              class="player-icon-btn w-7 h-7 shrink-0"
+              class="player-icon-btn w-9 h-9 shrink-0"
               aria-label={"下一首"}
               on:click={() => nextSong()}
               disabled={playlist.length <= 1}
@@ -978,8 +949,9 @@
             </button>
 
             <button
+              bind:this={playlistToggleButton}
               type="button"
-              class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
+              class="player-icon-btn w-9 h-9 flex items-center justify-center shrink-0"
               class:is-accent={showPlaylist}
               aria-label={"播放列表"}
               aria-expanded={showPlaylist}
@@ -993,7 +965,7 @@
 
             <button
               type="button"
-              class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
+              class="player-icon-btn w-9 h-9 flex items-center justify-center shrink-0"
               aria-label={"收起音乐播放器"}
               on:click={toggleHidden}
               title={"收起音乐播放器"}

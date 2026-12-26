@@ -4,6 +4,7 @@ import Icon from "../misc/Icon.astro";
 
 <button
 	id="back-to-top-btn"
+	type="button"
 	class="back-to-top-btn is-hidden"
 	aria-label="返回顶部"
 	aria-hidden="true"
@@ -87,7 +88,12 @@ import Icon from "../misc/Icon.astro";
 	    private lastVisible: boolean | null = null;
 	    private rafId: number | null = null;
 	    private handleClick = () => {
-	        window.scrollTo({ top: 0, behavior: "smooth" });
+	        const behavior: ScrollBehavior = window.matchMedia(
+	            "(prefers-reduced-motion: reduce)",
+	        ).matches
+	            ? "auto"
+	            : "smooth";
+	        window.scrollTo({ top: 0, behavior });
 	    };
 	    private handleScroll = () => {
 	        if (this.rafId !== null) return;
@@ -105,6 +111,9 @@ import Icon from "../misc/Icon.astro";
 	        const visible = window.scrollY > SCROLL_THRESHOLD;
 	        if (visible === this.lastVisible) return;
 	        this.lastVisible = visible;
+	        if (!visible && document.activeElement === this.btn) {
+	            this.btn.blur();
+	        }
 	        this.btn.classList.toggle("is-hidden", !visible);
 	        this.btn.setAttribute("aria-hidden", String(!visible));
 	        this.btn.tabIndex = visible ? 0 : -1;

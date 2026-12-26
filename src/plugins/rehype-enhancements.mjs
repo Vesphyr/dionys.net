@@ -24,6 +24,17 @@ function getPostThumbPath(src) {
   return getPostThumbVariant(src, ".thumb.webp");
 }
 
+export function resolveOrientedDimensions(meta) {
+  if (!meta?.width || !meta?.height) return null;
+  const swapped =
+    typeof meta.orientation === "number" &&
+    meta.orientation >= 5 &&
+    meta.orientation <= 8;
+  return swapped
+    ? { width: meta.height, height: meta.width }
+    : { width: meta.width, height: meta.height };
+}
+
 async function getLocalImageDimensions(src) {
   if (imageDimensionCache.has(src)) {
     return imageDimensionCache.get(src);
@@ -35,9 +46,7 @@ async function getLocalImageDimensions(src) {
     const filePath = path.join(process.cwd(), "public", cleanPath.slice(1));
     if (fs.existsSync(filePath)) {
       const meta = await sharp(filePath).metadata();
-      if (meta.width && meta.height) {
-        result = { width: meta.width, height: meta.height };
-      }
+      result = resolveOrientedDimensions(meta);
     }
   } catch {
     result = null;
@@ -109,12 +118,27 @@ export function rehypeImageWidth() {
             });
           }
           if (parent && index !== undefined) {
-            parent.children[index] = {
-              type: "element",
-              tagName: "figure",
-              properties: { className: ["md-figure"] },
-              children: figureChildren,
-            };
+            const parentNonWs =
+              parent.type === "element" && parent.tagName === "p"
+                ? (parent.children || []).filter((c) => !isWhitespaceText(c))
+                : [];
+            if (
+              parent.type === "element" &&
+              parent.tagName === "p" &&
+              parentNonWs.length === 1 &&
+              parentNonWs[0] === node
+            ) {
+              parent.tagName = "figure";
+              parent.properties = { className: ["md-figure"] };
+              parent.children = figureChildren;
+            } else {
+              parent.children[index] = {
+                type: "element",
+                tagName: "figure",
+                properties: { className: ["md-figure"] },
+                children: figureChildren,
+              };
+            }
           }
         }
       }
@@ -204,7 +228,8 @@ function isStandaloneMediaNode(node) {
     );
   }
   return (
-    (node.type === "element" && node.tagName === "video") ||
+    (node.type === "element" &&
+      (node.tagName === "video" || node.tagName === "figure")) ||
     isRawVideoNode(node)
   );
 }

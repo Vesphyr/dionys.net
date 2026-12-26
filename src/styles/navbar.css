@@ -90,6 +90,26 @@
   animation: nav-mark-enter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+#navbar .mobile-nav-link {
+  position: relative;
+}
+
+#navbar .mobile-nav-link.is-active {
+  color: var(--primary-text);
+  background: transparent;
+}
+
+#navbar .mobile-nav-link.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0.42rem;
+  right: 0.42rem;
+  bottom: 0.1rem;
+  height: 2px;
+  background: var(--primary);
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #navbar .navbar-nav-link.is-active::after {
     animation: none !important;
@@ -149,7 +169,12 @@
 @media (max-width: 1279px) {
   #navbar .navbar-shell {
     display: flex;
+    justify-content: space-between;
     gap: 0.5rem;
+  }
+
+  #navbar .navbar-actions {
+    margin-left: auto;
   }
 
   #navbar .navbar-brand {

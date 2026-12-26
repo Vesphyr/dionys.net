@@ -4,11 +4,7 @@ let lastPercent = -1;
 let lastDimmed: boolean | null = null;
 
 function isReadingDimPage(): boolean {
-  return (
-    document.querySelector(
-      '#main-grid[data-is-post-page="true"], .about-page-card',
-    ) !== null
-  );
+  return document.querySelector("#main-grid, .about-page-card") !== null;
 }
 
 function syncReadingDim(scrollTop: number): void {

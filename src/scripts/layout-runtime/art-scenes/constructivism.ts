@@ -83,19 +83,52 @@ function readPalette(): ConstructPalette {
 const ASSEMBLY_DURATION_MS = 1200;
 
 let assemblyGeneration = 0;
+let cachedMaxScroll: number | null = null;
+let scrollMetricsBound = false;
+
+function refreshMaxScroll(): void {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    cachedMaxScroll = 0;
+    return;
+  }
+  cachedMaxScroll = Math.max(
+    0,
+    document.documentElement.scrollHeight - window.innerHeight,
+  );
+}
+
+function bindScrollMetrics(): void {
+  if (
+    scrollMetricsBound ||
+    typeof window === "undefined" ||
+    typeof document === "undefined"
+  ) {
+    return;
+  }
+  scrollMetricsBound = true;
+  refreshMaxScroll();
+  window.addEventListener("resize", refreshMaxScroll, { passive: true });
+  document.addEventListener("astro:page-load", refreshMaxScroll);
+  if (typeof ResizeObserver !== "undefined" && document.documentElement) {
+    const observer = new ResizeObserver(() => refreshMaxScroll());
+    observer.observe(document.documentElement);
+  }
+}
 
 export function triggerConstructivismAssembly(): void {
   assemblyGeneration += 1;
+  refreshMaxScroll();
 }
 
 function readScrollProgress(): number {
   if (typeof window === "undefined" || typeof document === "undefined") {
     return 0;
   }
-  const maxScroll = Math.max(
-    0,
-    document.documentElement.scrollHeight - window.innerHeight,
-  );
+  bindScrollMetrics();
+  if (cachedMaxScroll === null) {
+    refreshMaxScroll();
+  }
+  const maxScroll = cachedMaxScroll ?? 0;
   if (maxScroll <= 1) return 0;
   return Math.min(1, Math.max(0, window.scrollY / maxScroll));
 }
@@ -225,9 +258,12 @@ export function createConstructivismScene(): SceneRenderer {
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   let assemblyDone = prefersReducedMotion();
+  let staticCanvas: HTMLCanvasElement | null = null;
+  let staticKey = "";
 
   const resize = (_w: number, _h: number) => {
-    // 纯矢量几何按实时视口比例绘制，无需粒子缓存
+    staticKey = "";
+    refreshMaxScroll();
   };
 
   /* 未来主义塔尖广播（1 道极淡红楔 + 5 条透视放射力线 + 5 道断续无线电波弧，移动端 3） */
@@ -1362,22 +1398,49 @@ export function createConstructivismScene(): SceneRenderer {
 
     const step = isMobile ? 16 : 14;
     const count = Math.floor(spanY / step);
+    const majorYs: number[] = [];
+    const midYs: number[] = [];
+    const minorYs: number[] = [];
     for (let i = 1; i < count; i++) {
       const y = Math.round(topY + i * step) + 0.5;
-      const major = i % 8 === 0;
-      const mid = i % 4 === 0;
-      const tickLen = major ? 12 : mid ? 8.5 : 4.5;
-      ctx.strokeStyle = major
-        ? `rgba(${pal.line}, ${(0.52 * alphaMul).toFixed(3)})`
-        : mid
-          ? `rgba(${pal.line}, ${(0.34 * alphaMul).toFixed(3)})`
-          : `rgba(${pal.steel}, ${(0.28 * alphaMul).toFixed(3)})`;
-      ctx.lineWidth = major ? 1.15 : 0.85;
-      ctx.beginPath();
-      ctx.moveTo(rx, y);
-      ctx.lineTo(rx + tickLen, y);
-      ctx.stroke();
+      if (i % 8 === 0) majorYs.push(y);
+      else if (i % 4 === 0) midYs.push(y);
+      else minorYs.push(y);
     }
+    const drawTickGroup = (
+      ys: number[],
+      tickLen: number,
+      strokeStyle: string,
+      lineWidth: number,
+    ) => {
+      if (ys.length === 0) return;
+      ctx.strokeStyle = strokeStyle;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      for (let i = 0; i < ys.length; i++) {
+        ctx.moveTo(rx, ys[i]);
+        ctx.lineTo(rx + tickLen, ys[i]);
+      }
+      ctx.stroke();
+    };
+    drawTickGroup(
+      minorYs,
+      4.5,
+      `rgba(${pal.steel}, ${(0.28 * alphaMul).toFixed(3)})`,
+      0.85,
+    );
+    drawTickGroup(
+      midYs,
+      8.5,
+      `rgba(${pal.line}, ${(0.34 * alphaMul).toFixed(3)})`,
+      0.85,
+    );
+    drawTickGroup(
+      majorYs,
+      12,
+      `rgba(${pal.line}, ${(0.52 * alphaMul).toFixed(3)})`,
+      1.15,
+    );
 
     const cy = topY + scroll * spanY;
     ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.9 * alphaMul).toFixed(3)})`;
@@ -1499,8 +1562,40 @@ export function createConstructivismScene(): SceneRenderer {
       advance,
       ease,
     );
-    drawExactOptionBTower(ctx, pal, w, h, now, smoothedScroll, ease);
-    drawMinimalFrame(ctx, pal, w, h);
+    if (assemblyDone && typeof document !== "undefined") {
+      const dpr = ctx.getTransform?.().a || 1;
+      const isDay = pal === DAY_PALETTE ? "day" : "night";
+      const nextKey = `${w}x${h}@${dpr}:${isDay}`;
+      if (!staticCanvas) {
+        staticCanvas = document.createElement("canvas");
+      }
+      if (staticKey !== nextKey) {
+        const targetW = Math.max(1, Math.round(w * dpr));
+        const targetH = Math.max(1, Math.round(h * dpr));
+        if (staticCanvas.width !== targetW || staticCanvas.height !== targetH) {
+          staticCanvas.width = targetW;
+          staticCanvas.height = targetH;
+        }
+        const sctx = staticCanvas.getContext("2d");
+        if (sctx) {
+          sctx.setTransform(1, 0, 0, 1, 0, 0);
+          sctx.clearRect(0, 0, targetW, targetH);
+          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawExactOptionBTower(sctx, pal, w, h, now, smoothedScroll, 1);
+          drawMinimalFrame(sctx, pal, w, h);
+          staticKey = nextKey;
+        } else {
+          drawExactOptionBTower(ctx, pal, w, h, now, smoothedScroll, ease);
+          drawMinimalFrame(ctx, pal, w, h);
+          drawLeftVernierRuler(ctx, pal, w, h, smoothedScroll, ease);
+          return;
+        }
+      }
+      ctx.drawImage(staticCanvas, 0, 0, w, h);
+    } else {
+      drawExactOptionBTower(ctx, pal, w, h, now, smoothedScroll, ease);
+      drawMinimalFrame(ctx, pal, w, h);
+    }
     drawLeftVernierRuler(ctx, pal, w, h, smoothedScroll, ease);
   };
 

@@ -42,7 +42,12 @@ const className = Astro.props.class;
   {
     isCollapsed && (
       <div class="expand-btn px-2 -mb-1">
-        <button class="btn-plain rounded-lg w-full h-9">
+        <button
+          type="button"
+          class="btn-plain rounded-lg w-full h-9"
+          aria-expanded="false"
+          aria-controls={id}
+        >
           <div class="text-(--primary-text) flex items-center justify-center gap-2 -translate-x-2">
             <Icon name="material-symbols:more-horiz" class="text-[1.75rem]" />{" "}
             {"更多"}

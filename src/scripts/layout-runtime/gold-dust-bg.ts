@@ -83,12 +83,8 @@ export function initGoldDustBackground(): void {
       stop();
       return;
     }
-    const minFrameInterval = isMobilePerf() ? 33 : 0;
-    if (
-      minFrameInterval > 0 &&
-      lastTime > 0 &&
-      now - lastTime < minFrameInterval
-    ) {
+    const minFrameInterval = 33;
+    if (lastTime > 0 && now - lastTime < minFrameInterval) {
       rafId = requestAnimationFrame(tick);
       return;
     }
@@ -150,7 +146,9 @@ export function initGoldDustBackground(): void {
 
   // 炭灰夜版 ↔ 骨白海报昼版切换时立即重绘（不打断当前节奏）
   const themeObserver = new MutationObserver(() => {
-    renderFrame(performance.now(), !reducedMotionQuery.matches);
+    if (!document.hidden) {
+      renderFrame(performance.now(), !reducedMotionQuery.matches);
+    }
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,

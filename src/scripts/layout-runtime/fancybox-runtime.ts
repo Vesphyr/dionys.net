@@ -1,9 +1,12 @@
-import { Fancybox } from "@fancyapps/ui";
+import type { Fancybox as FancyboxType } from "@fancyapps/ui";
 
 const ARTICLE_IMAGES_SELECTOR = ".custom-md img";
 const GALLERY_SELECTOR = "[data-fancybox]";
 
 let boundBody: HTMLElement | null = null;
+let loadedFancybox: typeof FancyboxType | null = null;
+let fancyboxLoadPromise: Promise<typeof FancyboxType> | null = null;
+let initGeneration = 0;
 
 type FancyboxBind = (
   container: HTMLElement | null,
@@ -54,6 +57,25 @@ const COMMON_FANCYBOX_CONFIG = {
   caption: false,
 };
 
+function loadFancybox(): Promise<typeof FancyboxType> {
+  if (!fancyboxLoadPromise) {
+    fancyboxLoadPromise = Promise.all([
+      import("@fancyapps/ui"),
+      import("@fancyapps/ui/dist/fancybox/fancybox.css"),
+      import("../../styles/fancybox-custom.css"),
+    ])
+      .then(([mod]) => {
+        loadedFancybox = mod.Fancybox;
+        return mod.Fancybox;
+      })
+      .catch((error) => {
+        fancyboxLoadPromise = null;
+        throw error;
+      });
+  }
+  return fancyboxLoadPromise;
+}
+
 export function initFancybox(): void {
   const hasImages =
     document.querySelector(ARTICLE_IMAGES_SELECTOR) ||
@@ -66,23 +88,33 @@ export function initFancybox(): void {
   if (!window.__fancyboxNavBound) {
     window.__fancyboxNavBound = true;
     document.addEventListener("astro:before-preparation", () => {
-      Fancybox.close();
+      loadedFancybox?.close();
     });
   }
 
-  const bindFancybox = Fancybox.bind as unknown as FancyboxBind;
+  const generation = ++initGeneration;
+  void loadFancybox()
+    .then((Fancybox) => {
+      if (generation !== initGeneration || document.body !== targetBody) return;
+      if (boundBody === targetBody) return;
 
-  // Astro View Transitions 每次切页都会替换 document.body，需在当前 body 上同步重绑并先解绑防重
-  Fancybox.unbind(targetBody, ARTICLE_IMAGES_SELECTOR);
-  bindFancybox(targetBody, ARTICLE_IMAGES_SELECTOR, {
-    ...COMMON_FANCYBOX_CONFIG,
-    groupAll: true,
-    Carousel: {
-      transition: "slide",
-    },
-  });
+      const bindFancybox = Fancybox.bind as unknown as FancyboxBind;
 
-  Fancybox.unbind(targetBody, GALLERY_SELECTOR);
-  bindFancybox(targetBody, GALLERY_SELECTOR, COMMON_FANCYBOX_CONFIG);
-  boundBody = targetBody;
+      // Astro View Transitions 每次切页都会替换 document.body，需在当前 body 上同步重绑并先解绑防重
+      Fancybox.unbind(targetBody, ARTICLE_IMAGES_SELECTOR);
+      bindFancybox(targetBody, ARTICLE_IMAGES_SELECTOR, {
+        ...COMMON_FANCYBOX_CONFIG,
+        groupAll: true,
+        Carousel: {
+          transition: "slide",
+        },
+      });
+
+      Fancybox.unbind(targetBody, GALLERY_SELECTOR);
+      bindFancybox(targetBody, GALLERY_SELECTOR, COMMON_FANCYBOX_CONFIG);
+      boundBody = targetBody;
+    })
+    .catch(() => {
+      // Ignore transient import failure so the rest of page init continues.
+    });
 }

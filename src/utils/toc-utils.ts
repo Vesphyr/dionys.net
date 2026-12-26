@@ -46,19 +46,3 @@ export function findActiveHeadingIndex(
 
   return activeIndex;
 }
-
-export function updateActiveHeading(
-  headings: HeadingElement[],
-  tocItems: HTMLElement[],
-  _scrollY: number,
-  offsetTop = 150,
-): number {
-  const activeIndex = findActiveHeadingIndex(headings, offsetTop);
-  tocItems.forEach((item, index) => {
-    const shouldBeActive = index === activeIndex;
-    if (item.classList.contains("active") !== shouldBeActive) {
-      item.classList.toggle("active", shouldBeActive);
-    }
-  });
-  return activeIndex;
-}

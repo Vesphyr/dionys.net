@@ -109,7 +109,7 @@ const isSinglePage = page.lastPage <= 1;
 					return (
 						<span
 							aria-current="page"
-							class="h-11 w-11 rounded-lg bg-(--primary) flex items-center justify-center
+							class="pagination-active h-11 w-11 rounded-lg bg-(--primary) flex items-center justify-center
                     font-bold text-white"
 						>
 							{p}
@@ -118,7 +118,7 @@ const isSinglePage = page.lastPage <= 1;
 				return (
 					<a
 						href={url(getPageUrl(p))}
-						aria-label={`Page ${p}`}
+						aria-label={`第 ${p} 页`}
 						class="btn-card w-11 h-11 rounded-lg overflow-hidden active:scale-[0.85]"
 					>
 						{p}

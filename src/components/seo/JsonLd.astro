@@ -1,8 +1,11 @@
 ---
 import { siteConfig, profileConfig } from "@/config";
+import { serializeJsonLd } from "@/utils/blog-schema";
 import { url } from "@/utils/url-utils";
+
 interface Props {
     type?: "website" | "article" | "person";
+    includeBlogPosting?: boolean;
     article?: {
         title: string;
         description?: string;
@@ -11,7 +14,9 @@ interface Props {
         image?: string;
     };
 }
-const { type = "website", article } = Astro.props;
+
+const { type = "website", includeBlogPosting = true, article } = Astro.props;
+const logoUrl = new URL(url("/favicon/favicon.png"), siteConfig.siteURL).toString();
 const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -24,7 +29,7 @@ const websiteSchema = {
         url: siteConfig.siteURL,
         logo: {
             "@type": "ImageObject",
-            url: url("/favicon/favicon.png"),
+            url: logoUrl,
         },
     },
 };
@@ -33,17 +38,22 @@ const personSchema = {
     "@type": "Person",
     name: profileConfig.name,
     url: siteConfig.siteURL,
-    image: url("/favicon/favicon.png"),
+    image: logoUrl,
     description: profileConfig.bio,
     sameAs: profileConfig.links.map((link) => link.url),
 };
+const articleImageUrl = article?.image
+    ? /^https?:\/\//i.test(article.image)
+        ? article.image
+        : new URL(url(article.image), siteConfig.siteURL).toString()
+    : undefined;
 const articleSchema = article
     ? {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         headline: article.title,
         description: article.description,
-        image: article.image ? url(article.image) : undefined,
+        image: articleImageUrl,
         datePublished: article.published?.toISOString(),
         dateModified: article.modified?.toISOString() || article.published?.toISOString(),
         author: {
@@ -57,7 +67,7 @@ const articleSchema = article
             url: siteConfig.siteURL,
             logo: {
                 "@type": "ImageObject",
-                url: url("/favicon/favicon.png"),
+                url: logoUrl,
             },
         },
         mainEntityOfPage: {
@@ -73,8 +83,10 @@ if (type === "website" || type === "article") {
 if (type === "person" || type === "article") {
     schemas.push(personSchema);
 }
-if (type === "article" && articleSchema && article) {
-    schemas.push(articleSchema);
+if (type === "article" && article) {
+    if (includeBlogPosting && articleSchema) {
+        schemas.push(articleSchema);
+    }
     schemas.push({
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
@@ -87,5 +99,5 @@ if (type === "article" && articleSchema && article) {
 ---
 
 {schemas.map((schema) => (
-	<script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+	<script is:inline type="application/ld+json" set:html={serializeJsonLd(schema)} />
 ))}

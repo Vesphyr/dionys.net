@@ -13,7 +13,7 @@ export function AdmonitionComponent(properties, children, type) {
     label.tagName = "div";
   }
   return h("blockquote", { class: `admonition bdm-${type}` }, [
-    h("span", { class: "bdm-title" }, label ? label : type.toUpperCase()),
+    h("div", { class: "bdm-title" }, label ? label : type.toUpperCase()),
     ...children,
   ]);
 }

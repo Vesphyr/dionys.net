@@ -1,9 +1,35 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import sharp from "sharp";
 import type { AlbumGroup, Photo } from "../types/album";
 
 const ALBUMS_DIR = path.join(process.cwd(), "public/images/albums");
 const COVER_FILE_NAME = "cover.jpg";
+
+async function readOrientedImageSize(
+  diskPath: string,
+): Promise<{ width?: number; height?: number }> {
+  try {
+    const meta = await sharp(diskPath).metadata();
+    if (!meta.width || !meta.height) return {};
+    const swapped =
+      typeof meta.orientation === "number" &&
+      meta.orientation >= 5 &&
+      meta.orientation <= 8;
+    return swapped
+      ? { width: meta.height, height: meta.width }
+      : { width: meta.width, height: meta.height };
+  } catch {
+    return {};
+  }
+}
+
+function resolvePublicDiskPath(publicSrc: string): string | undefined {
+  if (!publicSrc.startsWith("/")) return undefined;
+  const cleanPath = decodeURIComponent(publicSrc.split(/[?#]/, 1)[0]);
+  const diskPath = path.join(process.cwd(), "public", cleanPath.slice(1));
+  return fs.existsSync(diskPath) ? diskPath : undefined;
+}
 
 function resolveThumbVariant(
   publicSrc: string,
@@ -81,7 +107,9 @@ export async function scanAlbums(): Promise<AlbumGroup[]> {
     ),
   );
 
-  return albums.filter((album): album is AlbumGroup => album !== null);
+  return albums
+    .filter((album): album is AlbumGroup => album !== null)
+    .sort((left, right) => right.date.localeCompare(left.date));
 }
 
 async function processAlbumFolder(
@@ -102,8 +130,8 @@ async function processAlbumFolder(
 
   const albumAssets =
     info.mode === "external"
-      ? resolveExternalAlbum(info, folderName)
-      : resolveLocalAlbum(folderPath, folderName);
+      ? await resolveExternalAlbum(info, folderName)
+      : await resolveLocalAlbum(folderPath, folderName);
 
   if (!albumAssets) {
     return null;
@@ -135,10 +163,10 @@ function readAlbumInfo(infoPath: string, folderName: string): AlbumInfo | null {
   }
 }
 
-function resolveExternalAlbum(
+async function resolveExternalAlbum(
   info: AlbumInfo,
   folderName: string,
-): { cover: string; photos: Photo[] } | null {
+): Promise<{ cover: string; photos: Photo[] } | null> {
   if (!info.cover) {
     console.warn(`Album ${folderName} is missing the external cover field`);
     return null;
@@ -146,14 +174,14 @@ function resolveExternalAlbum(
 
   return {
     cover: info.cover,
-    photos: processExternalPhotos(info.photos || [], folderName),
+    photos: await processExternalPhotos(info.photos || [], folderName),
   };
 }
 
-function resolveLocalAlbum(
+async function resolveLocalAlbum(
   folderPath: string,
   folderName: string,
-): { cover: string; photos: Photo[] } | null {
+): Promise<{ cover: string; photos: Photo[] } | null> {
   const coverPath = path.join(folderPath, COVER_FILE_NAME);
 
   if (!fs.existsSync(coverPath)) {
@@ -163,21 +191,25 @@ function resolveLocalAlbum(
 
   return {
     cover: `/images/albums/${folderName}/${COVER_FILE_NAME}`,
-    photos: scanPhotos(folderPath, folderName),
+    photos: await scanPhotos(folderPath, folderName),
   };
 }
 
-function scanPhotos(folderPath: string, albumId: string): Photo[] {
-  return fs
-    .readdirSync(folderPath)
-    .filter((file) => {
-      const ext = path.extname(file).toLowerCase();
-      return IMAGE_EXTENSIONS.has(ext) && file !== COVER_FILE_NAME;
-    })
-    .map((file, index) => {
+async function scanPhotos(
+  folderPath: string,
+  albumId: string,
+): Promise<Photo[]> {
+  const files = fs.readdirSync(folderPath).filter((file) => {
+    const ext = path.extname(file).toLowerCase();
+    return IMAGE_EXTENSIONS.has(ext) && file !== COVER_FILE_NAME;
+  });
+
+  return Promise.all(
+    files.map(async (file, index) => {
       const filePath = path.join(folderPath, file);
       const stats = fs.statSync(filePath);
       const { baseName, tags } = parseFileName(file);
+      const { width, height } = await readOrientedImageSize(filePath);
 
       return {
         id: `${albumId}-photo-${index}`,
@@ -190,24 +222,38 @@ function scanPhotos(folderPath: string, albumId: string): Photo[] {
         date: new Date(stats.mtime.getTime() + 8 * 60 * 60 * 1000)
           .toISOString()
           .split("T")[0],
+        width,
+        height,
       };
-    });
+    }),
+  );
 }
 
-function processExternalPhotos(
+async function processExternalPhotos(
   externalPhotos: ExternalPhotoInfo[],
   albumId: string,
-): Photo[] {
-  return externalPhotos.flatMap((photo, index) => {
-    if (!photo.src) {
-      console.warn(
-        `Album ${albumId} photo ${index + 1} is missing the src field`,
-      );
-      return [];
-    }
+): Promise<Photo[]> {
+  const results = await Promise.all(
+    externalPhotos.map(async (photo, index): Promise<Photo | null> => {
+      if (!photo.src) {
+        console.warn(
+          `Album ${albumId} photo ${index + 1} is missing the src field`,
+        );
+        return null;
+      }
 
-    return [
-      {
+      let width = photo.width;
+      let height = photo.height;
+      if ((!width || !height) && !/\.(mp4|webm|mov)$/i.test(photo.src)) {
+        const diskPath = resolvePublicDiskPath(photo.src);
+        if (diskPath) {
+          const dims = await readOrientedImageSize(diskPath);
+          width = width ?? dims.width;
+          height = height ?? dims.height;
+        }
+      }
+
+      return {
         id: photo.id || `${albumId}-external-photo-${index}`,
         src: photo.src,
         thumbnail: photo.thumbnail || resolveThumbPath(photo.src),
@@ -219,11 +265,12 @@ function processExternalPhotos(
         tags: Array.isArray(photo.tags) ? photo.tags : [],
         date: photo.date || new Date().toISOString().split("T")[0],
         location: photo.location,
-        width: photo.width,
-        height: photo.height,
-      },
-    ];
-  });
+        width,
+        height,
+      };
+    }),
+  );
+  return results.filter((photo): photo is Photo => photo !== null);
 }
 
 function parseFileName(fileName: string): { baseName: string; tags: string[] } {

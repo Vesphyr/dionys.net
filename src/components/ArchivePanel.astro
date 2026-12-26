@@ -1,5 +1,6 @@
 ---
 import type { PostForList } from "@utils/content-utils";
+import { formatDateToYYYYMMDD } from "@utils/date-utils";
 
 interface Props {
   sortedPosts: PostForList[];
@@ -13,13 +14,22 @@ type ArchiveGroup = {
 const { sortedPosts = [] } = Astro.props;
 
 const groupsByYear = new Map<number, PostForList[]>();
+const categoryCounts = new Map<string, number>();
 
 for (const post of sortedPosts) {
-  const year = post.data.published.getFullYear();
+  const dateStr = formatDateToYYYYMMDD(post.data.published);
+  const year = Number(dateStr.slice(0, 4));
   const yearPosts = groupsByYear.get(year) ?? [];
   yearPosts.push(post);
   groupsByYear.set(year, yearPosts);
+
+  const cat = post.data.category?.trim() ?? "";
+  if (cat) {
+    categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
+  }
 }
+
+const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1]);
 
 const groups: ArchiveGroup[] = [...groupsByYear.entries()]
   .sort((left, right) => right[0] - left[0])
@@ -35,10 +45,7 @@ const emptyStateText = "当前筛选条件下暂无文章";
 const postCountLabel = "篇文章";
 
 function formatDate(date: Date) {
-  const month = (date.getMonth() + 1).toString().padStart(2, "0");
-  const day = date.getDate().toString().padStart(2, "0");
-
-  return `${month}-${day}`;
+  return formatDateToYYYYMMDD(date).slice(5);
 }
 
 function getPostHref(post: PostForList) {
@@ -56,6 +63,31 @@ function normalizeCategory(category: string | null | undefined) {
   data-post-count-label={postCountLabel}
   data-posts-count-label={postCountLabel}
 >
+  {
+    categories.length > 0 && (
+      <nav
+        aria-label="分类筛选"
+        class="mb-5 flex flex-wrap items-center gap-2 border-b border-[color:var(--editorial-rule)] pb-4 text-xs"
+      >
+        <a
+          href="/archive/"
+          class="inline-flex items-center gap-1 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-2.5 py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+        >
+          <span>全部</span>
+          <span class="text-50 tabular-nums">{sortedPosts.length}</span>
+        </a>
+        {categories.map(([cat, count]) => (
+          <a
+            href={`/archive/?category=${encodeURIComponent(cat)}`}
+            class="inline-flex items-center gap-1 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-2.5 py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+          >
+            <span>{cat}</span>
+            <span class="text-50 tabular-nums">{count}</span>
+          </a>
+        ))}
+      </nav>
+    )
+  }
   <div
     data-archive-filter-bar
     class="hidden mb-5 flex items-center justify-between gap-3 rounded-xl border border-(--primary)/30 bg-(--primary)/10 px-4 py-2.5 text-sm"
@@ -76,10 +108,10 @@ function normalizeCategory(category: string | null | undefined) {
     groups.map((group) => (
       <section data-archive-group data-year={String(group.year)} class="mb-4 last:mb-0">
         <div class="flex flex-row w-full items-center h-16 border-b border-[color:var(--editorial-rule)] mb-2 pb-1">
-          <h2 class="w-[20%] min-w-[3.75rem] md:w-[10%] transition text-2xl md:text-3xl font-black tracking-tight tabular-nums text-right text-(--primary-text) m-0">
+          <h2 class="w-[18%] min-w-[3.5rem] md:w-[10%] transition text-2xl md:text-3xl font-black tracking-tight tabular-nums text-right text-(--primary-text) m-0">
             {group.year}
           </h2>
-          <div class="w-[15%] md:w-[10%]">
+          <div class="w-[12%] md:w-[10%]">
             <div
               class="archive-node h-3 w-3 rotate-45 rounded-[2px] bg-(--primary)/25 border border-(--primary-text) mx-auto z-50"
             ></div>
@@ -109,18 +141,21 @@ function normalizeCategory(category: string | null | undefined) {
                 data-uncategorized={isUncategorized ? "true" : "false"}
               >
                 <div class="flex flex-row justify-start items-center min-h-11 md:h-full">
-                  <div class="w-[20%] min-w-[3.75rem] md:w-[10%] transition text-sm text-right text-50 tabular-nums">
+                  <time
+                    datetime={post.data.published.toISOString()}
+                    class="w-[18%] min-w-[3.5rem] md:w-[10%] transition text-sm text-right text-50 tabular-nums"
+                  >
                     {formatDate(post.data.published)}
-                  </div>
+                  </time>
 
-                  <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
+                  <div class="w-[12%] md:w-[10%] relative dash-line h-full flex items-center">
                     <div
                       class="archive-node transition-all mx-auto w-1.5 h-1.5 rotate-45 rounded-[1px] group-hover:scale-125 bg-(--primary)/75 group-hover:bg-(--primary) outline outline-4 z-50 outline-(--page-bg) group-hover:outline-(--btn-plain-bg-hover) group-active:outline-(--btn-plain-bg-active)"
                     ></div>
                   </div>
 
                   <h3
-                    class="w-[70%] md:w-[80%] text-left font-bold group-hover:translate-x-1 transition-all group-hover:text-(--primary-text) text-85 pr-8 line-clamp-2 md:line-clamp-1 m-0"
+                    class="w-[70%] md:w-[80%] text-left font-bold group-hover:translate-x-1 transition-all group-hover:text-(--primary-text) text-85 pr-4 md:pr-8 line-clamp-2 md:line-clamp-1 m-0"
                   >
                     {post.data.title}
                   </h3>

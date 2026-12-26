@@ -47,10 +47,6 @@ export function getTagUrl(tag: string): string {
   return url(`/archive/?tag=${encodeURIComponent(tag.trim())}`);
 }
 
-export function getFileDirFromPath(filePath: string): string {
-  return filePath.replace(/^src\//, "").replace(/\/[^/]+$/, "");
-}
-
 export function url(path: string): string {
   return joinUrl("", import.meta.env.BASE_URL, path);
 }

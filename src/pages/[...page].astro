@@ -18,7 +18,7 @@ const pageHeading =
 const len = page.data.length;
 ---
 
-<MainGridLayout>
+<MainGridLayout title={page.currentPage > 1 ? `第 ${page.currentPage} 页` : undefined}>
 	<h1 class="sr-only">{pageHeading}</h1>
 	<PostPage page={page}></PostPage>
 	<Pagination

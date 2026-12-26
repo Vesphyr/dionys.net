@@ -11,10 +11,17 @@
   export let ariaLabel = "显示音乐播放器";
   export let onToggle: () => void = () => {};
 
+  let toggleBtn: HTMLButtonElement | undefined;
+
   $: clampedProgress = Math.min(100, Math.max(0, progressPercent || 0));
+  $: if (!isHidden && typeof document !== "undefined" && toggleBtn === document.activeElement) {
+    toggleBtn.blur();
+  }
 </script>
 
-<div
+<button
+  bind:this={toggleBtn}
+  type="button"
   class="orb-player flex items-center justify-center"
   class:playing={isPlaying && !isLoading}
   class:is-hidden={!isHidden}
@@ -22,13 +29,6 @@
   class:scale-90={!isHidden}
   class:pointer-events-none={!isHidden}
   on:click={onToggle}
-  on:keydown={(e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onToggle();
-    }
-  }}
-  role="button"
   tabindex={isHidden ? 0 : -1}
   aria-hidden={!isHidden}
   aria-label={ariaLabel}
@@ -109,4 +109,4 @@
       </div>
     </div>
   {/if}
-</div>
+</button>

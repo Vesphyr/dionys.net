@@ -20,6 +20,12 @@ export async function GET(context: APIContext): Promise<Response> {
     (post) => !(post.data as any).encrypted && post.data.draft !== true,
   );
 
+  const latestTimestamp = posts.reduce((max, post) => {
+    const candidate = (post.data.updated ?? post.data.published).getTime();
+    return candidate > max ? candidate : max;
+  }, 0);
+  const feedUpdated = new Date(latestTimestamp || 0).toISOString();
+
   let atomFeed = `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${escapeXmlAttribute(siteConfig.lang.replace("_", "-"))}">
   <title>${escapeXmlText(siteConfig.title)}</title>
@@ -27,13 +33,13 @@ export async function GET(context: APIContext): Promise<Response> {
   <link href="${escapeXmlAttribute(siteUrl)}" rel="alternate" type="text/html"/>
   <link href="${escapeXmlAttribute(selfUrl)}" rel="self" type="application/atom+xml"/>
   <id>${escapeXmlText(siteUrl)}</id>
-  <updated>${new Date().toISOString()}</updated>`;
+  <updated>${feedUpdated}</updated>`;
 
   for (const post of posts) {
     const body = parseMarkdown(post.body);
     const content = await processImagesInContent(body, post, context);
     const postUrl = new URL(getPostUrl(post), context.site).href;
-    const summary = post.data.description || "";
+    const summary = (post.data.description || "").trim();
 
     atomFeed += `
   <entry>
@@ -41,8 +47,12 @@ export async function GET(context: APIContext): Promise<Response> {
     <link href="${escapeXmlAttribute(postUrl)}" rel="alternate" type="text/html"/>
     <id>${escapeXmlText(postUrl)}</id>
     <published>${post.data.published.toISOString()}</published>
-    <updated>${post.data.updated?.toISOString() || post.data.published.toISOString()}</updated>
-    <summary>${escapeXmlText(summary)}</summary>
+    <updated>${post.data.updated?.toISOString() || post.data.published.toISOString()}</updated>${
+      summary
+        ? `
+    <summary>${escapeXmlText(summary)}</summary>`
+        : ""
+    }
     <content type="html"><![CDATA[${wrapInCdata(content)}]]></content>
     <author>
       <name>${escapeXmlText(profileConfig.name)}</name>

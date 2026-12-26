@@ -8,6 +8,7 @@ import { siteConfig } from "../../config";
 import PostNavigation from "./PostNavigation.astro";
 import GiscusComments from "./GiscusComments.astro";
 import { getTagUrl } from "../../utils/url-utils";
+import { serializeJsonLd } from "../../utils/blog-schema";
 interface Props {
     entry: CollectionEntry<"posts">;
     headings?: MarkdownHeading[];
@@ -34,6 +35,12 @@ const maxMobileTocDepth = minHeadingDepth + siteConfig.toc.depth - 1;
 const mobileTocHeadings = headings.filter(
 	(h) => h.depth <= maxMobileTocDepth,
 );
+const articleMeta = {
+	publishedTime: entry.data.published.toISOString(),
+	modifiedTime: (entry.data.updated ?? entry.data.published).toISOString(),
+	section: entry.data.category || undefined,
+	tags: entry.data.tags && entry.data.tags.length > 0 ? entry.data.tags : undefined,
+};
 ---
 
 <MainGridLayout
@@ -41,6 +48,8 @@ const mobileTocHeadings = headings.filter(
 	description={entry.data.description}
 	lang={entry.data.lang}
 	setOGTypeArticle={true}
+	articleMeta={articleMeta}
+	includeBlogPostingJsonLd={false}
 	canonicalUrl={canonicalUrl}
 	ogImage={ogImage}
 	headings={headings}
@@ -50,7 +59,7 @@ const mobileTocHeadings = headings.filter(
 		is:inline
 		slot="head"
 		type="application/ld+json"
-		set:html={JSON.stringify(jsonLd)}
+		set:html={serializeJsonLd(jsonLd)}
 	/>
 	<script>
 		import "../../scripts/toc-collapse.ts";
@@ -133,7 +142,7 @@ const mobileTocHeadings = headings.filter(
 					aria-label="复制文章链接"
 				>
 					<Icon name="material-symbols:link-rounded" class="text-sm text-(--primary)" />
-					<span data-copy-post-link-text>复制链接</span>
+					<span data-copy-post-link-text aria-live="polite">复制链接</span>
 				</button>
 			</div>
 
@@ -200,7 +209,7 @@ const mobileTocHeadings = headings.filter(
 
 			{
 				entry.data.tags && entry.data.tags.length > 0 && (
-					<div
+					<nav
 						class="mt-8 pt-6 border-t border-[color:var(--editorial-rule)] flex flex-wrap items-center gap-2 max-w-(--reading-measure)"
 						aria-label="文章标签"
 					>
@@ -216,7 +225,7 @@ const mobileTocHeadings = headings.filter(
 								#{tag}
 							</a>
 						))}
-					</div>
+					</nav>
 				)
 			}
 		</div>
@@ -254,12 +263,13 @@ const mobileTocHeadings = headings.filter(
 				try {
 					await navigator.clipboard.writeText(window.location.href);
 					label.textContent = "已复制";
+				} catch {
+					label.textContent = "复制失败";
+				} finally {
 					clearTimeout(timer);
 					timer = setTimeout(() => {
 						label.textContent = "复制链接";
 					}, 2000);
-				} catch {
-					label.textContent = "复制失败";
 				}
 			};
 

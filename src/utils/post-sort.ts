@@ -1,3 +1,5 @@
+import { getCanonicalPostSlug } from "./post-routes";
+
 export type PostLike = {
   id: string;
   data: {
@@ -5,6 +7,8 @@ export type PostLike = {
     published: Date | string;
     pinned?: boolean;
     priority?: number;
+    alias?: string;
+    permalink?: string;
     prevSlug?: string;
     prevTitle?: string;
     nextSlug?: string;
@@ -53,9 +57,9 @@ export function assignAdjacentPosts<T extends PostLike>(posts: T[]): T[] {
     const current = posts[index];
     const previous = posts[index + 1];
     const next = posts[index - 1];
-    current.data.prevSlug = previous?.id || "";
+    current.data.prevSlug = previous ? getCanonicalPostSlug(previous) : "";
     current.data.prevTitle = previous?.data.title || "";
-    current.data.nextSlug = next?.id || "";
+    current.data.nextSlug = next ? getCanonicalPostSlug(next) : "";
     current.data.nextTitle = next?.data.title || "";
   }
   return posts;

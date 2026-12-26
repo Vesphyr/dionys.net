@@ -83,20 +83,23 @@ export default defineConfig({
     },
     vite: {
         plugins: [tailwindcss()],
+        esbuild: {
+            keepNames: false,
+            drop: process.env.NODE_ENV === "production"
+                ? ["console", "debugger"]
+                : [],
+        },
         build: {
             assetsInlineLimit: 4096,
             cssCodeSplit: true,
             minify: "esbuild",
-            esbuildOptions: {
-                keepNames: false,
-                drop: process.env.NODE_ENV === "production"
-                    ? ["console", "debugger"]
-                    : [],
-            },
             chunkSizeWarningLimit: 500,
             rollupOptions: {
                 output: {
                     manualChunks(id) {
+                        if (id.includes("fancybox-custom")) {
+                            return "vendor-fancybox";
+                        }
                         if (id.includes("node_modules")) {
                             if (id.includes("svelte"))
                                 return "vendor-svelte";

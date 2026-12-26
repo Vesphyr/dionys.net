@@ -22,7 +22,7 @@ const url = getPostUrl(entry);
 const { remarkPluginFrontmatter } = await render(entry);
 ---
 
-<div
+<article
 	class:list={[
 		"card-base post-card-shell flex flex-col w-full relative",
 		{ "is-featured-hero": featured },
@@ -74,6 +74,8 @@ const { remarkPluginFrontmatter } = await render(entry);
 			hideUpdateDate={true}
 			className="mb-3"
 			words={remarkPluginFrontmatter.words}
+			imageCount={remarkPluginFrontmatter.imageCount}
+			videoCount={remarkPluginFrontmatter.videoCount}
 			showWordCount={true}
 		/>
 
@@ -86,7 +88,7 @@ const { remarkPluginFrontmatter } = await render(entry);
 			{description || remarkPluginFrontmatter.excerpt}
 		</div>
 	</div>
-</div>
+</article>
 
 <style>
 	.post-card-shell {

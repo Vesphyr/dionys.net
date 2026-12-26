@@ -71,6 +71,24 @@ registerPageScript("giscus-comments", {
       mountGiscus(container);
     }
 
+    let initialThemeSynced = false;
+    const handleGiscusMessage = (event: MessageEvent) => {
+      if (initialThemeSynced || event.origin !== "https://giscus.app") return;
+      if (
+        typeof event.data === "object" &&
+        event.data !== null &&
+        "giscus" in event.data
+      ) {
+        const iframe = document.querySelector<HTMLIFrameElement>(
+          "iframe.giscus-frame",
+        );
+        if (!iframe?.contentWindow) return;
+        initialThemeSynced = true;
+        syncGiscusTheme();
+      }
+    };
+    window.addEventListener("message", handleGiscusMessage);
+
     const themeObserver = new MutationObserver(() => {
       syncGiscusTheme();
     });
@@ -82,6 +100,7 @@ registerPageScript("giscus-comments", {
     return () => {
       observer?.disconnect();
       themeObserver.disconnect();
+      window.removeEventListener("message", handleGiscusMessage);
     };
   },
 });

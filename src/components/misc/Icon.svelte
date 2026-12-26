@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { ICONS } from "../../constants/icons";
+  import { PLAYER_ICONS } from "../../constants/player-icons";
 
   export let icon: string;
 
-  $: iconDef = ICONS[icon];
+  $: iconDef = PLAYER_ICONS[icon];
 </script>
 
 {#if iconDef}

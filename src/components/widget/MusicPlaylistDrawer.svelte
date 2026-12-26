@@ -15,9 +15,11 @@
   export let onClose: () => void = () => {};
   export let onSelect: (index: number) => void = () => {};
   export let panelRef: HTMLElement | undefined = undefined;
+  export let restoreFocusEl: HTMLElement | undefined = undefined;
 
   let closeButton: HTMLButtonElement | undefined;
   let listContainer: HTMLElement | undefined;
+  let wasOpen = false;
 
   function formatDuration(seconds: number): string {
     if (!Number.isFinite(seconds) || seconds <= 0) return "";
@@ -26,7 +28,36 @@
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   }
 
+  function handleDialogKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab" || !panelRef) return;
+    const focusables = Array.from(
+      panelRef.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [tabindex="0"]:not([aria-disabled="true"])',
+      ),
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement as HTMLElement | null;
+    if (event.shiftKey) {
+      if (!active || active === first || !panelRef.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (!active || active === last || !panelRef.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   $: if (show) {
+    wasOpen = true;
     tick().then(() => {
       closeButton?.focus();
       const activeEl = listContainer?.querySelector<HTMLElement>(
@@ -47,6 +78,11 @@
         }
       }
     });
+  } else if (wasOpen) {
+    wasOpen = false;
+    tick().then(() => {
+      restoreFocusEl?.focus();
+    });
   }
 </script>
 
@@ -55,7 +91,10 @@
     bind:this={panelRef}
     class="playlist-panel animate-slide-up"
     role="dialog"
+    aria-modal="true"
     aria-label={titleLabel}
+    tabindex="-1"
+    on:keydown={handleDialogKeydown}
   >
     <div class="playlist-panel-surface">
       <div class="playlist-header">
@@ -72,7 +111,7 @@
         <button
           bind:this={closeButton}
           type="button"
-          class="player-icon-btn w-7 h-7 flex items-center justify-center shrink-0"
+          class="player-icon-btn w-9 h-9 flex items-center justify-center shrink-0"
           aria-label="关闭播放列表"
           on:click={onClose}
         >

@@ -26,7 +26,7 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 				{
-					albumsData.map((album) => (
+					albumsData.map((album, index) => (
 						<article class="album-card group relative transition-all duration-300">
 							<a href={`/albums/${album.id}/`} class="block h-full">
 								<div class="album-plate-frame aspect-4/3 overflow-hidden rounded-[4px] bg-black/25">
@@ -61,7 +61,8 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 											}
 											alt={album.title}
 											class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
-											loading="lazy"
+											loading={index < 4 ? "eager" : "lazy"}
+											fetchpriority={index < 2 ? "high" : undefined}
 											decoding="async"
 										/>
 									</picture>
@@ -109,8 +110,8 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 												</span>
 											)}
 										</div>
-										<time>
-											{new Date(album.date).toLocaleDateString("zh-CN")}
+										<time datetime={album.date}>
+											{album.date.replace(/-/g, "/")}
 										</time>
 									</div>
 								</div>
