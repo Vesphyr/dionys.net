@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildProunTowerGeometry,
+  computeProunCoreBBox,
   computeTowerLayout,
   renderProunCoreDynamic,
   renderTowerBackLayer,
@@ -159,4 +160,49 @@ test("tower render passes execute cleanly against mock canvas 2D context", () =>
   renderProunCoreDynamic(mock.ctx, geom, MOCK_PALETTE, 1, 2400, true);
   renderTowerFrontLayer(mock.ctx, geom, MOCK_PALETTE, 1);
   assert.ok(mock.getOps() > 500, `expected substantial draw operations, got ${mock.getOps()}`);
+});
+
+test("rotated and parallaxed Proun core remains strictly inside outer cage bounds", () => {
+  const geom = buildProunTowerGeometry(1280, 720);
+  const cage = geom.cageBBox;
+  for (const scroll of [0, 0.25, 0.5, 0.75, 1]) {
+    for (const pointerX of [-1, 0, 1]) {
+      for (const pointerY of [-1, 0, 1]) {
+        const core = computeProunCoreBBox(geom, 1500, true, {
+          scroll,
+          pointerX,
+          pointerY,
+          transmitting: 1,
+          coreFloatPhase: Math.PI * 0.5,
+        });
+        assert.ok(
+          core.minX > cage.minX &&
+            core.maxX < cage.maxX &&
+            core.minY > cage.minY &&
+            core.maxY < cage.maxY,
+          `core clipped cage at scroll=${scroll} ptr=(${pointerX},${pointerY}): ${JSON.stringify({ core, cage })}`,
+        );
+      }
+    }
+  }
+});
+
+test("active transmitting state emits extra crown broadcast reticle draw operations", () => {
+  const geom = buildProunTowerGeometry(1280, 720);
+  const idleMock = createMockCtx();
+  renderProunCoreDynamic(idleMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
+    scroll: 0.5,
+    transmitting: 0,
+    beaconPhase: 0.25,
+  });
+  const activeMock = createMockCtx();
+  renderProunCoreDynamic(activeMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
+    scroll: 0.5,
+    transmitting: 1,
+    beaconPhase: 0.25,
+  });
+  assert.ok(
+    activeMock.getOps() > idleMock.getOps(),
+    `expected transmitting ops (${activeMock.getOps()}) > idle ops (${idleMock.getOps()})`,
+  );
 });

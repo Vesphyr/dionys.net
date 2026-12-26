@@ -1996,6 +1996,102 @@ export function renderTowerFrontLayer(
   ctx.restore();
 }
 
+export type ProunCoreDynamicState = {
+  scroll?: number;
+  pointerX?: number;
+  pointerY?: number;
+  transmitting?: number;
+  coreFloatPhase?: number;
+  beaconPhase?: number;
+};
+
+function rotateAroundAxis(vec: Vec3, axis: Vec3, angleRad: number): Vec3 {
+  const c = Math.cos(angleRad);
+  const s = Math.sin(angleRad);
+  const d = dot3(axis, vec);
+  const cr = cross3(axis, vec);
+  return [
+    vec[0] * c + cr[0] * s + axis[0] * d * (1 - c),
+    vec[1] * c + cr[1] * s + axis[1] * d * (1 - c),
+    vec[2] * c + cr[2] * s + axis[2] * d * (1 - c),
+  ];
+}
+
+function resolveProunCorePose(
+  geom: TowerSceneGeometry,
+  now: number,
+  advance: boolean,
+  dyn?: ProunCoreDynamicState,
+) {
+  const { centerWorld, basisU, basisV, basisW, half } = geom.coreCube;
+  const transmitting = Math.min(1, Math.max(0, dyn?.transmitting ?? 0));
+  const floatPhase = dyn?.coreFloatPhase ?? now * 0.00095;
+  const scrollNorm = Math.min(1, Math.max(0, dyn?.scroll ?? 0.5));
+  const ptrX = Math.min(1, Math.max(-1, dyn?.pointerX ?? 0));
+  const ptrY = Math.min(1, Math.max(-1, dyn?.pointerY ?? 0));
+
+  // Dignified axial twist around upright Proun axis driven by scroll, idle breath, and fine pointer.
+  const scrollYaw = (scrollNorm - 0.5) * 0.46;
+  const idleTwist = advance
+    ? Math.sin(floatPhase * 0.58) * (0.04 + transmitting * 0.055)
+    : 0;
+  const pointerYaw = ptrX * 0.09;
+  const coreYaw = scrollYaw + idleTwist + pointerYaw;
+
+  const rotU = norm3(rotateAroundAxis(basisU, basisV, coreYaw));
+  const rotW = norm3(rotateAroundAxis(basisW, basisV, coreYaw));
+
+  // Subtle vertical levitation + micro camera-plane pointer parallax.
+  const levitation = advance
+    ? Math.sin(floatPhase) * (0.036 + transmitting * 0.022)
+    : 0;
+  const parallax = camToWorldDir([ptrX * 0.055, -ptrY * 0.045, 0]);
+  const center: Vec3 = [
+    centerWorld[0] + parallax[0],
+    centerWorld[1] + levitation + parallax[1],
+    centerWorld[2] + parallax[2],
+  ];
+
+  return {
+    center,
+    uAxis: rotU,
+    vAxis: basisV,
+    wAxis: rotW,
+    half,
+    transmitting,
+  };
+}
+
+export function computeProunCoreBBox(
+  geom: TowerSceneGeometry,
+  now: number,
+  advance: boolean,
+  dyn?: ProunCoreDynamicState,
+): BBox2D {
+  const { center, uAxis, vAxis, wAxis, half } = resolveProunCorePose(
+    geom,
+    now,
+    advance,
+    dyn,
+  );
+  const u = scale3(uAxis, half);
+  const v = scale3(vAxis, half);
+  const w = scale3(wAxis, half);
+  const box = createBBox();
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const pt = add3(
+          center,
+          add3(scale3(u, sx), add3(scale3(v, sy), scale3(w, sz))),
+        );
+        extendBBox(box, projectWorldToScreen(pt, geom.layout));
+      }
+    }
+  }
+  return box;
+}
+
 export function renderProunCoreDynamic(
   ctx: CanvasRenderingContext2D,
   geom: TowerSceneGeometry,
@@ -2003,18 +2099,14 @@ export function renderProunCoreDynamic(
   alphaScale: number,
   now: number,
   advance: boolean,
+  dyn?: ProunCoreDynamicState,
 ): void {
-  const { centerWorld, basisU, basisV, basisW, half } = geom.coreCube;
-  const levitation = advance ? Math.sin(now * 0.00095) * 0.042 : 0;
-  const center: Vec3 = [
-    centerWorld[0],
-    centerWorld[1] + levitation,
-    centerWorld[2],
-  ];
+  const { center, uAxis, vAxis, wAxis, half, transmitting } =
+    resolveProunCorePose(geom, now, advance, dyn);
 
-  const u = scale3(basisU, half);
-  const v = scale3(basisV, half);
-  const ww = scale3(basisW, half);
+  const u = scale3(uAxis, half);
+  const v = scale3(vAxis, half);
+  const ww = scale3(wAxis, half);
   const p = (su: number, sv: number, sw: number): Vec3 =>
     add3(center, add3(scale3(u, su), add3(scale3(v, sv), scale3(ww, sw))));
 
@@ -2025,32 +2117,32 @@ export function renderProunCoreDynamic(
   }[] = [
     {
       verts: [p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), p(-1, 1, -1)],
-      out: basisV,
+      out: vAxis,
       mat: "vermilionFixedHi",
     },
     {
       verts: [p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1)],
-      out: basisW,
+      out: wAxis,
       mat: "vermilionFixedMid",
     },
     {
       verts: [p(1, -1, 1), p(1, -1, -1), p(1, 1, -1), p(1, 1, 1)],
-      out: basisU,
+      out: uAxis,
       mat: "vermilionFixedLo",
     },
     {
       verts: [p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1)],
-      out: scale3(basisU, -1),
+      out: scale3(uAxis, -1),
       mat: "vermilionFixedMid",
     },
     {
       verts: [p(1, -1, -1), p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1)],
-      out: scale3(basisW, -1),
+      out: scale3(wAxis, -1),
       mat: "vermilionFixedLo",
     },
     {
       verts: [p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1)],
-      out: scale3(basisV, -1),
+      out: scale3(vAxis, -1),
       mat: "vermilionFixedLo",
     },
   ];
@@ -2083,7 +2175,7 @@ export function renderProunCoreDynamic(
   }
 
   // Assign Constructivist 3-tier graphic shading cleanly by screen normal.
-  const sideFaces = visible.filter((f) => dot3(f.out, basisV) < 0.5);
+  const sideFaces = visible.filter((f) => dot3(f.out, vAxis) < 0.5);
   if (sideFaces.length === 2) {
     sideFaces.sort((a, b) => a.cx - b.cx);
     sideFaces[0].mat = "vermilionFixedMid";
@@ -2107,13 +2199,14 @@ export function renderProunCoreDynamic(
 
   // Minimal Constructivist diamond pulse reticle around the octahedral broadcast crown (zero blur/glow).
   if (advance) {
-    const phase = (now * 0.00045) % 1;
-    const r = geom.crownRadiusPx * (1.28 + phase * 1.15);
+    const phase = (((dyn?.beaconPhase ?? now * 0.00045) % 1) + 1) % 1;
+    const r =
+      geom.crownRadiusPx * (1.28 + phase * (1.15 + 0.35 * transmitting));
     const env = Math.sin(phase * Math.PI);
     const ax = geom.layout.apexX;
     const ay = geom.layout.apexY;
-    ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.28 * env * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 1.0;
+    ctx.strokeStyle = `rgba(${pal.vermilion}, ${((0.28 + 0.24 * transmitting) * env * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.0 + 0.25 * transmitting;
     ctx.beginPath();
     ctx.moveTo(ax, ay - r);
     ctx.lineTo(ax + r, ay);
@@ -2121,6 +2214,37 @@ export function renderProunCoreDynamic(
     ctx.lineTo(ax - r, ay);
     ctx.closePath();
     ctx.stroke();
+
+    // Live broadcast mode: counter-phase hairline diamond reticle & cardinal ticks.
+    if (transmitting > 0.02) {
+      const phase2 = (phase + 0.5) % 1;
+      const r2 = geom.crownRadiusPx * (1.16 + phase2 * 1.15);
+      const env2 = Math.sin(phase2 * Math.PI);
+      ctx.strokeStyle = `rgba(${pal.line}, ${(0.36 * env2 * transmitting * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - r2);
+      ctx.lineTo(ax + r2, ay);
+      ctx.lineTo(ax, ay + r2);
+      ctx.lineTo(ax - r2, ay);
+      ctx.closePath();
+      ctx.stroke();
+
+      const tick = 3.5;
+      const tr = geom.crownRadiusPx * 1.48;
+      ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.52 * transmitting * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay - tr - tick);
+      ctx.lineTo(ax, ay - tr + tick);
+      ctx.moveTo(ax + tr - tick, ay);
+      ctx.lineTo(ax + tr + tick, ay);
+      ctx.moveTo(ax, ay + tr - tick);
+      ctx.lineTo(ax, ay + tr + tick);
+      ctx.moveTo(ax - tr - tick, ay);
+      ctx.lineTo(ax - tr + tick, ay);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }

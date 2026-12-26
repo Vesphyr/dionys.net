@@ -25,8 +25,8 @@
      正文 1.1rem(17.6px) × 40 = 704px = 44rem。用 rem 而非 px，用户放大
      浏览器默认字号时字数上限依然成立。所有页面的长文本块都用这个度量。 */
   --reading-measure: 44rem;
-  /* 文章卡片默认宽度（目录展开时 62rem / 992px，收起时 68rem / 1088px）。 */
-  --reading-column: 62rem;
+  /* 文章卡片宽度：44rem 正文行宽（约 40 个汉字）+ 两侧 3rem 内边距 = 50rem。 */
+  --reading-column: 50rem;
   --hue: 24;
   --primary: #e83625;
   --page-bg: #0a0909;

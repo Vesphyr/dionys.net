@@ -1,0 +1,49 @@
+<div
+  id="music-player-host"
+  data-music-player-host
+  transition:persist="music-player-host"
+>
+  <div class="music-player fixed z-50 hidden-mode">
+    <button
+      type="button"
+      class="orb-player flex items-center justify-center"
+      data-music-launcher-btn
+      aria-label="显示音乐播放器"
+      aria-expanded="false"
+    >
+      <svg class="orb-progress-square" viewBox="0 0 60 60" aria-hidden="true">
+        <rect
+          class="orb-progress-sq-track"
+          x="2"
+          y="2"
+          width="56"
+          height="56"
+          fill="none"
+        ></rect>
+      </svg>
+      <span class="orb-launcher-spinner" aria-hidden="true"></span>
+      <div class="orb-emblem" aria-hidden="true">
+        <div class="orb-vu-blocks" aria-hidden="true">
+          <div class="orb-vu-col orb-vu-col-1">
+            <span class="orb-vu-seg is-peak"></span>
+            <span class="orb-vu-seg"></span>
+            <span class="orb-vu-seg"></span>
+            <span class="orb-vu-seg"></span>
+          </div>
+          <div class="orb-vu-col orb-vu-col-2">
+            <span class="orb-vu-seg is-peak"></span>
+            <span class="orb-vu-seg"></span>
+            <span class="orb-vu-seg"></span>
+            <span class="orb-vu-seg"></span>
+            <span class="orb-vu-seg"></span>
+          </div>
+          <div class="orb-vu-col orb-vu-col-3">
+            <span class="orb-vu-seg is-peak is-steel"></span>
+            <span class="orb-vu-seg"></span>
+            <span class="orb-vu-seg"></span>
+          </div>
+        </div>
+      </div>
+    </button>
+  </div>
+</div>

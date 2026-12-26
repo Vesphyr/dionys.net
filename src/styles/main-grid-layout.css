@@ -75,9 +75,9 @@
     );
   }
 
-  /* 文章页始终保持单栏居中，展开/收起目录时正文零水平偏移 */
+  /* 文章页保持 50rem（正文 44rem / ≈40 汉字）居中阅读栏，展开/收起目录时零重影 */
   #main-grid[data-is-post-page="true"] {
-    --reading-column: 62rem;
+    --reading-column: 50rem;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -108,6 +108,11 @@
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #main-content {
     padding-left: 17.5rem;
+  }
+
+  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    .post-reading-column {
+    margin-inline: 0 auto;
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]

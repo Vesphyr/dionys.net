@@ -88,10 +88,21 @@ export function initGoldDustBackground(): void {
       stop();
       return;
     }
+    const isMusicPlaying =
+      document.documentElement.getAttribute("data-music-playing") === "true";
     const isReadingDim =
-      document.documentElement.getAttribute("data-reading-dim") === "true";
+      document.documentElement.getAttribute("data-reading-dim") === "true" ||
+      document.body.classList.contains("is-post-page");
     const minFrameInterval =
-      now < activeUntil ? 33 : isMobilePerf() || isReadingDim ? 84 : 62;
+      now < activeUntil
+        ? 33
+        : isMusicPlaying
+          ? isMobilePerf() || isReadingDim
+            ? 50
+            : 33
+          : isMobilePerf() || isReadingDim
+            ? 84
+            : 62;
     if (lastTime > 0 && now - lastTime < minFrameInterval) {
       rafId = requestAnimationFrame(tick);
       return;
@@ -144,6 +155,22 @@ export function initGoldDustBackground(): void {
     start();
   });
 
+  let lastPtrX = 0;
+  let lastPtrY = 0;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (isMobilePerf() || reducedMotionQuery.matches) return;
+      if (Math.hypot(event.clientX - lastPtrX, event.clientY - lastPtrY) < 16) {
+        return;
+      }
+      lastPtrX = event.clientX;
+      lastPtrY = event.clientY;
+      bumpActivity(500);
+    },
+    { passive: true },
+  );
+
   let scrollRafId: number | null = null;
   window.addEventListener(
     "scroll",
@@ -159,7 +186,7 @@ export function initGoldDustBackground(): void {
     { passive: true },
   );
 
-  // 炭灰夜版 ↔ 骨白海报昼版切换时立即重绘（不打断当前节奏）
+  // 炭灰夜版 ↔ 骨白海报昼版切换或音乐播放状态变化时立即响应
   const themeObserver = new MutationObserver(() => {
     bumpActivity(1400);
     if (!document.hidden) {
@@ -168,6 +195,6 @@ export function initGoldDustBackground(): void {
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme"],
+    attributeFilter: ["data-theme", "data-music-playing"],
   });
 }

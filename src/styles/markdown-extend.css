@@ -88,8 +88,8 @@
 .custom-md img {
   display: block;
   border-radius: 0.5rem;
-  max-width: min(100%, 34rem);
-  max-height: 24rem;
+  max-width: min(100%, 42rem);
+  max-height: 28rem;
   width: auto;
   height: auto;
   margin-inline: auto;
@@ -98,8 +98,8 @@
 .custom-md video {
   display: block;
   border-radius: 0.5rem;
-  max-width: min(100%, 34rem);
-  max-height: 24rem;
+  max-width: min(100%, 42rem);
+  max-height: 28rem;
   width: auto;
   height: auto;
   margin-inline: auto;

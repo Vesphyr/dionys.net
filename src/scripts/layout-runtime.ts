@@ -3,6 +3,7 @@ import { triggerConstructivismAssembly } from "./layout-runtime/art-scenes/const
 import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initMediaMasonry } from "./layout-runtime/media-masonry";
+import { initMusicPlayerLauncher } from "./music-player/lazy-loader";
 
 function registerWidgetLayoutElement(): void {
   if (customElements.get("widget-layout")) return;
@@ -71,6 +72,7 @@ function reinitPageFeatures() {
   initArcaneMagic();
   initFancybox();
   initMediaMasonry();
+  initMusicPlayerLauncher();
 }
 
 // ClientRouter re-executes module scripts on every in-site navigation, so

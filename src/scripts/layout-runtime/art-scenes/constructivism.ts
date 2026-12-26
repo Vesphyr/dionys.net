@@ -172,8 +172,56 @@ function prepareOffscreen(
   return c;
 }
 
+declare global {
+  interface Window {
+    __constructPointerBound?: boolean;
+  }
+}
+
+let sharedPtrTargetX = 0;
+let sharedPtrTargetY = 0;
+
+function bindFinePointer(): void {
+  if (
+    typeof window === "undefined" ||
+    window.__constructPointerBound ||
+    !window.matchMedia?.("(pointer: fine)").matches
+  ) {
+    return;
+  }
+  window.__constructPointerBound = true;
+  window.addEventListener(
+    "pointermove",
+    (event) => {
+      if (prefersReducedMotion()) {
+        sharedPtrTargetX = 0;
+        sharedPtrTargetY = 0;
+        return;
+      }
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      sharedPtrTargetX = Math.min(1, Math.max(-1, (event.clientX / w) * 2 - 1));
+      sharedPtrTargetY = Math.min(1, Math.max(-1, (event.clientY / h) * 2 - 1));
+    },
+    { passive: true },
+  );
+  const resetPtr = () => {
+    sharedPtrTargetX = 0;
+    sharedPtrTargetY = 0;
+  };
+  document.addEventListener("pointerleave", resetPtr);
+  window.addEventListener("blur", resetPtr);
+}
+
 export function createConstructivismScene(): SceneRenderer {
+  bindFinePointer();
   let smoothedScroll = readScrollProgress();
+  let smoothedPtrX = 0;
+  let smoothedPtrY = 0;
+  let transmittingLevel = 0;
+  let wavePhase = 0;
+  let coreFloatPhase = 0;
+  let beaconPhase = 0;
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   let assemblyDone = prefersReducedMotion();
@@ -241,26 +289,27 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 未来主义塔尖广播动态波弧（5 道断续无线电波弧，移动端 3） */
+  /* 未来主义塔尖广播动态波弧（5 道断续无线电波弧，移动端 3；播放音乐时柔和提速提亮） */
   const drawFuturistBroadcastArcs = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
     w: number,
     ox: number,
     oy: number,
-    now: number,
-    advance: boolean,
+    waveTravel: number,
+    transmitting: number,
     ease: number,
   ) => {
     const isMobile = w < 768;
-    const alphaScale = (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease);
+    const alphaScale =
+      (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease) * (1 + 0.36 * transmitting);
     ctx.save();
 
     const arcCount = isMobile ? 3 : 5;
     const arcGap = isMobile ? 104 : 88;
     const rMin = 68;
     const rMax = rMin + arcCount * arcGap;
-    const rawTravel = advance ? now * 0.011 : 0;
+    const rawTravel = waveTravel;
     const cycleIdx = Math.floor(rawTravel / arcGap);
     const waveShift = rawTravel % arcGap;
 
@@ -489,12 +538,47 @@ export function createConstructivismScene(): SceneRenderer {
   ) => {
     const pal = readPalette();
     const targetScroll = readScrollProgress();
+    const isMusicPlaying =
+      typeof document !== "undefined" &&
+      document.documentElement.getAttribute("data-music-playing") === "true";
+    const targetTransmitting = isMusicPlaying ? 1 : 0;
+    const isFineDesktop = w >= 768 && !prefersReducedMotion();
+
     if (advance) {
-      const easeScroll = 1 - Math.pow(0.84, Math.max(dt, 0.25));
+      const clampedDt = Math.max(dt, 0.25);
+      const easeScroll = 1 - Math.pow(0.84, clampedDt);
       smoothedScroll += (targetScroll - smoothedScroll) * easeScroll;
+
+      const easeTx = 1 - Math.pow(0.88, clampedDt);
+      transmittingLevel += (targetTransmitting - transmittingLevel) * easeTx;
+      if (Math.abs(targetTransmitting - transmittingLevel) < 0.002) {
+        transmittingLevel = targetTransmitting;
+      }
+
+      const targetPtrX = isFineDesktop ? sharedPtrTargetX : 0;
+      const targetPtrY = isFineDesktop ? sharedPtrTargetY : 0;
+      const easePtr = 1 - Math.pow(0.86, clampedDt);
+      smoothedPtrX += (targetPtrX - smoothedPtrX) * easePtr;
+      smoothedPtrY += (targetPtrY - smoothedPtrY) * easePtr;
+
+      wavePhase += clampedDt * (0.18 + transmittingLevel * 0.22);
+      coreFloatPhase += clampedDt * (0.0158 + transmittingLevel * 0.011);
+      beaconPhase += clampedDt * (0.0075 + transmittingLevel * 0.009);
     } else {
       smoothedScroll = targetScroll;
+      transmittingLevel = targetTransmitting;
+      smoothedPtrX = 0;
+      smoothedPtrY = 0;
     }
+
+    const coreDyn = {
+      scroll: smoothedScroll,
+      pointerX: smoothedPtrX,
+      pointerY: smoothedPtrY,
+      transmitting: transmittingLevel,
+      coreFloatPhase,
+      beaconPhase,
+    };
 
     if (seenGeneration !== assemblyGeneration) {
       seenGeneration = assemblyGeneration;
@@ -589,12 +673,21 @@ export function createConstructivismScene(): SceneRenderer {
       } else {
         drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
       }
-      drawFuturistBroadcastArcs(ctx, pal, w, ox, oy, now, advance, ease);
+      drawFuturistBroadcastArcs(
+        ctx,
+        pal,
+        w,
+        ox,
+        oy,
+        wavePhase,
+        transmittingLevel,
+        ease,
+      );
 
       ctx.drawImage(towerBackCanvas, offsetX, offsetY, w, h);
       ctx.save();
       ctx.translate(offsetX, offsetY);
-      renderProunCoreDynamic(ctx, geom, pal, alphaScale, now, advance);
+      renderProunCoreDynamic(ctx, geom, pal, alphaScale, now, advance, coreDyn);
       ctx.restore();
       ctx.drawImage(towerFrontCanvas, offsetX, offsetY, w, h);
 
@@ -615,11 +708,20 @@ export function createConstructivismScene(): SceneRenderer {
 
     // Fallback uncached path (e.g. headless/mock environments without document.createElement).
     drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
-    drawFuturistBroadcastArcs(ctx, pal, w, ox, oy, now, advance, ease);
+    drawFuturistBroadcastArcs(
+      ctx,
+      pal,
+      w,
+      ox,
+      oy,
+      wavePhase,
+      transmittingLevel,
+      ease,
+    );
     ctx.save();
     ctx.translate(offsetX, offsetY);
     renderTowerBackLayer(ctx, geom, pal, alphaScale);
-    renderProunCoreDynamic(ctx, geom, pal, alphaScale, now, advance);
+    renderProunCoreDynamic(ctx, geom, pal, alphaScale, now, advance, coreDyn);
     renderTowerFrontLayer(ctx, geom, pal, alphaScale);
     ctx.restore();
     drawMinimalFrame(ctx, pal, w, h);

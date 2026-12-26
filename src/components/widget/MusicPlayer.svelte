@@ -24,13 +24,15 @@
   import MusicMiniToggle from "./MusicMiniToggle.svelte";
   import MusicPlaylistDrawer from "./MusicPlaylistDrawer.svelte";
 
+  export let initialOpen = false;
+
   let playlistEndpoint = musicPlayerConfig.playlistEndpoint;
   const DEFAULT_AUDIO_VOLUME = 1;
   const AUDIO_LOAD_TIMEOUT_MS = 12000;
   const SKIP_FAILURE_THRESHOLD = 3;
 
   let isPlaying = false;
-  let isHidden = true;
+  let isHidden = !initialOpen;
   let showPlaylist = false;
   let currentTime = 0;
   let duration = 0;
@@ -122,6 +124,13 @@
     duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
   $: modeLabel = isShuffled ? "随机" : isRepeating === 1 ? "单曲" : "循环";
   $: currentCoverSrc = currentSong.cover ? getAssetPath(currentSong.cover) : "";
+  $: if (typeof document !== "undefined") {
+    if (isPlaying && !isLoading) {
+      document.documentElement.setAttribute("data-music-playing", "true");
+    } else {
+      document.documentElement.removeAttribute("data-music-playing");
+    }
+  }
 
   function setPlayerFallback(
     title: string,
@@ -665,7 +674,10 @@
 
   onMount(() => {
     const cleanups: Array<() => void> = [];
-    isHidden = true;
+    isHidden = !initialOpen;
+    if (initialOpen) {
+      void lazyLoadPlaylist(false);
+    }
     const persisted = loadPersistedPlayerState();
     if (typeof persisted.isShuffled === "boolean") {
       isShuffled = persisted.isShuffled;
@@ -732,6 +744,7 @@
     );
 
     return () => {
+      document.documentElement.removeAttribute("data-music-playing");
       activeDragCleanup?.();
       cancelAudioFade();
       clearAudioLoadTimeout();

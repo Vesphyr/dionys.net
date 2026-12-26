@@ -1,7 +1,7 @@
 ---
 import BackToTop from "@components/control/BackToTop.astro";
 import JsonLd from "@components/seo/JsonLd.astro";
-import MusicPlayer from "@components/widget/MusicPlayer.svelte";
+import MusicPlayerLauncher from "@components/widget/MusicPlayerLauncher.astro";
 import { ClientRouter } from "astro:transitions";
 import { musicPlayerConfig, profileConfig, siteConfig } from "@/config";
 import { PAGE_WIDTH } from "../constants/constants";
@@ -34,6 +34,7 @@ interface Props {
     canonicalUrl?: string;
     noindex?: boolean;
     ogImage?: string;
+    isPostPage?: boolean;
 }
 
 let {
@@ -47,6 +48,7 @@ let {
     breadcrumbs,
     noindex,
     ogImage,
+    isPostPage = false,
 } = Astro.props;
 const canonicalUrl = Astro.props.canonicalUrl || Astro.url.toString();
 const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
@@ -258,6 +260,7 @@ const skipToContentLabel = "跳转到正文";
       "min-h-screen",
       {
         "is-home-page": isHomePage,
+        "is-post-page": isPostPage,
       },
     ]}
   >
@@ -279,7 +282,7 @@ const skipToContentLabel = "跳转到正文";
     <slot />
     <BackToTop />
 
-    {musicPlayerConfig.enable && <MusicPlayer client:idle transition:persist />}
+    {musicPlayerConfig.enable && <MusicPlayerLauncher />}
   </body>
 </html>
 

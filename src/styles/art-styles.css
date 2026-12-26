@@ -309,6 +309,11 @@ html[data-reading-dim="true"] #bg-gold-dust {
   opacity: 0.34;
 }
 
+/* 文章页首屏即进入沉静阅读态，让位给正文，零羽化遮罩 */
+body.is-post-page #bg-gold-dust {
+  opacity: 0.3;
+}
+
 :is(
     #post-container.post-article-card .markdown-content,
     .about-page-card .about-content
@@ -393,6 +398,10 @@ html[data-theme="day"] .theme-label-day {
 @media (max-width: 767px) {
   #bg-gold-dust {
     opacity: 0.36;
+  }
+
+  body.is-post-page #bg-gold-dust {
+    opacity: 0.26;
   }
 }
 
