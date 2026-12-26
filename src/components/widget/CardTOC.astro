@@ -38,7 +38,7 @@ const visibleHeadings = headings
 				slot="title-icon"
 				id="toc-collapse-btn"
 				type="button"
-				class="hidden lg:inline-flex items-center gap-0.5 ml-auto px-1.5 py-1 text-xs font-normal text-(--text-muted) hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
+				class="hidden lg:inline-flex items-center gap-0.5 ml-auto px-1.5 py-1 text-xs font-normal text-(--text-secondary) hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
 				aria-label="收起目录"
 				title="收起目录"
 			>
@@ -83,11 +83,7 @@ const visibleHeadings = headings
 		font-size: 0.75rem;
 		font-weight: 500;
 		letter-spacing: 0.18em;
-		color: var(--text-muted);
-	}
-
-	:global(widget-layout[data-id="card-toc"] .widget-title-mark) {
-		display: none;
+		color: var(--primary-text);
 	}
 
 	:global(widget-layout[data-id="card-toc"] #card-toc) {
@@ -187,9 +183,13 @@ const visibleHeadings = headings
 	}
 
 	:global(.card-toc-item.active) {
-		color: var(--primary-text);
+		color: var(--primary);
 		font-weight: 600;
 		box-shadow: none;
+	}
+
+	:global(.card-toc-item.active:hover) {
+		color: var(--primary);
 	}
 
 	:global(.card-toc-item.active::before) {
