@@ -22,6 +22,14 @@
   outline-offset: 2px;
 }
 
+.play-hero-btn:focus-visible {
+  outline-color: var(--primary-text);
+}
+
+.playlist-item:focus-visible {
+  outline-offset: -2px;
+}
+
 .player-icon-btn {
   display: inline-flex;
   align-items: center;
@@ -46,12 +54,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 0 !important;
   cursor: pointer;
   color: var(--player-hero-fg);
-  background: var(--primary);
+  background: var(--primary-fill, var(--primary));
   border: 1px solid var(--player-hero-border);
   box-shadow: none !important;
 }

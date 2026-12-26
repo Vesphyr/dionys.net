@@ -1,5 +1,11 @@
-export function formatDateToYYYYMMDD(date: Date): string {
-  return date.toISOString().substring(0, 10);
+export function formatDateToYYYYMMDD(
+  date: Date,
+  timeZoneOffsetHours = 8,
+): string {
+  const shifted = new Date(
+    date.getTime() + timeZoneOffsetHours * 60 * 60 * 1000,
+  );
+  return shifted.toISOString().substring(0, 10);
 }
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;

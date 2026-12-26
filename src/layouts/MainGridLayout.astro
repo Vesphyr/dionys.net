@@ -4,6 +4,8 @@ import Navbar from "@components/Navbar.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import Icon from "../components/misc/Icon.astro";
 import type { MarkdownHeading } from "astro";
+import { siteConfig } from "../config";
+import { getMinLevel } from "../utils/toc-utils";
 import { widgetManager } from "../utils/widget-manager";
 import { pathsEqual, url } from "../utils/url-utils";
 import Layout from "./Layout.astro";
@@ -33,6 +35,8 @@ interface Props {
     tags?: string[];
   };
   includeBlogPostingJsonLd?: boolean;
+  jsonLdType?: "website" | "article" | "person" | "collection" | "gallery";
+  breadcrumbs?: Array<{ name: string; url: string }>;
   canonicalUrl?: string;
   headings?: MarkdownHeading[];
   isPostPage?: boolean;
@@ -46,6 +50,8 @@ const {
   setOGTypeArticle,
   articleMeta,
   includeBlogPostingJsonLd = true,
+  jsonLdType,
+  breadcrumbs,
   canonicalUrl,
   headings = [],
   isPostPage = false,
@@ -53,6 +59,9 @@ const {
   ogImage,
 } = Astro.props;
 const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
+const hasTocHeadings =
+  headings.length > 0 &&
+  headings.some((h) => h.depth < getMinLevel(headings) + siteConfig.toc.depth);
 const hasLeftSidebarComponents = hasVisibleComponents(
   widgetManager.getComponentsByPosition("top", "left", "desktop"),
   widgetManager.getComponentsByPosition("sticky", "left", "desktop"),
@@ -105,6 +114,8 @@ const mainContentClass = `
   setOGTypeArticle={setOGTypeArticle}
   articleMeta={articleMeta}
   includeBlogPostingJsonLd={includeBlogPostingJsonLd}
+  jsonLdType={jsonLdType}
+  breadcrumbs={breadcrumbs}
   canonicalUrl={canonicalUrl}
   noindex={noindex}
   ogImage={ogImage}
@@ -127,10 +138,9 @@ const mainContentClass = `
     import "../scripts/reading-progress.ts";
   </script>
 
-  <div
+  <header
     id="top-row"
     class="z-50 pointer-events-none relative transition-all duration-700 max-w-(--page-width) px-0 md:px-4 mx-auto"
-    class:list={[""]}
   >
     <div
       id="navbar-wrapper"
@@ -138,14 +148,14 @@ const mainContentClass = `
     >
       <Navbar />
     </div>
-  </div>
+  </header>
 
   <div id="main-content-shell" class="relative w-full z-30 pointer-events-none">
     <div
       class={`relative ${isPostPage ? "max-w-[96rem]" : "max-w-(--page-width)"} mx-auto pointer-events-auto`}
     >
       {
-        isPostPage && desktopShowLeftSidebar && (
+        isPostPage && desktopShowLeftSidebar && hasTocHeadings && (
           <button
             id="toc-expand-btn"
             type="button"

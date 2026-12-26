@@ -4,14 +4,21 @@ import { scanAlbums } from "../utils/album-scanner";
 
 const albumsData = await scanAlbums();
 const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
+const totalMedia = albumsData.reduce((sum, album) => sum + album.photos.length, 0);
 ---
 
-<MainGridLayout title="相册" description="旅途与日常随拍" ogImage={albumsData[0]?.cover}>
+<MainGridLayout
+	title="相册"
+	description={`收录 ${albumsData.length} 组旅途与日常影像，共 ${totalMedia} 件照片与视频。`}
+	ogImage={albumsData[0]?.coverThumb || albumsData[0]?.cover}
+	jsonLdType="collection"
+	breadcrumbs={[{ name: "相册", url: "/albums/" }]}
+>
 	<div
 		class="flex w-full relative min-h-32"
 	>
 		<div class="card-base albums-page-card z-10 px-4 md:px-6 py-6 relative w-full">
-			<header class="mb-8 border-b border-[color:var(--editorial-rule)] pb-5">
+			<div class="page-header mb-8 border-b border-[color:var(--editorial-rule)] pb-5">
 				<h1
 					class="text-[1.85rem] md:text-[2rem] font-bold text-90 mb-2.5 relative pl-4
                   before:w-1 before:h-7 before:rounded-md before:bg-(--primary)
@@ -22,7 +29,7 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 				<p class="text-[1.05rem] text-60 leading-8 max-w-(--reading-measure)">
 					旅途与日常随拍。
 				</p>
-			</header>
+			</div>
 
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 				{
@@ -59,10 +66,12 @@ const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 													? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 294px"
 													: undefined
 											}
+											width={840}
+											height={630}
 											alt={album.title}
 											class="w-full h-full object-cover group-hover:scale-104 transition-transform duration-500 ease-out"
-											loading={index < 4 ? "eager" : "lazy"}
-											fetchpriority={index < 2 ? "high" : undefined}
+											loading={index < 2 ? "eager" : "lazy"}
+											fetchpriority={index === 0 ? "high" : undefined}
 											decoding="async"
 										/>
 									</picture>

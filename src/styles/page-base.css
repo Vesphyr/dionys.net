@@ -39,33 +39,8 @@ body {
   transition: color 0.25s ease;
 }
 
-/* 站点背景：玄漆透底 + 书房顶光 + 顶部主题柔光 + 轻暗角；
-   动态鎏金星屑由独立固定层 #bg-gold-dust（gold-dust-bg.ts）驱动，跨页持久流动。 */
-body::before {
-  background:
-    /* 1. 顶光：模拟书房上方柔和光线 */
-    var(--page-bg-toplight),
-    /* 2. 顶部中轴主题光晕：给玄漆底色一点温润血气 */
-    radial-gradient(
-        ellipse 62% 36% at 50% 0%,
-        var(--page-bg-glow),
-        transparent 72%
-      ),
-    /* 3. 四周轻暗角：把视线收拢到中轴阅读区 */
-    radial-gradient(
-        ellipse 100% 85% at 50% 45%,
-        transparent 46%,
-        var(--page-bg-vignette) 100%
-      ),
-    /* 4. 玄漆底色纵向微渐变 */
-    linear-gradient(
-        180deg,
-        var(--page-bg-top) 0%,
-        var(--page-bg) 48%,
-        var(--page-bg-bottom) 100%
-      );
-}
-
+/* 站点背景由 art-styles.css 丝网版画纸纹 + 工程网格底纹覆写；
+   动态构成主义画布由独立固定层 #bg-gold-dust（gold-dust-bg.ts）驱动，跨页持久流动。 */
 body::before {
   content: "";
   position: fixed;
@@ -267,10 +242,6 @@ canvas {
     gap: 0.5rem !important;
     padding: 0 !important;
     background: transparent !important;
-  }
-
-  #post-list-container .post-card-item {
-    margin-bottom: 0 !important;
   }
 }
 

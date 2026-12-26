@@ -101,6 +101,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      min-width: 2.25rem;
+      min-height: 2.25rem;
       margin-left: 0.45rem;
       padding: 0 0.35rem;
       border: none;
@@ -182,7 +184,7 @@
     --inline-code-color: #ffffff;
     @apply bg-(--inline-code-bg) text-(--inline-code-color) px-1 py-0.5 rounded-md overflow-hidden;
 
-    font-family: var(--font-content);
+    font-family: var(--font-mono);
 
     &:before,
     &:after {
@@ -555,7 +557,7 @@
 
 .custom-md mark {
   border-radius: 0;
-  background: var(--primary);
+  background: var(--primary-fill, var(--primary));
   color: var(--mark-fg);
 }
 

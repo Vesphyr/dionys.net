@@ -99,9 +99,9 @@
     <div class="playlist-panel-surface">
       <div class="playlist-header">
         <div class="flex items-baseline gap-2 min-w-0">
-          <h3 class="playlist-heading">
+          <div class="playlist-heading" role="heading" aria-level="2">
             {titleLabel}
-          </h3>
+          </div>
           {#if playlist.length > 0}
             <span class="playlist-count tabular-nums">
               {playlist.length} 首
@@ -111,7 +111,7 @@
         <button
           bind:this={closeButton}
           type="button"
-          class="player-icon-btn w-9 h-9 flex items-center justify-center shrink-0"
+          class="player-icon-btn w-10 h-10 md:w-9 md:h-9 flex items-center justify-center shrink-0"
           aria-label="关闭播放列表"
           on:click={onClose}
         >
@@ -128,24 +128,18 @@
           {@const isActive = index === currentIndex}
           {@const isBroken = brokenSongs.has(song.id)}
           {@const dur = formatDuration(song.duration)}
-          <div
+          <button
+            type="button"
             data-active-track={isActive ? "true" : undefined}
-            class="playlist-item"
+            class="playlist-item w-full text-left"
             class:is-active={isActive}
             class:is-broken={isBroken}
-            on:click={() => !isBroken && onSelect(index)}
-            on:keydown={(e) => {
-              if (!isBroken && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                onSelect(index);
-              }
-            }}
-            role="button"
-            tabindex={isBroken ? -1 : 0}
+            disabled={isBroken}
+            aria-current={isActive ? "true" : undefined}
             aria-label={isBroken
               ? `${song.title} - 暂不可播放`
               : `播放 ${song.title} - ${song.artist}`}
-            aria-disabled={isBroken}
+            on:click={() => !isBroken && onSelect(index)}
           >
             <div class="playlist-index-cell tabular-nums">
               {#if isBroken}
@@ -200,7 +194,7 @@
                 {dur}
               </span>
             {/if}
-          </div>
+          </button>
         {:else}
           <div class="p-4 text-sm leading-6 text-(--content-meta)">
             <div class="font-medium text-90">

@@ -37,8 +37,11 @@ DYNAMIC_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",
     ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
     ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
+    ROOT / "src" / "scripts" / "navbar" / "navbar-panels.ts",
+    ROOT / "src" / "scripts" / "archive-panel.ts",
+    ROOT / "src" / "components" / "post" / "PostDetailLayout.astro",
 ]
-EXTRA_UI_TEXT = "昼版夜版切换至炭灰骨白海报未分类已复制复制失败"
+EXTRA_UI_TEXT = "昼版夜版切换至炭灰骨白海报未分类已复制复制失败评论区加载中暂时无法请检查网络或前往参与讨论已复制章节链接置顶数据表格浏览相册"
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 SCRIPT_RE = re.compile(r"<script\b[^>]*>[\s\S]*?</script>", re.IGNORECASE)

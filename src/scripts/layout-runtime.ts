@@ -60,8 +60,13 @@ declare global {
 registerWidgetLayoutElement();
 
 let pageLoadHandled = false;
+let lastInitBody: HTMLElement | null = null;
 
 function reinitPageFeatures() {
+  if (document.body && lastInitBody === document.body) {
+    return;
+  }
+  lastInitBody = document.body;
   initGoldDustBackground();
   initArcaneMagic();
   initFancybox();

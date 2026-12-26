@@ -107,7 +107,7 @@ export function rewriteHeadersCsp(headers, scriptHashes, attrHashes) {
   const scriptSrcAttrDirective =
     attrHashes.size > 0
       ? ` script-src-attr 'unsafe-hashes' ${[...attrHashes].sort().join(" ")};`
-      : "";
+      : ` script-src-attr 'none';`;
 
   const updated = headers.replace(
     scriptSrcRe,

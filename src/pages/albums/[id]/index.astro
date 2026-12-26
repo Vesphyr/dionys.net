@@ -30,7 +30,12 @@ const photoCount = album.photos.length - videoCount;
 <MainGridLayout
 	title={album.title}
 	description={album.description || album.title}
-	ogImage={album.cover}
+	ogImage={album.coverThumb || album.cover}
+	jsonLdType="gallery"
+	breadcrumbs={[
+		{ name: "相册", url: "/albums/" },
+		{ name: album.title, url: `/albums/${album.id}/` },
+	]}
 >
 	<div
 		class="flex w-full relative min-h-32"
@@ -39,7 +44,7 @@ const photoCount = album.photos.length - videoCount;
 			<div class="mb-6">
 				<a
 					href="/albums/"
-					class="profile-social-btn inline-flex rounded-full px-3.5 py-1.5 gap-1.5 text-sm font-medium"
+					class="profile-social-btn inline-flex min-h-10 rounded-full px-3.5 py-2 gap-1.5 text-sm font-medium"
 				>
 					<svg
 						class="w-4 h-4"
@@ -58,7 +63,7 @@ const photoCount = album.photos.length - videoCount;
 				</a>
 			</div>
 
-			<header class="mb-8 border-b border-[color:var(--editorial-rule)] pb-5">
+			<div class="page-header mb-8 border-b border-[color:var(--editorial-rule)] pb-5">
 				<h1
 					class="text-2xl md:text-3xl font-bold text-90 mb-3 relative pl-4
                   before:w-1 before:h-7 before:rounded-md before:bg-(--primary)
@@ -100,7 +105,7 @@ const photoCount = album.photos.length - videoCount;
 						)
 					}
 				</div>
-			</header>
+			</div>
 
 			<div
 				class={`photo-gallery ${album.layout === "masonry" ? "masonry-layout" : "grid-layout"}`}
@@ -175,7 +180,8 @@ const photoCount = album.photos.length - videoCount;
 											height={photo.height}
 											alt={photo.alt}
 											class="photo-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out cursor-pointer"
-											loading={index < 3 ? "eager" : "lazy"}
+											loading={index < 2 ? "eager" : "lazy"}
+											fetchpriority={index === 0 ? "high" : undefined}
 											decoding="async"
 										/>
 									</picture>
@@ -242,5 +248,11 @@ const photoCount = album.photos.length - videoCount;
 	.masonry-layout .photo-item {
 		break-inside: avoid;
 		margin-bottom: 1rem;
+	}
+
+	@media (hover: none) {
+		.photo-item figcaption {
+			opacity: 1;
+		}
 	}
 </style>

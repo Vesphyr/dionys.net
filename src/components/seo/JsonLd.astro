@@ -4,7 +4,7 @@ import { serializeJsonLd } from "@/utils/blog-schema";
 import { url } from "@/utils/url-utils";
 
 interface Props {
-    type?: "website" | "article" | "person";
+    type?: "website" | "article" | "person" | "collection" | "gallery";
     includeBlogPosting?: boolean;
     article?: {
         title: string;
@@ -13,10 +13,26 @@ interface Props {
         modified?: Date;
         image?: string;
     };
+    canonicalUrl?: string;
+    pageTitle?: string;
+    pageDescription?: string;
+    pageImage?: string;
+    breadcrumbs?: Array<{ name: string; url: string }>;
 }
 
-const { type = "website", includeBlogPosting = true, article } = Astro.props;
+const {
+    type = "website",
+    includeBlogPosting = true,
+    article,
+    canonicalUrl,
+    pageTitle,
+    pageDescription,
+    pageImage,
+    breadcrumbs,
+} = Astro.props;
+const resolvedUrl = canonicalUrl || Astro.url.href;
 const logoUrl = new URL(url("/favicon/favicon.png"), siteConfig.siteURL).toString();
+const avatarUrl = new URL(url("/images/about/avatar-004.webp"), siteConfig.siteURL).toString();
 const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
@@ -38,7 +54,7 @@ const personSchema = {
     "@type": "Person",
     name: profileConfig.name,
     url: siteConfig.siteURL,
-    image: logoUrl,
+    image: avatarUrl,
     description: profileConfig.bio,
     sameAs: profileConfig.links.map((link) => link.url),
 };
@@ -72,27 +88,65 @@ const articleSchema = article
         },
         mainEntityOfPage: {
             "@type": "WebPage",
-            "@id": Astro.url.href,
+            "@id": resolvedUrl,
         },
     }
     : null;
-const schemas = [];
-if (type === "website" || type === "article") {
-    schemas.push(websiteSchema);
-}
-if (type === "person" || type === "article") {
+const schemas: Record<string, unknown>[] = [websiteSchema];
+if (type === "article") {
     schemas.push(personSchema);
-}
-if (type === "article" && article) {
     if (includeBlogPosting && articleSchema) {
         schemas.push(articleSchema);
     }
+} else if (type === "person") {
+    schemas.push({
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        name: pageTitle || profileConfig.name,
+        description: pageDescription || profileConfig.bio,
+        url: resolvedUrl,
+        mainEntity: personSchema,
+    });
+} else if (type === "collection") {
+    schemas.push({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: pageTitle || siteConfig.title,
+        description: pageDescription || siteConfig.subtitle,
+        url: resolvedUrl,
+    });
+} else if (type === "gallery") {
+    schemas.push({
+        "@context": "https://schema.org",
+        "@type": "ImageGallery",
+        name: pageTitle || siteConfig.title,
+        description: pageDescription || siteConfig.subtitle,
+        url: resolvedUrl,
+        image: pageImage,
+    });
+}
+
+if (breadcrumbs && breadcrumbs.length > 0) {
     schemas.push({
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
             { "@type": "ListItem", position: 1, name: siteConfig.title, item: siteConfig.siteURL },
-            { "@type": "ListItem", position: 2, name: article.title, item: Astro.url.href },
+            ...breadcrumbs.map((crumb, index) => ({
+                "@type": "ListItem",
+                position: index + 2,
+                name: crumb.name,
+                item: new URL(url(crumb.url), siteConfig.siteURL).toString(),
+            })),
+        ],
+    });
+} else if (type === "article" && article) {
+    schemas.push({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+            { "@type": "ListItem", position: 1, name: siteConfig.title, item: siteConfig.siteURL },
+            { "@type": "ListItem", position: 2, name: article.title, item: resolvedUrl },
         ],
     });
 }

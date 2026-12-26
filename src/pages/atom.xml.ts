@@ -17,7 +17,7 @@ export async function GET(context: APIContext): Promise<Response> {
   const siteUrl = String(context.site);
   const selfUrl = new URL("atom.xml", context.site).toString();
   const posts = (await getSortedPosts()).filter(
-    (post) => !(post.data as any).encrypted && post.data.draft !== true,
+    (post) => post.data.draft !== true,
   );
 
   const latestTimestamp = posts.reduce((max, post) => {
@@ -58,9 +58,16 @@ export async function GET(context: APIContext): Promise<Response> {
       <name>${escapeXmlText(profileConfig.name)}</name>
     </author>`;
 
-    if (post.data.category) {
+    const categories = Array.from(
+      new Set(
+        [post.data.category, ...(post.data.tags ?? [])].filter(
+          (item): item is string => Boolean(item),
+        ),
+      ),
+    );
+    for (const term of categories) {
       atomFeed += `
-    <category term="${escapeXmlAttribute(post.data.category)}"></category>`;
+    <category term="${escapeXmlAttribute(term)}"></category>`;
     }
 
     atomFeed += `

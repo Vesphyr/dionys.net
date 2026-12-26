@@ -66,6 +66,11 @@
     border-top: 1px solid var(--player-divider);
   }
 
+  .play-hero-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
   .music-player:not(.hidden-mode) .playlist-panel {
     width: 100%;
   }

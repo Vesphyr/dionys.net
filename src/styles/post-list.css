@@ -71,8 +71,8 @@
 }
 
 #post-list-container .post-card-shell:hover .post-index-stamp {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: var(--primary-fill, var(--primary));
+  border-color: var(--primary-fill, var(--primary));
   color: var(--index-stamp-hover-fg);
   transform: translateX(2px);
 }
@@ -119,7 +119,7 @@
   line-height: 1.82;
 }
 
-#post-list-container > :global(*) {
+#post-list-container > * {
   transition:
     opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -144,12 +144,12 @@
     padding: 1.35rem 0.25rem;
   }
 
-  #post-list-container > :global(:first-child) {
+  #post-list-container > :first-child {
     content-visibility: visible;
     contain-intrinsic-size: auto;
   }
 
-  #post-list-container > :global(*) {
+  #post-list-container > * {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;

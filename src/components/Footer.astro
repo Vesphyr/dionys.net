@@ -14,24 +14,24 @@ const currentYear = new Date().getFullYear();
 	class="transition rounded-2xl mb-12 flex flex-col items-center justify-center px-6"
 >
 	<div class="transition text-50 text-[13px] leading-6 text-center tabular-nums">
-		<div class="mb-2 tracking-wide">
-			&copy; <span>{currentYear}</span>
-			<span class="text-(--primary-text) font-medium">{profileConfig.name}</span>
-			<span class="mx-2 opacity-40">·</span>
+		<div class="mb-2 tracking-wide flex flex-wrap items-center justify-center">
+			<span>&copy; <span>{currentYear}</span></span>
+			<span class="text-(--primary-text) font-medium ml-1">{profileConfig.name}</span>
+			<span class="mx-2 opacity-40" aria-hidden="true">·</span>
 			<a
-				class="transition link text-(--primary-text) font-medium"
+				class="transition link inline-flex items-center min-h-10 px-2 text-(--primary-text) font-medium"
 				href={url("rss.xml")}
 				>RSS</a
 			>
-			<span class="mx-1 opacity-35">/</span>
+			<span class="opacity-35" aria-hidden="true">/</span>
 			<a
-				class="transition link text-(--primary-text) font-medium"
+				class="transition link inline-flex items-center min-h-10 px-2 text-(--primary-text) font-medium"
 				href={url("atom.xml")}
 				>Atom</a
 			>
-			<span class="mx-1 opacity-35">/</span>
+			<span class="opacity-35" aria-hidden="true">/</span>
 			<a
-				class="transition link text-(--primary-text) font-medium"
+				class="transition link inline-flex items-center min-h-10 px-2 text-(--primary-text) font-medium"
 				href={url("sitemap-index.xml")}>站点地图</a
 			>
 		</div>

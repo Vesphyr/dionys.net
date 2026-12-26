@@ -1,6 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getRunningDays } from "../src/utils/date-utils.ts";
+import {
+  formatDateToYYYYMMDD,
+  getRunningDays,
+} from "../src/utils/date-utils.ts";
+
+test("formatDateToYYYYMMDD respects UTC+8 default and explicit timezone offset", () => {
+  assert.equal(
+    formatDateToYYYYMMDD(new Date("2026-04-01T00:00:00.000Z")),
+    "2026-04-01",
+  );
+  assert.equal(
+    formatDateToYYYYMMDD(new Date("2026-04-01T16:30:00.000Z")),
+    "2026-04-02",
+  );
+  assert.equal(
+    formatDateToYYYYMMDD(new Date("2026-04-01T16:30:00.000Z"), 0),
+    "2026-04-01",
+  );
+});
 
 test("getRunningDays respects the configured site timezone", () => {
   assert.equal(

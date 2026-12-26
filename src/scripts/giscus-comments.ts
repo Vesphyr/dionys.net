@@ -42,6 +42,19 @@ function mountGiscus(container: HTMLElement): void {
   script.setAttribute("data-input-position", "top");
   script.setAttribute("data-theme", getThemeUrl());
   script.setAttribute("data-lang", "zh-CN");
+  script.onerror = () => {
+    const fallback = document.createElement("p");
+    fallback.className = "text-sm text-60 m-0 leading-relaxed";
+    fallback.append("评论区暂时无法加载，请检查网络或前往 ");
+    const link = document.createElement("a");
+    link.href = `https://github.com/${repo}/discussions`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.className = "underline text-(--primary-text) hover:text-(--primary)";
+    link.textContent = "GitHub Discussions";
+    fallback.append(link, " 参与讨论。");
+    container.replaceChildren(fallback);
+  };
 
   container.replaceChildren(script);
 }

@@ -133,16 +133,6 @@
     display: none;
   }
 
-  .text-90,
-  .text-75,
-  .text-70,
-  .text-60,
-  .text-50,
-  .text-30,
-  .text-25 {
-    color: var(--text-main);
-  }
-
   .dropdown-container {
     @apply relative;
   }
@@ -160,10 +150,6 @@
     margin-right: 0.55rem;
     background: transparent !important;
     color: color-mix(in oklch, var(--primary) 90%, white 10%);
-  }
-
-  .with-divider {
-    @apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-(--content-meta) before:text-base before:font-medium before:first-of-type:hidden before:transition-colors before:duration-150;
   }
 }
 
@@ -185,46 +171,4 @@
 .text-30,
 .text-25 {
   color: var(--text-tertiary);
-}
-
-.post-card-item + .post-card-item {
-  position: relative;
-}
-
-.post-card-item + .post-card-item::before {
-  content: "";
-  position: absolute;
-  top: -0.8rem;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in oklch, currentColor 10%, transparent) 14%,
-    color-mix(in oklch, currentColor 10%, transparent) 86%,
-    transparent 100%
-  );
-}
-
-#navbar[data-scrolled="true"] > div {
-  background: var(--navbar-scrolled-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-radius: 0 !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 58%, transparent) !important;
-  box-shadow: none !important;
-}
-
-/* WCAG AAA 2.5.5 目标尺寸 ≥44×44px：图标按钮视觉保持小巧，
-   ::before 隐形扩展命中区域。伪元素属于元素自身，扩展区可点击。 */
-.btn-plain {
-  position: relative;
-}
-
-.btn-plain::before {
-  content: "";
-  position: absolute;
-  inset: -8px;
-  border-radius: inherit;
 }

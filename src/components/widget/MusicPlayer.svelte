@@ -67,8 +67,18 @@
   let audioLoadTimeout: ReturnType<typeof setTimeout> | undefined;
   let loadSongTimeout: ReturnType<typeof setTimeout> | undefined;
   let skipTimeout: ReturnType<typeof setTimeout> | undefined;
-  let pendingCanPlayHandler: (() => void) | null = null;
   let failedPlaybackAttempts = 0;
+  let playHistory: number[] = [];
+  let activeDragCleanup: (() => void) | null = null;
+
+  function syncInert(node: HTMLElement, value: boolean) {
+    node.inert = value;
+    return {
+      update(next: boolean) {
+        node.inert = next;
+      },
+    };
+  }
 
   function queueSongTitleMeasure() {
     if (isHidden) {
@@ -136,13 +146,6 @@
     if (!loadSongTimeout) return;
     clearTimeout(loadSongTimeout);
     loadSongTimeout = undefined;
-  }
-
-  function clearPendingCanPlay() {
-    if (audio && pendingCanPlayHandler) {
-      audio.removeEventListener("canplay", pendingCanPlayHandler);
-    }
-    pendingCanPlayHandler = null;
   }
 
   function startAudioLoadTimeout() {
@@ -358,6 +361,13 @@
     isHidden = !isHidden;
     if (isHidden) {
       showPlaylist = false;
+      if (
+        typeof document !== "undefined" &&
+        document.activeElement instanceof HTMLElement &&
+        playerRoot?.contains(document.activeElement)
+      ) {
+        document.activeElement.blur();
+      }
     } else if (!playlistLoaded) {
       void lazyLoadPlaylist(false);
     }
@@ -386,9 +396,24 @@
   function previousSong() {
     if (playlist.length <= 1) return;
 
-    // Mirrors nextSong: in shuffle mode pick a random playable track,
-    // otherwise walk backwards to the previous playable one, skipping
-    // broken songs in both cases.
+    if (isShuffled) {
+      while (playHistory.length > 0) {
+        const prevIdx = playHistory.pop();
+        if (
+          typeof prevIdx === "number" &&
+          prevIdx >= 0 &&
+          prevIdx < playlist.length &&
+          prevIdx !== currentIndex &&
+          !brokenSongs.has(playlist[prevIdx]?.id)
+        ) {
+          playSong(prevIdx, true, false);
+          return;
+        }
+      }
+    }
+
+    // Mirrors nextSong: in shuffle mode pick a random playable track if history is empty,
+    // otherwise walk backwards to the previous playable one, skipping broken songs.
     let newIndex = currentIndex;
     for (let i = 0; i < playlist.length; i++) {
       if (isShuffled) {
@@ -399,7 +424,7 @@
         newIndex = newIndex > 0 ? newIndex - 1 : playlist.length - 1;
       }
       if (!brokenSongs.has(playlist[newIndex]?.id)) {
-        playSong(newIndex);
+        playSong(newIndex, true, false);
         return;
       }
     }
@@ -424,8 +449,15 @@
     }
   }
 
-  function playSong(index: number, autoPlay = true) {
+  function playSong(index: number, autoPlay = true, recordHistory = true) {
     if (index < 0 || index >= playlist.length) return;
+
+    if (recordHistory && index !== currentIndex) {
+      playHistory.push(currentIndex);
+      if (playHistory.length > 50) {
+        playHistory.splice(0, playHistory.length - 50);
+      }
+    }
 
     willAutoPlay = autoPlay;
     currentIndex = index;
@@ -439,7 +471,6 @@
     clearTimeout(skipTimeout);
     skipTimeout = undefined;
     cancelAudioFade();
-    clearPendingCanPlay();
 
     if (audio) {
       audio.volume = DEFAULT_AUDIO_VOLUME;
@@ -547,6 +578,8 @@
   function handleAudioEnded() {
     if (isRepeating === 1) {
       audio.currentTime = 0;
+      currentTime = 0;
+      lastSavedTime = 0;
       audio.play().catch(() => {});
       return;
     }
@@ -597,12 +630,9 @@
     }
   }
 
-  function setProgress(event: MouseEvent) {
-    seekToClientX(event.clientX);
-  }
-
   function handleProgressPointerDown(event: PointerEvent) {
     if (event.button !== 0) return;
+    activeDragCleanup?.();
     isDraggingProgress = true;
     seekToClientX(event.clientX);
 
@@ -610,16 +640,20 @@
       seekToClientX(moveEvent.clientX);
     };
 
-    const onPointerUp = () => {
+    const cleanupDrag = () => {
       isDraggingProgress = false;
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", onPointerUp);
-      window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointerup", cleanupDrag);
+      window.removeEventListener("pointercancel", cleanupDrag);
+      if (activeDragCleanup === cleanupDrag) {
+        activeDragCleanup = null;
+      }
     };
 
+    activeDragCleanup = cleanupDrag;
     window.addEventListener("pointermove", onPointerMove);
-    window.addEventListener("pointerup", onPointerUp);
-    window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("pointerup", cleanupDrag);
+    window.addEventListener("pointercancel", cleanupDrag);
   }
 
   function formatTime(seconds: number): string {
@@ -698,10 +732,10 @@
     );
 
     return () => {
+      activeDragCleanup?.();
       cancelAudioFade();
       clearAudioLoadTimeout();
       clearLoadSongTimeout();
-      clearPendingCanPlay();
       clearTimeout(skipTimeout);
       clearTimeout(errorTimer);
       cleanups.forEach((cleanup) => cleanup());
@@ -740,7 +774,9 @@
       songArtist={currentSong.artist}
       {trackNumber}
       {progressPercent}
-      ariaLabel={"显示音乐播放器"}
+      ariaLabel={isPlaying && currentSong.title
+        ? `展开音乐播放器（正在播放：${currentSong.title}）`
+        : "显示音乐播放器"}
       onToggle={toggleHidden}
     />
 
@@ -756,7 +792,7 @@
             <button
               type="button"
               on:click={hideError}
-              class="w-9 h-9 flex items-center justify-center text-white/70 hover:text-white transition-colors shrink-0"
+              class="w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-white/70 hover:text-white transition-colors shrink-0"
               aria-label="关闭"
             >
               <Icon icon="material-symbols:close" class="text-base" />
@@ -789,6 +825,7 @@
         class:scale-95={isHidden}
         class:pointer-events-none={isHidden}
         aria-hidden={isHidden}
+        use:syncInert={isHidden}
       >
         <div class="expanded-player-surface">
           <div class="deck-cover" class:is-playing={isPlaying && !isLoading}>
@@ -828,7 +865,7 @@
                 class="progress-bar group relative flex-1 py-2.5 -my-2.5 cursor-pointer select-none touch-none"
                 bind:this={progressBar}
                 on:pointerdown|stopPropagation={handleProgressPointerDown}
-                on:click|stopPropagation={setProgress}
+                on:click|stopPropagation
                 on:keydown={(e) => {
                   const SEEK_STEP_SECONDS = 5;
                   let newTime: number | null = null;
@@ -857,8 +894,18 @@
                   }
                   if (newTime !== null && audio && duration > 0) {
                     const clamped = Math.min(Math.max(newTime, 0), duration);
-                    audio.currentTime = clamped;
                     currentTime = clamped;
+                    if (audio.readyState >= 1) {
+                      audio.currentTime = clamped;
+                      pendingSeekTime = null;
+                    } else {
+                      pendingSeekTime = clamped;
+                    }
+                    lastSavedTime = Math.floor(clamped);
+                    savePersistedPlayerState({
+                      songId: currentSong.id,
+                      currentTime: lastSavedTime,
+                    });
                   }
                 }}
                 role="slider"
@@ -887,7 +934,7 @@
           <div class="controls">
             <button
               type="button"
-              class="player-icon-btn w-9 h-9 shrink-0"
+              class="player-icon-btn w-10 h-10 md:w-9 md:h-9 shrink-0"
               class:is-accent={!isShuffled || isRepeating === 1}
               aria-label={isShuffled
                 ? "随机播放"
@@ -908,7 +955,7 @@
 
             <button
               type="button"
-              class="player-icon-btn w-9 h-9 shrink-0"
+              class="player-icon-btn w-10 h-10 md:w-9 md:h-9 shrink-0"
               on:click={previousSong}
               aria-label={"上一首"}
               disabled={playlist.length <= 1}
@@ -940,7 +987,7 @@
 
             <button
               type="button"
-              class="player-icon-btn w-9 h-9 shrink-0"
+              class="player-icon-btn w-10 h-10 md:w-9 md:h-9 shrink-0"
               aria-label={"下一首"}
               on:click={() => nextSong()}
               disabled={playlist.length <= 1}
@@ -951,7 +998,7 @@
             <button
               bind:this={playlistToggleButton}
               type="button"
-              class="player-icon-btn w-9 h-9 flex items-center justify-center shrink-0"
+              class="player-icon-btn w-10 h-10 md:w-9 md:h-9 flex items-center justify-center shrink-0"
               class:is-accent={showPlaylist}
               aria-label={"播放列表"}
               aria-expanded={showPlaylist}
@@ -965,7 +1012,7 @@
 
             <button
               type="button"
-              class="player-icon-btn w-9 h-9 flex items-center justify-center shrink-0"
+              class="player-icon-btn w-10 h-10 md:w-9 md:h-9 flex items-center justify-center shrink-0"
               aria-label={"收起音乐播放器"}
               on:click={toggleHidden}
               title={"收起音乐播放器"}

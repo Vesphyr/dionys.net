@@ -36,33 +36,3 @@ export function bindPlayerDocumentEvents(
     document.removeEventListener("keydown", handleDocumentKeydown);
   };
 }
-
-type ScheduleInitialPlaylistLoadOptions = {
-  enabled: boolean;
-  isMobileViewport: boolean;
-  lazyLoadPlaylist: () => void;
-};
-
-export function scheduleInitialPlaylistLoad(
-  options: ScheduleInitialPlaylistLoadOptions,
-) {
-  const { enabled, isMobileViewport, lazyLoadPlaylist } = options;
-  if (!enabled) return;
-
-  if (!isMobileViewport) {
-    lazyLoadPlaylist();
-    return;
-  }
-
-  if ("requestIdleCallback" in window) {
-    requestIdleCallback(
-      () => {
-        lazyLoadPlaylist();
-      },
-      { timeout: 5000 },
-    );
-    return;
-  }
-
-  setTimeout(lazyLoadPlaylist, 3000);
-}

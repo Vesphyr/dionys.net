@@ -32,53 +32,53 @@ const visibleHeadings = headings
 	});
 ---
 
-<WidgetLayout
-	id="card-toc"
-	name="目录"
-	class={className}
-	style={style}
->
-	<button
-		slot="title-icon"
-		id="toc-collapse-btn"
-		type="button"
-		class="hidden lg:inline-flex items-center gap-0.5 ml-1 px-2 py-1 rounded-lg text-xs font-medium text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
-		aria-label="收起目录"
-		title="收起目录"
-	>
-		<Icon name="material-symbols:chevron-left-rounded" class="text-base" />
-		<span>收起</span>
-	</button>
-	<div
-		class:list={["card-toc-wrapper", { hidden: visibleHeadings.length === 0 }]}
-	>
-		<div class="toc-scroll-container overflow-y-auto overflow-x-hidden">
-			<nav class="toc-content" aria-label="文章目录" data-card-toc-content>
-				{
-					visibleHeadings.map((heading) => (
-						<a
-							href={`#${heading.slug}`}
-							class="card-toc-item"
-							style={`padding-left: ${0.5 + heading.indent}rem`}
-							data-heading-id={heading.slug}
-						>
-							{heading.badgeNumber !== null ? (
-								<span class="card-toc-badge" aria-hidden="true">
-									{heading.badgeNumber}
-								</span>
-							) : heading.indent === 1 ? (
-								<span class="card-toc-dot" aria-hidden="true" />
-							) : (
-								<span class="card-toc-dot-small" aria-hidden="true" />
-							)}
-							<span class="card-toc-text">{heading.cleanText}</span>
-						</a>
-					))
-				}
-			</nav>
-		</div>
-	</div>
-</WidgetLayout>
+{
+	visibleHeadings.length > 0 && (
+		<WidgetLayout
+			id="card-toc"
+			name="目录"
+			class={className}
+			style={style}
+		>
+			<button
+				slot="title-icon"
+				id="toc-collapse-btn"
+				type="button"
+				class="hidden lg:inline-flex items-center gap-0.5 ml-1 px-2 py-1 rounded-lg text-xs font-medium text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
+				aria-label="收起目录"
+				title="收起目录"
+			>
+				<Icon name="material-symbols:chevron-left-rounded" class="text-base" />
+				<span>收起</span>
+			</button>
+			<div class="card-toc-wrapper">
+				<div class="toc-scroll-container overflow-y-auto overflow-x-hidden">
+					<nav class="toc-content" aria-label="文章目录" data-card-toc-content>
+						{visibleHeadings.map((heading) => (
+							<a
+								href={`#${heading.slug}`}
+								class="card-toc-item"
+								style={`padding-left: ${0.5 + heading.indent}rem`}
+								data-heading-id={heading.slug}
+							>
+								{heading.badgeNumber !== null ? (
+									<span class="card-toc-badge" aria-hidden="true">
+										{heading.badgeNumber}
+									</span>
+								) : heading.indent === 1 ? (
+									<span class="card-toc-dot" aria-hidden="true" />
+								) : (
+									<span class="card-toc-dot-small" aria-hidden="true" />
+								)}
+								<span class="card-toc-text">{heading.cleanText}</span>
+							</a>
+						))}
+					</nav>
+				</div>
+			</div>
+		</WidgetLayout>
+	)
+}
 
 <style>
 	:global(widget-layout[data-id="card-toc"]) {
@@ -112,7 +112,7 @@ const visibleHeadings = headings
 		padding-top: 0.4rem;
 		padding-bottom: 1.75rem;
 		border-top: 1px solid var(--editorial-rule);
-		max-height: calc(100vh - 16rem);
+		max-height: calc(100dvh - 17.5rem);
 	}
 
 	.toc-scroll-container::-webkit-scrollbar {

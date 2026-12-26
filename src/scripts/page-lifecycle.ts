@@ -110,6 +110,12 @@ function handleDomReady(): void {
   runAll();
 }
 
+function cleanupActiveRecords(): void {
+  lifecycleState.records.forEach((record) => {
+    invalidateRecord(record);
+  });
+}
+
 function handlePageLoad(): void {
   runAll();
 }
@@ -120,6 +126,7 @@ function setupPageLifecycle(): void {
   }
   lifecycleState.isSetup = true;
 
+  document.addEventListener("astro:before-swap", cleanupActiveRecords);
   document.addEventListener("astro:page-load", handlePageLoad);
 
   if (document.readyState === "loading") {

@@ -34,19 +34,37 @@ export default defineConfig({
             preprocess: vitePreprocess(),
         }),
         sitemap({
+            filter: (page) => !page.endsWith("/404/") && !page.endsWith("/404.html"),
             serialize: (item) => {
-                if (item.url.includes("/posts/")) {
+                const pathname = new URL(item.url).pathname;
+                if (pathname.includes("/posts/")) {
                     item.changefreq = "monthly";
                     item.priority = 0.8;
-                } else if (item.url.replace(/\/$/, "") === siteConfig.siteURL.replace(/\/$/, "")) {
+                } else if (pathname === "/") {
                     item.changefreq = "weekly";
                     item.priority = 1.0;
+                } else if (pathname === "/albums/" || pathname === "/archive/") {
+                    item.changefreq = "weekly";
+                    item.priority = 0.7;
+                } else if (pathname.startsWith("/albums/")) {
+                    item.changefreq = "monthly";
+                    item.priority = 0.7;
+                } else if (pathname === "/about/") {
+                    item.changefreq = "monthly";
+                    item.priority = 0.6;
                 }
                 return item;
             },
         }),
     ],
     markdown: {
+        shikiConfig: {
+            themes: {
+                light: "github-light",
+                dark: "github-dark",
+            },
+            defaultColor: false,
+        },
         remarkPlugins: [
             remarkContent,
             remarkFixGithubAdmonitions,

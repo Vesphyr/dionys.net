@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   rehypeImageWidth,
   rehypeMediaGrid,
+  rehypeWrapTable,
   resolveOrientedDimensions,
 } from "../src/plugins/rehype-enhancements.mjs";
 import {
@@ -90,6 +91,43 @@ test("rehypeImageWidth promotes solo w-% image paragraphs to figure and rehypeMe
   assert.deepEqual(tree.children[0].properties.className, ["md-media-grid"]);
   assert.equal(tree.children[0].children.length, 2);
   assert.equal(tree.children[0].children[0].children[0].tagName, "figure");
+});
+
+test("rehypeWrapTable adds keyboard region attributes and rehypeImageWidth prioritizes first local image", async () => {
+  const tableTree = {
+    type: "root",
+    children: [{ type: "element", tagName: "table", properties: {}, children: [] }],
+  };
+  rehypeWrapTable()(tableTree);
+  assert.deepEqual(tableTree.children[0].properties, {
+    className: ["table-wrapper"],
+    tabIndex: 0,
+    role: "region",
+    ariaLabel: "数据表格",
+  });
+
+  const imgTree = {
+    type: "root",
+    children: [
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: "/images/first.webp", width: 800, height: 600 },
+        children: [],
+      },
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: "/images/second.webp", width: 800, height: 600 },
+        children: [],
+      },
+    ],
+  };
+  await rehypeImageWidth()(imgTree);
+  assert.equal(imgTree.children[0].properties.loading, "eager");
+  assert.equal(imgTree.children[0].properties.fetchpriority, "high");
+  assert.equal(imgTree.children[1].properties.loading, "lazy");
+  assert.equal(imgTree.children[1].properties.fetchpriority, undefined);
 });
 
 test("resolveOrientedDimensions swaps width and height for EXIF orientations 5-8", () => {

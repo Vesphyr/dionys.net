@@ -46,6 +46,10 @@ test("rewriteHeadersCsp replaces unsafe-inline while keeping external hosts and 
   assert.ok(updated.includes("https://static.cloudflareinsights.com https://giscus.app"));
   assert.ok(updated.includes(`script-src-attr 'unsafe-hashes' ${attrHash};`));
 
+  const noAttrs = rewriteHeadersCsp(headers, new Set([scriptHash]), new Set());
+  assert.ok(noAttrs.includes("script-src-attr 'none';"));
+  assert.doesNotMatch(noAttrs, /unsafe-hashes/);
+
   assert.throws(
     () => rewriteHeadersCsp("/*\n  X-Test: 1\n", new Set([scriptHash]), new Set()),
     /no Content-Security-Policy/,

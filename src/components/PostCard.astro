@@ -52,10 +52,13 @@ const { remarkPluginFrontmatter } = await render(entry);
 					}
 					{
 						pinned && (
-							<Icon
-								name="material-symbols:keep"
-								class="post-pinned-icon inline text-(--primary) text-xl -translate-y-0.5 flex-shrink-0"
-							/>
+							<>
+								<Icon
+									name="material-symbols:keep"
+									class="post-pinned-icon inline text-(--primary) text-xl -translate-y-0.5 flex-shrink-0"
+								/>
+								<span class="sr-only">置顶：</span>
+							</>
 						)
 					}
 					<span class="flex-shrink min-w-0">{title}</span>

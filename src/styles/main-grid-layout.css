@@ -83,6 +83,7 @@
 
   #main-grid[data-is-post-page="true"] #main-content {
     grid-column: 1 / -1;
+    transition: padding-left 0.24s ease;
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="true"]
@@ -104,6 +105,11 @@
 }
 
 @media (min-width: 1024px) and (max-width: 1535px) {
+  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #main-content {
+    padding-left: 17.5rem;
+  }
+
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #left-sidebar-column {
     background: var(--display-panel-bg);

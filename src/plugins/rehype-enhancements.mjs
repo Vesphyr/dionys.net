@@ -63,7 +63,12 @@ export function rehypeWrapTable() {
         parent.children[index] = {
           type: "element",
           tagName: "div",
-          properties: { className: ["table-wrapper"] },
+          properties: {
+            className: ["table-wrapper"],
+            tabIndex: 0,
+            role: "region",
+            ariaLabel: "数据表格",
+          },
           children: [node],
         };
       }
@@ -88,6 +93,7 @@ export function rehypeImageWidth() {
   const regex = / w-([0-9]+)%/;
   return async (tree) => {
     const localImages = [];
+    let localImgIndex = 0;
 
     visit(tree, "element", (node, index, parent) => {
       if (node.tagName !== "img") return;
@@ -95,7 +101,13 @@ export function rehypeImageWidth() {
       const props = (node.properties ??= {});
       const src = typeof props.src === "string" ? props.src : "";
       if (src.startsWith("/assets/") || src.startsWith("/images/")) {
-        props.loading ??= "lazy";
+        if (localImgIndex === 0) {
+          props.loading ??= "eager";
+          props.fetchpriority ??= "high";
+        } else {
+          props.loading ??= "lazy";
+        }
+        localImgIndex += 1;
         props.decoding ??= "async";
         if (!props.width || !props.height) {
           localImages.push({ node, props, src });

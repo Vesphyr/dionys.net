@@ -176,29 +176,13 @@ async function optimizeHtmlFile(htmlPath, cssManifest, fontHashes) {
     }
     const canHref = canonicalHref(href, cssManifest);
     if (!canHref) continue;
-    if (classification === "core") {
-      if (
-        link.getAttribute("rel") !== "stylesheet" ||
-        link.getAttribute("href") !== canHref
-      ) {
-        toModify.push({ link, rel: "stylesheet", href: canHref });
-        modified = true;
-      }
-    } else {
-      if (
-        link.getAttribute("rel") !== "preload" ||
-        link.getAttribute("href") !== canHref ||
-        !link.getAttribute("onload")
-      ) {
-        toModify.push({
-          link,
-          rel: "preload",
-          href: canHref,
-          as: "style",
-          onload: "this.onload=null;this.rel='stylesheet'",
-        });
-        modified = true;
-      }
+    if (
+      link.getAttribute("rel") !== "stylesheet" ||
+      link.getAttribute("href") !== canHref ||
+      link.getAttribute("onload")
+    ) {
+      toModify.push({ link, rel: "stylesheet", href: canHref });
+      modified = true;
     }
   }
   for (const link of toRemove) {

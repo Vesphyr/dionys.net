@@ -138,7 +138,7 @@ const articleMeta = {
 				<button
 					type="button"
 					data-copy-post-link
-					class="ml-auto profile-social-btn rounded-lg px-3 py-1 gap-1.5 text-xs font-medium cursor-pointer"
+					class="ml-auto profile-social-btn rounded-lg min-h-10 md:min-h-9 px-3 py-1.5 gap-1.5 text-xs font-medium cursor-pointer"
 					aria-label="复制文章链接"
 				>
 					<Icon name="material-symbols:link-rounded" class="text-sm text-(--primary)" />
@@ -193,7 +193,7 @@ const articleMeta = {
 								<a
 									href={`#${h.slug}`}
 									data-mobile-toc-link
-									class="block rounded-lg py-1.5 pr-2 text-sm text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition-colors truncate"
+									class="flex items-center min-h-11 rounded-lg py-2.5 pr-2 text-sm text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition-colors truncate"
 									style={`padding-left: ${0.65 + (h.depth - minHeadingDepth) * 0.85}rem;`}
 								>
 									{h.text.replace(/\s*#+\s*$/, "")}
@@ -220,7 +220,7 @@ const articleMeta = {
 						{entry.data.tags.map((tag: string) => (
 							<a
 								href={getTagUrl(tag)}
-								class="post-tag-chip inline-flex items-center px-3 py-1 text-xs font-medium bg-(--surface-tint) border border-[color:var(--editorial-rule)] text-75 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+								class="post-tag-chip inline-flex items-center min-h-10 md:min-h-8 px-3 py-1.5 md:py-1 text-xs font-medium bg-(--surface-tint) border border-[color:var(--editorial-rule)] text-75 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
 							>
 								#{tag}
 							</a>
@@ -291,19 +291,33 @@ const articleMeta = {
 
 			const cleanups: Array<() => void> = [];
 			const headingEls = container.querySelectorAll<HTMLElement>(
-				"h2[id], h3[id]",
+				"h2[id], h3[id], h4[id]",
 			);
+
+			const liveStatus = document.createElement("span");
+			liveStatus.className = "sr-only";
+			liveStatus.setAttribute("role", "status");
+			liveStatus.setAttribute("aria-live", "polite");
+			container.appendChild(liveStatus);
+			cleanups.push(() => liveStatus.remove());
+
+			let statusTimer: ReturnType<typeof setTimeout> | undefined;
+			cleanups.push(() => clearTimeout(statusTimer));
 
 			headingEls.forEach((heading) => {
 				if (heading.querySelector(".heading-anchor-copy")) return;
 				const id = heading.id;
 				if (!id) return;
 
+				const headingText = (heading.textContent || "").trim().replace(/\s*#+\s*$/, "");
 				const btn = document.createElement("button");
 				btn.type = "button";
 				btn.className = "heading-anchor-copy";
 				btn.textContent = "#";
-				btn.setAttribute("aria-label", "复制该章节链接");
+				btn.setAttribute(
+					"aria-label",
+					headingText ? `复制「${headingText}」章节链接` : "复制该章节链接",
+				);
 				btn.title = "复制章节链接";
 
 				let resetTimer: ReturnType<typeof setTimeout> | undefined;
@@ -315,11 +329,19 @@ const articleMeta = {
 						window.history.replaceState(null, "", `#${id}`);
 						btn.textContent = "✓";
 						btn.dataset.copied = "true";
+						liveStatus.textContent = "";
+						requestAnimationFrame(() => {
+							liveStatus.textContent = "已复制章节链接";
+						});
 						clearTimeout(resetTimer);
+						clearTimeout(statusTimer);
 						resetTimer = setTimeout(() => {
 							btn.textContent = "#";
 							delete btn.dataset.copied;
 						}, 1800);
+						statusTimer = setTimeout(() => {
+							liveStatus.textContent = "";
+						}, 2000);
 					} catch {
 						window.location.hash = id;
 					}

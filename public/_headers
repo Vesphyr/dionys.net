@@ -17,24 +17,33 @@
 /posts/*
   Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
 
-# RSS/Atom CORS headers
+# RSS/Atom/Sitemap/Robots cache & CORS headers
 /atom.xml
+  Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET
   Access-Control-Max-Age: 86400
 
 /rss.xml
+  Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET
   Access-Control-Max-Age: 86400
+
+/sitemap-index.xml
+  Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
+
+/sitemap-0.xml
+  Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
+
+/robots.txt
+  Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
 
 # Static assets - immutable long-term cache (Astro hashes filenames)
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# 音乐与封面：播放清单 /api/music/playlist 会在每条 URL 上附带 ?v=<etag>，
-# 换曲/改歌单时 URL 立刻变化，因此可安全永久缓存（CF 边缘直接命中并支持 Range → 206，
-# 无需经由 Worker 函数中转读取整包）。
+# 音乐封面静态资源；音频（.m4a）由 functions/music/[file].ts 负责流式 Range 响应与边缘缓存。
 /music/*
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
@@ -66,13 +75,13 @@
   Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
-# Image assets - immutable long-term cache
+# Unhashed image assets - 7d cache with SWR so in-place replacements propagate cleanly
 /assets/posts/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400
 
-# Public image assets - immutable long-term cache
+# Public unhashed image assets
 /images/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400
 
 # font-faces.css 是构建产物且 URL 不带 hash，因此刻意放在 /css/ 而非 /fonts/
 # （后者是 immutable 一年）。若沿用 immutable，老访客一年内都拿不到新的 @font-face
@@ -95,12 +104,13 @@
 
 # HTML pages - security headers
 # 注意：script-src 的 'unsafe-inline' 只是本地预览的回退值；构建末期
-# scripts/csp-script-hashes.mjs 会把它替换为 dist 全部内联脚本/事件处理器的
-# SHA-256 白名单（含 script-src-attr），线上策略不含 'unsafe-inline'。
+# scripts/csp-script-hashes.mjs 会把它替换为 dist 全部内联脚本的 SHA-256 白名单，
+# 并附加 script-src-attr 'none'，线上策略不含 'unsafe-inline'。
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app; img-src 'self' data: https:; media-src 'self'; font-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://giscus.app; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://giscus.app; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests

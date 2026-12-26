@@ -27,6 +27,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
         class="avatar-img-night w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         width={176}
         height={176}
+        widths={[176, 352]}
         sizes="176px"
         loading="eager"
         aspectRatio="1/1"
@@ -37,6 +38,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
         class="avatar-img-day w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         width={176}
         height={176}
+        widths={[176, 352]}
         sizes="176px"
         aspectRatio="1/1"
       />
@@ -69,8 +71,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
               rel="me noopener noreferrer"
               aria-label={item.name}
               href={item.url}
-              target={item.mobileUrl ? "_self" : "_blank"}
-              data-mobile-url={item.mobileUrl}
+              target="_blank"
               class="profile-social-btn h-10 w-10 rounded-lg active:scale-90"
             >
               <Icon name={item.icon} class="text-[1.5rem]" />
@@ -83,8 +84,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
             rel="me noopener noreferrer"
             aria-label={profileConfig.links[0].name}
             href={profileConfig.links[0].url}
-            target={profileConfig.links[0].mobileUrl ? "_self" : "_blank"}
-            data-mobile-url={profileConfig.links[0].mobileUrl}
+            target="_blank"
             class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95"
           >
             <Icon name={profileConfig.links[0].icon} class="text-[1.5rem]" />

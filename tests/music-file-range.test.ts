@@ -4,6 +4,7 @@ import {
   etagMatches,
   onRequest,
   parseRangeHeader,
+  sliceReadableStream,
 } from "../functions/music/[file].ts";
 
 function makeStream(data: Uint8Array, chunkSize = 4): ReadableStream<Uint8Array> {
@@ -168,4 +169,79 @@ test("music file handler honors weak ETag with 304 and keeps security headers on
   );
   assert.equal(missing.status, 404);
   assertSecurityHeaders(missing.headers);
+});
+
+test("sliceReadableStream pulls upstream lazily and stops on cancel", async () => {
+  let reads = 0;
+  let cancelled = false;
+  const upstream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (reads >= 10) {
+        controller.close();
+        return;
+      }
+      reads += 1;
+      controller.enqueue(new Uint8Array([reads, reads, reads, reads]));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+
+  const sliced = sliceReadableStream(upstream, 0, 39);
+  const reader = sliced.getReader();
+  const first = await reader.read();
+  assert.equal(first.done, false);
+  assert.ok(reads <= 2, `expected lazy pull, got ${reads} reads`);
+
+  await reader.cancel("done");
+  assert.equal(cancelled, true);
+});
+
+test("music file handler applies security headers on passthrough and tolerates cache put rejection", async () => {
+  const passthrough = await onRequest(
+    makeContext(
+      new Request("https://dionys.net/music/cover.jpg"),
+      "cover.jpg",
+      () =>
+        new Response("img", {
+          status: 200,
+          headers: { "content-type": "image/jpeg" },
+        }),
+    ),
+  );
+  assert.equal(passthrough.status, 200);
+  assertSecurityHeaders(passthrough.headers);
+
+  const originalCaches = (globalThis as { caches?: unknown }).caches;
+  const pending: Promise<unknown>[] = [];
+  (globalThis as { caches?: unknown }).caches = {
+    default: {
+      match: async () => undefined,
+      put: async () => {
+        throw new Error("cache quota exceeded");
+      },
+    },
+  };
+  try {
+    const res = await onRequest({
+      request: new Request("https://dionys.net/music/1.m4a"),
+      params: { file: "1.m4a" },
+      waitUntil: (p: Promise<unknown>) => pending.push(p),
+      env: {
+        ASSETS: {
+          fetch: async () =>
+            new Response(new Uint8Array([1, 2, 3]), {
+              status: 200,
+              headers: { "content-length": "3" },
+            }),
+        },
+      },
+    });
+    assert.equal(res.status, 200);
+    assertSecurityHeaders(res.headers);
+    await Promise.all(pending);
+  } finally {
+    (globalThis as { caches?: unknown }).caches = originalCaches;
+  }
 });

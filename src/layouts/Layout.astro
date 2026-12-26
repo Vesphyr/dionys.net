@@ -29,6 +29,8 @@ interface Props {
     setOGTypeArticle?: boolean;
     articleMeta?: ArticleMeta;
     includeBlogPostingJsonLd?: boolean;
+    jsonLdType?: "website" | "article" | "person" | "collection" | "gallery";
+    breadcrumbs?: Array<{ name: string; url: string }>;
     canonicalUrl?: string;
     noindex?: boolean;
     ogImage?: string;
@@ -41,6 +43,8 @@ let {
     setOGTypeArticle,
     articleMeta,
     includeBlogPostingJsonLd = true,
+    jsonLdType,
+    breadcrumbs,
     noindex,
     ogImage,
 } = Astro.props;
@@ -49,10 +53,12 @@ const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
 let pageTitle: string;
 if (title) {
     pageTitle = `${title} - ${siteConfig.title}`;
+} else if (siteConfig.subtitle) {
+    pageTitle = siteConfig.subtitle.startsWith(siteConfig.title)
+        ? siteConfig.subtitle.replace(/[。.]$/, "")
+        : `${siteConfig.title} - ${siteConfig.subtitle}`;
 } else {
-    pageTitle = siteConfig.subtitle
-        ? `${siteConfig.title} - ${siteConfig.subtitle}`
-        : siteConfig.title;
+    pageTitle = siteConfig.title;
 }
 const pageDescription = description ?? siteConfig.subtitle;
 const siteOrigin = Astro.site || Astro.url;
@@ -167,6 +173,7 @@ const skipToContentLabel = "跳转到正文";
         />
       ))
     }
+    <link rel="apple-touch-icon" href={url("/favicon/favicon.png")} />
 
     <script is:inline>
       let storedMode = null;
@@ -191,7 +198,11 @@ const skipToContentLabel = "跳转到正文";
     ></style>
 
     <script>
-      import { getConstructMode, syncThemeColorMeta } from "../utils/setting-utils";
+      import {
+        CONSTRUCT_MODE_THEME_COLORS,
+        getConstructMode,
+        syncThemeColorMeta,
+      } from "../utils/setting-utils";
 
       const themeWindow = window as Window & { __themeSwapBound?: boolean };
       if (!themeWindow.__themeSwapBound) {
@@ -201,6 +212,9 @@ const skipToContentLabel = "跳转到正文";
           const newDoc = (event as Event & { newDocument?: Document }).newDocument;
           if (newDoc) {
             newDoc.documentElement.setAttribute("data-theme", mode);
+            newDoc
+              .querySelector('meta[name="theme-color"]')
+              ?.setAttribute("content", CONSTRUCT_MODE_THEME_COLORS[mode]);
           }
         });
         document.addEventListener("astro:page-load", () => {
@@ -226,11 +240,18 @@ const skipToContentLabel = "跳转到正文";
       href={`${Astro.site}atom.xml`}
     />
 
-    <JsonLd
-      type={setOGTypeArticle ? "article" : "website"}
-      includeBlogPosting={includeBlogPostingJsonLd}
-      article={setOGTypeArticle && title ? { title } : undefined}
-    />
+    {!noindex && (
+      <JsonLd
+        type={jsonLdType ?? (setOGTypeArticle ? "article" : "website")}
+        includeBlogPosting={includeBlogPostingJsonLd}
+        article={setOGTypeArticle && title ? { title } : undefined}
+        canonicalUrl={canonicalUrl}
+        pageTitle={pageTitle}
+        pageDescription={pageDescription}
+        pageImage={ogImageUrl}
+        breadcrumbs={breadcrumbs}
+      />
+    )}
   </head>
   <body
     class:list={[

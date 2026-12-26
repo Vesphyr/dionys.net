@@ -30,6 +30,11 @@ export function initGoldDustBackground(): void {
   const scene: SceneRenderer = createConstructivismScene();
   let rafId: number | null = null;
   let lastTime = 0;
+  let activeUntil = performance.now() + 1500;
+
+  const bumpActivity = (durationMs = 1400) => {
+    activeUntil = Math.max(activeUntil, performance.now() + durationMs);
+  };
 
   const resize = (force = false): boolean => {
     const mobile = isMobilePerf();
@@ -83,7 +88,10 @@ export function initGoldDustBackground(): void {
       stop();
       return;
     }
-    const minFrameInterval = 33;
+    const isReadingDim =
+      document.documentElement.getAttribute("data-reading-dim") === "true";
+    const minFrameInterval =
+      now < activeUntil ? 33 : isMobilePerf() || isReadingDim ? 84 : 62;
     if (lastTime > 0 && now - lastTime < minFrameInterval) {
       rafId = requestAnimationFrame(tick);
       return;
@@ -95,6 +103,7 @@ export function initGoldDustBackground(): void {
   const start = () => {
     stop();
     lastTime = 0;
+    bumpActivity(1500);
     if (reducedMotionQuery.matches) {
       renderFrame(performance.now(), false);
       return;
@@ -113,9 +122,14 @@ export function initGoldDustBackground(): void {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (resize(false)) {
+        bumpActivity(1000);
         renderFrame(performance.now(), false);
       }
     }, 180);
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    bumpActivity(1400);
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -134,6 +148,7 @@ export function initGoldDustBackground(): void {
   window.addEventListener(
     "scroll",
     () => {
+      bumpActivity(1400);
       if (!reducedMotionQuery.matches || document.hidden) return;
       if (scrollRafId !== null) return;
       scrollRafId = requestAnimationFrame(() => {
@@ -146,6 +161,7 @@ export function initGoldDustBackground(): void {
 
   // 炭灰夜版 ↔ 骨白海报昼版切换时立即重绘（不打断当前节奏）
   const themeObserver = new MutationObserver(() => {
+    bumpActivity(1400);
     if (!document.hidden) {
       renderFrame(performance.now(), !reducedMotionQuery.matches);
     }

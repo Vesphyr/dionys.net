@@ -50,8 +50,8 @@ registerPageScript("toc-collapse", {
 
     const handleExpand = () => {
       setStoredCollapsed(false);
-      collapseBtn?.focus();
       applyTocState(false);
+      collapseBtn?.focus();
     };
 
     const handleCollapse = () => {

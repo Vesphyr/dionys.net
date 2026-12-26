@@ -258,24 +258,26 @@ export function createConstructivismScene(): SceneRenderer {
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   let assemblyDone = prefersReducedMotion();
-  let staticCanvas: HTMLCanvasElement | null = null;
+  let towerCanvas: HTMLCanvasElement | null = null;
+  let towerKey = "";
+  let backdropStaticCanvas: HTMLCanvasElement | null = null;
+  let foregroundStaticCanvas: HTMLCanvasElement | null = null;
   let staticKey = "";
 
   const resize = (_w: number, _h: number) => {
+    towerKey = "";
     staticKey = "";
     refreshMaxScroll();
   };
 
-  /* 未来主义塔尖广播（1 道极淡红楔 + 5 条透视放射力线 + 5 道断续无线电波弧，移动端 3） */
-  const drawFuturistBroadcast = (
+  /* 未来主义塔尖广播静态底（1 道极淡红楔 + 5 条透视放射力线，移动端 3） */
+  const drawFuturistBroadcastStatic = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
     w: number,
     h: number,
     ox: number,
     oy: number,
-    now: number,
-    advance: boolean,
     ease: number,
   ) => {
     const isMobile = w < 768;
@@ -312,6 +314,24 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+
+    ctx.restore();
+  };
+
+  /* 未来主义塔尖广播动态波弧（5 道断续无线电波弧，移动端 3） */
+  const drawFuturistBroadcastArcs = (
+    ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
+    w: number,
+    ox: number,
+    oy: number,
+    now: number,
+    advance: boolean,
+    ease: number,
+  ) => {
+    const isMobile = w < 768;
+    const alphaScale = (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease);
+    ctx.save();
 
     const arcCount = isMobile ? 3 : 5;
     const arcGap = isMobile ? 104 : 88;
@@ -1426,25 +1446,21 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 左侧竖向游标标尺（紧贴左边框细竖线，纯滚动联动赤红游标） */
-  const drawLeftVernierRuler = (
+  /* 左侧竖向游标标尺静态刻度（紧贴左边框细竖线，移动端隐藏以免遮挡标题） */
+  const drawLeftVernierRulerStatic = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
     w: number,
     h: number,
-    scroll: number,
-    ease: number,
   ) => {
-    const isMobile = w < 768;
+    if (w < 768) return;
     const rx = getRulerX(w);
     const topY = Math.round(h * 0.14) + 0.5;
-    const botY = Math.round(h * (isMobile ? 0.88 : 0.84)) + 0.5;
+    const botY = Math.round(h * 0.84) + 0.5;
     const spanY = Math.max(40, botY - topY);
-    const alphaMul = isMobile ? 0.62 : 0.92;
-    const inv = 1 - ease;
+    const alphaMul = 0.92;
 
     ctx.save();
-    ctx.translate(-inv * 24, 0);
 
     ctx.strokeStyle = `rgba(${pal.line}, ${(0.42 * alphaMul).toFixed(3)})`;
     ctx.lineWidth = 1.4;
@@ -1455,7 +1471,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.lineTo(rx + 12, botY);
     ctx.stroke();
 
-    const step = isMobile ? 16 : 14;
+    const step = 14;
     const count = Math.floor(spanY / step);
     const majorYs: number[] = [];
     const midYs: number[] = [];
@@ -1501,6 +1517,29 @@ export function createConstructivismScene(): SceneRenderer {
       1.15,
     );
 
+    ctx.restore();
+  };
+
+  /* 左侧竖向游标标尺动态赤红指针（纯滚动联动，移动端隐藏） */
+  const drawLeftVernierCursor = (
+    ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
+    w: number,
+    h: number,
+    scroll: number,
+    ease: number,
+  ) => {
+    if (w < 768) return;
+    const rx = getRulerX(w);
+    const topY = Math.round(h * 0.14) + 0.5;
+    const botY = Math.round(h * 0.84) + 0.5;
+    const spanY = Math.max(40, botY - topY);
+    const alphaMul = 0.92;
+    const inv = 1 - ease;
+
+    ctx.save();
+    ctx.translate(-inv * 24, 0);
+
     const cy = topY + scroll * spanY;
     ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.9 * alphaMul).toFixed(3)})`;
     ctx.lineWidth = 1.3;
@@ -1521,24 +1560,27 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 极简外框：细左标尺 + 顶部水平细线 + 四角 L 形套印标 */
+  /* 极简外框：细左标尺 + 顶部水平细线 + 四角 L 形套印标（移动端仅保留顶部细线） */
   const drawMinimalFrame = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
     w: number,
     h: number,
   ) => {
+    const isMobile = w < 768;
     const rx = getRulerX(w);
     const topLineY = Math.round(h * 0.09) + 0.5;
 
     ctx.save();
 
-    ctx.strokeStyle = `rgba(${pal.line}, ${pal.frameLineAlpha})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(rx, 0);
-    ctx.lineTo(rx, h);
-    ctx.stroke();
+    if (!isMobile) {
+      ctx.strokeStyle = `rgba(${pal.line}, ${pal.frameLineAlpha})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rx, 0);
+      ctx.lineTo(rx, h);
+      ctx.stroke();
+    }
 
     ctx.strokeStyle = `rgba(${pal.line}, ${pal.topLineAlpha})`;
     ctx.lineWidth = 1;
@@ -1547,26 +1589,39 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.lineTo(w, topLineY);
     ctx.stroke();
 
-    const arm = 22;
-    const pad = 16;
-    ctx.strokeStyle = `rgba(${pal.line}, ${pal.cornerAlpha})`;
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.moveTo(pad, pad + arm);
-    ctx.lineTo(pad, pad);
-    ctx.lineTo(pad + arm, pad);
-    ctx.moveTo(w - pad - arm, pad);
-    ctx.lineTo(w - pad, pad);
-    ctx.lineTo(w - pad, pad + arm);
-    ctx.moveTo(pad, h - pad - arm);
-    ctx.lineTo(pad, h - pad);
-    ctx.lineTo(pad + arm, h - pad);
-    ctx.moveTo(w - pad - arm, h - pad);
-    ctx.lineTo(w - pad, h - pad);
-    ctx.lineTo(w - pad, h - pad - arm);
-    ctx.stroke();
+    if (!isMobile) {
+      const arm = 22;
+      const pad = 16;
+      ctx.strokeStyle = `rgba(${pal.line}, ${pal.cornerAlpha})`;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pad, pad + arm);
+      ctx.lineTo(pad, pad);
+      ctx.lineTo(pad + arm, pad);
+      ctx.moveTo(w - pad - arm, pad);
+      ctx.lineTo(w - pad, pad);
+      ctx.lineTo(w - pad, pad + arm);
+      ctx.moveTo(pad, h - pad - arm);
+      ctx.lineTo(pad, h - pad);
+      ctx.lineTo(pad + arm, h - pad);
+      ctx.moveTo(w - pad - arm, h - pad);
+      ctx.lineTo(w - pad, h - pad);
+      ctx.lineTo(w - pad, h - pad - arm);
+      ctx.stroke();
+    }
 
     ctx.restore();
+  };
+
+  const ensureCanvasSize = (
+    canvas: HTMLCanvasElement,
+    targetW: number,
+    targetH: number,
+  ) => {
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
   };
 
   const render = (
@@ -1610,52 +1665,84 @@ export function createConstructivismScene(): SceneRenderer {
 
     const inv = 1 - ease;
     const { apexX, apexY } = getOptionBTransform(w, h);
-    drawFuturistBroadcast(
-      ctx,
-      pal,
-      w,
-      h,
-      apexX + inv * 105,
-      apexY + inv * 85,
-      now,
-      advance,
-      ease,
-    );
-    if (assemblyDone && typeof document !== "undefined") {
-      const dpr = ctx.getTransform?.().a || 1;
-      const isDay = pal === DAY_PALETTE ? "day" : "night";
-      const nextKey = `${w}x${h}@${dpr}:${isDay}`;
-      if (!staticCanvas) {
-        staticCanvas = document.createElement("canvas");
+    const dpr = ctx.getTransform?.().a || 1;
+    const isDay = pal === DAY_PALETTE ? "day" : "night";
+    const nextKey = `${w}x${h}@${dpr}:${isDay}`;
+    const targetW = Math.max(1, Math.round(w * dpr));
+    const targetH = Math.max(1, Math.round(h * dpr));
+
+    const canCache = typeof document !== "undefined";
+    if (canCache) {
+      if (!towerCanvas) {
+        towerCanvas = document.createElement("canvas");
+      }
+      if (towerKey !== nextKey) {
+        ensureCanvasSize(towerCanvas, targetW, targetH);
+        const tctx = towerCanvas.getContext("2d");
+        if (tctx) {
+          tctx.setTransform(1, 0, 0, 1, 0, 0);
+          tctx.clearRect(0, 0, targetW, targetH);
+          tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawExactOptionBTower(tctx, pal, w, h, now, smoothedScroll, 1);
+          towerKey = nextKey;
+          staticKey = "";
+        }
+      }
+    }
+
+    if (assemblyDone && canCache && towerKey === nextKey && towerCanvas) {
+      if (!backdropStaticCanvas) {
+        backdropStaticCanvas = document.createElement("canvas");
+      }
+      if (!foregroundStaticCanvas) {
+        foregroundStaticCanvas = document.createElement("canvas");
       }
       if (staticKey !== nextKey) {
-        const targetW = Math.max(1, Math.round(w * dpr));
-        const targetH = Math.max(1, Math.round(h * dpr));
-        if (staticCanvas.width !== targetW || staticCanvas.height !== targetH) {
-          staticCanvas.width = targetW;
-          staticCanvas.height = targetH;
-        }
-        const sctx = staticCanvas.getContext("2d");
-        if (sctx) {
-          sctx.setTransform(1, 0, 0, 1, 0, 0);
-          sctx.clearRect(0, 0, targetW, targetH);
-          sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          drawExactOptionBTower(sctx, pal, w, h, now, smoothedScroll, 1);
-          drawMinimalFrame(sctx, pal, w, h);
+        ensureCanvasSize(backdropStaticCanvas, targetW, targetH);
+        ensureCanvasSize(foregroundStaticCanvas, targetW, targetH);
+        const bctx = backdropStaticCanvas.getContext("2d");
+        const fctx = foregroundStaticCanvas.getContext("2d");
+        if (bctx && fctx) {
+          bctx.setTransform(1, 0, 0, 1, 0, 0);
+          bctx.clearRect(0, 0, targetW, targetH);
+          bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawFuturistBroadcastStatic(bctx, pal, w, h, apexX, apexY, 1);
+
+          fctx.setTransform(1, 0, 0, 1, 0, 0);
+          fctx.clearRect(0, 0, targetW, targetH);
+          fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fctx.drawImage(towerCanvas, 0, 0, w, h);
+          drawMinimalFrame(fctx, pal, w, h);
+          drawLeftVernierRulerStatic(fctx, pal, w, h);
           staticKey = nextKey;
-        } else {
-          drawExactOptionBTower(ctx, pal, w, h, now, smoothedScroll, ease);
-          drawMinimalFrame(ctx, pal, w, h);
-          drawLeftVernierRuler(ctx, pal, w, h, smoothedScroll, ease);
-          return;
         }
       }
-      ctx.drawImage(staticCanvas, 0, 0, w, h);
+      if (staticKey === nextKey) {
+        ctx.drawImage(backdropStaticCanvas, 0, 0, w, h);
+        drawFuturistBroadcastArcs(ctx, pal, w, apexX, apexY, now, advance, 1);
+        ctx.drawImage(foregroundStaticCanvas, 0, 0, w, h);
+        drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, 1);
+        return;
+      }
+    }
+
+    const ox = apexX + inv * 105;
+    const oy = apexY + inv * 85;
+    drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
+    drawFuturistBroadcastArcs(ctx, pal, w, ox, oy, now, advance, ease);
+    if (canCache && towerKey === nextKey && towerCanvas) {
+      ctx.drawImage(towerCanvas, inv * 105, inv * 85, w, h);
     } else {
       drawExactOptionBTower(ctx, pal, w, h, now, smoothedScroll, ease);
-      drawMinimalFrame(ctx, pal, w, h);
     }
-    drawLeftVernierRuler(ctx, pal, w, h, smoothedScroll, ease);
+    drawMinimalFrame(ctx, pal, w, h);
+    if (w >= 768) {
+      ctx.save();
+      ctx.translate(-inv * 24, 0);
+      drawLeftVernierRulerStatic(ctx, pal, w, h);
+      ctx.restore();
+    }
+    drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
   };
 
   return { resize, render };

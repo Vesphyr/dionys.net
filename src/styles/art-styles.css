@@ -11,6 +11,7 @@ html[data-theme="night"] {
   --hue: 24;
   --primary: #e83625;
   --primary-solid: #e83625;
+  --primary-fill: #b82518;
   --primary-text: #f5efe2;
   --selection-bg: #b8261a;
   --selection-fg: #f5efe2;
@@ -43,7 +44,8 @@ html[data-theme="night"] {
   --stat-icon-color: rgba(239, 229, 208, 0.46);
   --stat-label-color: rgba(239, 229, 208, 0.66);
   --stat-value-color: #f5efe2;
-  --text-shadow-panel: 0 1px 1px rgba(0, 0, 0, 0.96);
+  --text-shadow-panel:
+    0 0 2px rgba(10, 9, 9, 0.95), 0 1px 1px rgba(0, 0, 0, 0.96);
 
   --control-surface-bg: #0f0e0e;
   --control-surface-bg-translucent: rgba(14, 13, 13, 0.64);
@@ -129,6 +131,7 @@ html[data-theme="day"] {
   --hue: 22;
   --primary: #c8281c;
   --primary-solid: #d42d1f;
+  --primary-fill: #b32216;
   --primary-text: #151313;
   --selection-bg: #c8281c;
   --selection-fg: #f5ede0;
@@ -152,7 +155,7 @@ html[data-theme="day"] {
   --text-secondary: rgba(21, 19, 19, 0.86);
   --text-tertiary: rgba(21, 19, 19, 0.72);
   --text-disabled: rgba(21, 19, 19, 0.42);
-  --content-meta: rgba(21, 19, 19, 0.62);
+  --content-meta: rgba(21, 19, 19, 0.7);
   --deep-text: #151313;
   --article-body-text: rgba(21, 19, 19, 0.92);
   --excerpt-text: rgba(21, 19, 19, 0.82);
@@ -161,7 +164,8 @@ html[data-theme="day"] {
   --stat-icon-color: rgba(21, 19, 19, 0.56);
   --stat-label-color: rgba(21, 19, 19, 0.72);
   --stat-value-color: #151313;
-  --text-shadow-panel: 0 1px 0 rgba(245, 237, 224, 0.78);
+  --text-shadow-panel:
+    0 0 2px rgba(239, 229, 208, 0.92), 0 1px 0 rgba(245, 237, 224, 0.9);
 
   --control-surface-bg: #f5ede0;
   --control-surface-bg-translucent: rgba(245, 237, 224, 0.82);
@@ -359,7 +363,7 @@ html[data-reading-dim="true"] #bg-gold-dust {
   .category-pill,
   .post-reading-meta .rounded-lg,
   .post-article-title::before,
-  .albums-page-card header h1::before,
+  .albums-page-card h1::before,
   .album-plate-frame,
   .photo-item,
   .about-img,
@@ -372,6 +376,24 @@ html[data-reading-dim="true"] #bg-gold-dust {
 ) {
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+.theme-label-day {
+  display: none;
+}
+
+html[data-theme="day"] .theme-label-night {
+  display: none;
+}
+
+html[data-theme="day"] .theme-label-day {
+  display: inline;
+}
+
+@media (max-width: 767px) {
+  #bg-gold-dust {
+    opacity: 0.36;
+  }
 }
 
 :is(.profile-social-btn, .toc-expand-btn.is-visible):hover {
@@ -577,8 +599,13 @@ html[data-theme="day"] .prose-invert {
   --tw-prose-td-borders: var(--editorial-rule-subtle);
 }
 
-/* 骨白海报昼版下，Shiki 暗色代码高亮主题自动切换为清晰深色印刷文字 */
-html[data-theme="day"] .expressive-code pre,
-html[data-theme="day"] pre.astro-code {
-  filter: invert(0.92) hue-rotate(180deg);
+/* Shiki 双主题（夜版 github-dark / 昼版 github-light），背景跟随 --codeblock-bg */
+pre.astro-code,
+pre.astro-code span {
+  color: var(--shiki-dark, var(--text-main)) !important;
+}
+
+html[data-theme="day"] pre.astro-code,
+html[data-theme="day"] pre.astro-code span {
+  color: var(--shiki-light, var(--text-main)) !important;
 }

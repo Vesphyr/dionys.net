@@ -28,33 +28,37 @@ function stampVersion(rawUrl: unknown, version: string): unknown {
   return isAbsolute ? parsed.href : parsed.pathname + parsed.search;
 }
 
-export const onRequestGet = (context: { request: Request }) => {
-  const body = JSON.stringify(playlistData);
-  const etag = `"${hashString(body)}"`;
-  const ifNoneMatch = context.request.headers.get("if-none-match");
-
-  const headers: Record<string, string> = {
-    "content-type": "application/json; charset=utf-8",
-    "cache-control":
-      "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
-    "x-content-type-options": "nosniff",
-    "referrer-policy": "strict-origin-when-cross-origin",
-    "strict-transport-security": "max-age=31536000; includeSubDomains",
-    etag,
-  };
-
-  if (etagMatches(ifNoneMatch, etag)) {
-    return new Response(null, { status: 304, headers });
-  }
-
-  const version = etag.replace(/"/g, "");
-  const versioned = (playlistData as Array<Record<string, unknown>>).map(
-    (song) => ({
-      ...song,
-      url: stampVersion(song.url, version),
-      pic: stampVersion(song.pic, version),
-    }),
-  );
-
-  return new Response(JSON.stringify(versioned), { status: 200, headers });
+const RAW_BODY = JSON.stringify(playlistData);
+const ETAG = `"${hashString(RAW_BODY)}"`;
+const VERSION = ETAG.slice(1, -1);
+const VERSIONED_BODY = JSON.stringify(
+  (playlistData as Array<Record<string, unknown>>).map((song) => ({
+    ...song,
+    url: stampVersion(song.url, VERSION),
+    pic: stampVersion(song.pic, VERSION),
+  })),
+);
+const BASE_HEADERS: Record<string, string> = {
+  "content-type": "application/json; charset=utf-8",
+  "cache-control":
+    "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  etag: ETAG,
 };
+
+function handlePlaylistRequest(context: { request: Request }): Response {
+  const ifNoneMatch = context.request.headers.get("if-none-match");
+  if (etagMatches(ifNoneMatch, ETAG)) {
+    return new Response(null, { status: 304, headers: BASE_HEADERS });
+  }
+  const body = context.request.method === "HEAD" ? null : VERSIONED_BODY;
+  return new Response(body, { status: 200, headers: BASE_HEADERS });
+}
+
+export const onRequestGet = (context: { request: Request }) =>
+  handlePlaylistRequest(context);
+
+export const onRequestHead = (context: { request: Request }) =>
+  handlePlaylistRequest(context);

@@ -8,7 +8,6 @@ function syncToggleButton(btn: HTMLElement | null): void {
   if (!btn) return;
   const mode = getConstructMode();
   const isDay = mode === "day";
-  const currentLabel = isDay ? "昼" : "夜";
   const title = isDay
     ? "当前骨白海报昼版，点击切换至炭灰夜版"
     : "当前炭灰夜版，点击切换至骨白海报昼版";
@@ -16,10 +15,6 @@ function syncToggleButton(btn: HTMLElement | null): void {
   btn.setAttribute("aria-label", title);
   btn.setAttribute("title", title);
   btn.dataset.mode = mode;
-  const labelEl = btn.querySelector("[data-theme-toggle-label]");
-  if (labelEl) {
-    labelEl.textContent = currentLabel;
-  }
 }
 
 registerPageScript("navbar-interactions", {

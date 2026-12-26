@@ -14,13 +14,13 @@ const { nextSlug, nextTitle, prevSlug, prevTitle } = Astro.props;
 
 <nav
 	aria-label="文章导航"
-	class="post-nav-hairline relative flex flex-col md:flex-row justify-between pt-5 mt-4 mb-4 gap-4 overflow-hidden w-full border-t border-[color:var(--editorial-rule)]"
+	class="post-nav-hairline relative flex flex-col md:flex-row justify-between pt-5 mt-4 mb-4 gap-4 overflow-visible w-full border-t border-[color:var(--editorial-rule)]"
 >
 	{
 		nextSlug ? (
 			<a
 				href={getPostUrlBySlug(nextSlug)}
-				class="w-full font-bold overflow-hidden active:scale-95"
+				class="w-full font-bold overflow-visible active:scale-95"
 			>
 				<div class="post-nav-card group w-full min-h-14 max-w-full px-2 py-2.5 flex items-center justify-start! gap-3.5 transition-all duration-200">
 					<Icon
@@ -44,7 +44,7 @@ const { nextSlug, nextTitle, prevSlug, prevTitle } = Astro.props;
 		prevSlug ? (
 			<a
 				href={getPostUrlBySlug(prevSlug)}
-				class="w-full font-bold overflow-hidden active:scale-95"
+				class="w-full font-bold overflow-visible active:scale-95"
 			>
 				<div class="post-nav-card group w-full min-h-14 max-w-full px-2 py-2.5 flex items-center justify-end! gap-3.5 transition-all duration-200">
 					<div class="min-w-0 text-right">

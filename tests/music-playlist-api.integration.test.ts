@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { onRequestGet } from "../functions/api/music/playlist.ts";
+import { onRequestGet, onRequestHead } from "../functions/api/music/playlist.ts";
 
 test("music playlist api returns local tracks without contacting upstream", async () => {
   const response = await onRequestGet({
@@ -57,4 +57,25 @@ test("music playlist api returns 304 when the etag matches", async () => {
     }),
   });
   assert.equal(weakAndList.status, 304);
+});
+
+test("music playlist api supports HEAD requests with matching ETag and empty body", async () => {
+  const headOk = await onRequestHead({
+    request: new Request("https://dionys.com/api/music/playlist", {
+      method: "HEAD",
+    }),
+  });
+  assert.equal(headOk.status, 200);
+  assert.equal(await headOk.text(), "");
+  const etag = headOk.headers.get("etag");
+  assert.ok(etag);
+
+  const headNotModified = await onRequestHead({
+    request: new Request("https://dionys.com/api/music/playlist", {
+      method: "HEAD",
+      headers: { "if-none-match": etag },
+    }),
+  });
+  assert.equal(headNotModified.status, 304);
+  assert.equal(await headNotModified.text(), "");
 });

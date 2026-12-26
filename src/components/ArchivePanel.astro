@@ -71,7 +71,8 @@ function normalizeCategory(category: string | null | undefined) {
       >
         <a
           href="/archive/"
-          class="inline-flex items-center gap-1 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-2.5 py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+          data-archive-category-link=""
+          class="inline-flex items-center gap-1 min-h-10 md:min-h-8 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
         >
           <span>全部</span>
           <span class="text-50 tabular-nums">{sortedPosts.length}</span>
@@ -79,7 +80,8 @@ function normalizeCategory(category: string | null | undefined) {
         {categories.map(([cat, count]) => (
           <a
             href={`/archive/?category=${encodeURIComponent(cat)}`}
-            class="inline-flex items-center gap-1 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-2.5 py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+            data-archive-category-link={cat}
+            class="inline-flex items-center gap-1 min-h-10 md:min-h-8 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
           >
             <span>{cat}</span>
             <span class="text-50 tabular-nums">{count}</span>
@@ -94,11 +96,15 @@ function normalizeCategory(category: string | null | undefined) {
   >
     <div class="flex items-center gap-2 text-90">
       <span class="text-60">当前筛选：</span>
-      <span data-archive-filter-label class="font-bold text-(--primary-text)"></span>
+      <span
+        data-archive-filter-label
+        aria-live="polite"
+        class="font-bold text-(--primary-text)"
+      ></span>
     </div>
     <a
       href="/archive/"
-      class="inline-flex items-center gap-1 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-2.5 py-0.5 text-xs text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+      class="inline-flex items-center gap-1 min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-1 text-xs text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
     >
       <span>查看全部</span>
       <span aria-hidden="true">&times;</span>
@@ -133,7 +139,6 @@ function normalizeCategory(category: string | null | undefined) {
             return (
               <a
                 href={getPostHref(post)}
-                aria-label={post.data.title}
                 class="group btn-plain block! [&.hidden]:hidden! min-h-11 md:h-11 w-full rounded-none border-b border-transparent hover:border-[color:var(--editorial-rule)] hover:bg-(--surface-tint) transition-all"
                 data-archive-post
                 data-category={category}
@@ -168,7 +173,12 @@ function normalizeCategory(category: string | null | undefined) {
     ))
   }
 
-  <p data-archive-empty class="hidden px-2 py-6 text-center text-50">
+  <p
+    data-archive-empty
+    role="status"
+    aria-live="polite"
+    class="hidden px-2 py-6 text-center text-50"
+  >
     {emptyStateText}
   </p>
 </div>

@@ -13,6 +13,15 @@
 
   let toggleBtn: HTMLButtonElement | undefined;
 
+  function syncInert(node: HTMLElement, value: boolean) {
+    node.inert = value;
+    return {
+      update(next: boolean) {
+        node.inert = next;
+      },
+    };
+  }
+
   $: clampedProgress = Math.min(100, Math.max(0, progressPercent || 0));
   $: if (!isHidden && typeof document !== "undefined" && toggleBtn === document.activeElement) {
     toggleBtn.blur();
@@ -21,6 +30,7 @@
 
 <button
   bind:this={toggleBtn}
+  use:syncInert={!isHidden}
   type="button"
   class="orb-player flex items-center justify-center"
   class:playing={isPlaying && !isLoading}

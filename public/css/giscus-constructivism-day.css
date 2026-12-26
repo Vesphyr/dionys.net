@@ -2,7 +2,7 @@
  * Dionys custom Giscus theme — Constructivism Day (构成主义 · 骨白海报昼版)
  */
 main {
-  --color-prettylights-syntax-comment: rgba(21, 19, 19, 0.56);
+  --color-prettylights-syntax-comment: rgba(21, 19, 19, 0.68);
   --color-prettylights-syntax-constant: #151313;
   --color-prettylights-syntax-entity: #c8281c;
   --color-prettylights-syntax-storage-modifier-import: rgba(21, 19, 19, 0.9);
@@ -26,13 +26,13 @@ main {
   --color-btn-selected-bg: #dfd1b8;
 
   --color-btn-primary-text: #f5ede0;
-  --color-btn-primary-bg: #c8281c;
+  --color-btn-primary-bg: #b32216;
   --color-btn-primary-border: #151313;
   --color-btn-primary-shadow: none;
   --color-btn-primary-inset-shadow: none;
-  --color-btn-primary-hover-bg: #a82016;
+  --color-btn-primary-hover-bg: #991c12;
   --color-btn-primary-hover-border: #151313;
-  --color-btn-primary-selected-bg: #921b12;
+  --color-btn-primary-selected-bg: #871810;
   --color-btn-primary-selected-shadow: none;
   --color-btn-primary-disabled-text: rgba(245, 237, 224, 0.72);
   --color-btn-primary-disabled-bg: rgba(200, 40, 28, 0.45);
@@ -45,7 +45,7 @@ main {
 
   --color-fg-default: #151313;
   --color-fg-muted: rgba(21, 19, 19, 0.8);
-  --color-fg-subtle: rgba(21, 19, 19, 0.62);
+  --color-fg-subtle: rgba(21, 19, 19, 0.68);
 
   --color-canvas-default: transparent;
   --color-canvas-overlay: #f5ede0;
@@ -56,7 +56,7 @@ main {
   --color-border-muted: rgba(21, 19, 19, 0.18);
 
   --color-neutral-muted: rgba(21, 19, 19, 0.08);
-  --color-accent-fg: #c8281c;
+  --color-accent-fg: #b32216;
   --color-accent-emphasis: #c8281c;
   --color-accent-muted: rgba(200, 40, 28, 0.42);
   --color-accent-subtle: rgba(200, 40, 28, 0.12);
@@ -102,7 +102,7 @@ main .gsc-comment-box-textarea {
 }
 
 main .gsc-comment-box-textarea::placeholder {
-  color: rgba(21, 19, 19, 0.48);
+  color: rgba(21, 19, 19, 0.64);
 }
 
 main .gsc-social-reaction-summary-item.has-reacted {

@@ -87,11 +87,6 @@
     padding: 4px;
   }
 
-  .fancybox__button {
-    width: 36px;
-    height: 36px;
-  }
-
   .fancybox__caption {
     font-size: 1rem;
     padding: 0.5rem;
@@ -104,11 +99,6 @@
 }
 
 @media (max-width: 480px) {
-  .fancybox__button {
-    width: 32px;
-    height: 32px;
-  }
-
   .fancybox__caption {
     font-size: 1rem;
     padding: 0.4rem;

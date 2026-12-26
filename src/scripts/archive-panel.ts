@@ -68,6 +68,44 @@ function shouldShowPost(
   return isVisible;
 }
 
+const ARCHIVE_CATEGORY_LINK_SELECTOR = "[data-archive-category-link]";
+const ACTIVE_CATEGORY_CLASSES = [
+  "border-(--primary)",
+  "text-(--primary-text)",
+  "font-semibold",
+];
+
+function syncActiveCategoryLinks(
+  panel: HTMLElement,
+  selectedCategories: string[],
+  selectedTags: string[],
+  showUncategorized: boolean,
+) {
+  const hasAnyFilter =
+    selectedCategories.length > 0 ||
+    selectedTags.length > 0 ||
+    showUncategorized;
+  const links = panel.querySelectorAll<HTMLAnchorElement>(
+    ARCHIVE_CATEGORY_LINK_SELECTOR,
+  );
+  links.forEach((link) => {
+    const linkCategory = link.dataset.archiveCategoryLink ?? "";
+    const isActive =
+      linkCategory === ""
+        ? !hasAnyFilter
+        : selectedCategories.includes(linkCategory) &&
+          selectedTags.length === 0 &&
+          !showUncategorized;
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+      link.classList.add(...ACTIVE_CATEGORY_CLASSES);
+    } else {
+      link.removeAttribute("aria-current");
+      link.classList.remove(...ACTIVE_CATEGORY_CLASSES);
+    }
+  });
+}
+
 function restoreArchivePanel(panel: HTMLElement) {
   const singular = panel.dataset.postCountLabel ?? "post";
   const plural = panel.dataset.postsCountLabel ?? "posts";
@@ -94,6 +132,7 @@ function restoreArchivePanel(panel: HTMLElement) {
   panel
     .querySelector<HTMLElement>(ARCHIVE_FILTER_BAR_SELECTOR)
     ?.classList.add("hidden");
+  syncActiveCategoryLinks(panel, [], [], false);
 }
 
 registerPageScript("archive-panel", {
@@ -170,6 +209,12 @@ registerPageScript("archive-panel", {
     });
 
     emptyState?.classList.toggle("hidden", visibleGroupCount > 0);
+    syncActiveCategoryLinks(
+      panel,
+      selectedCategories,
+      selectedTags,
+      showUncategorized,
+    );
 
     const filterBar = panel.querySelector<HTMLElement>(
       ARCHIVE_FILTER_BAR_SELECTOR,

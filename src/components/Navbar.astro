@@ -27,7 +27,6 @@ const hasNavbarIcon = Boolean(iconSrc);
 const navbarBrandText = siteConfig.navbarTitle?.text || siteConfig.title;
 const primaryNavigationLabel = "主导航";
 const themeToggleLabel = "当前炭灰夜版，点击切换至骨白海报昼版";
-const themeToggleDefaultText = "夜";
 ---
 
 <nav
@@ -159,8 +158,10 @@ const themeToggleDefaultText = "夜";
         <span
           data-theme-toggle-label
           class="mobile-nav-label text-[1rem] font-bold leading-none"
-          >{themeToggleDefaultText}</span
         >
+          <span class="theme-label-night">夜</span>
+          <span class="theme-label-day">昼</span>
+        </span>
       </button>
     </div>
   </div>

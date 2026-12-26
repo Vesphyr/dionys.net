@@ -87,14 +87,36 @@ export function sliceReadableStream(
 ): ReadableStream<Uint8Array> {
   let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
   let offset = 0;
+  let finished = false;
+
+  const closeReader = async (cancelUpstream: boolean) => {
+    const activeReader = reader;
+    reader = null;
+    if (!activeReader) return;
+    try {
+      if (cancelUpstream) {
+        await activeReader.cancel();
+      }
+    } finally {
+      activeReader.releaseLock();
+    }
+  };
 
   return new ReadableStream<Uint8Array>({
-    async start(controller) {
-      reader = body.getReader();
+    async pull(controller) {
+      if (finished) return;
+      if (!reader) {
+        reader = body.getReader();
+      }
       try {
         while (offset <= end) {
           const { done, value } = await reader.read();
-          if (done || !value) break;
+          if (done || !value) {
+            finished = true;
+            await closeReader(false);
+            controller.close();
+            return;
+          }
 
           const chunkStart = offset;
           const chunkEnd = offset + value.byteLength - 1;
@@ -104,22 +126,38 @@ export function sliceReadableStream(
 
           const sliceStart = Math.max(0, start - chunkStart);
           const sliceEnd = Math.min(value.byteLength, end - chunkStart + 1);
-          controller.enqueue(value.subarray(sliceStart, sliceEnd));
+          const slice = value.subarray(sliceStart, sliceEnd);
 
           if (chunkEnd >= end) {
-            await reader.cancel();
-            break;
+            finished = true;
+            controller.enqueue(slice);
+            await closeReader(true);
+            controller.close();
+            return;
           }
+
+          controller.enqueue(slice);
+          return;
         }
+        finished = true;
+        await closeReader(true);
         controller.close();
       } catch (err) {
+        finished = true;
+        await closeReader(false).catch(() => {});
         controller.error(err);
-      } finally {
-        reader?.releaseLock();
       }
     },
-    cancel(reason) {
-      return reader?.cancel(reason);
+    async cancel(reason) {
+      finished = true;
+      const activeReader = reader;
+      reader = null;
+      if (!activeReader) return;
+      try {
+        await activeReader.cancel(reason);
+      } finally {
+        activeReader.releaseLock();
+      }
     },
   });
 }
@@ -145,7 +183,24 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
     !rawFile.endsWith(".m4a") ||
     (request.method !== "GET" && request.method !== "HEAD")
   ) {
-    return env.ASSETS.fetch(request);
+    try {
+      const passThrough = await env.ASSETS.fetch(request);
+      const headers = new Headers(passThrough.headers);
+      applySecurityHeaders(headers);
+      return new Response(passThrough.body, {
+        status: passThrough.status,
+        statusText: passThrough.statusText,
+        headers,
+      });
+    } catch (error) {
+      console.error("music:passthrough", error);
+      const headers = new Headers({
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+      });
+      applySecurityHeaders(headers);
+      return new Response("Bad Gateway", { status: 502, headers });
+    }
   }
 
   // Keep ?v=<etag> in the cache key so playlist updates immediately bypass old
@@ -161,13 +216,31 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
   const assetUrl = new URL(requestUrl.pathname, requestUrl.origin);
   const edgeCache = getEdgeCache();
 
-  let fullResponse = edgeCache ? await edgeCache.match(cacheKey) : undefined;
+  let fullResponse: Response | undefined;
+  if (edgeCache) {
+    try {
+      fullResponse = await edgeCache.match(cacheKey);
+    } catch (error) {
+      console.error("music:cache-match", error);
+    }
+  }
   const edgeStatus: "HIT" | "MISS" = fullResponse ? "HIT" : "MISS";
 
   if (!fullResponse) {
-    const assetResponse = await env.ASSETS.fetch(
-      new Request(assetUrl.toString(), { method: "GET" }),
-    );
+    let assetResponse: Response;
+    try {
+      assetResponse = await env.ASSETS.fetch(
+        new Request(assetUrl.toString(), { method: "GET" }),
+      );
+    } catch (error) {
+      console.error("music:asset-fetch", error);
+      const headers = new Headers({
+        "content-type": "text/plain; charset=utf-8",
+        "cache-control": "no-store",
+      });
+      applySecurityHeaders(headers);
+      return new Response("Bad Gateway", { status: 502, headers });
+    }
     if (!assetResponse.ok) {
       const errorHeaders = new Headers(assetResponse.headers);
       applySecurityHeaders(errorHeaders);
@@ -200,7 +273,11 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
     });
 
     if (edgeCache) {
-      const putPromise = edgeCache.put(cacheKey, fullResponse.clone());
+      const putPromise = edgeCache
+        .put(cacheKey, fullResponse.clone())
+        .catch((err) => {
+          console.error("music:cache-put", err);
+        });
       if (typeof context.waitUntil === "function") {
         context.waitUntil(putPromise);
       } else {

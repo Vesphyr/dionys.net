@@ -75,8 +75,16 @@ if (isLocal) {
 }
 const imageClass = "w-full h-full object-cover";
 const imageStyle = `object-position: ${position}`;
-const isBilibiliImage = !isLocal && src.includes("hdslb.com");
-const referrerPolicy = !isLocal && isBilibiliImage ? "no-referrer" : undefined;
+const resolvedWidths = (() => {
+    if (widths) return widths;
+    if (!img) return undefined;
+    if (width && width < 400) {
+        return Array.from(new Set([Math.min(width, img.width), Math.min(width * 2, img.width)])).sort((a, b) => a - b);
+    }
+    const candidates = [400, 640, 768, 1024, img.width].filter((w) => w <= img!.width);
+    if (candidates.length === 0) return [img.width];
+    return Array.from(new Set(candidates)).sort((a, b) => a - b);
+})();
 let publicThumbSrc: string | undefined;
 if (!isLocal && isPublic && src.startsWith("/assets/posts/")) {
   const cleanPath = decodeURIComponent(src.split(/[?#]/, 1)[0]);
@@ -104,7 +112,7 @@ if (!isLocal && isPublic && src.startsWith("/assets/posts/")) {
 		)
 	}
 	<div
-		class="transition absolute inset-0 bg-black/10 bg-opacity-50 pointer-events-none"
+		class="transition absolute inset-0 bg-black/10 pointer-events-none"
 	>
 	</div>
 	{
@@ -117,12 +125,7 @@ if (!isLocal && isPublic && src.startsWith("/assets/posts/")) {
 				loading={loading}
 				width={width ?? img.width}
 				height={height ?? img.height}
-				widths={
-					widths ||
-					(img.width > 800
-						? [400, 640, 768, 1024, img.width]
-						: [400, 640, 800])
-				}
+				widths={resolvedWidths}
 				sizes={sizes}
 				fetchpriority={fetchpriority}
 				decoding={decoding}
@@ -144,8 +147,6 @@ if (!isLocal && isPublic && src.startsWith("/assets/posts/")) {
 				class={imageClass}
 				style={imageStyle}
 				loading={loading}
-				referrerpolicy={referrerPolicy}
-				crossorigin={isBilibiliImage ? "anonymous" : undefined}
 				width={width}
 				height={height}
 				fetchpriority={fetchpriority}
