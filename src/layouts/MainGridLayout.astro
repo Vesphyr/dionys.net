@@ -160,16 +160,16 @@ const mainContentClass = `
           <button
             id="toc-expand-btn"
             type="button"
-            class="toc-expand-btn is-visible hidden lg:inline-flex items-center gap-1.5 px-3.5 h-10 rounded-xl fixed left-6 top-24 z-40 cursor-pointer"
+            class="toc-expand-btn is-visible hidden lg:inline-flex items-center gap-1.5 px-3 h-10 fixed left-12 top-24 z-40 cursor-pointer"
             aria-label="展开目录"
             aria-expanded="false"
             title="展开目录"
           >
             <Icon
               name="material-symbols:toc-rounded"
-              class="text-xl text-(--primary)"
+              class="toc-expand-icon text-lg transition-colors"
             />
-            <span class="text-sm font-medium text-(--primary-text)">目录</span>
+            <span class="text-sm font-normal">目录</span>
           </button>
         )
       }

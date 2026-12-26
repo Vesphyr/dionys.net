@@ -405,7 +405,7 @@ html[data-theme="day"] .theme-label-day {
   }
 }
 
-:is(.profile-social-btn, .toc-expand-btn.is-visible):hover {
+.profile-social-btn:hover {
   border-color: var(--primary);
   box-shadow: 3px 3px 0 var(--primary) !important;
   transform: translate(-1px, -1px);

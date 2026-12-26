@@ -168,12 +168,12 @@ const articleMeta = {
 
 			{
 				mobileTocHeadings.length > 0 && (
-					<details class="mobile-toc lg:hidden mb-6 border border-[color:var(--editorial-rule)] bg-(--surface-tint) overflow-hidden onload-animation">
-						<summary class="flex items-center justify-between px-4 py-3 text-sm font-semibold text-90 cursor-pointer select-none list-none">
+					<details class="mobile-toc lg:hidden mb-6 border-b border-[color:var(--editorial-rule-subtle)] bg-transparent overflow-hidden onload-animation">
+						<summary class="flex items-center justify-between min-h-11 px-0 py-2 text-sm font-normal text-(--text-secondary) hover:text-(--primary-text) transition-colors cursor-pointer select-none list-none">
 							<span class="inline-flex items-center gap-2">
 								<Icon
 									name="material-symbols:toc-rounded"
-									class="text-base text-(--primary)"
+									class="text-base text-(--text-muted)"
 								/>
 								<span>文章目录</span>
 								<span class="text-xs font-normal text-50">
@@ -187,14 +187,14 @@ const articleMeta = {
 						</summary>
 						<nav
 							aria-label="移动端文章目录"
-							class="border-t border-[color:var(--editorial-rule-subtle)] px-3 py-2 max-h-72 overflow-y-auto space-y-0.5"
+							class="border-l border-[color:var(--editorial-rule-subtle)] pl-3 pb-3 pt-1 max-h-72 overflow-y-auto space-y-0.5"
 						>
 							{mobileTocHeadings.map((h) => (
 								<a
 									href={`#${h.slug}`}
 									data-mobile-toc-link
-									class="flex items-center min-h-11 rounded-lg py-2.5 pr-2 text-sm text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition-colors truncate"
-									style={`padding-left: ${0.65 + (h.depth - minHeadingDepth) * 0.85}rem;`}
+									class="flex items-center min-h-11 py-2 pr-2 text-base leading-snug text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition-colors"
+									style={`padding-left: ${0.35 + (h.depth - minHeadingDepth) * 0.65}rem;`}
 								>
 									{h.text.replace(/\s*#+\s*$/, "")}
 								</a>

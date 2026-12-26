@@ -8,34 +8,52 @@
 }
 
 .toc-expand-btn {
-  color: var(--primary);
-  background: var(--card-bg-transparent);
+  color: var(--text-secondary);
+  background: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid var(--control-surface-border);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  border: 1px solid transparent;
+  border-left: 1px solid var(--editorial-rule);
+  box-shadow: none;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transform: translateX(-8px);
   transition:
-    opacity 0.25s ease,
-    visibility 0.25s ease,
-    transform 0.25s ease,
-    background-color 0.2s ease;
+    opacity 0.22s ease,
+    visibility 0.22s ease,
+    transform 0.22s ease,
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .toc-expand-btn.is-visible {
-  opacity: 0.9;
+  opacity: 0.48;
   visibility: visible;
   pointer-events: auto;
   transform: translateX(0);
 }
 
-.toc-expand-btn.is-visible:hover {
+.toc-expand-btn.is-visible:hover,
+.toc-expand-btn.is-visible:focus-visible {
+  color: var(--primary-text);
   background: var(--toc-expand-bg-hover);
+  border-color: var(--editorial-rule-subtle);
+  border-left-color: var(--primary);
   opacity: 1;
-  transform: translateY(-2px);
+  transform: translateX(0);
+}
+
+.toc-expand-btn.is-visible:hover .toc-expand-icon,
+.toc-expand-btn.is-visible:focus-visible .toc-expand-icon {
+  color: var(--primary);
+}
+
+@media (hover: none) {
+  .toc-expand-btn.is-visible {
+    opacity: 0.72;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -54,11 +72,7 @@
     margin-inline: auto;
   }
 
-  #main-grid:is(
-      [data-is-post-page="false"],
-      [data-is-post-page="true"][data-toc-collapsed="false"]
-    )
-    #left-sidebar-column::after {
+  #main-grid[data-is-post-page="false"] #left-sidebar-column::after {
     content: "";
     position: absolute;
     top: 0.75rem;
@@ -78,6 +92,8 @@
   /* 文章页保持 50rem（正文 44rem / ≈40 汉字）居中阅读栏，展开/收起目录时零重影 */
   #main-grid[data-is-post-page="true"] {
     --reading-column: 50rem;
+    --toc-left: 3rem;
+    --toc-width: min(23rem, calc(50vw - 25rem - 4rem));
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -91,23 +107,46 @@
     display: none;
   }
 
-  /* 目录展开时固定停靠在视口左侧：无论页面滚动到哪一处，打开即刻出现在当前视口内 */
+  /* 无框页边批注式目录：透明底、零外框/投影，避让左侧标尺并最大化行宽 */
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #left-sidebar-column {
     position: fixed;
-    left: max(1.5rem, calc((100vw - 92rem) / 2));
+    left: max(var(--toc-left), calc(50vw - 25rem - var(--toc-width) - 1rem));
     top: 5.5rem;
-    width: 15.5rem;
-    max-width: 15.5rem;
-    padding-right: 1.25rem;
+    width: var(--toc-width);
+    max-width: var(--toc-width);
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
     z-index: 40;
+    opacity: 0.52;
+    transition: opacity 0.22s ease;
+  }
+
+  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #left-sidebar-column:hover,
+  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #left-sidebar-column:has(:focus-visible) {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+      #left-sidebar-column {
+      opacity: 0.85;
+    }
   }
 }
 
 @media (min-width: 1024px) and (max-width: 1535px) {
+  #main-grid[data-is-post-page="true"] {
+    --toc-width: clamp(16.5rem, 24.5vw, 21.5rem);
+  }
+
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #main-content {
-    padding-left: 17.5rem;
+    padding-left: calc(var(--toc-left) + var(--toc-width));
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
@@ -117,16 +156,7 @@
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #left-sidebar-column {
-    background: var(--display-panel-bg);
-    border: 1px solid var(--control-surface-border);
-    border-radius: 0;
-    padding: 0.75rem 0.65rem 0.65rem;
-    box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.58);
-  }
-
-  #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
-    #left-sidebar-column::after {
-    display: none;
+    left: var(--toc-left);
   }
 }
 

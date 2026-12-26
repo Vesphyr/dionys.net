@@ -17,19 +17,13 @@ const style = Astro.props.style;
 const tocDepth = siteConfig.toc.depth;
 const minLevel = headings.length > 0 ? getMinLevel(headings) : 2;
 const maxVisibleDepth = minLevel + tocDepth;
-let topLevelCount = 0;
 const visibleHeadings = headings
 	.filter((heading) => heading.depth < maxVisibleDepth)
-	.map((heading) => {
-		const isTop = heading.depth === minLevel;
-		if (isTop) topLevelCount += 1;
-		return {
-			...heading,
-			cleanText: heading.text.replace(/\s*#+\s*$/, ""),
-			indent: heading.depth - minLevel,
-			badgeNumber: isTop ? topLevelCount : null,
-		};
-	});
+	.map((heading) => ({
+		...heading,
+		cleanText: heading.text.replace(/\s*#+\s*$/, ""),
+		indent: heading.depth - minLevel,
+	}));
 ---
 
 {
@@ -44,7 +38,7 @@ const visibleHeadings = headings
 				slot="title-icon"
 				id="toc-collapse-btn"
 				type="button"
-				class="hidden lg:inline-flex items-center gap-0.5 ml-1 px-2 py-1 rounded-lg text-xs font-medium text-75 hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
+				class="hidden lg:inline-flex items-center gap-0.5 ml-auto px-1.5 py-1 text-xs font-normal text-(--text-muted) hover:text-(--primary-text) hover:bg-(--btn-plain-bg-hover) transition cursor-pointer"
 				aria-label="收起目录"
 				title="收起目录"
 			>
@@ -58,18 +52,10 @@ const visibleHeadings = headings
 							<a
 								href={`#${heading.slug}`}
 								class="card-toc-item"
-								style={`padding-left: ${0.5 + heading.indent}rem`}
+								style={`padding-left: ${0.75 + heading.indent * 0.65}rem`}
 								data-heading-id={heading.slug}
+								data-depth={heading.indent}
 							>
-								{heading.badgeNumber !== null ? (
-									<span class="card-toc-badge" aria-hidden="true">
-										{heading.badgeNumber}
-									</span>
-								) : heading.indent === 1 ? (
-									<span class="card-toc-dot" aria-hidden="true" />
-								) : (
-									<span class="card-toc-dot-small" aria-hidden="true" />
-								)}
 								<span class="card-toc-text">{heading.cleanText}</span>
 							</a>
 						))}
@@ -87,6 +73,25 @@ const visibleHeadings = headings
 		flex: 0 1 auto;
 		min-height: 0;
 		overflow: visible !important;
+	}
+
+	:global(widget-layout[data-id="card-toc"] > div:first-child) {
+		margin-inline: 0;
+		margin-top: 0;
+		margin-bottom: 0.35rem;
+		padding-left: 0.75rem;
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.18em;
+		color: var(--text-muted);
+	}
+
+	:global(widget-layout[data-id="card-toc"] .widget-title-mark) {
+		display: none;
+	}
+
+	:global(widget-layout[data-id="card-toc"] #card-toc) {
+		padding-inline: 0;
 	}
 
 	#card-toc {
@@ -108,15 +113,16 @@ const visibleHeadings = headings
 		min-height: 0;
 		overflow-y: auto;
 		scroll-behavior: auto;
-		margin-top: 0.35rem;
-		padding-top: 0.4rem;
-		padding-bottom: 1.75rem;
-		border-top: 1px solid var(--editorial-rule);
+		margin-top: 0.1rem;
+		padding-top: 0.1rem;
+		padding-bottom: 1.5rem;
+		padding-right: 0.25rem;
+		border-top: none;
 		max-height: calc(100dvh - 17.5rem);
 	}
 
 	.toc-scroll-container::-webkit-scrollbar {
-		width: 4px;
+		width: 3px;
 	}
 
 	.toc-scroll-container::-webkit-scrollbar-track {
@@ -124,29 +130,60 @@ const visibleHeadings = headings
 	}
 
 	.toc-scroll-container::-webkit-scrollbar-thumb {
-		background: var(--line-color);
-		border-radius: 2px;
+		background: var(--editorial-rule-subtle);
+		border-radius: 0;
+	}
+
+	.toc-content {
+		position: relative;
+		border-left: 1px solid var(--editorial-rule-subtle);
 	}
 
 	:global(.card-toc-item) {
 		/* AAA 2.5.5：TOC 条目命中高度 ≥44px */
 		min-height: 2.75rem;
+		position: relative;
 		display: flex;
-		flex-wrap: nowrap;
-		align-items: flex-start;
-		padding: 0.45rem 0.4rem;
+		align-items: center;
+		padding-block: 0.4rem;
+		padding-right: 0.3rem;
 		color: var(--text-secondary);
 		text-decoration: none;
 		font-size: 1rem;
-		line-height: 1.55;
-		border-radius: 0.85rem;
-		transition: all 0.2s;
+		line-height: 1.45;
+		border-radius: 0;
+		transition:
+			color 0.2s ease,
+			background-color 0.2s ease;
 		cursor: pointer;
+	}
+
+	:global(.card-toc-item::before) {
+		content: "";
+		position: absolute;
+		left: -1px;
+		top: 0.5rem;
+		bottom: 0.5rem;
+		width: 2px;
+		background: transparent;
+		transition: background-color 0.2s ease;
+	}
+
+	:global(.card-toc-item[data-depth="0"]) {
+		font-weight: 500;
+	}
+
+	:global(.card-toc-item[data-depth="0"]:not(:first-child)) {
+		margin-top: 0.3rem;
 	}
 
 	:global(.card-toc-item:hover) {
 		color: var(--primary-text);
-		background: color-mix(in oklch, var(--primary) 5%, transparent);
+		background: color-mix(in oklch, var(--primary) 4%, transparent);
+	}
+
+	:global(.card-toc-item:hover::before) {
+		background: var(--editorial-rule-strong);
 	}
 
 	:global(.card-toc-item.active) {
@@ -155,52 +192,7 @@ const visibleHeadings = headings
 		box-shadow: none;
 	}
 
-	:global(.card-toc-badge) {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 1.25rem;
-		height: 1.55rem;
-		background: transparent;
-		color: var(--primary-text);
-		border-radius: 0.25rem;
-		font-size: 0.9375rem;
-		font-weight: bold;
-		margin-right: 0.45rem;
-		flex-shrink: 0;
-	}
-
-	:global(.card-toc-item.active .card-toc-badge) {
-		background: transparent;
-		color: var(--primary-text);
-	}
-
-	:global(.card-toc-dot) {
-		display: block;
-		width: 0.5rem;
-		height: 0.5rem;
-		background: var(--line-divider);
-		border-radius: 50%;
-		margin-right: 0.75rem;
-		margin-left: 0.25rem;
-		margin-top: calc((1.5em - 0.5rem) / 2);
-		flex-shrink: 0;
-	}
-
-	:global(.card-toc-dot-small) {
-		display: block;
-		width: 0.35rem;
-		height: 0.35rem;
-		background: var(--line-divider);
-		border-radius: 50%;
-		margin-right: 0.75rem;
-		margin-left: 0.35rem;
-		margin-top: calc((1.5em - 0.35rem) / 2);
-		flex-shrink: 0;
-	}
-
-	:global(.card-toc-item.active .card-toc-dot),
-	:global(.card-toc-item.active .card-toc-dot-small) {
+	:global(.card-toc-item.active::before) {
 		background: var(--primary);
 	}
 
