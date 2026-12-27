@@ -1,3 +1,6 @@
+// @ts-ignore - JSON import is bundled by the build step.
+import playlistData from "../api/music/playlist.json";
+
 type RequestContext = {
   request: Request;
   params: {
@@ -10,6 +13,21 @@ type RequestContext = {
     };
   };
 };
+
+function hashPlaylistString(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, "0");
+}
+
+const CURRENT_PLAYLIST_VERSION = hashPlaylistString(JSON.stringify(playlistData));
+
+export function isAllowedPlaylistVersion(version: string): boolean {
+  return version === CURRENT_PLAYLIST_VERSION;
+}
 
 const IMMUTABLE_AUDIO_CACHE_CONTROL = "public, max-age=31536000, immutable";
 const SECURITY_HEADERS: Record<string, string> = {
@@ -203,12 +221,13 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
     }
   }
 
-  // Keep ?v=<etag> in the cache key so playlist updates immediately bypass old
-  // edge entries while stripping it when fetching the static asset file.
+  // Keep ?v=<etag> in the cache key only when it matches the bundled playlist
+  // version so playlist updates bypass old edge entries without letting
+  // arbitrary query strings bloat or bypass the Cloudflare Cache API.
   const requestUrl = new URL(request.url);
   const cacheUrl = new URL(requestUrl.pathname, requestUrl.origin);
   const version = requestUrl.searchParams.get("v");
-  if (version) {
+  if (version && isAllowedPlaylistVersion(version)) {
     cacheUrl.searchParams.set("v", version);
   }
   const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });

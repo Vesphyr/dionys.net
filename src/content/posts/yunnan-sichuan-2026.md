@@ -18,7 +18,7 @@ category: 游记
 
 靠近缅甸，别有风情。
 
-<video src="/assets/posts/tengchong-mangshi-ruili/video-01.mp4" controls playsinline preload="metadata"></video>
+<video src="/assets/posts/tengchong-mangshi-ruili/video-01.mp4" width="1280" height="720" aria-label="腾冲、芒市、瑞丽行程视频" controls playsinline preload="metadata"></video>
 
 ![腾冲 | 芒市 | 瑞丽 01](/assets/posts/tengchong-mangshi-ruili/01.jpg)
 
@@ -132,7 +132,7 @@ category: 游记
 
 ![香格里拉：上虎跳峡 04](/assets/posts/shangri-la-upper-tiger-leaping-gorge/04.jpg)
 
-<video src="/assets/posts/shangri-la-upper-tiger-leaping-gorge/video-01.mp4" controls playsinline preload="metadata"></video>
+<video src="/assets/posts/shangri-la-upper-tiger-leaping-gorge/video-01.mp4" width="720" height="1280" aria-label="香格里拉上虎跳峡视频" controls playsinline preload="metadata"></video>
 
 ![香格里拉：上虎跳峡 05](/assets/posts/shangri-la-upper-tiger-leaping-gorge/05.jpg)
 
@@ -162,7 +162,7 @@ category: 游记
 
 ![香格里拉：中虎跳峡徒步 06](/assets/posts/shangri-la-middle-tiger-leaping-gorge/06.jpg)
 
-<video src="/assets/posts/shangri-la-middle-tiger-leaping-gorge/video-01.mp4" controls playsinline preload="metadata"></video>
+<video src="/assets/posts/shangri-la-middle-tiger-leaping-gorge/video-01.mp4" width="720" height="1280" aria-label="香格里拉中虎跳峡徒步视频" controls playsinline preload="metadata"></video>
 
 ![香格里拉：中虎跳峡徒步 07](/assets/posts/shangri-la-middle-tiger-leaping-gorge/07.jpg)
 

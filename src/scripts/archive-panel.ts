@@ -30,6 +30,12 @@ export function matchesArchiveSearch(
   return tokens.every((token) => haystack.includes(token));
 }
 
+export function parseUncategorizedParam(value: string | null): boolean {
+  if (value === null) return false;
+  const normalized = value.trim().toLowerCase();
+  return normalized !== "false" && normalized !== "0";
+}
+
 function getCountText(count: number, singular: string, plural: string) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
@@ -124,9 +130,13 @@ function syncActiveCategoryLinks(
     const isActive =
       linkCategory === ""
         ? !hasAnyFilter
-        : selectedCategories.includes(linkCategory) &&
-          selectedTags.length === 0 &&
-          !showUncategorized;
+        : linkCategory === "__uncategorized__"
+          ? showUncategorized &&
+            selectedCategories.length === 0 &&
+            selectedTags.length === 0
+          : selectedCategories.includes(linkCategory) &&
+            selectedTags.length === 0 &&
+            !showUncategorized;
     if (isActive) {
       link.setAttribute("aria-current", "page");
       link.classList.add(...ACTIVE_CATEGORY_CLASSES);
@@ -293,7 +303,9 @@ registerPageScript("archive-panel", {
     const state: ArchiveFilterState = {
       selectedCategories: getSelectedCategories(searchParams),
       selectedTags: getSelectedTags(searchParams),
-      showUncategorized: searchParams.get("uncategorized") !== null,
+      showUncategorized: parseUncategorizedParam(
+        searchParams.get("uncategorized"),
+      ),
       searchQuery: searchParams.get("q") ?? "",
     };
 

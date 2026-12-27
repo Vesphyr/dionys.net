@@ -118,31 +118,39 @@ export function collectRouteImages(rootDir, distDir, siteUrl) {
 
   const postsDistDir = path.join(distDir, "posts");
   if (fs.existsSync(postsDistDir)) {
-    for (const entry of fs
-      .readdirSync(postsDistDir, { withFileTypes: true })
-      .sort((a, b) => a.name.localeCompare(b.name))) {
-      if (!entry.isDirectory()) continue;
-      const htmlPath = path.join(postsDistDir, entry.name, "index.html");
-      if (!fs.existsSync(htmlPath)) continue;
+    const walkPostDirs = (dir, relSegments) => {
+      const entries = fs
+        .readdirSync(dir, { withFileTypes: true })
+        .sort((a, b) => a.name.localeCompare(b.name));
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue;
+        const nextSegments = [...relSegments, entry.name];
+        const nextDir = path.join(dir, entry.name);
+        const htmlPath = path.join(nextDir, "index.html");
+        if (fs.existsSync(htmlPath)) {
+          const root = parse(fs.readFileSync(htmlPath, "utf8"));
+          const pageTitle = root.querySelector("h1")?.text?.trim() || entry.name;
+          const list = [];
+          const seen = new Set();
 
-      const root = parse(fs.readFileSync(htmlPath, "utf8"));
-      const pageTitle = root.querySelector("h1")?.text?.trim() || entry.name;
-      const list = [];
-      const seen = new Set();
+          for (const img of root.querySelectorAll(".custom-md img")) {
+            const rawSrc =
+              img.getAttribute("data-src") || img.getAttribute("src") || "";
+            if (!rawSrc || VIDEO_EXT_RE.test(rawSrc)) continue;
+            const loc = toAbsoluteUrl(rawSrc, siteUrl);
+            const title =
+              img.getAttribute("alt") || img.getAttribute("title") || pageTitle;
+            pushUniqueImage(list, seen, loc, title);
+          }
 
-      for (const img of root.querySelectorAll(".custom-md img")) {
-        const rawSrc = img.getAttribute("data-src") || img.getAttribute("src") || "";
-        if (!rawSrc || VIDEO_EXT_RE.test(rawSrc)) continue;
-        const loc = toAbsoluteUrl(rawSrc, siteUrl);
-        const title =
-          img.getAttribute("alt") || img.getAttribute("title") || pageTitle;
-        pushUniqueImage(list, seen, loc, title);
+          if (list.length > 0) {
+            routeImages.set(`/posts/${nextSegments.join("/")}/`, list);
+          }
+        }
+        walkPostDirs(nextDir, nextSegments);
       }
-
-      if (list.length > 0) {
-        routeImages.set(`/posts/${entry.name}/`, list);
-      }
-    }
+    };
+    walkPostDirs(postsDistDir, []);
   }
 
   return routeImages;

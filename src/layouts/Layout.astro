@@ -186,12 +186,15 @@ const skipToContentLabel = "跳转到正文";
         />
       ))
     }
-    <link rel="apple-touch-icon" href={url("/favicon/favicon.png")} />
+    <link rel="apple-touch-icon" sizes="180x180" href={url("/favicon/apple-touch-icon.png?v=g5b")} />
+    <link rel="manifest" href={url("/site.webmanifest")} />
 
     <script is:inline>
       let storedMode = null;
+      let storedTocCollapsed = null;
       try {
         storedMode = localStorage.getItem("construct-mode");
+        storedTocCollapsed = localStorage.getItem("dionys:toc-collapsed");
       } catch (_e) {}
       const constructMode = storedMode === "day" ? "day" : "night";
       const themeColors = {
@@ -199,6 +202,9 @@ const skipToContentLabel = "跳转到正文";
         day: "#efe5d0",
       };
       document.documentElement.setAttribute("data-theme", constructMode);
+      if (storedTocCollapsed === "false") {
+        document.documentElement.dataset.tocPref = "open";
+      }
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');
       if (themeColorMeta) {
         themeColorMeta.setAttribute("content", themeColors[constructMode]);

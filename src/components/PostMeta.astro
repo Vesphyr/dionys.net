@@ -47,7 +47,7 @@ const mediaLabel =
       />
     </div>
     <time datetime={published.toISOString()} class="text-50 font-medium">
-      {formatDateToYYYYMMDD(published)}
+      <span class="sr-only">发布于 </span>{formatDateToYYYYMMDD(published)}
     </time>
   </div>
 
@@ -61,7 +61,7 @@ const mediaLabel =
           />
         </div>
         <time datetime={updated.toISOString()} class="text-50 font-medium">
-          {formatDateToYYYYMMDD(updated)}
+          <span class="sr-only">更新于 </span>{formatDateToYYYYMMDD(updated)}
         </time>
       </div>
     )

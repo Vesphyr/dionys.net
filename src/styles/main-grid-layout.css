@@ -98,8 +98,17 @@
     display: none;
   }
 
+  :root[data-toc-pref="open"]
+    #main-grid[data-is-post-page="true"][data-toc-collapsed="true"]
+    #left-sidebar-column {
+    display: block;
+  }
+
   /* 无框页边批注式目录：透明底、零外框/投影，避让左侧标尺并最大化行宽 */
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #left-sidebar-column,
+  :root[data-toc-pref="open"]
+    #main-grid[data-is-post-page="true"]
     #left-sidebar-column {
     position: fixed;
     left: max(var(--toc-left), calc(50vw - 25rem - var(--toc-width) - 1rem));
@@ -120,16 +129,25 @@
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #main-content,
+  :root[data-toc-pref="open"]
+    #main-grid[data-is-post-page="true"]
     #main-content {
     padding-left: calc(var(--toc-left) + var(--toc-width));
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    .post-reading-column,
+  :root[data-toc-pref="open"]
+    #main-grid[data-is-post-page="true"]
     .post-reading-column {
     margin-inline: 0 auto;
   }
 
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
+    #left-sidebar-column,
+  :root[data-toc-pref="open"]
+    #main-grid[data-is-post-page="true"]
     #left-sidebar-column {
     left: var(--toc-left);
   }

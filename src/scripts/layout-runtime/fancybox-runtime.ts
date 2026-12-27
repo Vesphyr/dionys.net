@@ -147,6 +147,11 @@ async function handleLazyFancyboxClick(event: MouseEvent): Promise<void> {
     if (document.body !== clickBody || !triggerEl.isConnected) return;
 
     bindBody(Fancybox, clickBody);
+    window.dispatchEvent(
+      new CustomEvent("dionys:overlay-open", {
+        detail: { source: "fancybox" },
+      }),
+    );
 
     // @fancyapps/ui v6 init() returns undefined despite its .d.ts signature; check getInstance() to avoid opening a duplicate dialog.
     Fancybox.fromTriggerEl(triggerEl);
@@ -154,7 +159,13 @@ async function handleLazyFancyboxClick(event: MouseEvent): Promise<void> {
       Fancybox.fromNodes([triggerEl], getFancyboxConfig());
     }
   } catch {
-    // Ignore transient import failure so the page remains usable.
+    const fallbackUrl =
+      triggerEl.getAttribute("href") ||
+      triggerEl.getAttribute("data-src") ||
+      triggerEl.getAttribute("src");
+    if (fallbackUrl && /^(\/|https?:\/\/)/i.test(fallbackUrl)) {
+      window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+    }
   } finally {
     isOpening = false;
   }

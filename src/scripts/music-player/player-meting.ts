@@ -111,6 +111,9 @@ export async function fetchLocalPlaylistSongs(
 
   const etag = response.headers.get("etag");
   const list = await response.json();
+  if (!Array.isArray(list)) {
+    throw new Error("playlist payload is not an array");
+  }
   const songs = list.map((song: any) => {
     let title = song.name ?? song.title ?? unknownSongLabel;
     let artist = song.artist ?? song.author ?? unknownArtistLabel;

@@ -332,14 +332,19 @@
     }
     if (!audio || !currentSong.url) return;
 
-    if (isPlaying) {
+    if (isPlaying || (isLoading && willAutoPlay)) {
+      const shouldFade = isPlaying && !audio.muted;
       userPaused = true;
+      willAutoPlay = false;
+      clearLoadSongTimeout();
+      clearAudioLoadTimeout();
+      isLoading = false;
       savePersistedPlayerState({
         songId: currentSong.id,
         currentTime: Math.floor(currentTime),
         userPaused: true,
       });
-      if (!audio.muted) {
+      if (shouldFade) {
         fadeAudioVolume(audio, audio.volume, 0, 220, () => {
           audio?.pause();
           if (audio) audio.volume = DEFAULT_AUDIO_VOLUME;
@@ -410,6 +415,35 @@
     savePersistedPlayerState({ isShuffled, isRepeating });
   }
 
+  function pickNextPlayableIndex(direction: 1 | -1): number | null {
+    if (playlist.length <= 1) return null;
+    if (isShuffled) {
+      const candidates: number[] = [];
+      for (let i = 0; i < playlist.length; i++) {
+        if (i !== currentIndex && !brokenSongs.has(playlist[i]?.id)) {
+          candidates.push(i);
+        }
+      }
+      if (candidates.length === 0) return null;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+    let newIndex = currentIndex;
+    for (let i = 0; i < playlist.length; i++) {
+      newIndex =
+        direction === 1
+          ? newIndex < playlist.length - 1
+            ? newIndex + 1
+            : 0
+          : newIndex > 0
+            ? newIndex - 1
+            : playlist.length - 1;
+      if (!brokenSongs.has(playlist[newIndex]?.id)) {
+        return newIndex;
+      }
+    }
+    return null;
+  }
+
   function previousSong() {
     if (playlist.length <= 1) return;
 
@@ -429,40 +463,16 @@
       }
     }
 
-    // Mirrors nextSong: in shuffle mode pick a random playable track if history is empty,
-    // otherwise walk backwards to the previous playable one, skipping broken songs.
-    let newIndex = currentIndex;
-    for (let i = 0; i < playlist.length; i++) {
-      if (isShuffled) {
-        do {
-          newIndex = Math.floor(Math.random() * playlist.length);
-        } while (newIndex === currentIndex && playlist.length > 1);
-      } else {
-        newIndex = newIndex > 0 ? newIndex - 1 : playlist.length - 1;
-      }
-      if (!brokenSongs.has(playlist[newIndex]?.id)) {
-        playSong(newIndex, true, false);
-        return;
-      }
+    const newIndex = pickNextPlayableIndex(-1);
+    if (newIndex !== null) {
+      playSong(newIndex, true, false);
     }
   }
 
   function nextSong(autoPlay = true) {
-    if (playlist.length <= 1) return;
-
-    let newIndex = currentIndex;
-    for (let i = 0; i < playlist.length; i++) {
-      if (isShuffled) {
-        do {
-          newIndex = Math.floor(Math.random() * playlist.length);
-        } while (newIndex === currentIndex && playlist.length > 1);
-      } else {
-        newIndex = newIndex < playlist.length - 1 ? newIndex + 1 : 0;
-      }
-      if (!brokenSongs.has(playlist[newIndex]?.id)) {
-        playSong(newIndex, autoPlay);
-        return;
-      }
+    const newIndex = pickNextPlayableIndex(1);
+    if (newIndex !== null) {
+      playSong(newIndex, autoPlay);
     }
   }
 
@@ -583,6 +593,12 @@
     isLoading = false;
     isPlaying = false;
     updateMediaSessionPlaybackState(false);
+    if (audio && currentSong.id) {
+      savePersistedPlayerState({
+        songId: currentSong.id,
+        currentTime: Math.floor(audio.currentTime),
+      });
+    }
   }
 
   function handleTimeUpdate() {
@@ -602,11 +618,22 @@
   }
 
   function handleAudioEnded() {
-    if (isRepeating === 1) {
+    if (isRepeating === 1 && audio) {
       audio.currentTime = 0;
       currentTime = 0;
       lastSavedTime = 0;
-      audio.play().catch(() => {});
+      audio.play().catch((error) => {
+        isLoading = false;
+        isPlaying = false;
+        if (error?.name === "NotAllowedError") {
+          showErrorMessage("浏览器阻止了自动播放，请点击播放按钮开始");
+        } else if (error?.name !== "AbortError") {
+          handlePlaybackFailure(
+            `${"当前歌曲加载失败，正在尝试下一首"} - ${currentSong.title}`,
+            true,
+          );
+        }
+      });
       return;
     }
 
@@ -630,6 +657,8 @@
   }
 
   function hideError() {
+    clearTimeout(errorTimer);
+    errorTimer = undefined;
     showError = false;
   }
 
@@ -882,7 +911,7 @@
             {#if currentCoverSrc}
               <img
                 src={currentCoverSrc}
-                alt={"封面"}
+                alt={`${currentSong.title} 封面`}
                 decoding="async"
                 class="deck-cover-img"
               />
@@ -1016,8 +1045,12 @@
             <button
               type="button"
               class="play-hero-btn shrink-0"
-              aria-label={isPlaying ? "暂停" : "播放"}
-              disabled={isLoading}
+              aria-label={isPlaying
+                ? "暂停"
+                : isLoading && playlist.length > 0
+                  ? "取消加载"
+                  : "播放"}
+              disabled={isLoading && playlist.length === 0}
               on:click|stopPropagation={togglePlay}
             >
               {#if isLoading}

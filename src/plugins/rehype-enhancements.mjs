@@ -11,8 +11,9 @@ function getPostThumbVariant(src, suffix = ".thumb.webp") {
     return null;
   }
   const cleanPath = decodeURIComponent(src.split(/[?#]/, 1)[0]);
-  if (!/\.(jpe?g)$/i.test(cleanPath)) return null;
-  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, suffix);
+  if (cleanPath.toLowerCase().endsWith(".thumb.webp")) return null;
+  if (!/\.(jpe?g|webp)$/i.test(cleanPath)) return null;
+  const thumbPublicPath = cleanPath.replace(/\.(jpe?g|webp)$/i, suffix);
   const thumbDiskPath = path.join(
     process.cwd(),
     "public",
@@ -199,17 +200,25 @@ export function rehypeImageWidth() {
         props.height ??= dims.height;
         appendImgAspectRatio(props, props.width, props.height);
         const thumbSrc = getPostThumbPath(src);
-        if (thumbSrc && dims.width > 900) {
+        if (dims.width > 900) {
           const sizes = props.sizes ?? "(max-width: 767px) 92vw, 760px";
-          props["data-src"] ??= src;
-          props.src = thumbSrc;
-          props.srcSet = `${thumbSrc} 840w`;
-          props.sizes = sizes;
-
-          const avifSrc = getPostThumbVariant(src, ".thumb.avif");
+          const xsAvifSrc = getPostThumbVariant(src, ".thumb-480.avif");
           const smAvifSrc = getPostThumbVariant(src, ".thumb-640.avif");
-          if (avifSrc || smAvifSrc) {
+          const avifSrc = getPostThumbVariant(src, ".thumb.avif");
+          const hasAvif = Boolean(xsAvifSrc || smAvifSrc || avifSrc);
+
+          if (thumbSrc) {
+            props["data-src"] ??= src;
+            props.src = thumbSrc;
+            props.srcSet = `${thumbSrc} 840w`;
+            props.sizes = sizes;
+          } else if (hasAvif) {
+            props["data-src"] ??= src;
+          }
+
+          if (hasAvif) {
             const avifSrcSet = [
+              xsAvifSrc ? `${xsAvifSrc} 480w` : "",
               smAvifSrc ? `${smAvifSrc} 640w` : "",
               avifSrc ? `${avifSrc} 840w` : "",
             ]

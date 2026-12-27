@@ -23,6 +23,12 @@ function setStoredCollapsed(collapsed: boolean): void {
 function applyTocState(collapsed: boolean): void {
   const grid = document.getElementById("main-grid");
   const expandBtn = document.getElementById("toc-expand-btn");
+  const collapseBtn = document.getElementById("toc-collapse-btn");
+  if (collapsed) {
+    delete document.documentElement.dataset.tocPref;
+  } else {
+    document.documentElement.dataset.tocPref = "open";
+  }
   if (grid && grid.dataset.isPostPage === "true") {
     grid.setAttribute("data-toc-collapsed", String(collapsed));
   }
@@ -31,6 +37,9 @@ function applyTocState(collapsed: boolean): void {
     expandBtn.setAttribute("aria-expanded", String(!collapsed));
     expandBtn.setAttribute("aria-hidden", String(!collapsed));
     expandBtn.tabIndex = collapsed ? 0 : -1;
+  }
+  if (collapseBtn) {
+    collapseBtn.setAttribute("aria-expanded", String(!collapsed));
   }
 }
 

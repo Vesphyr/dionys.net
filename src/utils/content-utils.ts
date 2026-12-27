@@ -42,18 +42,15 @@ export async function getCategoryList(): Promise<Category[]> {
     [key: string]: number;
   } = {};
   allBlogPosts.forEach((post: CollectionEntry<"posts">) => {
-    if (!post.data.category) {
-      const uncategorizedKey = "未分类";
-      count[uncategorizedKey] = count[uncategorizedKey]
-        ? count[uncategorizedKey] + 1
-        : 1;
-      return;
-    }
+    const rawCategory = post.data.category;
     const categoryName =
-      typeof post.data.category === "string"
-        ? post.data.category.trim()
-        : String(post.data.category).trim();
-    count[categoryName] = count[categoryName] ? count[categoryName] + 1 : 1;
+      typeof rawCategory === "string"
+        ? rawCategory.trim()
+        : rawCategory == null
+          ? ""
+          : String(rawCategory).trim();
+    const bucket = categoryName || "未分类";
+    count[bucket] = count[bucket] ? count[bucket] + 1 : 1;
   });
   return Object.keys(count)
     .sort((left, right) =>

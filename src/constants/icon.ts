@@ -10,7 +10,7 @@ export const defaultFavicons: Favicon[] = [
     sizes: "32x32",
   },
   {
-    src: "/favicon/favicon.png?v=g5a",
+    src: "/favicon/favicon.png?v=g5b",
     sizes: "512x512",
   },
 ];

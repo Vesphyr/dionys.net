@@ -40,7 +40,7 @@ const stats = [
     icon: "material-symbols:calendar-clock-outline",
     label: "运行天数",
     value: initialRunningDays,
-    suffix: " 天",
+    suffix: "天",
     dynamic: true,
     id: "running-days",
   },
@@ -98,7 +98,7 @@ const stats = [
           </div>
           <div class="flex items-center ml-3 shrink-0">
             <span
-              class="text-base font-bold text-90 whitespace-nowrap"
+              class="text-base font-bold text-90 tabular-nums whitespace-nowrap"
               data-stat-id={stat.id}
               data-start-date={stat.dynamic ? siteStartDate : undefined}
               data-timezone-offset={stat.dynamic ? String(timeZoneOffset) : undefined}

@@ -74,6 +74,7 @@ const isSinglePage = page.lastPage <= 1;
 		previousPageUrl ? (
 			<a
 				href={previousPageUrl}
+				rel="prev"
 				aria-label="上一页"
 				class="btn-card overflow-hidden rounded-lg text-(--primary-text) w-11 h-11"
 			>
@@ -131,6 +132,7 @@ const isSinglePage = page.lastPage <= 1;
 		nextPageUrl ? (
 			<a
 				href={nextPageUrl}
+				rel="next"
 				aria-label="下一页"
 				class="btn-card overflow-hidden rounded-lg text-(--primary-text) w-11 h-11"
 			>

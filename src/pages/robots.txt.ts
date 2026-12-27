@@ -4,6 +4,7 @@ const robotsTxt =
   `
 User-agent: *
 Allow: /
+Disallow: /api/
 
 Sitemap: ${new URL("sitemap-index.xml", import.meta.env.SITE).href}
 `.trim() + "\n";

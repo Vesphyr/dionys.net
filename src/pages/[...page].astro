@@ -17,7 +17,12 @@ const pageHeading =
 const len = page.data.length;
 ---
 
-<MainGridLayout title={page.currentPage > 1 ? `第 ${page.currentPage} 页` : undefined}>
+<MainGridLayout
+	title={page.currentPage > 1 ? `第 ${page.currentPage} 页` : undefined}
+	description={page.currentPage > 1
+		? `Dionys 文章列表第 ${page.currentPage} 页，共 ${page.total} 篇文章。`
+		: undefined}
+>
 	<div class="page-header px-3 mb-2 pb-3 border-b border-[color:var(--editorial-rule)] flex items-baseline justify-between gap-4">
 		<h1
 			class="editorial-page-title text-[1.65rem] md:text-[1.85rem] font-bold text-90 m-0 relative pl-4

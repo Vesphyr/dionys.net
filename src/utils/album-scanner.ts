@@ -147,7 +147,9 @@ async function processAlbumFolder(
     coverThumbAvif: resolveThumbVariant(albumAssets.cover, ".thumb.avif"),
     coverThumbSmAvif: resolveThumbVariant(albumAssets.cover, ".thumb-640.avif"),
     coverThumbXsAvif: resolveThumbVariant(albumAssets.cover, ".thumb-480.avif"),
-    date: info.date || new Date().toISOString().split("T")[0],
+    date:
+      info.date ||
+      new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().split("T")[0],
     location: info.location || "",
     tags: Array.isArray(info.tags) ? info.tags : [],
     layout: info.layout || "grid",
@@ -201,10 +203,13 @@ async function scanPhotos(
   folderPath: string,
   albumId: string,
 ): Promise<Photo[]> {
-  const files = fs.readdirSync(folderPath).filter((file) => {
-    const ext = path.extname(file).toLowerCase();
-    return IMAGE_EXTENSIONS.has(ext) && file !== COVER_FILE_NAME;
-  });
+  const files = fs
+    .readdirSync(folderPath)
+    .filter((file) => {
+      const ext = path.extname(file).toLowerCase();
+      return IMAGE_EXTENSIONS.has(ext) && file !== COVER_FILE_NAME;
+    })
+    .sort((a, b) => a.localeCompare(b));
 
   return Promise.all(
     files.map(async (file, index) => {
@@ -266,7 +271,9 @@ async function processExternalPhotos(
         title: photo.title,
         description: photo.description,
         tags: Array.isArray(photo.tags) ? photo.tags : [],
-        date: photo.date || new Date().toISOString().split("T")[0],
+        date:
+          photo.date ||
+          new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().split("T")[0],
         location: photo.location,
         width,
         height,

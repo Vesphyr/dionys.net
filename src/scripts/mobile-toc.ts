@@ -191,6 +191,11 @@ registerPageScript("mobile-toc", {
         fab.setAttribute("aria-expanded", "true");
         document.body.style.overflow = "hidden";
         setFabVisibility(false);
+        window.dispatchEvent(
+          new CustomEvent("dionys:overlay-open", {
+            detail: { source: "mobile-toc" },
+          }),
+        );
 
         const activeLink = syncActiveHeading();
         if (activeLink) {
@@ -293,8 +298,6 @@ registerPageScript("mobile-toc", {
           fab.setAttribute("aria-expanded", "false");
           document.body.style.overflow = savedOverflow;
           isOpen = false;
-        } else {
-          document.body.style.overflow = "";
         }
         fab.removeEventListener("click", onFabClick);
         closeBtn?.removeEventListener("click", onCloseClick);

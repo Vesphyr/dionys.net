@@ -55,6 +55,22 @@ async function hydrateMusicPlayer(triggerBtn: HTMLElement): Promise<void> {
       mountPromise = null;
       triggerBtn.removeAttribute("aria-busy");
       triggerBtn.classList.remove("is-loading");
+      triggerBtn.setAttribute("title", "播放器加载失败，请点击重试");
+      const currentHost = document.getElementById("music-player-host");
+      if (currentHost) {
+        let notice = currentHost.querySelector<HTMLElement>(
+          "[data-music-load-error]",
+        );
+        if (!notice) {
+          notice = document.createElement("span");
+          notice.dataset.musicLoadError = "true";
+          notice.setAttribute("role", "status");
+          notice.setAttribute("aria-live", "polite");
+          notice.className = "music-load-error sr-only";
+          currentHost.appendChild(notice);
+        }
+        notice.textContent = "音乐播放器加载失败，请稍后重试。";
+      }
     });
 
   return mountPromise;

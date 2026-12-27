@@ -1,4 +1,17 @@
 let cancelActiveRecalibration: (() => void) | null = null;
+let swapCleanupBound = false;
+
+function ensureSwapCleanupBound(): void {
+  if (swapCleanupBound || typeof document === "undefined") return;
+  swapCleanupBound = true;
+  document.addEventListener("astro:before-swap", () => {
+    if (cancelActiveRecalibration) {
+      cancelActiveRecalibration();
+      cancelActiveRecalibration = null;
+    }
+    delete document.documentElement.dataset.tocJumping;
+  });
+}
 
 /**
  * Scrolls to a heading while recalibrating once content-visibility: auto
@@ -9,6 +22,7 @@ export function scrollToHeading(
   id: string,
   offset = 88,
 ): void {
+  ensureSwapCleanupBound();
   if (cancelActiveRecalibration) {
     cancelActiveRecalibration();
     cancelActiveRecalibration = null;

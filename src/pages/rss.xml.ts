@@ -1,11 +1,11 @@
 import type { RSSFeedItem } from "@astrojs/rss";
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { siteConfig } from "@/config";
+import { profileConfig, siteConfig } from "@/config";
 import { getSortedPosts } from "@/utils/content-utils";
 import { getPostUrl } from "@/utils/url-utils";
 import { parseMarkdown, processImagesInContent } from "@/utils/feed-utils";
-import { escapeXmlAttribute } from "@/utils/xml-utils";
+import { escapeXmlAttribute, escapeXmlText } from "@/utils/xml-utils";
 
 export async function GET(context: APIContext): Promise<Response> {
   if (!context.site) {
@@ -34,6 +34,7 @@ export async function GET(context: APIContext): Promise<Response> {
       link: getPostUrl(post),
       categories: categories.length > 0 ? categories : undefined,
       content,
+      customData: `<dc:creator>${escapeXmlText(profileConfig.name)}</dc:creator>`,
     });
   }
 
@@ -51,6 +52,7 @@ export async function GET(context: APIContext): Promise<Response> {
     site: context.site,
     xmlns: {
       atom: "http://www.w3.org/2005/Atom",
+      dc: "http://purl.org/dc/elements/1.1/",
     },
     items: feed,
     customData: `<language>${siteConfig.lang.replace("_", "-")}</language>${lastBuildDate}<atom:link href="${escapeXmlAttribute(selfUrl)}" rel="self" type="application/rss+xml" />`,

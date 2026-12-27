@@ -17,10 +17,6 @@ interface Props {
 
 const { album } = Astro.props;
 
-if (!album) {
-	return Astro.redirect("/404/");
-}
-
 const galleryName = `album-${album.id}`;
 const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 const videoCount = album.photos.filter((item) => isVideoSrc(item.src)).length;
@@ -107,6 +103,11 @@ const photoCount = album.photos.length - videoCount;
 				</div>
 			</div>
 
+			{album.photos.length === 0 ? (
+				<div class="py-12 text-center text-60 border border-[color:var(--editorial-rule)]">
+					该相册暂无内容。
+				</div>
+			) : (
 			<div
 				class={`photo-gallery ${album.layout === "masonry" ? "masonry-layout" : "grid-layout"}`}
 				data-layout={album.layout || "grid"}
@@ -166,7 +167,7 @@ const photoCount = album.photos.length - videoCount;
 												]
 													.filter(Boolean)
 													.join(", ")}
-												sizes="(max-width: 767px) 46vw, 240px"
+												sizes="(max-width: 767px) 46vw, 340px"
 											/>
 										)}
 										<img
@@ -178,7 +179,7 @@ const photoCount = album.photos.length - videoCount;
 											}
 											sizes={
 												photo.thumbnail
-													? "(max-width: 767px) 46vw, 240px"
+													? "(max-width: 767px) 46vw, 340px"
 													: undefined
 											}
 											width={photo.width}
@@ -211,6 +212,7 @@ const photoCount = album.photos.length - videoCount;
 					)
 				}
 			</div>
+			)}
 		</div>
 	</div>
 </MainGridLayout>

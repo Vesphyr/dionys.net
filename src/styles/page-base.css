@@ -223,11 +223,69 @@ canvas {
 @media print {
   .no-print,
   #navbar-wrapper,
-  .music-player {
+  #top-row,
+  #bg-gold-dust,
+  #arcane-fx,
+  #back-to-top-btn,
+  #toc-expand-btn,
+  #mobile-toc-fab,
+  #mobile-toc-drawer,
+  #reading-progress-track,
+  #left-sidebar-column,
+  [data-copy-post-link],
+  .heading-anchor-copy,
+  .giscus-section,
+  #giscus-comments,
+  .music-player,
+  #music-player-host {
     display: none !important;
   }
 
   .custom-md > section {
     content-visibility: visible !important;
+  }
+
+  :root,
+  html,
+  html[data-theme="night"],
+  html[data-theme="day"],
+  body {
+    color-scheme: light !important;
+    --page-bg: #ffffff;
+    --card-bg: #ffffff;
+    --card-bg-transparent: #ffffff;
+    --text-main: #111111;
+    --deep-text: #111111;
+    --text-secondary: #333333;
+    --text-tertiary: #555555;
+    --content-meta: #555555;
+    --article-heading-color: #111111;
+    --article-body-text: #1a1a1a;
+    --article-muted-text: #444444;
+    --article-h4-color: #7d1d14;
+    --article-strong-color: #111111;
+    --article-strong-underline: rgba(143, 29, 20, 0.35);
+    --article-link-color: #8f1d14;
+    --article-link-hover: #8f1d14;
+    --article-link-underline: rgba(143, 29, 20, 0.5);
+    --primary-text: #8f1d14;
+    --editorial-rule: #cccccc;
+    --editorial-rule-strong: #999999;
+    --text-shadow-panel: none;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  #main-content,
+  .card-base {
+    background: #ffffff !important;
+    border: none !important;
   }
 }

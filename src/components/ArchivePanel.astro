@@ -15,6 +15,7 @@ const { sortedPosts = [] } = Astro.props;
 
 const groupsByYear = new Map<number, PostForList[]>();
 const categoryCounts = new Map<string, number>();
+let uncategorizedCount = 0;
 
 for (const post of sortedPosts) {
   const dateStr = formatDateToYYYYMMDD(post.data.published);
@@ -26,6 +27,8 @@ for (const post of sortedPosts) {
   const cat = post.data.category?.trim() ?? "";
   if (cat) {
     categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
+  } else {
+    uncategorizedCount += 1;
   }
 }
 
@@ -100,7 +103,7 @@ function normalizeCategory(category: string | null | undefined) {
     </button>
   </form>
   {
-    categories.length > 0 && (
+    (categories.length > 0 || uncategorizedCount > 0) && (
       <nav
         aria-label="分类筛选"
         class="mb-5 flex flex-wrap items-center gap-2 border-b border-[color:var(--editorial-rule)] pb-4 text-xs"
@@ -123,6 +126,16 @@ function normalizeCategory(category: string | null | undefined) {
             <span class="text-50 tabular-nums">{count}</span>
           </a>
         ))}
+        {uncategorizedCount > 0 && (
+          <a
+            href="/archive/?uncategorized=true"
+            data-archive-category-link="__uncategorized__"
+            class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+          >
+            <span>未分类</span>
+            <span class="text-50 tabular-nums">{uncategorizedCount}</span>
+          </a>
+        )}
       </nav>
     )
   }

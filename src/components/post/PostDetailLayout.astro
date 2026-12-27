@@ -403,6 +403,7 @@ const articleMeta = {
 				btn.title = "复制章节链接";
 
 				let resetTimer: ReturnType<typeof setTimeout> | undefined;
+				let statusRafId: number | null = null;
 				const onClick = async (event: MouseEvent) => {
 					event.preventDefault();
 					const targetUrl = `${window.location.origin}${window.location.pathname}#${id}`;
@@ -412,7 +413,9 @@ const articleMeta = {
 						btn.textContent = "✓";
 						btn.dataset.copied = "true";
 						liveStatus.textContent = "";
-						requestAnimationFrame(() => {
+						if (statusRafId !== null) cancelAnimationFrame(statusRafId);
+						statusRafId = requestAnimationFrame(() => {
+							statusRafId = null;
 							liveStatus.textContent = "已复制章节链接";
 						});
 						clearTimeout(resetTimer);
@@ -426,6 +429,16 @@ const articleMeta = {
 						}, 2000);
 					} catch {
 						window.history.replaceState(window.history.state, "", `#${id}`);
+						liveStatus.textContent = "";
+						if (statusRafId !== null) cancelAnimationFrame(statusRafId);
+						statusRafId = requestAnimationFrame(() => {
+							statusRafId = null;
+							liveStatus.textContent = "复制失败，请从地址栏复制链接";
+						});
+						clearTimeout(statusTimer);
+						statusTimer = setTimeout(() => {
+							liveStatus.textContent = "";
+						}, 2400);
 					}
 				};
 
@@ -433,6 +446,10 @@ const articleMeta = {
 				heading.appendChild(btn);
 				cleanups.push(() => {
 					clearTimeout(resetTimer);
+					if (statusRafId !== null) {
+						cancelAnimationFrame(statusRafId);
+						statusRafId = null;
+					}
 					btn.removeEventListener("click", onClick);
 					btn.remove();
 				});
