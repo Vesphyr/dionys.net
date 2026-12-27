@@ -39,6 +39,17 @@ jobs:
       - name: Install Python build and E2E tools
         run: pip install fonttools brotli playwright
 
+      - name: Cache generated image thumbnails
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/image-thumbs-manifest.json
+            public/assets/posts/**/*.thumb.webp
+            public/assets/posts/**/*.thumb*.avif
+          key: thumbs-${{ runner.os }}-${{ hashFiles('scripts/generate-image-thumbs.mjs', 'public/assets/posts/**/*.jpg', 'public/assets/posts/**/*.jpeg', 'public/assets/posts/**/*.webp') }}
+          restore-keys: |
+            thumbs-${{ runner.os }}-
+
       - name: Build
         run: pnpm run build
 

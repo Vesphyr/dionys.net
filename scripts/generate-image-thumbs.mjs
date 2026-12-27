@@ -1,21 +1,39 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 
-const POSTS_MEDIA_DIR = path.resolve(process.cwd(), "public/assets/posts");
+const ROOT = process.cwd();
+const POSTS_MEDIA_DIR = path.resolve(ROOT, "public/assets/posts");
+const MANIFEST_PATH = path.resolve(ROOT, ".cache/image-thumbs-manifest.json");
+const CACHE_VERSION = 1;
 const THUMB_WIDTH = 840;
 const THUMB_SM_WIDTH = 640;
 const THUMB_XS_WIDTH = 480;
 const MIN_SOURCE_WIDTH = 900;
 const SIZE_RATIO_LIMIT = 0.85;
 const AVIF_QUALITY = 68;
+const AVIF_SM_QUALITY = 58;
 const AVIF_XS_QUALITY = 58;
 const AVIF_EFFORT = 4;
 const CONCURRENCY = 4;
 const SOURCE_EXTS = new Set([".jpg", ".jpeg", ".webp"]);
 const SOURCE_EXT_RE = /\.(jpe?g|webp)$/i;
 const FORCE = process.argv.includes("--force");
+
+const CONFIG_SIG = JSON.stringify({
+  CACHE_VERSION,
+  THUMB_WIDTH,
+  THUMB_SM_WIDTH,
+  THUMB_XS_WIDTH,
+  MIN_SOURCE_WIDTH,
+  SIZE_RATIO_LIMIT,
+  AVIF_QUALITY,
+  AVIF_SM_QUALITY,
+  AVIF_XS_QUALITY,
+  AVIF_EFFORT,
+});
 
 async function walkSources(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -40,49 +58,72 @@ function getThumbPath(filePath, suffix = ".thumb.webp") {
   return filePath.replace(SOURCE_EXT_RE, suffix);
 }
 
-function isFresh(targetPath, sourceMtimeMs) {
-  if (FORCE || !fs.existsSync(targetPath)) return false;
-  return fs.statSync(targetPath).mtimeMs >= sourceMtimeMs;
+function sha1Hex(buffer) {
+  return crypto.createHash("sha1").update(buffer).digest("hex");
 }
 
-async function processFile(filePath, stats) {
+function toRelPosix(absPath) {
+  return path.relative(ROOT, absPath).split(path.sep).join("/");
+}
+
+async function loadManifest() {
+  if (FORCE || !fs.existsSync(MANIFEST_PATH)) {
+    return { configSig: CONFIG_SIG, entries: {} };
+  }
+  try {
+    const parsed = JSON.parse(await fsp.readFile(MANIFEST_PATH, "utf-8"));
+    if (parsed?.configSig === CONFIG_SIG && parsed?.entries) {
+      return parsed;
+    }
+  } catch {
+    // Ignore corrupted cache manifest and regenerate cleanly.
+  }
+  return { configSig: CONFIG_SIG, entries: {} };
+}
+
+async function saveManifest(manifest) {
+  await fsp.mkdir(path.dirname(MANIFEST_PATH), { recursive: true });
+  await fsp.writeFile(MANIFEST_PATH, JSON.stringify(manifest), "utf-8");
+}
+
+function allOutputsExist(outputs) {
+  if (!Array.isArray(outputs)) return false;
+  return outputs.every((rel) => fs.existsSync(path.resolve(ROOT, rel)));
+}
+
+async function processFile(filePath, stats, oldEntries, nextEntries) {
+  const relKey = toRelPosix(filePath);
   const isWebpSource = path.extname(filePath).toLowerCase() === ".webp";
   const thumbWebpPath = getThumbPath(filePath, ".thumb.webp");
   const thumbAvifPath = getThumbPath(filePath, ".thumb.avif");
   const thumbSmAvifPath = getThumbPath(filePath, ".thumb-640.avif");
   const thumbXsAvifPath = getThumbPath(filePath, ".thumb-480.avif");
-  const origStat = await fsp.stat(filePath);
 
-  const webpFresh = isWebpSource || isFresh(thumbWebpPath, origStat.mtimeMs);
-  const avifFresh = isFresh(thumbAvifPath, origStat.mtimeMs);
-  const smAvifFresh = isFresh(thumbSmAvifPath, origStat.mtimeMs);
-  const xsAvifFresh = isFresh(thumbXsAvifPath, origStat.mtimeMs);
+  const input = await fsp.readFile(filePath);
+  const sha1 = sha1Hex(input);
+  const origSize = input.length;
 
-  if (webpFresh && avifFresh && smAvifFresh && xsAvifFresh) {
-    const [wStat, aStat, sStat, xStat] = await Promise.all([
-      !isWebpSource && fs.existsSync(thumbWebpPath)
-        ? fsp.stat(thumbWebpPath)
-        : Promise.resolve({ size: 0 }),
-      fs.existsSync(thumbAvifPath)
-        ? fsp.stat(thumbAvifPath)
-        : Promise.resolve({ size: 0 }),
-      fs.existsSync(thumbSmAvifPath)
-        ? fsp.stat(thumbSmAvifPath)
-        : Promise.resolve({ size: 0 }),
-      fs.existsSync(thumbXsAvifPath)
-        ? fsp.stat(thumbXsAvifPath)
-        : Promise.resolve({ size: 0 }),
-    ]);
+  const cached = oldEntries[relKey];
+  if (
+    !FORCE &&
+    cached &&
+    cached.sha1 === sha1 &&
+    allOutputsExist(cached.outputs)
+  ) {
+    nextEntries[relKey] = cached;
+    if (cached.ignoredSmall) {
+      stats.ignoredSmall += 1;
+      return;
+    }
     stats.skipped += 1;
-    stats.origBytes += origStat.size;
-    stats.thumbBytes += wStat.size;
-    stats.avifBytes += aStat.size;
-    stats.smAvifBytes += sStat.size;
-    stats.xsAvifBytes += xStat.size;
+    stats.origBytes += origSize;
+    stats.thumbBytes += cached.webpBytes ?? 0;
+    stats.avifBytes += cached.avifBytes ?? 0;
+    stats.smAvifBytes += cached.smAvifBytes ?? 0;
+    stats.xsAvifBytes += cached.xsAvifBytes ?? 0;
     return;
   }
 
-  const input = await fsp.readFile(filePath);
   const meta = await sharp(input).metadata();
   const orientation = meta.orientation ?? 1;
   const width =
@@ -90,134 +131,119 @@ async function processFile(filePath, stats) {
 
   if (width <= MIN_SOURCE_WIDTH) {
     stats.ignoredSmall += 1;
+    nextEntries[relKey] = { sha1, ignoredSmall: true, outputs: [] };
     return;
   }
 
+  const outputs = [];
   let webpBytes = 0;
-  let wroteAny = false;
 
   if (!isWebpSource) {
-    if (webpFresh) {
-      webpBytes = (await fsp.stat(thumbWebpPath)).size;
-    } else {
-      const webpBuffer = await sharp(input)
-        .rotate()
-        .resize({
-          width: THUMB_WIDTH,
-          withoutEnlargement: true,
-          kernel: "lanczos3",
-        })
-        .webp({
-          quality: 88,
-          effort: 6,
-          smartSubsample: true,
-        })
-        .toBuffer();
-
-      if (webpBuffer.length < origStat.size * SIZE_RATIO_LIMIT) {
-        await fsp.writeFile(thumbWebpPath, webpBuffer);
-        webpBytes = webpBuffer.length;
-        stats.generated += 1;
-        wroteAny = true;
-      } else {
-        stats.ignoredLarger += 1;
-      }
-    }
-  }
-
-  const fallbackBytes = webpBytes > 0 ? webpBytes : origStat.size;
-
-  let avifBytes = 0;
-  if (avifFresh) {
-    avifBytes = fs.existsSync(thumbAvifPath)
-      ? (await fsp.stat(thumbAvifPath)).size
-      : 0;
-  } else {
-    const avifBuffer = await sharp(input)
+    const webpBuffer = await sharp(input)
       .rotate()
       .resize({
         width: THUMB_WIDTH,
         withoutEnlargement: true,
         kernel: "lanczos3",
       })
-      .avif({
-        quality: AVIF_QUALITY,
-        effort: AVIF_EFFORT,
+      .webp({
+        quality: 88,
+        effort: 6,
+        smartSubsample: true,
       })
       .toBuffer();
-    if (avifBuffer.length < fallbackBytes) {
-      await fsp.writeFile(thumbAvifPath, avifBuffer);
-      avifBytes = avifBuffer.length;
-      stats.avifGenerated += 1;
-      wroteAny = true;
-    } else if (fs.existsSync(thumbAvifPath)) {
-      await fsp.unlink(thumbAvifPath);
+
+    if (webpBuffer.length < origSize * SIZE_RATIO_LIMIT) {
+      await fsp.writeFile(thumbWebpPath, webpBuffer);
+      webpBytes = webpBuffer.length;
+      outputs.push(toRelPosix(thumbWebpPath));
+      stats.generated += 1;
+    } else {
+      if (fs.existsSync(thumbWebpPath)) await fsp.unlink(thumbWebpPath);
+      stats.ignoredLarger += 1;
     }
+  }
+
+  const fallbackBytes = webpBytes > 0 ? webpBytes : origSize;
+
+  let avifBytes = 0;
+  const avifBuffer = await sharp(input)
+    .rotate()
+    .resize({
+      width: THUMB_WIDTH,
+      withoutEnlargement: true,
+      kernel: "lanczos3",
+    })
+    .avif({
+      quality: AVIF_QUALITY,
+      effort: AVIF_EFFORT,
+    })
+    .toBuffer();
+  if (avifBuffer.length < fallbackBytes) {
+    await fsp.writeFile(thumbAvifPath, avifBuffer);
+    avifBytes = avifBuffer.length;
+    outputs.push(toRelPosix(thumbAvifPath));
+    stats.avifGenerated += 1;
+  } else if (fs.existsSync(thumbAvifPath)) {
+    await fsp.unlink(thumbAvifPath);
   }
 
   let smAvifBytes = 0;
-  if (smAvifFresh) {
-    smAvifBytes = fs.existsSync(thumbSmAvifPath)
-      ? (await fsp.stat(thumbSmAvifPath)).size
-      : 0;
-  } else {
-    const smAvifBuffer = await sharp(input)
-      .rotate()
-      .resize({
-        width: THUMB_SM_WIDTH,
-        withoutEnlargement: true,
-        kernel: "lanczos3",
-      })
-      .avif({
-        quality: AVIF_QUALITY,
-        effort: AVIF_EFFORT,
-      })
-      .toBuffer();
-    const smLimit = avifBytes > 0 ? avifBytes : fallbackBytes;
-    if (smAvifBuffer.length < smLimit) {
-      await fsp.writeFile(thumbSmAvifPath, smAvifBuffer);
-      smAvifBytes = smAvifBuffer.length;
-      stats.smAvifGenerated += 1;
-      wroteAny = true;
-    } else if (fs.existsSync(thumbSmAvifPath)) {
-      await fsp.unlink(thumbSmAvifPath);
-    }
+  const smAvifBuffer = await sharp(input)
+    .rotate()
+    .resize({
+      width: THUMB_SM_WIDTH,
+      withoutEnlargement: true,
+      kernel: "lanczos3",
+    })
+    .avif({
+      quality: AVIF_SM_QUALITY,
+      effort: AVIF_EFFORT,
+    })
+    .toBuffer();
+  const smLimit = avifBytes > 0 ? avifBytes : fallbackBytes;
+  if (smAvifBuffer.length < smLimit) {
+    await fsp.writeFile(thumbSmAvifPath, smAvifBuffer);
+    smAvifBytes = smAvifBuffer.length;
+    outputs.push(toRelPosix(thumbSmAvifPath));
+    stats.smAvifGenerated += 1;
+  } else if (fs.existsSync(thumbSmAvifPath)) {
+    await fsp.unlink(thumbSmAvifPath);
   }
 
   let xsAvifBytes = 0;
-  if (xsAvifFresh) {
-    xsAvifBytes = fs.existsSync(thumbXsAvifPath)
-      ? (await fsp.stat(thumbXsAvifPath)).size
-      : 0;
-  } else {
-    const xsAvifBuffer = await sharp(input)
-      .rotate()
-      .resize({
-        width: THUMB_XS_WIDTH,
-        withoutEnlargement: true,
-        kernel: "lanczos3",
-      })
-      .avif({
-        quality: AVIF_XS_QUALITY,
-        effort: AVIF_EFFORT,
-      })
-      .toBuffer();
-    const xsLimit =
-      smAvifBytes > 0 ? smAvifBytes : avifBytes > 0 ? avifBytes : fallbackBytes;
-    if (xsAvifBuffer.length < xsLimit) {
-      await fsp.writeFile(thumbXsAvifPath, xsAvifBuffer);
-      xsAvifBytes = xsAvifBuffer.length;
-      stats.xsAvifGenerated += 1;
-      wroteAny = true;
-    } else if (fs.existsSync(thumbXsAvifPath)) {
-      await fsp.unlink(thumbXsAvifPath);
-    }
+  const xsAvifBuffer = await sharp(input)
+    .rotate()
+    .resize({
+      width: THUMB_XS_WIDTH,
+      withoutEnlargement: true,
+      kernel: "lanczos3",
+    })
+    .avif({
+      quality: AVIF_XS_QUALITY,
+      effort: AVIF_EFFORT,
+    })
+    .toBuffer();
+  const xsLimit =
+    smAvifBytes > 0 ? smAvifBytes : avifBytes > 0 ? avifBytes : fallbackBytes;
+  if (xsAvifBuffer.length < xsLimit) {
+    await fsp.writeFile(thumbXsAvifPath, xsAvifBuffer);
+    xsAvifBytes = xsAvifBuffer.length;
+    outputs.push(toRelPosix(thumbXsAvifPath));
+    stats.xsAvifGenerated += 1;
+  } else if (fs.existsSync(thumbXsAvifPath)) {
+    await fsp.unlink(thumbXsAvifPath);
   }
 
-  if (!wroteAny) {
-    stats.skipped += 1;
-  }
-  stats.origBytes += origStat.size;
+  nextEntries[relKey] = {
+    sha1,
+    webpBytes,
+    avifBytes,
+    smAvifBytes,
+    xsAvifBytes,
+    outputs,
+  };
+  stats.origBytes += origSize;
   stats.thumbBytes += webpBytes;
   stats.avifBytes += avifBytes;
   stats.smAvifBytes += smAvifBytes;
@@ -226,6 +252,8 @@ async function processFile(filePath, stats) {
 
 async function main() {
   const start = Date.now();
+  const manifest = await loadManifest();
+  const nextEntries = {};
   const files = await walkSources(POSTS_MEDIA_DIR);
   const stats = {
     generated: 0,
@@ -248,11 +276,13 @@ async function main() {
     async () => {
       while (cursor < files.length) {
         const index = cursor++;
-        await processFile(files[index], stats);
+        await processFile(files[index], stats, manifest.entries, nextEntries);
       }
     },
   );
   await Promise.all(workers);
+
+  await saveManifest({ configSig: CONFIG_SIG, entries: nextEntries });
 
   if (
     stats.generated > 0 ||
@@ -261,7 +291,7 @@ async function main() {
     stats.xsAvifGenerated > 0
   ) {
     const astroDataStore = path.resolve(
-      process.cwd(),
+      ROOT,
       "node_modules/.astro/data-store.json",
     );
     if (fs.existsSync(astroDataStore)) {

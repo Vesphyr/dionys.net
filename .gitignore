@@ -98,6 +98,7 @@ public/assets/fonts/CrimsonPro-*-Sub.woff2
 # Generated responsive thumbnails (kept out of git, created on build)
 public/assets/posts/**/*.thumb.webp
 public/assets/posts/**/*.thumb*.avif
+.cache/
 
 # Python bytecode cache
 __pycache__/
