@@ -128,6 +128,27 @@ test("rehypeWrapTable adds keyboard region attributes and rehypeImageWidth prior
   assert.equal(imgTree.children[0].properties.fetchpriority, "high");
   assert.equal(imgTree.children[1].properties.loading, "lazy");
   assert.equal(imgTree.children[1].properties.fetchpriority, undefined);
+
+  const longLeadTree = {
+    type: "root",
+    children: [
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [{ type: "text", value: "字".repeat(241) }],
+      },
+      {
+        type: "element",
+        tagName: "img",
+        properties: { src: "/images/below-fold.webp", width: 800, height: 600 },
+        children: [],
+      },
+    ],
+  };
+  await rehypeImageWidth()(longLeadTree);
+  assert.equal(longLeadTree.children[1].properties.loading, "lazy");
+  assert.equal(longLeadTree.children[1].properties.fetchpriority, undefined);
 });
 
 test("resolveOrientedDimensions swaps width and height for EXIF orientations 5-8", () => {
@@ -159,15 +180,81 @@ test("serializeJsonLd escapes closing script tags and buildBlogPostingJsonLd inc
     siteUrl: "https://dionys.net/",
     defaultLang: "zh-CN",
   });
-  assert.deepEqual(schema.publisher, {
-    "@type": "Organization",
-    name: "Dionys Blog",
+  assert.deepEqual(schema.author, {
+    "@type": "Person",
+    "@id": "https://dionys.net/#person",
+    name: "Dionys",
     url: "https://dionys.net/",
-    logo: {
-      "@type": "ImageObject",
-      url: "https://dionys.net/favicon/favicon.png",
-    },
   });
+  assert.deepEqual(schema.publisher, {
+    "@type": "Person",
+    "@id": "https://dionys.net/#person",
+    name: "Dionys",
+    url: "https://dionys.net/",
+  });
+});
+
+test("injectImagesIntoSitemap escapes XML, skips videos, deduplicates, and preserves namespace", async () => {
+  const { injectImagesIntoSitemap } = await import(
+    "../scripts/enhance-sitemap.mjs"
+  );
+  const rawXml =
+    '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://dionys.net/albums/demo/</loc><lastmod>2026-06-26T00:00:00.000Z</lastmod></url></urlset>';
+  const map = new Map([
+    [
+      "/albums/demo/",
+      [
+        {
+          loc: "https://dionys.net/assets/posts/demo/01.jpg?a=1&b=2",
+          title: "Mountain & Sky <Demo>",
+        },
+        {
+          loc: "https://dionys.net/assets/posts/demo/01.jpg?a=1&b=2",
+          title: "Duplicate",
+        },
+        {
+          loc: "https://dionys.net/assets/posts/demo/clip.mp4",
+          title: "Video skipped",
+        },
+      ],
+    ],
+  ]);
+
+  const result = injectImagesIntoSitemap(rawXml, map);
+  assert.equal(result.enhancedRoutes, 1);
+  assert.equal(result.totalImages, 1);
+  assert.ok(
+    result.xml.includes(
+      'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+    ),
+  );
+  assert.ok(
+    result.xml.includes(
+      "<image:loc>https://dionys.net/assets/posts/demo/01.jpg?a=1&amp;b=2</image:loc>",
+    ),
+  );
+  assert.ok(
+    result.xml.includes(
+      "<image:title>Mountain &amp; Sky &lt;Demo&gt;</image:title>",
+    ),
+  );
+  assert.doesNotMatch(result.xml, /clip\.mp4|Duplicate/);
+});
+
+test("resolveLocalOgImageDimensions resolves local avatar dimensions and ignores remote URLs", async () => {
+  const { resolveLocalOgImageDimensions } = await import(
+    "../src/utils/og-image.ts"
+  );
+  const dims = await resolveLocalOgImageDimensions(
+    "https://dionys.net/images/about/avatar-004.webp",
+    "https://dionys.net/",
+  );
+  assert.ok(dims && dims.width > 0 && dims.height > 0);
+  const remote = await resolveLocalOgImageDimensions(
+    "https://cdn.example.com/other.webp",
+    "https://dionys.net/",
+  );
+  assert.equal(remote, null);
 });
 
 test("assignAdjacentPosts uses canonical permalink/alias slug instead of raw id", () => {

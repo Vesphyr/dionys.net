@@ -39,6 +39,10 @@
 /robots.txt
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
 
+/.well-known/security.txt
+  Cache-Control: public, max-age=86400
+  Content-Type: text/plain; charset=utf-8
+
 # Static assets - immutable long-term cache (Astro hashes filenames)
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
@@ -104,9 +108,10 @@
   Cache-Control: public, max-age=60
 
 # HTML pages - security headers
-# 注意：script-src 的 'unsafe-inline' 只是本地预览的回退值；构建末期
-# scripts/csp-script-hashes.mjs 会把它替换为 dist 全部内联脚本的 SHA-256 白名单，
-# 并附加 script-src-attr 'none'，线上策略不含 'unsafe-inline'。
+# 注意：script-src 与 style-src 的 'unsafe-inline' 只是本地预览回退值；构建末期
+# scripts/csp-script-hashes.mjs 会把它们替换为 dist 全部内联 <script>/<style> 的
+# SHA-256 白名单，附加 script-src-attr 'none'，并把 style 拆分为 style-src-elem
+# （不含 'unsafe-inline'）与 style-src-attr 'unsafe-inline'（Astro/Svelte 内联属性所需）。
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN

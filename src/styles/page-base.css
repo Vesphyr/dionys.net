@@ -226,4 +226,8 @@ canvas {
   .music-player {
     display: none !important;
   }
+
+  .custom-md > section {
+    content-visibility: visible !important;
+  }
 }

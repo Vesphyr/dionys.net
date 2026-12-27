@@ -45,6 +45,8 @@ const postImages = import.meta.glob<{ default: ImageMetadata }>(
 );
 const siteOrigin = Astro.site || Astro.url;
 let imageAbsoluteUrl: string | undefined;
+let ogImageWidth: number | undefined;
+let ogImageHeight: number | undefined;
 if (coverImage) {
   if (coverImage.startsWith("http://") || coverImage.startsWith("https://")) {
     imageAbsoluteUrl = coverImage;
@@ -73,6 +75,8 @@ if (coverImage) {
     const matched = postImages[stack.join("/")];
     if (matched?.default?.src) {
       imageAbsoluteUrl = new URL(matched.default.src, siteOrigin).toString();
+      ogImageWidth = matched.default.width;
+      ogImageHeight = matched.default.height;
     }
   }
 }
@@ -103,6 +107,8 @@ const jsonLd = buildBlogPostingJsonLd({
   jsonLd={jsonLd}
   canonicalUrl={canonicalUrl}
   ogImage={imageAbsoluteUrl}
+  ogImageWidth={ogImageWidth}
+  ogImageHeight={ogImageHeight}
   remarkPluginFrontmatter={remarkPluginFrontmatter}
 >
   <Markdown class="mb-6 markdown-content onload-animation">

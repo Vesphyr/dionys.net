@@ -34,12 +34,35 @@ ROUTES = [
 ]
 
 
+def load_local_csp_header() -> str | None:
+    headers_path = DIST_DIR / "_headers"
+    if not headers_path.exists():
+        return None
+    for line in headers_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith("content-security-policy:"):
+            value = stripped.split(":", 1)[1].strip()
+            value = value.replace("; upgrade-insecure-requests", "").replace(
+                "upgrade-insecure-requests", ""
+            )
+            return value.strip().rstrip(";")
+    return None
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
+    csp_header: str | None = None
+
+    def end_headers(self) -> None:
+        if self.csp_header:
+            self.send_header("Content-Security-Policy", self.csp_header)
+        super().end_headers()
+
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         pass
 
 
 def start_server() -> tuple[ThreadingHTTPServer, int]:
+    QuietHandler.csp_header = load_local_csp_header()
     handler = functools.partial(QuietHandler, directory=str(DIST_DIR))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
@@ -70,6 +93,26 @@ def check_no_scrim_in_dist(failures: list[str]) -> None:
         text = css_file.read_text(encoding="utf-8", errors="ignore")
         if "editorial-scrim" in text:
             failures.append(f"Found forbidden editorial-scrim in {css_file.name}")
+
+    sec_txt = DIST_DIR / ".well-known" / "security.txt"
+    assert_true(sec_txt.exists(), "Missing dist/.well-known/security.txt", failures)
+
+    sitemap = DIST_DIR / "sitemap-0.xml"
+    if not sitemap.exists():
+        failures.append("Missing dist/sitemap-0.xml")
+    else:
+        sm_text = sitemap.read_text(encoding="utf-8", errors="ignore")
+        assert_true("<lastmod>" in sm_text, "sitemap-0.xml missing <lastmod>", failures)
+        assert_true(
+            "<image:image>" in sm_text,
+            "sitemap-0.xml missing <image:image>",
+            failures,
+        )
+        assert_true(
+            "<changefreq>" not in sm_text and "<priority>" not in sm_text,
+            "sitemap-0.xml still contains ignored <changefreq>/<priority>",
+            failures,
+        )
 
 
 def run_route_matrix(
@@ -159,18 +202,30 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
     page.goto(f"{base_url}/posts/trader-manual/", wait_until="domcontentloaded")
     page.wait_for_timeout(400)
 
-    chart_h = page.evaluate(
+    chart_info = page.evaluate(
         """() => {
             const img = Array.from(document.querySelectorAll('.custom-md img'))
                 .find((el) => (el.getAttribute('src') || '').includes('chart13'));
-            return img ? Math.round(img.getBoundingClientRect().height) : 0;
+            if (!img) return null;
+            const attrW = Number(img.getAttribute('width') || 0);
+            const attrH = Number(img.getAttribute('height') || 0);
+            const hasAr = (img.getAttribute('style') || '').includes('--img-ar:');
+            img.scrollIntoView({ behavior: 'instant', block: 'center' });
+            const hAfter = Math.round(img.getBoundingClientRect().height);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return { attrW, attrH, hasAr, hAfter };
         }"""
     )
     assert_true(
-        chart_h > 100,
-        f"Desktop chart13 pre-scroll height expected >100, got {chart_h}",
+        chart_info is not None
+        and chart_info["attrW"] > 0
+        and chart_info["attrH"] > 0
+        and chart_info["hasAr"]
+        and chart_info["hAfter"] > 100,
+        f"Desktop chart13 CLS/size check failed: {chart_info}",
         failures,
     )
+    page.wait_for_timeout(150)
 
     # Expand desktop TOC if collapsed
     expand_btn = page.locator("#toc-expand-btn")
@@ -219,6 +274,33 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         assert_true(
             heading_top is not None and abs(heading_top - 88) <= 3,
             f"Desktop TOC jump expected headingTop 88±3, got {heading_top} for #{toc_jump}",
+            failures,
+        )
+
+    # Deep TOC jump across skipped content-visibility: auto sections
+    deep_jump = page.evaluate(
+        """() => {
+            const items = Array.from(document.querySelectorAll('.card-toc-item'));
+            const target = items[Math.max(0, items.length - 5)];
+            if (!target) return null;
+            const id = target.getAttribute('data-heading-id');
+            target.click();
+            return id;
+        }"""
+    )
+    if deep_jump:
+        page.wait_for_function(
+            """(id) => { const el = document.getElementById(id); return !!el && Math.abs(el.getBoundingClientRect().top - 88) <= 3; }""",
+            arg=deep_jump,
+            timeout=6000,
+        )
+        deep_top = page.evaluate(
+            "(id) => { const el = document.getElementById(id); return el ? Math.round(el.getBoundingClientRect().top) : null; }",
+            deep_jump,
+        )
+        assert_true(
+            deep_top is not None and abs(deep_top - 88) <= 3,
+            f"Desktop deep TOC jump expected headingTop 88±3, got {deep_top} for #{deep_jump}",
             failures,
         )
 
@@ -314,8 +396,8 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         }"""
     )
     assert_true(
-        about_opacity == "0.3",
-        f"Desktop /about/ tower opacity expected 0.3, got {about_opacity}",
+        about_opacity == "0.22",
+        f"Desktop /about/ night tower opacity expected 0.22, got {about_opacity}",
         failures,
     )
 
@@ -324,13 +406,44 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         '() => document.documentElement.getAttribute("data-theme")'
     )
     page.locator("#theme-toggle-btn").first.click()
-    page.wait_for_timeout(200)
+    page.wait_for_timeout(700)
     after_theme = page.evaluate(
         '() => document.documentElement.getAttribute("data-theme")'
     )
     assert_true(
         before_theme != after_theme and after_theme in ("day", "night"),
         f"Theme toggle failed: {before_theme} -> {after_theme}",
+        failures,
+    )
+    if after_theme == "day":
+        about_day_opacity = page.evaluate(
+            """() => {
+                const c = document.getElementById('bg-gold-dust');
+                return c ? getComputedStyle(c).opacity : null;
+            }"""
+        )
+        assert_true(
+            about_day_opacity is not None
+            and abs(float(about_day_opacity) - 0.18) <= 0.005,
+            f"Desktop /about/ day tower opacity expected 0.18, got {about_day_opacity}",
+            failures,
+        )
+
+    # View Transitions to /albums/ and verify opaque hard-edge caption plate
+    page.locator('#navbar a[href="/albums/"]').first.click()
+    page.wait_for_url("**/albums/", timeout=5000)
+    page.wait_for_timeout(350)
+    caption_bg = page.evaluate(
+        """() => {
+            const el = document.querySelector('.album-card-caption');
+            return el ? getComputedStyle(el).backgroundColor : null;
+        }"""
+    )
+    assert_true(
+        bool(caption_bg)
+        and caption_bg != "transparent"
+        and caption_bg.startswith("rgb("),
+        f"/albums/ .album-card-caption expected opaque background, got {caption_bg}",
         failures,
     )
 
@@ -402,16 +515,27 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
     mpage.goto(f"{base_url}/posts/trader-manual/", wait_until="domcontentloaded")
     mpage.wait_for_timeout(400)
 
-    mobile_chart_h = mpage.evaluate(
+    mobile_chart_info = mpage.evaluate(
         """() => {
             const img = Array.from(document.querySelectorAll('.custom-md img'))
                 .find((el) => (el.getAttribute('src') || '').includes('chart13'));
-            return img ? Math.round(img.getBoundingClientRect().height) : 0;
+            if (!img) return null;
+            const attrW = Number(img.getAttribute('width') || 0);
+            const attrH = Number(img.getAttribute('height') || 0);
+            const hasAr = (img.getAttribute('style') || '').includes('--img-ar:');
+            img.scrollIntoView({ behavior: 'instant', block: 'center' });
+            const hAfter = Math.round(img.getBoundingClientRect().height);
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            return { attrW, attrH, hasAr, hAfter };
         }"""
     )
     assert_true(
-        mobile_chart_h > 100,
-        f"Mobile chart13 pre-scroll height expected >100, got {mobile_chart_h}",
+        mobile_chart_info is not None
+        and mobile_chart_info["attrW"] > 0
+        and mobile_chart_info["attrH"] > 0
+        and mobile_chart_info["hasAr"]
+        and mobile_chart_info["hAfter"] > 100,
+        f"Mobile chart13 CLS/size check failed: {mobile_chart_info}",
         failures,
     )
 

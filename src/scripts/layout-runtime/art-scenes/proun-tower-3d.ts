@@ -268,10 +268,10 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
     };
   }
 
-  const apexX = w - Math.max(42, w * 0.044);
+  const apexX = w - Math.max(24, w * 0.028);
   const apexY = Math.max(46, h * 0.082);
   const heightUnit = (h * 0.96) / dyApexBase;
-  const minTipX = w * 0.56;
+  const minTipX = w < 1536 ? w * 0.68 : w * 0.62;
   const maxWidthUnit = Math.max(10, (apexX - minTipX) / dxApexTip);
   const unitPx = Math.min(heightUnit, maxWidthUnit);
   const anchorX = apexX - pApex.x * unitPx;

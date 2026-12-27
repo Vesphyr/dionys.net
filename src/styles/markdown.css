@@ -667,3 +667,12 @@
 .custom-md .md-media-grid img {
   border: 1px solid var(--editorial-rule);
 }
+
+.custom-md > section:nth-of-type(n + 3) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 2400px;
+}
+
+html[data-toc-jumping="true"] .custom-md > section {
+  content-visibility: visible;
+}

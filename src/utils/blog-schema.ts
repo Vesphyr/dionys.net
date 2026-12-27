@@ -28,7 +28,6 @@ export function buildBlogPostingJsonLd({
   updated,
   lang,
   authorName,
-  siteTitle,
   siteUrl,
   pageUrl,
   imageUrl,
@@ -38,29 +37,26 @@ export function buildBlogPostingJsonLd({
   defaultLang,
 }: BlogPostingSchemaInput): Record<string, unknown> {
   const siteUrlString = siteUrl ? String(siteUrl) : undefined;
+  const personId = siteUrlString
+    ? `${siteUrlString.replace(/\/?$/, "/")}#person`
+    : undefined;
+  const personRef: Record<string, unknown> = {
+    "@type": "Person",
+    ...(personId ? { "@id": personId } : {}),
+    name: authorName,
+    url: siteUrlString,
+  };
   const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: title,
     description: description || title,
-    author: {
-      "@type": "Person",
-      name: authorName,
-      url: siteUrlString,
-    },
+    author: personRef,
     datePublished: formatDateToYYYYMMDD(published),
     inLanguage: (lang || defaultLang).replace("_", "-"),
   };
-  if (siteTitle && siteUrlString) {
-    schema.publisher = {
-      "@type": "Organization",
-      name: siteTitle,
-      url: siteUrlString,
-      logo: {
-        "@type": "ImageObject",
-        url: new URL("/favicon/favicon.png", siteUrlString).toString(),
-      },
-    };
+  if (siteUrlString) {
+    schema.publisher = personRef;
   }
   if (pageUrl) {
     schema.url = String(pageUrl);

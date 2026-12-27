@@ -414,6 +414,26 @@ html[data-theme="day"] .theme-label-day {
   display: inline;
 }
 
+@media (min-width: 768px) and (max-width: 1535px) {
+  #bg-gold-dust {
+    opacity: 0.34;
+  }
+
+  html[data-theme="day"] #bg-gold-dust {
+    opacity: 0.26;
+  }
+
+  body.is-post-page #bg-gold-dust,
+  body:has(.about-page-card) #bg-gold-dust {
+    opacity: 0.22;
+  }
+
+  html[data-theme="day"] body.is-post-page #bg-gold-dust,
+  html[data-theme="day"] body:has(.about-page-card) #bg-gold-dust {
+    opacity: 0.18;
+  }
+}
+
 @media (max-width: 767px) {
   #bg-gold-dust {
     opacity: 0.28;

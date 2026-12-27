@@ -210,6 +210,7 @@ const visibleHeadings = headings
 
 <script>
 	import { registerPageScript } from "../../scripts/page-lifecycle.ts";
+	import { scrollToHeading } from "../../scripts/toc-scroll.ts";
 	import { findActiveHeadingIndex } from "../../utils/toc-utils";
 
 	class CardTOC {
@@ -241,17 +242,7 @@ const visibleHeadings = headings
 			if (!element) return;
 
 			event.preventDefault();
-			const top = Math.max(
-				0,
-				element.getBoundingClientRect().top + window.scrollY - 88,
-			);
-			const behavior: ScrollBehavior = window.matchMedia(
-				"(prefers-reduced-motion: reduce)",
-			).matches
-				? "auto"
-				: "smooth";
-			window.scrollTo({ top, behavior });
-			window.history.replaceState(window.history.state, "", `#${id}`);
+			scrollToHeading(element, id, 88);
 		};
 
 		constructor(wrapper: HTMLElement) {

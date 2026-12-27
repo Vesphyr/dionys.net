@@ -8,6 +8,7 @@ import remarkDirective from "remark-directive";
 import remarkSectionize from "remark-sectionize";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { siteConfig } from "./src/config.ts";
 import { getAllPostSlugs, getCanonicalPostSlug } from "./src/utils/post-routes.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
@@ -16,6 +17,17 @@ import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkContent } from "./src/plugins/remark-content.mjs";
 import rehypeExternalLinks from "rehype-external-links";
 import { remarkFixGithubAdmonitions } from "./src/plugins/remark-fix-github-admonitions.js";
+
+function toIsoDate(raw) {
+    if (!raw) return undefined;
+    const cleaned = String(raw).trim().replace(/^["']|["']$/g, "");
+    if (!cleaned) return undefined;
+    const candidate = /^\d{4}-\d{2}-\d{2}$/.test(cleaned)
+        ? `${cleaned}T00:00:00.000Z`
+        : cleaned;
+    const ms = Date.parse(candidate);
+    return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
+}
 
 function collectNonCanonicalPostPaths() {
     const excluded = new Set();
@@ -51,7 +63,94 @@ function collectNonCanonicalPostPaths() {
     return excluded;
 }
 
+function collectSitemapLastmods() {
+    const lastmods = new Map();
+    let latestPostIso;
+    let latestAlbumIso;
+
+    const postsRoot = path.resolve("src/content/posts");
+    if (fs.existsSync(postsRoot)) {
+        const walk = (dir) => {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                    walk(full);
+                } else if (/\.(md|mdx|markdown)$/i.test(entry.name)) {
+                    const raw = fs.readFileSync(full, "utf8");
+                    const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+                    if (!fmMatch) continue;
+                    const fm = fmMatch[1];
+                    const alias = fm.match(/^alias:\s*["']?([^"'\r\n]+?)["']?\s*$/m)?.[1];
+                    const permalink = fm.match(/^permalink:\s*["']?([^"'\r\n]+?)["']?\s*$/m)?.[1];
+                    const updated = fm.match(/^updated:\s*([^\r\n]+)$/m)?.[1];
+                    const published = fm.match(/^published:\s*([^\r\n]+)$/m)?.[1];
+                    const iso = toIsoDate(updated) || toIsoDate(published);
+                    if (!iso) continue;
+                    const relId = path.relative(postsRoot, full).replace(/\\/g, "/");
+                    const canonical = getCanonicalPostSlug({
+                        id: relId,
+                        data: { alias, permalink },
+                    });
+                    lastmods.set(`/posts/${canonical}/`, iso);
+                    if (!latestPostIso || iso > latestPostIso) {
+                        latestPostIso = iso;
+                    }
+                }
+            }
+        };
+        walk(postsRoot);
+    }
+
+    const albumsRoot = path.resolve("public/images/albums");
+    if (fs.existsSync(albumsRoot)) {
+        for (const entry of fs.readdirSync(albumsRoot, { withFileTypes: true })) {
+            if (!entry.isDirectory()) continue;
+            const infoPath = path.join(albumsRoot, entry.name, "info.json");
+            if (!fs.existsSync(infoPath)) continue;
+            try {
+                const info = JSON.parse(fs.readFileSync(infoPath, "utf8"));
+                if (info.hidden) continue;
+                const iso = toIsoDate(info.date);
+                if (!iso) continue;
+                lastmods.set(`/albums/${entry.name}/`, iso);
+                if (!latestAlbumIso || iso > latestAlbumIso) {
+                    latestAlbumIso = iso;
+                }
+            } catch {}
+        }
+    }
+
+    if (latestPostIso) {
+        lastmods.set("/", latestPostIso);
+        lastmods.set("/archive/", latestPostIso);
+    }
+    if (latestAlbumIso) {
+        lastmods.set("/albums/", latestAlbumIso);
+    }
+    let aboutIso;
+    try {
+        const gitOut = execFileSync(
+            "git",
+            [
+                "log",
+                "-1",
+                "--format=%cI",
+                "--",
+                "src/pages/about.astro",
+                "src/content/spec/about.md",
+            ],
+            { encoding: "utf8" },
+        ).trim();
+        aboutIso = toIsoDate(gitOut);
+    } catch {}
+    if (aboutIso || latestPostIso) {
+        lastmods.set("/about/", aboutIso || latestPostIso);
+    }
+    return lastmods;
+}
+
 const nonCanonicalPostPaths = collectNonCanonicalPostPaths();
+const sitemapLastmods = collectSitemapLastmods();
 
 export default defineConfig({
     site: siteConfig.siteURL,
@@ -83,21 +182,9 @@ export default defineConfig({
             },
             serialize: (item) => {
                 const pathname = new URL(item.url).pathname;
-                if (pathname.includes("/posts/")) {
-                    item.changefreq = "monthly";
-                    item.priority = 0.8;
-                } else if (pathname === "/") {
-                    item.changefreq = "weekly";
-                    item.priority = 1.0;
-                } else if (pathname === "/albums/" || pathname === "/archive/") {
-                    item.changefreq = "weekly";
-                    item.priority = 0.7;
-                } else if (pathname.startsWith("/albums/")) {
-                    item.changefreq = "monthly";
-                    item.priority = 0.7;
-                } else if (pathname === "/about/") {
-                    item.changefreq = "monthly";
-                    item.priority = 0.6;
+                const lastmod = sitemapLastmods.get(pathname);
+                if (lastmod) {
+                    item.lastmod = lastmod;
                 }
                 return item;
             },

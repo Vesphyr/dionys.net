@@ -15,9 +15,11 @@ interface Props {
     jsonLd: Record<string, unknown>;
     canonicalUrl?: string;
     ogImage?: string;
+    ogImageWidth?: number;
+    ogImageHeight?: number;
     remarkPluginFrontmatter: any;
 }
-const { entry, headings = [], jsonLd, canonicalUrl, ogImage, remarkPluginFrontmatter, } = Astro.props;
+const { entry, headings = [], jsonLd, canonicalUrl, ogImage, ogImageWidth, ogImageHeight, remarkPluginFrontmatter, } = Astro.props;
 const imageCount = remarkPluginFrontmatter?.imageCount ?? 0;
 const videoCount = remarkPluginFrontmatter?.videoCount ?? 0;
 const mediaTotal = imageCount + videoCount;
@@ -52,6 +54,8 @@ const articleMeta = {
 	includeBlogPostingJsonLd={false}
 	canonicalUrl={canonicalUrl}
 	ogImage={ogImage}
+	ogImageWidth={ogImageWidth}
+	ogImageHeight={ogImageHeight}
 	headings={headings}
 	isPostPage={true}
 >

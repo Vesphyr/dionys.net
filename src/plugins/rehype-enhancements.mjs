@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { visit } from "unist-util-visit";
+import { SKIP, visit } from "unist-util-visit";
 
+const ABOVE_FOLD_TEXT_CHAR_LIMIT = 240;
 const imageDimensionCache = new Map();
 
 function getPostThumbVariant(src, suffix = ".thumb.webp") {
@@ -104,15 +105,34 @@ export function rehypeImageWidth() {
   const regex = / w-([0-9]+)%/;
   return async (tree) => {
     const localImages = [];
+    const seenImages = new WeakSet();
     let localImgIndex = 0;
+    let precedingChars = 0;
 
-    visit(tree, "element", (node, index, parent) => {
-      if (node.tagName !== "img") return;
+    visit(tree, (node, index, parent) => {
+      if (
+        node.type === "element" &&
+        (node.tagName === "script" || node.tagName === "style")
+      ) {
+        return SKIP;
+      }
+      if (node.type === "text") {
+        if (localImgIndex === 0) {
+          precedingChars += String(node.value || "").replace(/\s+/g, "").length;
+        }
+        return;
+      }
+      if (node.type !== "element" || node.tagName !== "img") return;
+      if (seenImages.has(node)) return;
+      seenImages.add(node);
 
       const props = (node.properties ??= {});
       const src = typeof props.src === "string" ? props.src : "";
       if (src.startsWith("/assets/") || src.startsWith("/images/")) {
-        if (localImgIndex === 0) {
+        if (
+          localImgIndex === 0 &&
+          precedingChars <= ABOVE_FOLD_TEXT_CHAR_LIMIT
+        ) {
           props.loading ??= "eager";
           props.fetchpriority ??= "high";
         } else {

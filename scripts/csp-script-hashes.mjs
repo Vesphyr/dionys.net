@@ -40,7 +40,7 @@ export function decodeEntities(s) {
     .replace(/&amp;/g, "&");
 }
 
-function collectElementHashes(node, scriptHashes, attrHashes) {
+function collectElementHashes(node, scriptHashes, attrHashes, styleHashes) {
   if (!node || node.nodeType !== 1) return;
 
   const tagName = (node.tagName || "").toLowerCase();
@@ -52,6 +52,11 @@ function collectElementHashes(node, scriptHashes, attrHashes) {
     if (EXECUTABLE_SCRIPT_TYPES.has(baseType)) {
       scriptHashes.add(sha256Csp(node.rawText ?? ""));
     }
+  } else if (tagName === "style") {
+    const rawCss = node.rawText ?? "";
+    if (rawCss.length > 0) {
+      styleHashes.add(sha256Csp(rawCss));
+    }
   }
 
   for (const [attrName, attrValue] of Object.entries(attrs)) {
@@ -61,13 +66,14 @@ function collectElementHashes(node, scriptHashes, attrHashes) {
   }
 
   for (const child of node.childNodes || []) {
-    collectElementHashes(child, scriptHashes, attrHashes);
+    collectElementHashes(child, scriptHashes, attrHashes, styleHashes);
   }
 }
 
 export function extractScriptHashes(html) {
   const scriptHashes = new Set();
   const attrHashes = new Set();
+  const styleHashes = new Set();
   const root = parse(html, {
     blockTextElements: {
       script: true,
@@ -76,14 +82,19 @@ export function extractScriptHashes(html) {
       pre: true,
     },
   });
-  collectElementHashes(root, scriptHashes, attrHashes);
+  collectElementHashes(root, scriptHashes, attrHashes, styleHashes);
   for (const child of root.childNodes || []) {
-    collectElementHashes(child, scriptHashes, attrHashes);
+    collectElementHashes(child, scriptHashes, attrHashes, styleHashes);
   }
-  return { scriptHashes, attrHashes };
+  return { scriptHashes, attrHashes, styleHashes };
 }
 
-export function rewriteHeadersCsp(headers, scriptHashes, attrHashes) {
+export function rewriteHeadersCsp(
+  headers,
+  scriptHashes,
+  attrHashes,
+  styleHashes = new Set(),
+) {
   if (!headers.includes("Content-Security-Policy:")) {
     throw new Error(
       "csp-script-hashes: no Content-Security-Policy header found in dist/_headers",
@@ -109,9 +120,30 @@ export function rewriteHeadersCsp(headers, scriptHashes, attrHashes) {
       ? ` script-src-attr 'unsafe-hashes' ${[...attrHashes].sort().join(" ")};`
       : ` script-src-attr 'none';`;
 
-  const updated = headers.replace(
+  let updated = headers.replace(
     scriptSrcRe,
     `${scriptSrcDirective}${scriptSrcAttrDirective}`,
+  );
+
+  const styleSrcRe = /style-src\s+'self'\s+'unsafe-inline'([^;]*);/;
+  const styleMatch = styleSrcRe.exec(updated);
+  if (!styleMatch) {
+    throw new Error(
+      `csp-script-hashes: expected "style-src 'self' 'unsafe-inline'...;" directive in dist/_headers`,
+    );
+  }
+  const extraStyleHosts = styleMatch[1].trim();
+  const styleSrcDirective = `style-src 'self'${extraStyleHosts ? ` ${extraStyleHosts}` : ""};`;
+  const styleElemParts = ["style-src-elem 'self'", ...[...styleHashes].sort()];
+  if (extraStyleHosts) {
+    styleElemParts.push(extraStyleHosts);
+  }
+  const styleSrcElemDirective = ` ${styleElemParts.join(" ")};`;
+  const styleSrcAttrDirective = ` style-src-attr 'unsafe-inline';`;
+
+  updated = updated.replace(
+    styleSrcRe,
+    `${styleSrcDirective}${styleSrcElemDirective}${styleSrcAttrDirective}`,
   );
 
   if (updated === headers) {
@@ -128,6 +160,11 @@ export function rewriteHeadersCsp(headers, scriptHashes, attrHashes) {
   if (/script-src[^;]*'unsafe-inline'/.test(cspLine)) {
     throw new Error(
       "csp-script-hashes: resulting script-src still contains 'unsafe-inline'",
+    );
+  }
+  if (/style-src(?:-elem)?\s[^;]*'unsafe-inline'/.test(cspLine)) {
+    throw new Error(
+      "csp-script-hashes: resulting style-src/style-src-elem still contains 'unsafe-inline'",
     );
   }
   if (cspLine.length > MAX_CSP_LINE_LENGTH) {
@@ -154,6 +191,7 @@ async function runCli() {
 
   const scriptHashes = new Set();
   const attrHashes = new Set();
+  const styleHashes = new Set();
   let htmlCount = 0;
 
   for await (const file of walkHtml(distDir)) {
@@ -162,15 +200,22 @@ async function runCli() {
     const extracted = extractScriptHashes(html);
     for (const h of extracted.scriptHashes) scriptHashes.add(h);
     for (const h of extracted.attrHashes) attrHashes.add(h);
+    for (const h of extracted.styleHashes) styleHashes.add(h);
   }
 
   const headers = await fs.readFile(headersFile, "utf8");
-  const updated = rewriteHeadersCsp(headers, scriptHashes, attrHashes);
+  const updated = rewriteHeadersCsp(
+    headers,
+    scriptHashes,
+    attrHashes,
+    styleHashes,
+  );
   await fs.writeFile(headersFile, updated, "utf8");
 
   console.log(
     `csp-script-hashes: scanned ${htmlCount} html files -> ` +
-      `${scriptHashes.size} inline script hashes, ${attrHashes.size} handler hashes`,
+      `${scriptHashes.size} inline script hashes, ${attrHashes.size} handler hashes, ` +
+      `${styleHashes.size} inline style hashes`,
   );
 }
 

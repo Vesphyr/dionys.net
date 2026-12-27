@@ -93,6 +93,7 @@ tmp-music/
 public/css/font-faces.css
 public/assets/fonts/ZhuqueFangsong-Regular-Content*.woff2
 public/assets/fonts/ZhuqueFangsong-Regular-Shared.woff2
+public/assets/fonts/CrimsonPro-*-Sub.woff2
 
 # Generated responsive thumbnails (kept out of git, created on build)
 public/assets/posts/**/*.thumb.webp

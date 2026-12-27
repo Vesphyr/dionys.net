@@ -121,9 +121,22 @@ export function initGoldDustBackground(): void {
     rafId = requestAnimationFrame(tick);
   };
 
+  let initialized = false;
+  const boot = () => {
+    if (initialized) return;
+    initialized = true;
+    resize(true);
+    renderFrame(performance.now(), false);
+    start();
+  };
+
   const wake = (durationMs = 1400) => {
     bumpActivity(durationMs);
     if (document.hidden) return;
+    if (!initialized) {
+      boot();
+      return;
+    }
     if (reducedMotionQuery.matches) {
       renderFrame(performance.now(), false);
       canvas.dataset.bgState = "idle";
@@ -151,14 +164,18 @@ export function initGoldDustBackground(): void {
     rafId = requestAnimationFrame(tick);
   };
 
-  resize(true);
-  renderFrame(performance.now(), false);
-  start();
+  requestAnimationFrame(() => {
+    window.setTimeout(boot, 0);
+  });
 
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
+      if (!initialized) {
+        if (!document.hidden) boot();
+        return;
+      }
       if (resize(false)) {
         renderFrame(performance.now(), false);
         wake(1000);
@@ -177,12 +194,18 @@ export function initGoldDustBackground(): void {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
       stop();
+    } else if (!initialized) {
+      boot();
     } else {
       start();
     }
   });
 
   reducedMotionQuery.addEventListener("change", () => {
+    if (!initialized) {
+      if (!document.hidden) boot();
+      return;
+    }
     start();
   });
 
@@ -211,6 +234,10 @@ export function initGoldDustBackground(): void {
       if (scrollRafId !== null) return;
       scrollRafId = requestAnimationFrame(() => {
         scrollRafId = null;
+        if (!initialized) {
+          boot();
+          return;
+        }
         renderFrame(performance.now(), false);
       });
     },
@@ -219,6 +246,10 @@ export function initGoldDustBackground(): void {
 
   // 炭灰夜版 ↔ 骨白海报昼版切换或音乐播放状态变化时立即响应
   const themeObserver = new MutationObserver(() => {
+    if (!document.hidden && !initialized) {
+      boot();
+      return;
+    }
     wake(1400);
     if (!document.hidden) {
       renderFrame(performance.now(), !reducedMotionQuery.matches);

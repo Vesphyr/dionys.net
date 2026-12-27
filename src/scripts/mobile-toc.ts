@@ -1,5 +1,6 @@
 import { findActiveHeadingIndex } from "../utils/toc-utils";
 import { registerPageScript } from "./page-lifecycle.ts";
+import { scrollToHeading } from "./toc-scroll.ts";
 
 const HEADER_SCROLL_OFFSET = 88;
 const ACTIVE_HEADING_OFFSET = 150;
@@ -19,17 +20,7 @@ function decodeHashId(href: string): string {
 function scrollToHeadingById(id: string): void {
   const element = id ? document.getElementById(id) : null;
   if (!element) return;
-  const top = Math.max(
-    0,
-    element.getBoundingClientRect().top + window.scrollY - HEADER_SCROLL_OFFSET,
-  );
-  const behavior: ScrollBehavior = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches
-    ? "auto"
-    : "smooth";
-  window.scrollTo({ top, behavior });
-  window.history.replaceState(window.history.state, "", `#${id}`);
+  scrollToHeading(element, id, HEADER_SCROLL_OFFSET);
 }
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {

@@ -298,3 +298,70 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
   ]);
   assert.equal(parsed.total, 477);
 });
+
+test("findActiveHeadingIndex skips heading layout read when parent .custom-md > section does not straddle offsetTop", async () => {
+  const { findActiveHeadingIndex } = await import("../src/utils/toc-utils.ts");
+  let headingCalls = 0;
+  const makeHeading = (
+    id: string,
+    secTop: number,
+    secBottom: number,
+    hTop: number,
+  ) => {
+    const section = {
+      parentElement: { classList: { contains: (cls: string) => cls === "custom-md" } },
+      getBoundingClientRect: () => ({ top: secTop, bottom: secBottom } as DOMRect),
+      closest: () => null,
+    };
+    return {
+      id,
+      tagName: "H2",
+      textContent: id,
+      closest: (sel: string) => (sel === "section" ? section : null),
+      getBoundingClientRect: () => {
+        headingCalls += 1;
+        return { top: hTop, bottom: hTop + 30 } as DOMRect;
+      },
+    } as unknown as Parameters<typeof findActiveHeadingIndex>[0][number];
+  };
+
+  const headings = [
+    makeHeading("h1", -900, -400, -880),
+    makeHeading("h2", -380, 120, -350),
+    makeHeading("h3", 130, 500, 140),
+    makeHeading("h4", 520, 900, 540),
+    makeHeading("h5", 920, 1400, 940),
+  ];
+
+  // Binary search probes mid=2 (below -> skip), mid=0 (above -> skip), mid=1 (straddles -> read)
+  assert.equal(findActiveHeadingIndex(headings, 150), 2);
+  assert.equal(headingCalls, 1);
+
+  headingCalls = 0;
+  const nonStraddle = [
+    makeHeading("h1", -500, -100, -480),
+    makeHeading("h2", 200, 600, 220),
+    makeHeading("h3", 620, 1000, 640),
+  ];
+  assert.equal(findActiveHeadingIndex(nonStraddle, 150), 0);
+  assert.equal(headingCalls, 0);
+});
+
+test("subset-ui-font.py collect_crimson_codepoints includes ASCII and allowed symbols while excluding Chinese punctuation", () => {
+  const pyCode = [
+    "import importlib.util",
+    "spec = importlib.util.spec_from_file_location('subset_ui_font', 'scripts/subset-ui-font.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "cps = mod.collect_crimson_codepoints(set('Dionys café 中文 “”‘’—…'))",
+    "assert ord('A') in cps and ord('z') in cps and ord('0') in cps",
+    "assert ord('é') in cps",
+    "assert 0x00B7 in cps and 0x2212 in cps",
+    "for excluded in (0x2018, 0x2019, 0x201C, 0x201D, 0x2013, 0x2014, 0x2015, 0x2026):",
+    "    assert excluded not in cps, hex(excluded)",
+    "assert ord('中') not in cps",
+  ].join("\n");
+
+  const result = spawnSync("python3", ["-c", pyCode], { encoding: "utf-8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});

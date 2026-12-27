@@ -7,6 +7,7 @@ import { musicPlayerConfig, profileConfig, siteConfig } from "@/config";
 import { PAGE_WIDTH } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
+import { resolveLocalOgImageDimensions } from "../utils/og-image";
 import { pathsEqual, url } from "../utils/url-utils";
 
 // Font @font-face declarations are served as a static, non-render-blocking async
@@ -34,6 +35,8 @@ interface Props {
     canonicalUrl?: string;
     noindex?: boolean;
     ogImage?: string;
+    ogImageWidth?: number;
+    ogImageHeight?: number;
     isPostPage?: boolean;
 }
 
@@ -48,6 +51,8 @@ let {
     breadcrumbs,
     noindex,
     ogImage,
+    ogImageWidth,
+    ogImageHeight,
     isPostPage = false,
 } = Astro.props;
 const canonicalUrl = Astro.props.canonicalUrl || Astro.url.toString();
@@ -70,6 +75,10 @@ const resolveOgImageUrl = (raw?: string): string => {
     return new URL(raw, siteOrigin).toString();
 };
 const ogImageUrl = resolveOgImageUrl(ogImage);
+const ogImageDims =
+    ogImageWidth && ogImageHeight
+        ? { width: ogImageWidth, height: ogImageHeight }
+        : await resolveLocalOgImageDimensions(ogImageUrl, siteOrigin);
 const favicons: Favicon[] = siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 if (!lang) {
     lang = `${siteConfig.lang}`;
@@ -131,6 +140,8 @@ const skipToContentLabel = "跳转到正文";
     <meta property="og:description" content={pageDescription} />
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     {ogImageUrl && <meta property="og:image:alt" content={pageTitle} />}
+    {ogImageDims?.width && <meta property="og:image:width" content={String(ogImageDims.width)} />}
+    {ogImageDims?.height && <meta property="og:image:height" content={String(ogImageDims.height)} />}
     {
       setOGTypeArticle ? (
         <meta property="og:type" content="article" />

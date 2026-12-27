@@ -22,6 +22,8 @@ const distCssOutFile = path.join(root, "dist/css/font-faces.css");
 const sources = ["crimson-pro-fonts.css", "generated-zhuque-ui-font.css"];
 const ZHUQUE_SLICE_RE =
   /\/assets\/fonts\/(ZhuqueFangsong-Regular-[A-Za-z0-9_-]+\.woff2)(?:\?v=[a-f0-9]+)?/g;
+const CRIMSON_FONT_RE =
+  /\/assets\/fonts\/(CrimsonPro-(?:Medium|SemiBold|Bold|Italic))\.woff2(?:\?v=[a-f0-9]+)?/g;
 
 async function hashFileIfExists(filePath) {
   try {
@@ -39,6 +41,12 @@ async function main() {
   if (!uiFontHash) {
     throw new Error(`Missing required UI font file: ${uiFontFile}`);
   }
+
+  let hasDist = false;
+  try {
+    await fs.access(path.join(root, "dist"));
+    hasDist = true;
+  } catch {}
 
   let combined = "";
   for (const name of sources) {
@@ -64,19 +72,52 @@ async function main() {
     return hash ? `/assets/fonts/${filename}?v=${hash}` : full;
   });
 
+  const crimsonBases = new Set();
+  for (const match of combined.matchAll(CRIMSON_FONT_RE)) {
+    crimsonBases.add(match[1]);
+  }
+  const crimsonMap = new Map();
+  for (const base of [...crimsonBases].sort()) {
+    const subName = `${base}-Sub.woff2`;
+    const subPath = path.join(fontsDir, subName);
+    const subHash = await hashFileIfExists(subPath);
+    if (subHash) {
+      crimsonMap.set(base, { filename: subName, hash: subHash });
+      if (hasDist) {
+        const distFontsDir = path.join(root, "dist/assets/fonts");
+        await fs.mkdir(distFontsDir, { recursive: true });
+        await fs.copyFile(subPath, path.join(distFontsDir, subName));
+      }
+      continue;
+    }
+    const fullName = `${base}.woff2`;
+    const fullHash = await hashFileIfExists(path.join(fontsDir, fullName));
+    if (fullHash) {
+      crimsonMap.set(base, { filename: fullName, hash: fullHash });
+    }
+  }
+
+  combined = combined.replace(CRIMSON_FONT_RE, (full, base) => {
+    const entry = crimsonMap.get(base);
+    return entry ? `/assets/fonts/${entry.filename}?v=${entry.hash}` : full;
+  });
+
   await fs.writeFile(outFile, combined, "utf-8");
-  try {
-    await fs.access(path.join(root, "dist"));
+  if (hasDist) {
     await fs.mkdir(path.dirname(distCssOutFile), { recursive: true });
     await fs.writeFile(distCssOutFile, combined, "utf-8");
-  } catch {}
+  }
   const faceCount = (combined.match(/@font-face/g) || []).length;
-  const hashSummary = [...hashMap.entries()]
-    .map(
+  const hashSummary = [
+    ...[...hashMap.entries()].map(
       ([name, hash]) =>
         `${name.replace(/^ZhuqueFangsong-Regular-|\.woff2$/g, "")}=${hash}`,
-    )
-    .join(", ");
+    ),
+    ...[...crimsonMap.entries()].map(
+      ([base, entry]) =>
+        `${base.replace(/^CrimsonPro-/, "CP-")}${entry.filename.endsWith("-Sub.woff2") ? "-Sub" : ""}=${entry.hash}`,
+    ),
+  ].join(", ");
   console.log(
     `copy-font-css: wrote ${outFile} (${combined.length} bytes, ${faceCount} @font-face, ${hashSummary})`,
   );

@@ -31,27 +31,26 @@ const {
     breadcrumbs,
 } = Astro.props;
 const resolvedUrl = canonicalUrl || Astro.url.href;
-const logoUrl = new URL(url("/favicon/favicon.png"), siteConfig.siteURL).toString();
 const avatarUrl = new URL(url("/images/about/avatar-004.webp"), siteConfig.siteURL).toString();
+const personId = `${siteConfig.siteURL.replace(/\/?$/, "/")}#person`;
+const personRef = {
+    "@type": "Person",
+    "@id": personId,
+    name: profileConfig.name,
+    url: siteConfig.siteURL,
+};
 const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: siteConfig.title,
     url: siteConfig.siteURL,
     description: siteConfig.subtitle,
-    publisher: {
-        "@type": "Organization",
-        name: siteConfig.title,
-        url: siteConfig.siteURL,
-        logo: {
-            "@type": "ImageObject",
-            url: logoUrl,
-        },
-    },
+    publisher: personRef,
 };
 const personSchema = {
     "@context": "https://schema.org",
     "@type": "Person",
+    "@id": personId,
     name: profileConfig.name,
     url: siteConfig.siteURL,
     image: avatarUrl,
@@ -72,20 +71,8 @@ const articleSchema = article
         image: articleImageUrl,
         datePublished: article.published?.toISOString(),
         dateModified: article.modified?.toISOString() || article.published?.toISOString(),
-        author: {
-            "@type": "Person",
-            name: profileConfig.name,
-            url: siteConfig.siteURL,
-        },
-        publisher: {
-            "@type": "Organization",
-            name: siteConfig.title,
-            url: siteConfig.siteURL,
-            logo: {
-                "@type": "ImageObject",
-                url: logoUrl,
-            },
-        },
+        author: personRef,
+        publisher: personRef,
         mainEntityOfPage: {
             "@type": "WebPage",
             "@id": resolvedUrl,

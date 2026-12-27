@@ -1,0 +1,5 @@
+Contact: https://github.com/Vesphyr/dionys.net/security/advisories/new
+Contact: https://github.com/Vesphyr/dionys.net/issues
+Expires: 2027-12-27T00:00:00.000Z
+Preferred-Languages: zh, en
+Canonical: https://dionys.net/.well-known/security.txt

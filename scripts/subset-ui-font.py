@@ -41,9 +41,55 @@ DYNAMIC_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
     ROOT / "src" / "scripts" / "navbar" / "navbar-panels.ts",
     ROOT / "src" / "scripts" / "archive-panel.ts",
+    ROOT / "src" / "components" / "ArchivePanel.astro",
     ROOT / "src" / "scripts" / "mobile-toc.ts",
     ROOT / "src" / "components" / "post" / "PostDetailLayout.astro",
 ]
+CRIMSON_WEIGHTS = ("Medium", "SemiBold", "Bold", "Italic")
+CRIMSON_BASE_SYMBOLS = {
+    0x00A0,
+    0x00A9,
+    0x00B0,
+    0x00B7,
+    0x00D7,
+    0x00F7,
+    0x20AC,
+    0x2122,
+    0x2191,
+    0x2193,
+    0x2212,
+}
+CRIMSON_ALLOWED_EXTRA = set(range(0x00A0, 0x0100)) | {
+    0x0131,
+    0x0152,
+    0x0153,
+    0x02BB,
+    0x02BC,
+    0x02C6,
+    0x02DA,
+    0x02DC,
+    0x0304,
+    0x0308,
+    0x0329,
+    0x20AC,
+    0x2122,
+    0x2191,
+    0x2193,
+    0x2212,
+    0x2215,
+}
+CRIMSON_EXCLUDED = {
+    0x2018,
+    0x2019,
+    0x201A,
+    0x201B,
+    0x201C,
+    0x201D,
+    0x2013,
+    0x2014,
+    0x2015,
+    0x2026,
+}
 EXTRA_UI_TEXT = (
     "昼版夜版切换至炭灰骨白海报未分类已复制复制失败评论区加载中暂时无法请检查网络或前往参与讨论"
     "已复制章节链接置顶数据表格浏览相册返回相册列表张照片段视频筛选搜索关键词清空结果关闭当前章节"
@@ -283,6 +329,49 @@ def render_font_face(filename: str, codepoints: set[int], comment: str) -> str:
     )
 
 
+def collect_crimson_codepoints(all_site_chars: set[str]) -> set[int]:
+    cps = set(range(0x0020, 0x007F)) | set(CRIMSON_BASE_SYMBOLS)
+    for ch in all_site_chars:
+        cp = ord(ch)
+        if cp in CRIMSON_ALLOWED_EXTRA:
+            cps.add(cp)
+    cps -= CRIMSON_EXCLUDED
+    return cps
+
+
+def build_crimson_subsets(all_site_chars: set[str]) -> list[str]:
+    codepoints = collect_crimson_codepoints(all_site_chars)
+    unicodes_arg = ",".join(f"U+{cp:04X}" for cp in sorted(codepoints))
+    summaries: list[str] = []
+    for weight in CRIMSON_WEIGHTS:
+        src_path = PUBLIC_FONTS_DIR / f"CrimsonPro-{weight}.woff2"
+        if not src_path.exists():
+            continue
+        out_path = PUBLIC_FONTS_DIR / f"CrimsonPro-{weight}-Sub.woff2"
+        old_size = src_path.stat().st_size
+        subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "fontTools.subset",
+                str(src_path),
+                f"--unicodes={unicodes_arg}",
+                "--flavor=woff2",
+                f"--output-file={out_path}",
+                "--drop-tables+=DSIG",
+                "--no-hinting",
+                "--desubroutinize",
+            ],
+            check=True,
+        )
+        copy_to_dist(out_path)
+        new_size = out_path.stat().st_size
+        summaries.append(
+            f"{weight}={old_size / 1024:.1f}KB->{new_size / 1024:.1f}KB"
+        )
+    return summaries
+
+
 def main() -> int:
     if not SOURCE_TTF.exists():
         print(f"subset-ui-font: source not found: {SOURCE_TTF}", file=sys.stderr)
@@ -331,6 +420,11 @@ def main() -> int:
     cleanup_stale_slices(emitted_names)
     TARGET_CSS.write_text("\n".join(blocks), encoding="utf-8", newline="\n")
 
+    all_site_chars = set(ui_chars)
+    for page_chars in rem_by_page.values():
+        all_site_chars.update(page_chars)
+    crimson_summaries = build_crimson_subsets(all_site_chars)
+
     new_ui_size = UI_WOFF2.stat().st_size
     delta = (
         f"{old_ui_size / 1024:.0f}KB -> {new_ui_size / 1024:.0f}KB "
@@ -339,9 +433,10 @@ def main() -> int:
         else f"{new_ui_size / 1024:.0f}KB"
     )
     slices_text = ", ".join(slice_summaries) if slice_summaries else "none"
+    crimson_text = ", ".join(crimson_summaries) if crimson_summaries else "none"
     print(
         f"subset-ui-font: ui={len(ui_chars)} chars -> {len(ui_codepoints)} glyphs, "
-        f"{delta} | slices: {slices_text}"
+        f"{delta} | slices: {slices_text} | crimson: {crimson_text}"
     )
     return 0
 
