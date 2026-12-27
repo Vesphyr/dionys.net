@@ -375,3 +375,15 @@ test("formatCount formats integers with deterministic thousands separators", () 
   assert.equal(formatCount(20261), "20,261");
 });
 
+test("subset-ui-font.py read_navbar_brand_text parses brand text from src/config.ts", () => {
+  const pyCode = [
+    "import importlib.util",
+    "spec = importlib.util.spec_from_file_location('subset_ui_font', 'scripts/subset-ui-font.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "assert mod.read_navbar_brand_text() == 'Dionys'",
+  ].join("\n");
+  const result = spawnSync("python3", ["-c", pyCode], { encoding: "utf-8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+

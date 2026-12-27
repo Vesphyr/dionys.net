@@ -234,11 +234,97 @@ export function createConstructivismScene(): SceneRenderer {
   let towerBackCanvas: HTMLCanvasElement | null = null;
   let towerFrontCanvas: HTMLCanvasElement | null = null;
   let frameStaticCanvas: HTMLCanvasElement | null = null;
+  let bakeKey = "";
+  let bakeStage = 0;
 
   const resize = (_w: number, _h: number) => {
     geomKey = "";
     cacheKey = "";
-    refreshMaxScroll();
+    bakeKey = "";
+    bakeStage = 0;
+  };
+
+  const ensureGeometry = (w: number, h: number): TowerSceneGeometry => {
+    const nextGeomKey = `${w}x${h}`;
+    if (!cachedGeom || geomKey !== nextGeomKey) {
+      cachedGeom = buildProunTowerGeometry(w, h);
+      geomKey = nextGeomKey;
+      cacheKey = "";
+      bakeKey = "";
+      bakeStage = 0;
+    }
+    return cachedGeom;
+  };
+
+  const prewarmStep = (w: number, h: number, dpr: number): boolean => {
+    if (typeof document === "undefined" || w <= 0 || h <= 0) return false;
+    const nextGeomKey = `${w}x${h}`;
+    if (!cachedGeom || geomKey !== nextGeomKey) {
+      ensureGeometry(w, h);
+      return true;
+    }
+
+    const pal = readPalette();
+    const themeTag = pal.isNight ? "night" : "day";
+    const nextCacheKey = `${w}x${h}@${dpr}:${themeTag}`;
+    if (cacheKey === nextCacheKey) return false;
+
+    if (bakeKey !== nextCacheKey) {
+      bakeKey = nextCacheKey;
+      bakeStage = 0;
+    }
+
+    const geom = cachedGeom;
+    const layout = geom.layout ?? computeTowerLayout(w, h);
+    const alphaScale = w < 768 ? 0.5 : 1;
+    const targetW = Math.max(1, Math.round(w * dpr));
+    const targetH = Math.max(1, Math.round(h * dpr));
+
+    if (bakeStage === 0) {
+      backdropStaticCanvas ??= document.createElement("canvas");
+      frameStaticCanvas ??= document.createElement("canvas");
+      const bctx = prepareOffscreen(
+        backdropStaticCanvas,
+        targetW,
+        targetH,
+        dpr,
+      );
+      const fctx = prepareOffscreen(frameStaticCanvas, targetW, targetH, dpr);
+      if (bctx && fctx) {
+        drawFuturistBroadcastStatic(
+          bctx,
+          pal,
+          w,
+          h,
+          layout.apexX,
+          layout.apexY,
+          1,
+        );
+        drawMinimalFrame(fctx, pal, w, h);
+        drawLeftVernierRulerStatic(fctx, pal, w, h);
+      }
+      bakeStage = 1;
+      return true;
+    }
+
+    if (bakeStage === 1) {
+      towerBackCanvas ??= document.createElement("canvas");
+      const tbctx = prepareOffscreen(towerBackCanvas, targetW, targetH, dpr);
+      if (tbctx) {
+        renderTowerBackLayer(tbctx, geom, pal, alphaScale);
+      }
+      bakeStage = 2;
+      return true;
+    }
+
+    towerFrontCanvas ??= document.createElement("canvas");
+    const tfctx = prepareOffscreen(towerFrontCanvas, targetW, targetH, dpr);
+    if (tfctx) {
+      renderTowerFrontLayer(tfctx, geom, pal, alphaScale);
+    }
+    bakeStage = 3;
+    cacheKey = nextCacheKey;
+    return false;
   };
 
   /* 未来主义塔尖广播静态底（1 道极淡红楔 + 5 条透视放射力线，移动端 3） */
@@ -614,13 +700,7 @@ export function createConstructivismScene(): SceneRenderer {
     const isMobile = w < 768;
     const alphaScale = isMobile ? 0.5 : 1;
 
-    const nextGeomKey = `${w}x${h}`;
-    if (!cachedGeom || geomKey !== nextGeomKey) {
-      cachedGeom = buildProunTowerGeometry(w, h);
-      geomKey = nextGeomKey;
-      cacheKey = "";
-    }
-    const geom = cachedGeom;
+    const geom = ensureGeometry(w, h);
     const layout = geom.layout ?? computeTowerLayout(w, h);
 
     const dpr = ctx.getTransform?.().a || 1;
@@ -765,5 +845,5 @@ export function createConstructivismScene(): SceneRenderer {
     return true;
   };
 
-  return { resize, render, isSettled };
+  return { resize, prewarmStep, render, isSettled };
 }

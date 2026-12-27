@@ -97,6 +97,48 @@ async function main() {
     }
   }
 
+  const brandItalicName = "CrimsonPro-BrandItalic-Sub.woff2";
+  const brandItalicPath = path.join(fontsDir, brandItalicName);
+  const brandItalicHash = await hashFileIfExists(brandItalicPath);
+  if (brandItalicHash) {
+    if (hasDist) {
+      const distFontsDir = path.join(root, "dist/assets/fonts");
+      await fs.mkdir(distFontsDir, { recursive: true });
+      await fs.copyFile(brandItalicPath, path.join(distFontsDir, brandItalicName));
+    }
+    const configSource = await fs.readFile(
+      path.join(root, "src/config.ts"),
+      "utf-8",
+    );
+    const brandMatch = configSource.match(
+      /navbarTitle:\s*\{[\s\S]*?text:\s*"([^"]+)"/,
+    );
+    const brandText = brandMatch ? brandMatch[1] : "Dionys";
+    const brandRange = [...new Set([...brandText].map((ch) => ch.codePointAt(0)))]
+      .filter((cp) => typeof cp === "number")
+      .sort((a, b) => a - b)
+      .map((cp) => `U+${cp.toString(16).toUpperCase()}`)
+      .join(", ");
+    const brandFace =
+      `/* 品牌斜体字标静态子集（由 scripts/subset-ui-font.py 从可变字体实例化 wght=700）。 */\n` +
+      `@font-face {\n` +
+      `  font-family: "Crimson Pro";\n` +
+      `  src: url("/assets/fonts/${brandItalicName}?v=${brandItalicHash}") format("woff2");\n` +
+      `  font-weight: 700 900;\n` +
+      `  font-style: italic;\n` +
+      `  font-display: swap;\n` +
+      `  unicode-range: ${brandRange};\n` +
+      `}\n`;
+    combined = combined.replace(
+      /(@font-face\s*\{\s*font-family:\s*"Crimson Pro";\s*src:\s*url\("\/assets\/fonts\/CrimsonPro-Italic\.woff2(?:\?v=[a-f0-9]+)?"\)[\s\S]*?)font-weight:\s*200 900;/,
+      `${brandFace}\n$1font-weight: 200 600;`,
+    );
+    crimsonMap.set("CrimsonPro-BrandItalic", {
+      filename: brandItalicName,
+      hash: brandItalicHash,
+    });
+  }
+
   combined = combined.replace(CRIMSON_FONT_RE, (full, base) => {
     const entry = crimsonMap.get(base);
     return entry ? `/assets/fonts/${entry.filename}?v=${entry.hash}` : full;

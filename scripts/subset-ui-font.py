@@ -35,6 +35,8 @@ UI_WOFF2 = PUBLIC_FONTS_DIR / "ZhuqueFangsong-Regular-UI.woff2"
 TARGET_CSS = ROOT / "src" / "styles" / "generated-zhuque-ui-font.css"
 
 PLAYLIST_JSON = ROOT / "functions" / "api" / "music" / "playlist.json"
+CONFIG_TS = ROOT / "src" / "config.ts"
+NAVBAR_TEXT_RE = re.compile(r'navbarTitle:\s*\{[\s\S]*?text:\s*"([^"]+)"')
 DYNAMIC_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",
     ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
@@ -339,6 +341,52 @@ def collect_crimson_codepoints(all_site_chars: set[str]) -> set[int]:
     return cps
 
 
+def read_navbar_brand_text() -> str:
+    if not CONFIG_TS.exists():
+        return "Dionys"
+    raw = CONFIG_TS.read_text(encoding="utf-8", errors="ignore")
+    match = NAVBAR_TEXT_RE.search(raw)
+    return match.group(1) if match else "Dionys"
+
+
+def _subset_font_unicodes(src_path: Path, unicodes_arg: str, out_path: Path) -> None:
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "fontTools.subset",
+            str(src_path),
+            f"--unicodes={unicodes_arg}",
+            "--flavor=woff2",
+            f"--output-file={out_path}",
+            "--drop-tables+=DSIG",
+            "--no-hinting",
+            "--desubroutinize",
+        ],
+        check=True,
+    )
+
+
+def _instantiate_woff2_to_ttf(src_path: Path, weight: float, tmp_ttf: Path) -> bool:
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+
+    font = TTFont(str(src_path))
+    try:
+        has_wght = "fvar" in font and any(
+            axis.axisTag == "wght" for axis in font["fvar"].axes
+        )
+        if not has_wght:
+            return False
+        inst = instantiateVariableFont(font, {"wght": weight}, inplace=False)
+        inst.flavor = None
+        inst.save(str(tmp_ttf))
+        inst.close()
+        return True
+    finally:
+        font.close()
+
+
 def build_crimson_subsets(all_site_chars: set[str]) -> list[str]:
     codepoints = collect_crimson_codepoints(all_site_chars)
     unicodes_arg = ",".join(f"U+{cp:04X}" for cp in sorted(codepoints))
@@ -349,21 +397,34 @@ def build_crimson_subsets(all_site_chars: set[str]) -> list[str]:
             continue
         out_path = PUBLIC_FONTS_DIR / f"CrimsonPro-{weight}-Sub.woff2"
         old_size = src_path.stat().st_size
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "fontTools.subset",
-                str(src_path),
-                f"--unicodes={unicodes_arg}",
-                "--flavor=woff2",
-                f"--output-file={out_path}",
-                "--drop-tables+=DSIG",
-                "--no-hinting",
-                "--desubroutinize",
-            ],
-            check=True,
-        )
+        if weight == "Italic":
+            tmp_body = ROOT / ".font-tmp-italic-500.ttf"
+            tmp_brand = ROOT / ".font-tmp-italic-700.ttf"
+            try:
+                if _instantiate_woff2_to_ttf(src_path, 500.0, tmp_body):
+                    _subset_font_unicodes(tmp_body, unicodes_arg, out_path)
+                    copy_to_dist(out_path)
+                    new_size = out_path.stat().st_size
+                    summaries.append(
+                        f"Italic(500)={old_size / 1024:.1f}KB->{new_size / 1024:.1f}KB"
+                    )
+                    brand_text = read_navbar_brand_text()
+                    brand_cps = sorted({ord(ch) for ch in brand_text})
+                    if brand_cps and _instantiate_woff2_to_ttf(
+                        src_path, 700.0, tmp_brand
+                    ):
+                        brand_out = PUBLIC_FONTS_DIR / "CrimsonPro-BrandItalic-Sub.woff2"
+                        brand_arg = ",".join(f"U+{cp:04X}" for cp in brand_cps)
+                        _subset_font_unicodes(tmp_brand, brand_arg, brand_out)
+                        copy_to_dist(brand_out)
+                        summaries.append(
+                            f"BrandItalic(700)={brand_out.stat().st_size / 1024:.1f}KB"
+                        )
+                    continue
+            finally:
+                tmp_body.unlink(missing_ok=True)
+                tmp_brand.unlink(missing_ok=True)
+        _subset_font_unicodes(src_path, unicodes_arg, out_path)
         copy_to_dist(out_path)
         new_size = out_path.stat().st_size
         summaries.append(

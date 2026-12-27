@@ -30,13 +30,16 @@ function updateReadingProgress(): void {
 
   if (!progress) return;
 
-  const scrollHeight =
-    document.documentElement.scrollHeight - window.innerHeight;
-  const rawPercent =
-    scrollHeight > 0
-      ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100))
-      : 0;
-  const percent = Math.round(rawPercent * 100) / 100;
+  let percent = 0;
+  if (scrollTop > 0) {
+    const scrollHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const rawPercent =
+      scrollHeight > 0
+        ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100))
+        : 0;
+    percent = Math.round(rawPercent * 100) / 100;
+  }
   if (percent === lastPercent) return;
   lastPercent = percent;
 
@@ -60,7 +63,7 @@ registerPageScript("reading-progress", {
       });
     };
 
-    updateReadingProgress();
+    scheduleUpdate();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("scrollend", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate, { passive: true });

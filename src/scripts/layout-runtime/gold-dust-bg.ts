@@ -122,19 +122,59 @@ export function initGoldDustBackground(): void {
   };
 
   let initialized = false;
-  const boot = () => {
-    if (initialized) return;
+  let prewarmTimerId: number | null = null;
+  let idleCallbackId: number | null = null;
+  const finishBoot = () => {
+    if (prewarmTimerId !== null) {
+      window.clearTimeout(prewarmTimerId);
+      prewarmTimerId = null;
+    }
+    renderFrame(performance.now(), false);
+    start(true);
+  };
+
+  const runPrewarmSlice = () => {
+    prewarmTimerId = null;
+    if (document.hidden) {
+      initialized = false;
+      return;
+    }
+    const dpr = Math.min(
+      window.devicePixelRatio || 1,
+      isMobilePerf() ? 1.25 : 2,
+    );
+    if (scene.prewarmStep && scene.prewarmStep(width, height, dpr)) {
+      prewarmTimerId = window.setTimeout(runPrewarmSlice, 0);
+      return;
+    }
+    finishBoot();
+  };
+
+  const boot = (immediate = false) => {
+    if (idleCallbackId !== null && "cancelIdleCallback" in window) {
+      window.cancelIdleCallback(idleCallbackId);
+      idleCallbackId = null;
+    }
+    if (initialized) {
+      if (immediate && prewarmTimerId !== null) {
+        finishBoot();
+      }
+      return;
+    }
     initialized = true;
     resize(true);
-    renderFrame(performance.now(), false);
-    start();
+    if (immediate || !scene.prewarmStep || reducedMotionQuery.matches) {
+      finishBoot();
+      return;
+    }
+    prewarmTimerId = window.setTimeout(runPrewarmSlice, 0);
   };
 
   const wake = (durationMs = 1400) => {
     bumpActivity(durationMs);
     if (document.hidden) return;
-    if (!initialized) {
-      boot();
+    if (!initialized || prewarmTimerId !== null) {
+      boot(true);
       return;
     }
     if (reducedMotionQuery.matches) {
@@ -149,9 +189,9 @@ export function initGoldDustBackground(): void {
     }
   };
 
-  const start = () => {
+  const start = (keepLastTime = false) => {
     stop();
-    lastTime = 0;
+    if (!keepLastTime) lastTime = 0;
     bumpActivity(1500);
     if (reducedMotionQuery.matches || document.hidden) {
       if (reducedMotionQuery.matches) {
@@ -165,7 +205,17 @@ export function initGoldDustBackground(): void {
   };
 
   requestAnimationFrame(() => {
-    window.setTimeout(boot, 0);
+    if (typeof window.requestIdleCallback === "function") {
+      idleCallbackId = window.requestIdleCallback(
+        () => {
+          idleCallbackId = null;
+          boot(false);
+        },
+        { timeout: 220 },
+      );
+    } else {
+      window.setTimeout(() => boot(false), 60);
+    }
   });
 
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
