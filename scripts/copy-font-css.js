@@ -15,17 +15,13 @@ const root = path.resolve(__dirname, "..");
 const srcDir = path.join(root, "src/styles");
 const outDir = path.join(root, "public/css");
 const outFile = path.join(outDir, "font-faces.css");
-const uiFontFile = path.join(
-  root,
-  "public/assets/fonts/ZhuqueFangsong-Regular-UI.woff2",
-);
-const contentFontFile = path.join(
-  root,
-  "public/assets/fonts/ZhuqueFangsong-Regular-Content.woff2",
-);
+const fontsDir = path.join(root, "public/assets/fonts");
+const uiFontFile = path.join(fontsDir, "ZhuqueFangsong-Regular-UI.woff2");
 const distCssOutFile = path.join(root, "dist/css/font-faces.css");
 
 const sources = ["crimson-pro-fonts.css", "generated-zhuque-ui-font.css"];
+const ZHUQUE_SLICE_RE =
+  /\/assets\/fonts\/(ZhuqueFangsong-Regular-[A-Za-z0-9_-]+\.woff2)(?:\?v=[a-f0-9]+)?/g;
 
 async function hashFileIfExists(filePath) {
   try {
@@ -39,11 +35,10 @@ async function hashFileIfExists(filePath) {
 
 async function main() {
   await fs.mkdir(outDir, { recursive: true });
-  const fontHash = await hashFileIfExists(uiFontFile);
-  if (!fontHash) {
+  const uiFontHash = await hashFileIfExists(uiFontFile);
+  if (!uiFontHash) {
     throw new Error(`Missing required UI font file: ${uiFontFile}`);
   }
-  const contentHash = await hashFileIfExists(contentFontFile);
 
   let combined = "";
   for (const name of sources) {
@@ -51,16 +46,24 @@ async function main() {
     const css = await fs.readFile(p, "utf-8");
     combined += `/* === ${name} === */\n${css}\n`;
   }
-  combined = combined.replace(
-    /\/assets\/fonts\/ZhuqueFangsong-Regular-UI\.woff2(?:\?v=[a-f0-9]+)?/g,
-    `/assets/fonts/ZhuqueFangsong-Regular-UI.woff2?v=${fontHash}`,
-  );
-  if (contentHash) {
-    combined = combined.replace(
-      /\/assets\/fonts\/ZhuqueFangsong-Regular-Content\.woff2(?:\?v=[a-f0-9]+)?/g,
-      `/assets/fonts/ZhuqueFangsong-Regular-Content.woff2?v=${contentHash}`,
-    );
+
+  const sliceNames = new Set();
+  for (const match of combined.matchAll(ZHUQUE_SLICE_RE)) {
+    sliceNames.add(match[1]);
   }
+  const hashMap = new Map();
+  for (const filename of [...sliceNames].sort()) {
+    const hash = await hashFileIfExists(path.join(fontsDir, filename));
+    if (hash) {
+      hashMap.set(filename, hash);
+    }
+  }
+
+  combined = combined.replace(ZHUQUE_SLICE_RE, (full, filename) => {
+    const hash = hashMap.get(filename);
+    return hash ? `/assets/fonts/${filename}?v=${hash}` : full;
+  });
+
   await fs.writeFile(outFile, combined, "utf-8");
   try {
     await fs.access(path.join(root, "dist"));
@@ -68,8 +71,14 @@ async function main() {
     await fs.writeFile(distCssOutFile, combined, "utf-8");
   } catch {}
   const faceCount = (combined.match(/@font-face/g) || []).length;
+  const hashSummary = [...hashMap.entries()]
+    .map(
+      ([name, hash]) =>
+        `${name.replace(/^ZhuqueFangsong-Regular-|\.woff2$/g, "")}=${hash}`,
+    )
+    .join(", ");
   console.log(
-    `copy-font-css: wrote ${outFile} (${combined.length} bytes, ${faceCount} @font-face, ui v=${fontHash}${contentHash ? `, content v=${contentHash}` : ""})`,
+    `copy-font-css: wrote ${outFile} (${combined.length} bytes, ${faceCount} @font-face, ${hashSummary})`,
   );
 }
 

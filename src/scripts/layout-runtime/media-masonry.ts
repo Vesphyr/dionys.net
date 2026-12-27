@@ -46,12 +46,6 @@ interface GridBinding {
   dispose: () => void;
 }
 
-declare global {
-  interface Window {
-    __mediaMasonryNavBound?: boolean;
-  }
-}
-
 const activeBindings = new Map<HTMLElement, GridBinding>();
 
 function getGridGapPx(grid: HTMLElement): number {
@@ -191,12 +185,7 @@ function bindMediaGrid(grid: HTMLElement): GridBinding {
   return { layout, dispose };
 }
 
-export function initMediaMasonry(): void {
-  if (!window.__mediaMasonryNavBound) {
-    window.__mediaMasonryNavBound = true;
-    document.addEventListener("astro:before-swap", disposeAllBindings);
-  }
-
+export function initMediaMasonry(): () => void {
   pruneDetachedBindings();
 
   const grids = document.querySelectorAll<HTMLElement>(
@@ -210,4 +199,6 @@ export function initMediaMasonry(): void {
     }
     activeBindings.set(grid, bindMediaGrid(grid));
   }
+
+  return disposeAllBindings;
 }

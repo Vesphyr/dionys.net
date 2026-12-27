@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { rehypeImageWidth } from "../src/plugins/rehype-enhancements.mjs";
@@ -199,4 +200,101 @@ test("rehypeImageWidth appends --img-ar for explicit dimensions and preserves w-
     tree.children[1].children[0].properties.style,
     "display: block; margin: 0 auto; width: 50%; height: auto; --img-ar: 0.7501;",
   );
+});
+
+test("matchesArchiveSearch supports empty, single, multi-term AND, case-insensitive, and Chinese queries", async () => {
+  const origWindowDesc = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const origDocDesc = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const noop = () => {};
+  Object.defineProperty(globalThis, "window", {
+    value: {
+      addEventListener: noop,
+      removeEventListener: noop,
+      dispatchEvent: () => true,
+    },
+    configurable: true,
+    writable: true,
+  });
+  Object.defineProperty(globalThis, "document", {
+    value: {
+      readyState: "complete",
+      addEventListener: noop,
+      removeEventListener: noop,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+    },
+    configurable: true,
+    writable: true,
+  });
+  let matchesArchiveSearch: (searchText: string, query: string) => boolean;
+  try {
+    ({ matchesArchiveSearch } = await import(
+      "../src/scripts/archive-panel.ts"
+    ));
+  } finally {
+    if (origWindowDesc) {
+      Object.defineProperty(globalThis, "window", origWindowDesc);
+    } else {
+      delete (globalThis as { window?: unknown }).window;
+    }
+    if (origDocDesc) {
+      Object.defineProperty(globalThis, "document", origDocDesc);
+    } else {
+      delete (globalThis as { document?: unknown }).document;
+    }
+  }
+
+  const hay = "交易者手册 Wyckoff 威科夫 价格行为 风控";
+  assert.equal(matchesArchiveSearch(hay, ""), true);
+  assert.equal(matchesArchiveSearch(hay, "   "), true);
+  assert.equal(matchesArchiveSearch(hay, "交易"), true);
+  assert.equal(matchesArchiveSearch(hay, "wyckoff"), true);
+  assert.equal(matchesArchiveSearch(hay, "交易 WYCKOFF 风控"), true);
+  assert.equal(matchesArchiveSearch(hay, "威科夫 广州"), false);
+  assert.equal(matchesArchiveSearch(hay, "不存在"), false);
+});
+
+test("subset-ui-font.py marks about/ as content-only and partitions buckets disjointly", () => {
+  const pyCode = [
+    "import importlib.util, json",
+    "spec = importlib.util.spec_from_file_location('subset_ui_font', 'scripts/subset-ui-font.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "assert mod.is_content_only_page('about/index.html') is True",
+    "assert mod.is_content_only_page('posts/a/index.html') is True",
+    "assert mod.is_content_only_page('albums/trip/index.html') is True",
+    "assert mod.is_content_only_page('albums/index.html') is False",
+    "assert mod.is_content_only_page('index.html') is False",
+    "assert mod.is_content_only_page('archive/index.html') is False",
+    "big_a = {chr(0x6000 + i) for i in range(250)}",
+    "big_b = {chr(0x6200 + i) for i in range(220)}",
+    "shared = {'共', '享', '字'}",
+    "small_1 = {'甲', '乙'}",
+    "small_2 = {'丙', '丁'}",
+    "rem = {'posts/a/index.html': big_a | shared, 'posts/b/index.html': big_b | shared, 'albums/x/index.html': small_1, 'about/index.html': small_2}",
+    "buckets = mod.partition_content_buckets(rem, dedicated_min=200, max_bucket_chars=300)",
+    "names = [n for n, _ in buckets]",
+    "assert names[0] == 'Shared', names",
+    "seen = set()",
+    "for name, chars in buckets:",
+    "    assert seen.isdisjoint(chars), f'overlap in {name}'",
+    "    seen |= chars",
+    "assert seen == (big_a | big_b | shared | small_1 | small_2)",
+    "assert len(buckets) == 4, names",
+    "print(json.dumps({'names': names, 'total': len(seen)}))",
+  ].join("\n");
+
+  const result = spawnSync("python3", ["-c", pyCode], { encoding: "utf-8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  const parsed = JSON.parse(result.stdout.trim()) as {
+    names: string[];
+    total: number;
+  };
+  assert.deepEqual(parsed.names, [
+    "Shared",
+    "Content-1",
+    "Content-2",
+    "Content-3",
+  ]);
+  assert.equal(parsed.total, 477);
 });

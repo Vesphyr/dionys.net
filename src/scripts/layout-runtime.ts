@@ -4,6 +4,7 @@ import { initFancybox } from "./layout-runtime/fancybox-runtime";
 import { initGoldDustBackground } from "./layout-runtime/gold-dust-bg";
 import { initMediaMasonry } from "./layout-runtime/media-masonry";
 import { initMusicPlayerLauncher } from "./music-player/lazy-loader";
+import { registerPageScript } from "./page-lifecycle.ts";
 
 function registerWidgetLayoutElement(): void {
   if (customElements.get("widget-layout")) return;
@@ -38,20 +39,6 @@ function registerWidgetLayoutElement(): void {
   customElements.define("widget-layout", WidgetLayout);
 }
 
-function runOnDocumentReady(callback: () => void | Promise<void>) {
-  if (document.readyState === "loading") {
-    document.addEventListener(
-      "DOMContentLoaded",
-      () => {
-        void callback();
-      },
-      { once: true },
-    );
-    return;
-  }
-  void callback();
-}
-
 declare global {
   interface Window {
     __layoutRuntimeBound?: boolean;
@@ -60,37 +47,34 @@ declare global {
 
 registerWidgetLayoutElement();
 
-let pageLoadHandled = false;
-let lastInitBody: HTMLElement | null = null;
-
-function reinitPageFeatures() {
-  if (document.body && lastInitBody === document.body) {
-    return;
-  }
-  lastInitBody = document.body;
-  initGoldDustBackground();
-  initArcaneMagic();
-  initFancybox();
-  initMediaMasonry();
-  initMusicPlayerLauncher();
-}
-
 // ClientRouter re-executes module scripts on every in-site navigation, so
-// document/window listeners must be registered exactly once — otherwise they
-// accumulate and fire N times per event after N navigations.
+// astro:after-swap must be registered exactly once.
 if (!window.__layoutRuntimeBound) {
   window.__layoutRuntimeBound = true;
   document.addEventListener("astro:after-swap", () => {
     triggerConstructivismAssembly();
   });
-  document.addEventListener("astro:page-load", () => {
-    pageLoadHandled = true;
-    reinitPageFeatures();
-  });
 }
 
-runOnDocumentReady(() => {
-  if (!pageLoadHandled) {
-    reinitPageFeatures();
-  }
+registerPageScript("layout-persistent-shell", {
+  init() {
+    initGoldDustBackground();
+    initArcaneMagic();
+    initMusicPlayerLauncher();
+  },
+});
+
+registerPageScript("fancybox-runtime", {
+  init() {
+    return initFancybox();
+  },
+});
+
+registerPageScript("media-masonry", {
+  shouldRun() {
+    return document.querySelector(".custom-md .md-media-grid") !== null;
+  },
+  init() {
+    return initMediaMasonry();
+  },
 });

@@ -15,8 +15,8 @@
     monospace;
 }
 
-/* 基础排版度量与安全回退默认值：纯构成主义双版（炭灰夜版 / 骨白海报昼版）配色由
-   src/styles/art-styles.css 按 data-theme="night" | "day" 统一覆写。 */
+/* 基础排版度量与跨主题共享默认值：双版配色（炭灰夜版 / 骨白海报昼版）统一由
+   src/styles/art-styles.css 按 data-theme="night" | "day" 定义。 */
 :root {
   --radius-large: 0;
   /* WCAG AAA 1.4.8「视觉呈现」：中文文本块每行 ≤40 字。
@@ -25,62 +25,12 @@
   --reading-measure: 44rem;
   /* 文章卡片宽度：44rem 正文行宽（约 40 个汉字）+ 两侧 3rem 内边距 = 50rem。 */
   --reading-column: 50rem;
-  --hue: 24;
-  --primary: #e83625;
-  --page-bg: #0a0909;
-  --page-bg-top: #121010;
-  --page-bg-bottom: #050404;
-  --page-bg-vignette: rgba(0, 0, 0, 0.42);
-  --page-bg-glow: rgba(232, 54, 37, 0.12);
-  --page-bg-toplight: none;
-  --card-bg: #111010;
-  --card-bg-transparent: rgba(14, 13, 13, 0.24);
-  --btn-content: #f5efe2;
-  --btn-regular-bg: #141212;
-  --btn-regular-bg-active: #1c1412;
-  --btn-regular-bg-hover: #2e1412;
-  --control-surface-bg: #0f0e0e;
-  --control-surface-bg-hover: #1b1717;
-  --control-surface-border: rgba(239, 229, 208, 0.28);
-  --control-surface-shadow: none;
-  --control-surface-opacity: 0.96;
-  --toc-expand-bg: #121010;
-  --toc-expand-bg-hover: #1f1a1a;
-  --btn-plain-bg-hover: #2e1412;
-  --btn-plain-bg-active: #1c1412;
-  --btn-card-bg-hover: #2e1412;
-  --btn-card-bg-active: #1c1412;
-  --deep-text: #f5efe2;
-  --text-main: #f5efe2;
-  --text-secondary: rgba(245, 239, 226, 0.88);
-  --primary-text: #f5efe2;
-  --article-heading-color: #f7f1e6;
-  --article-muted-text: rgba(239, 229, 208, 0.78);
-  --article-h4-color: #f0c4b6;
-  --article-strong-color: #ffd4c4;
-  --article-strong-underline: rgba(232, 54, 37, 0.34);
-  --article-link-color: #f3998b;
-  --article-link-hover: #ffb7ac;
-  --article-link-underline: rgba(232, 54, 37, 0.62);
-  --code-inline-color: #f4beb2;
-  --code-inline-border: rgba(239, 229, 208, 0.18);
+  --content-delay: 0ms;
+  --line-divider: rgba(239, 229, 208, 0.12);
 
-  /* 语义强调色阶统一收束至信号红 / 钢灰 / 骨白 */
-  --pigment-cinnabar: #e83625;
-  --pigment-cinnabar-strong: #ff6e5e;
-  --pigment-cinnabar-text: #ffb6ac;
-  --pigment-cinnabar-block: #a82419;
+  /* admonition 语义底色（按昼夜覆写 ultramarine-wash） */
   --pigment-cinnabar-wash: rgba(232, 54, 37, 0.14);
-  --pigment-ultramarine: #6c7684;
-  --pigment-ultramarine-strong: #98a2b0;
-  --pigment-ultramarine-text: #efe5d0;
-  --pigment-ultramarine-block: #3a424d;
   --pigment-ultramarine-wash: rgba(108, 118, 132, 0.14);
-  --pigment-ultramarine-border: rgba(108, 118, 132, 0.45);
-  --pigment-tyrian: #e83625;
-  --pigment-tyrian-strong: #ff6e5e;
-  --pigment-tyrian-text: #ffd6d0;
-  --pigment-tyrian-block: #8f1d14;
   --pigment-tyrian-wash: rgba(232, 54, 37, 0.14);
 
   --admonitions-color-tip: var(--primary);
@@ -93,33 +43,4 @@
   --admonitions-bar-important: var(--primary);
   --admonitions-bar-warning: var(--primary);
   --admonitions-bar-caution: var(--primary);
-  --text-tertiary: rgba(239, 229, 208, 0.72);
-  --text-disabled: rgba(239, 229, 208, 0.44);
-  --line-divider: rgba(239, 229, 208, 0.12);
-  --line-color: rgba(239, 229, 208, 0.16);
-  --scrollbar-bg: rgba(239, 229, 208, 0.18);
-  --scrollbar-bg-hover: rgba(239, 229, 208, 0.32);
-  --scrollbar-bg-active: rgba(239, 229, 208, 0.44);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.3);
-  --content-delay: 0ms;
-  --content-meta: rgba(239, 229, 208, 0.62);
-  --selection-bg: #b8261a;
-  --selection-fg: #f5efe2;
-  --codeblock-bg: #0e0d0d;
-  --codeblock-topbar-bg: #141212;
-  --link-underline: #e83625;
-  --link-hover: #f5efe2;
-  --link-active: #ff6e5e;
-  --shadow-sm: none;
-  --shadow-lg: none;
-  --radius-std: 0;
-  --nav-bg: var(--card-bg);
-  --nav-blur: none;
-  --nav-shadow: none;
-  --nav-radius: 0;
-  --panel-bg: var(--card-bg-transparent);
-  --display-panel-bg: rgba(12, 11, 11, 0.98);
-  --display-panel-border: rgba(239, 229, 208, 0.28);
-  --display-panel-shadow: none;
-  --navbar-foreground: var(--deep-text);
 }

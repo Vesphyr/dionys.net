@@ -81,6 +81,7 @@ export function initGoldDustBackground(): void {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    canvas.dataset.bgState = "idle";
   };
 
   const tick = (now: number) => {
@@ -93,6 +94,15 @@ export function initGoldDustBackground(): void {
     const isReadingDim =
       document.documentElement.getAttribute("data-reading-dim") === "true" ||
       document.body.classList.contains("is-post-page");
+    if (
+      (isMobilePerf() || isReadingDim) &&
+      !isMusicPlaying &&
+      now >= activeUntil &&
+      (scene.isSettled?.() ?? true)
+    ) {
+      stop();
+      return;
+    }
     const minFrameInterval =
       now < activeUntil
         ? 33
@@ -111,17 +121,34 @@ export function initGoldDustBackground(): void {
     rafId = requestAnimationFrame(tick);
   };
 
+  const wake = (durationMs = 1400) => {
+    bumpActivity(durationMs);
+    if (document.hidden) return;
+    if (reducedMotionQuery.matches) {
+      renderFrame(performance.now(), false);
+      canvas.dataset.bgState = "idle";
+      return;
+    }
+    if (rafId === null) {
+      lastTime = 0;
+      canvas.dataset.bgState = "running";
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+
   const start = () => {
     stop();
     lastTime = 0;
     bumpActivity(1500);
-    if (reducedMotionQuery.matches) {
-      renderFrame(performance.now(), false);
+    if (reducedMotionQuery.matches || document.hidden) {
+      if (reducedMotionQuery.matches) {
+        renderFrame(performance.now(), false);
+      }
+      canvas.dataset.bgState = "idle";
       return;
     }
-    if (!document.hidden) {
-      rafId = requestAnimationFrame(tick);
-    }
+    canvas.dataset.bgState = "running";
+    rafId = requestAnimationFrame(tick);
   };
 
   resize(true);
@@ -133,14 +160,18 @@ export function initGoldDustBackground(): void {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => {
       if (resize(false)) {
-        bumpActivity(1000);
         renderFrame(performance.now(), false);
+        wake(1000);
       }
     }, 180);
   });
 
   document.addEventListener("astro:after-swap", () => {
-    bumpActivity(1400);
+    wake(1600);
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    wake(1600);
   });
 
   document.addEventListener("visibilitychange", () => {
@@ -166,7 +197,7 @@ export function initGoldDustBackground(): void {
       }
       lastPtrX = event.clientX;
       lastPtrY = event.clientY;
-      bumpActivity(500);
+      wake(600);
     },
     { passive: true },
   );
@@ -175,7 +206,7 @@ export function initGoldDustBackground(): void {
   window.addEventListener(
     "scroll",
     () => {
-      bumpActivity(1400);
+      wake(1400);
       if (!reducedMotionQuery.matches || document.hidden) return;
       if (scrollRafId !== null) return;
       scrollRafId = requestAnimationFrame(() => {
@@ -188,7 +219,7 @@ export function initGoldDustBackground(): void {
 
   // 炭灰夜版 ↔ 骨白海报昼版切换或音乐播放状态变化时立即响应
   const themeObserver = new MutationObserver(() => {
-    bumpActivity(1400);
+    wake(1400);
     if (!document.hidden) {
       renderFrame(performance.now(), !reducedMotionQuery.matches);
     }

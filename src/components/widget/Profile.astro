@@ -72,7 +72,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
               aria-label={item.name}
               href={item.url}
               target="_blank"
-              class="profile-social-btn h-10 w-10 rounded-lg active:scale-90"
+              class="profile-social-btn h-11 w-11 md:h-10 md:w-10 rounded-lg active:scale-90"
             >
               <Icon name={item.icon} class="text-[1.5rem]" />
             </a>
@@ -85,7 +85,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
             aria-label={profileConfig.links[0].name}
             href={profileConfig.links[0].url}
             target="_blank"
-            class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95"
+            class="btn-regular rounded-lg h-11 md:h-10 gap-2 px-3 font-bold active:scale-95"
           >
             <Icon name={profileConfig.links[0].icon} class="text-[1.5rem]" />
             {profileConfig.links[0].name}

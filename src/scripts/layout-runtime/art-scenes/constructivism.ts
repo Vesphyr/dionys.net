@@ -40,7 +40,7 @@ const NIGHT_PALETTE: ConstructPalette = {
   white: "239, 230, 209",
   black: "24, 24, 28", // 哑光石墨（与 #0a0909 炭黑底保持层次）
   wedgeAlphaDesktop: 0.055,
-  wedgeAlphaMobile: 0.032,
+  wedgeAlphaMobile: 0.022,
   rayLightAlpha: 0.12,
   arcLightAlphaScale: 1,
   frameLineAlpha: 0.22,
@@ -64,7 +64,7 @@ const DAY_PALETTE: ConstructPalette = {
   white: "239, 230, 209", // 骨白 #efe6d1
   black: "22, 20, 22", // 哑光黑
   wedgeAlphaDesktop: 0.05,
-  wedgeAlphaMobile: 0.03,
+  wedgeAlphaMobile: 0.02,
   rayLightAlpha: 0.15,
   arcLightAlphaScale: 1.05,
   frameLineAlpha: 0.24,
@@ -252,7 +252,7 @@ export function createConstructivismScene(): SceneRenderer {
     ease: number,
   ) => {
     const isMobile = w < 768;
-    const alphaScale = (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease);
+    const alphaScale = (isMobile ? 0.48 : 1) * (0.25 + 0.75 * ease);
     ctx.save();
 
     const rLen0 = Math.hypot(w, h) * 1.15;
@@ -302,7 +302,7 @@ export function createConstructivismScene(): SceneRenderer {
   ) => {
     const isMobile = w < 768;
     const alphaScale =
-      (isMobile ? 0.62 : 1) * (0.25 + 0.75 * ease) * (1 + 0.36 * transmitting);
+      (isMobile ? 0.48 : 1) * (0.25 + 0.75 * ease) * (1 + 0.36 * transmitting);
     ctx.save();
 
     const arcCount = isMobile ? 3 : 5;
@@ -548,6 +548,9 @@ export function createConstructivismScene(): SceneRenderer {
       const clampedDt = Math.max(dt, 0.25);
       const easeScroll = 1 - Math.pow(0.84, clampedDt);
       smoothedScroll += (targetScroll - smoothedScroll) * easeScroll;
+      if (Math.abs(targetScroll - smoothedScroll) < 0.001) {
+        smoothedScroll = targetScroll;
+      }
 
       const easeTx = 1 - Math.pow(0.88, clampedDt);
       transmittingLevel += (targetTransmitting - transmittingLevel) * easeTx;
@@ -560,6 +563,12 @@ export function createConstructivismScene(): SceneRenderer {
       const easePtr = 1 - Math.pow(0.86, clampedDt);
       smoothedPtrX += (targetPtrX - smoothedPtrX) * easePtr;
       smoothedPtrY += (targetPtrY - smoothedPtrY) * easePtr;
+      if (Math.abs(targetPtrX - smoothedPtrX) < 0.002) {
+        smoothedPtrX = targetPtrX;
+      }
+      if (Math.abs(targetPtrY - smoothedPtrY) < 0.002) {
+        smoothedPtrY = targetPtrY;
+      }
 
       wavePhase += clampedDt * (0.18 + transmittingLevel * 0.22);
       coreFloatPhase += clampedDt * (0.0158 + transmittingLevel * 0.011);
@@ -734,5 +743,27 @@ export function createConstructivismScene(): SceneRenderer {
     drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
   };
 
-  return { resize, render };
+  const isSettled = (): boolean => {
+    if (!assemblyDone) return false;
+    const isMusicPlaying =
+      typeof document !== "undefined" &&
+      document.documentElement.getAttribute("data-music-playing") === "true";
+    if (isMusicPlaying || transmittingLevel > 0.002) return false;
+    if (Math.abs(readScrollProgress() - smoothedScroll) >= 0.002) return false;
+    const isFineDesktop =
+      typeof window !== "undefined" &&
+      window.innerWidth >= 768 &&
+      !prefersReducedMotion();
+    if (isFineDesktop) {
+      if (
+        Math.abs(sharedPtrTargetX - smoothedPtrX) >= 0.005 ||
+        Math.abs(sharedPtrTargetY - smoothedPtrY) >= 0.005
+      ) {
+        return false;
+      }
+    }
+    return true;
+  };
+
+  return { resize, render, isSettled };
 }

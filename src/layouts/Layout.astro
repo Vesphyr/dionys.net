@@ -96,9 +96,9 @@ const skipToContentLabel = "跳转到正文";
       fetchpriority="high"
       href="/assets/fonts/CrimsonPro-Medium.woff2"
     />
-    {/* 中文首屏字体：全站用字子集（约 500KB），字形与分片一致。仍旧预加载，
-        但优先级压到 low —— 字体是 font-display: swap 的渐进增强，先让 CSS
-        与首屏图片走关键路径，字体晚一步到不影响可读性。 */}
+    {/* 中文首屏字体：构建时由 scripts/subset-ui-font.py 拆分为互斥的 unicode-range 分片：
+        UI.woff2 仅含导航/首页/归档/相册列表/404 与动态 UI 文案（低优先级预加载），
+        其余 /about/、文章正文与相册详情页用字按 Shared / Content-* 分片按需拉取。 */}
     <link
       rel="preload"
       as="font"
@@ -107,7 +107,7 @@ const skipToContentLabel = "跳转到正文";
       fetchpriority="low"
       href="/assets/fonts/ZhuqueFangsong-Regular-UI.woff2"
     />
-    {/* 字体声明（4 条 Crimson Pro + 1 条 Zhuque Fangsong UI，约 12KB）直接同步挂载，
+    {/* 字体声明（4 条 Crimson Pro + 朱雀仿宋分层分片，约 15KB）直接同步挂载，
         配合 font-display: swap 既避免首屏阻塞，也杜绝 media="print" onload 竞态导致字体未生效。 */}
     <link rel="stylesheet" href="/css/font-faces.css" />
     {noindex ? (

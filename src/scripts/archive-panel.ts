@@ -7,6 +7,28 @@ const ARCHIVE_COUNT_SELECTOR = "[data-archive-count]";
 const ARCHIVE_EMPTY_SELECTOR = "[data-archive-empty]";
 const ARCHIVE_FILTER_BAR_SELECTOR = "[data-archive-filter-bar]";
 const ARCHIVE_FILTER_LABEL_SELECTOR = "[data-archive-filter-label]";
+const ARCHIVE_SEARCH_FORM_SELECTOR = "[data-archive-search-form]";
+const ARCHIVE_SEARCH_INPUT_SELECTOR = "[data-archive-search-input]";
+const ARCHIVE_SEARCH_CLEAR_SELECTOR = "[data-archive-search-clear]";
+const ARCHIVE_RESET_LINK_SELECTOR = "[data-archive-reset-link]";
+
+export interface ArchiveFilterState {
+  selectedCategories: string[];
+  selectedTags: string[];
+  showUncategorized: boolean;
+  searchQuery: string;
+}
+
+export function matchesArchiveSearch(
+  searchText: string,
+  query: string,
+): boolean {
+  const normalizedQuery = query.trim().toLowerCase();
+  if (!normalizedQuery) return true;
+  const haystack = searchText.toLowerCase();
+  const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+  return tokens.every((token) => haystack.includes(token));
+}
 
 function getCountText(count: number, singular: string, plural: string) {
   return `${count} ${count === 1 ? singular : plural}`;
@@ -44,6 +66,7 @@ function shouldShowPost(
   selectedCategories: string[],
   selectedTags: string[],
   showUncategorized: boolean,
+  searchQuery: string,
 ) {
   const category = postElement.dataset.category?.trim() ?? "";
   const isUncategorized = postElement.dataset.uncategorized === "true";
@@ -65,6 +88,12 @@ function shouldShowPost(
     isVisible = isVisible && isUncategorized;
   }
 
+  if (isVisible && searchQuery.trim() !== "") {
+    const searchText =
+      postElement.dataset.searchText ?? postElement.textContent ?? "";
+    isVisible = matchesArchiveSearch(searchText, searchQuery);
+  }
+
   return isVisible;
 }
 
@@ -80,11 +109,13 @@ function syncActiveCategoryLinks(
   selectedCategories: string[],
   selectedTags: string[],
   showUncategorized: boolean,
+  searchQuery: string,
 ) {
   const hasAnyFilter =
     selectedCategories.length > 0 ||
     selectedTags.length > 0 ||
-    showUncategorized;
+    showUncategorized ||
+    searchQuery.trim() !== "";
   const links = panel.querySelectorAll<HTMLAnchorElement>(
     ARCHIVE_CATEGORY_LINK_SELECTOR,
   );
@@ -111,6 +142,9 @@ function restoreArchivePanel(panel: HTMLElement) {
   const plural = panel.dataset.postsCountLabel ?? "posts";
   const emptyState = panel.querySelector<HTMLElement>(ARCHIVE_EMPTY_SELECTOR);
   const groups = panel.querySelectorAll<HTMLElement>(ARCHIVE_GROUP_SELECTOR);
+  const clearBtn = panel.querySelector<HTMLButtonElement>(
+    ARCHIVE_SEARCH_CLEAR_SELECTOR,
+  );
 
   groups.forEach((group) => {
     const posts = group.querySelectorAll<HTMLElement>(ARCHIVE_POST_SELECTOR);
@@ -128,11 +162,120 @@ function restoreArchivePanel(panel: HTMLElement) {
     }
   });
 
+  clearBtn?.classList.add("hidden");
   emptyState?.classList.add("hidden");
   panel
     .querySelector<HTMLElement>(ARCHIVE_FILTER_BAR_SELECTOR)
     ?.classList.add("hidden");
-  syncActiveCategoryLinks(panel, [], [], false);
+  syncActiveCategoryLinks(panel, [], [], false, "");
+}
+
+function applyArchiveFilters(panel: HTMLElement, state: ArchiveFilterState) {
+  const trimmedQuery = state.searchQuery.trim();
+  const clearBtn = panel.querySelector<HTMLButtonElement>(
+    ARCHIVE_SEARCH_CLEAR_SELECTOR,
+  );
+  clearBtn?.classList.toggle("hidden", trimmedQuery === "");
+
+  const hasFilters =
+    state.selectedCategories.length > 0 ||
+    state.selectedTags.length > 0 ||
+    state.showUncategorized ||
+    trimmedQuery !== "";
+
+  if (!hasFilters) {
+    restoreArchivePanel(panel);
+    return;
+  }
+
+  const singular = panel.dataset.postCountLabel ?? "post";
+  const plural = panel.dataset.postsCountLabel ?? "posts";
+  const emptyState = panel.querySelector<HTMLElement>(ARCHIVE_EMPTY_SELECTOR);
+  const groups = panel.querySelectorAll<HTMLElement>(ARCHIVE_GROUP_SELECTOR);
+
+  let visibleGroupCount = 0;
+
+  groups.forEach((group) => {
+    const posts = group.querySelectorAll<HTMLElement>(ARCHIVE_POST_SELECTOR);
+    const countElement = group.querySelector<HTMLElement>(
+      ARCHIVE_COUNT_SELECTOR,
+    );
+
+    let visiblePostCount = 0;
+
+    posts.forEach((post) => {
+      const isVisible = shouldShowPost(
+        post,
+        state.selectedCategories,
+        state.selectedTags,
+        state.showUncategorized,
+        trimmedQuery,
+      );
+
+      post.classList.toggle("hidden", !isVisible);
+
+      if (isVisible) {
+        visiblePostCount += 1;
+      }
+    });
+
+    if (countElement) {
+      countElement.textContent = getCountText(
+        visiblePostCount,
+        singular,
+        plural,
+      );
+    }
+
+    const showGroup = visiblePostCount > 0;
+    group.classList.toggle("hidden", !showGroup);
+
+    if (showGroup) {
+      visibleGroupCount += 1;
+    }
+  });
+
+  emptyState?.classList.toggle("hidden", visibleGroupCount > 0);
+  syncActiveCategoryLinks(
+    panel,
+    state.selectedCategories,
+    state.selectedTags,
+    state.showUncategorized,
+    trimmedQuery,
+  );
+
+  const filterBar = panel.querySelector<HTMLElement>(
+    ARCHIVE_FILTER_BAR_SELECTOR,
+  );
+  const filterLabel = panel.querySelector<HTMLElement>(
+    ARCHIVE_FILTER_LABEL_SELECTOR,
+  );
+  if (filterBar && filterLabel) {
+    const labels = [
+      ...state.selectedCategories,
+      ...state.selectedTags.map((tag) => `#${tag}`),
+    ];
+    if (state.showUncategorized) {
+      labels.push("未分类");
+    }
+    if (trimmedQuery !== "") {
+      labels.push(`关键词「${trimmedQuery}」`);
+    }
+    filterLabel.textContent = labels.join(" / ");
+    filterBar.classList.remove("hidden");
+  }
+}
+
+function syncQueryParam(query: string): void {
+  const url = new URL(window.location.href);
+  const trimmed = query.trim();
+  if (trimmed) {
+    url.searchParams.set("q", trimmed);
+  } else {
+    url.searchParams.delete("q");
+  }
+  const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+  window.history.replaceState(window.history.state, "", nextUrl);
 }
 
 registerPageScript("archive-panel", {
@@ -147,94 +290,88 @@ registerPageScript("archive-panel", {
     }
 
     const searchParams = new URLSearchParams(window.location.search);
-    const selectedCategories = getSelectedCategories(searchParams);
-    const selectedTags = getSelectedTags(searchParams);
-    const showUncategorized = searchParams.get("uncategorized") !== null;
-    const hasFilters =
-      selectedCategories.length > 0 ||
-      selectedTags.length > 0 ||
-      showUncategorized;
+    const state: ArchiveFilterState = {
+      selectedCategories: getSelectedCategories(searchParams),
+      selectedTags: getSelectedTags(searchParams),
+      showUncategorized: searchParams.get("uncategorized") !== null,
+      searchQuery: searchParams.get("q") ?? "",
+    };
 
-    if (!hasFilters) {
-      restoreArchivePanel(panel);
-      return () => {
-        restoreArchivePanel(panel);
-      };
+    const searchForm = panel.querySelector<HTMLFormElement>(
+      ARCHIVE_SEARCH_FORM_SELECTOR,
+    );
+    const searchInput = panel.querySelector<HTMLInputElement>(
+      ARCHIVE_SEARCH_INPUT_SELECTOR,
+    );
+    const clearBtn = panel.querySelector<HTMLButtonElement>(
+      ARCHIVE_SEARCH_CLEAR_SELECTOR,
+    );
+    const resetLink = panel.querySelector<HTMLAnchorElement>(
+      ARCHIVE_RESET_LINK_SELECTOR,
+    );
+
+    if (searchInput) {
+      searchInput.value = state.searchQuery;
     }
 
-    const singular = panel.dataset.postCountLabel ?? "post";
-    const plural = panel.dataset.postsCountLabel ?? "posts";
-    const emptyState = panel.querySelector<HTMLElement>(ARCHIVE_EMPTY_SELECTOR);
-    const groups = panel.querySelectorAll<HTMLElement>(ARCHIVE_GROUP_SELECTOR);
+    applyArchiveFilters(panel, state);
 
-    let visibleGroupCount = 0;
+    const onInput = () => {
+      state.searchQuery = searchInput?.value ?? "";
+      syncQueryParam(state.searchQuery);
+      applyArchiveFilters(panel, state);
+    };
 
-    groups.forEach((group) => {
-      const posts = group.querySelectorAll<HTMLElement>(ARCHIVE_POST_SELECTOR);
-      const countElement = group.querySelector<HTMLElement>(
-        ARCHIVE_COUNT_SELECTOR,
-      );
+    const onSubmit = (event: SubmitEvent) => {
+      event.preventDefault();
+      state.searchQuery = searchInput?.value ?? "";
+      syncQueryParam(state.searchQuery);
+      applyArchiveFilters(panel, state);
+    };
 
-      let visiblePostCount = 0;
-
-      posts.forEach((post) => {
-        const isVisible = shouldShowPost(
-          post,
-          selectedCategories,
-          selectedTags,
-          showUncategorized,
-        );
-
-        post.classList.toggle("hidden", !isVisible);
-
-        if (isVisible) {
-          visiblePostCount += 1;
-        }
-      });
-
-      if (countElement) {
-        countElement.textContent = getCountText(
-          visiblePostCount,
-          singular,
-          plural,
-        );
+    const onClear = () => {
+      state.searchQuery = "";
+      if (searchInput) {
+        searchInput.value = "";
       }
+      syncQueryParam("");
+      applyArchiveFilters(panel, state);
+      searchInput?.focus();
+    };
 
-      const showGroup = visiblePostCount > 0;
-      group.classList.toggle("hidden", !showGroup);
-
-      if (showGroup) {
-        visibleGroupCount += 1;
+    const onResetClick = (event: MouseEvent) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
       }
-    });
-
-    emptyState?.classList.toggle("hidden", visibleGroupCount > 0);
-    syncActiveCategoryLinks(
-      panel,
-      selectedCategories,
-      selectedTags,
-      showUncategorized,
-    );
-
-    const filterBar = panel.querySelector<HTMLElement>(
-      ARCHIVE_FILTER_BAR_SELECTOR,
-    );
-    const filterLabel = panel.querySelector<HTMLElement>(
-      ARCHIVE_FILTER_LABEL_SELECTOR,
-    );
-    if (filterBar && filterLabel) {
-      const labels = [
-        ...selectedCategories,
-        ...selectedTags.map((tag) => `#${tag}`),
-      ];
-      if (showUncategorized) {
-        labels.push("未分类");
+      event.preventDefault();
+      state.selectedCategories = [];
+      state.selectedTags = [];
+      state.showUncategorized = false;
+      state.searchQuery = "";
+      if (searchInput) {
+        searchInput.value = "";
       }
-      filterLabel.textContent = labels.join(" / ");
-      filterBar.classList.remove("hidden");
-    }
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState(window.history.state, "", cleanUrl);
+      applyArchiveFilters(panel, state);
+    };
+
+    searchInput?.addEventListener("input", onInput);
+    searchForm?.addEventListener("submit", onSubmit);
+    clearBtn?.addEventListener("click", onClear);
+    resetLink?.addEventListener("click", onResetClick);
 
     return () => {
+      searchInput?.removeEventListener("input", onInput);
+      searchForm?.removeEventListener("submit", onSubmit);
+      clearBtn?.removeEventListener("click", onClear);
+      resetLink?.removeEventListener("click", onResetClick);
       restoreArchivePanel(panel);
     };
   },

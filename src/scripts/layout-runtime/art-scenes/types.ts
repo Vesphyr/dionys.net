@@ -8,4 +8,5 @@ export type SceneRenderer = {
     dt: number,
     advance: boolean,
   ) => void;
+  isSettled?: () => boolean;
 };

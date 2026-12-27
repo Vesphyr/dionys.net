@@ -29,14 +29,7 @@
     z-index: 0;
   }
 
-  .link-lg {
-    @apply transition-colors duration-150 rounded-md p-1.5 -m-1.5;
-    position: relative;
-    z-index: 0;
-  }
-
-  .link::before,
-  .link-lg::before {
+  .link::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -48,14 +41,12 @@
       background-color 75ms ease-out;
   }
 
-  .link:hover::before,
-  .link-lg:hover::before {
+  .link:hover::before {
     transform: scale(1);
     background: var(--btn-plain-bg-hover);
   }
 
-  .link:active::before,
-  .link-lg:active::before {
+  .link:active::before {
     background: var(--btn-plain-bg-active);
   }
 
@@ -118,10 +109,6 @@
       background: var(--control-surface-bg-hover);
       opacity: 1;
     }
-  }
-
-  .link-underline {
-    @apply transition-colors duration-150 underline decoration-2 decoration-dashed decoration-(--link-underline) hover:decoration-(--link-hover) active:decoration-(--link-active) underline-offset-[0.25rem];
   }
 
   .hide-scrollbar {

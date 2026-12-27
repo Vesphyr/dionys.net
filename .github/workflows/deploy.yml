@@ -36,11 +36,14 @@ jobs:
       - name: Verify
         run: pnpm run verify
 
-      - name: Install font subsetting tools
-        run: pip install fonttools brotli
+      - name: Install Python build and E2E tools
+        run: pip install fonttools brotli playwright
 
       - name: Build
         run: pnpm run build
+
+      - name: Verify E2E
+        run: pnpm run verify:e2e
 
       - name: Deploy to Cloudflare Pages with Functions
         env:

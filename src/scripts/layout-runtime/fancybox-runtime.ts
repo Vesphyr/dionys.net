@@ -160,16 +160,11 @@ async function handleLazyFancyboxClick(event: MouseEvent): Promise<void> {
   }
 }
 
-export function initFancybox(): void {
+export function initFancybox(): () => void {
   if (!window.__fancyboxNavBound) {
     window.__fancyboxNavBound = true;
     document.addEventListener("astro:before-preparation", () => {
       loadedFancybox?.close();
-    });
-    document.addEventListener("astro:before-swap", () => {
-      if (loadedFancybox) {
-        unbindPreviousBody(loadedFancybox);
-      }
     });
   }
 
@@ -196,4 +191,10 @@ export function initFancybox(): void {
       unbindPreviousBody(loadedFancybox);
     }
   }
+
+  return () => {
+    if (loadedFancybox) {
+      unbindPreviousBody(loadedFancybox);
+    }
+  };
 }

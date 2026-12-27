@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
-"""按全站渲染 HTML 实际用字，将「Zhuque Fangsong UI」拆分为两份互斥子集：
+"""按全站渲染 HTML 实际用字，将「Zhuque Fangsong UI」拆分为互斥分片：
 
 1. ZhuqueFangsong-Regular-UI.woff2（全站低优先级预加载）
-   仅覆盖首页、归档、相册列表、关于、404、播放清单与动态 UI 组件文案，
-   排除源码注释与长尾文章正文冷僻字。
-2. ZhuqueFangsong-Regular-Content.woff2（不预加载，按 unicode-range 按需拉取）
-   覆盖仅出现在文章正文与相册详情页中的剩余字符。
+   仅覆盖首页、归档、相册列表、404、播放清单与动态 UI 组件文案，
+   排除 /about/、文章正文与相册详情页的独有用字。
+2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，按 unicode-range 按需拉取）
+   覆盖在 ≥2 个内容页中复用的共享字符。
+3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，按 unicode-range 按需拉取）
+   按文档聚类拆分长尾独有字符：单页独有 ≥200 字独立成片，其余小页打包成小分片。
 
-两份 @font-face 共用 "Zhuque Fangsong UI" 家族名，字形与源字体 100% 一致，
-没有任何缺字或视觉降级。
+所有 @font-face 共用 "Zhuque Fangsong UI" 家族名且 unicode-range 严格互斥，
+字形与源字体 100% 一致，没有任何缺字或视觉降级。
 
 依赖：fonttools + brotli（CI 中由 workflow 预先 pip install）。
 """
 
 from __future__ import annotations
 
+from collections import Counter
 import html as html_lib
 import json
 import re
@@ -29,7 +32,6 @@ SOURCE_TTF = ROOT / "fonts" / "ZhuqueFangsong-Regular.ttf"
 PUBLIC_FONTS_DIR = ROOT / "public" / "assets" / "fonts"
 DIST_FONTS_DIR = DIST_DIR / "assets" / "fonts"
 UI_WOFF2 = PUBLIC_FONTS_DIR / "ZhuqueFangsong-Regular-UI.woff2"
-CONTENT_WOFF2 = PUBLIC_FONTS_DIR / "ZhuqueFangsong-Regular-Content.woff2"
 TARGET_CSS = ROOT / "src" / "styles" / "generated-zhuque-ui-font.css"
 
 PLAYLIST_JSON = ROOT / "functions" / "api" / "music" / "playlist.json"
@@ -39,9 +41,13 @@ DYNAMIC_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
     ROOT / "src" / "scripts" / "navbar" / "navbar-panels.ts",
     ROOT / "src" / "scripts" / "archive-panel.ts",
+    ROOT / "src" / "scripts" / "mobile-toc.ts",
     ROOT / "src" / "components" / "post" / "PostDetailLayout.astro",
 ]
-EXTRA_UI_TEXT = "昼版夜版切换至炭灰骨白海报未分类已复制复制失败评论区加载中暂时无法请检查网络或前往参与讨论已复制章节链接置顶数据表格浏览相册"
+EXTRA_UI_TEXT = (
+    "昼版夜版切换至炭灰骨白海报未分类已复制复制失败评论区加载中暂时无法请检查网络或前往参与讨论"
+    "已复制章节链接置顶数据表格浏览相册返回相册列表张照片段视频筛选搜索关键词清空结果关闭当前章节"
+)
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 SCRIPT_RE = re.compile(r"<script\b[^>]*>[\s\S]*?</script>", re.IGNORECASE)
@@ -107,6 +113,8 @@ def collect_dynamic_ui_chars() -> set[str]:
 
 
 def is_content_only_page(rel_posix: str) -> bool:
+    if rel_posix == "about/index.html":
+        return True
     if rel_posix.startswith("posts/"):
         return True
     # 相册列表页 albums/index.html 属于 UI 壳；相册详情页 albums/<id>/index.html 归入 Content。
@@ -115,26 +123,76 @@ def is_content_only_page(rel_posix: str) -> bool:
     return False
 
 
-def collect_split_chars() -> tuple[set[str], set[str]]:
+def partition_content_buckets(
+    rem_by_page: dict[str, set[str]],
+    dedicated_min: int = 200,
+    max_bucket_chars: int = 300,
+) -> list[tuple[str, set[str]]]:
+    df: Counter[str] = Counter()
+    for chars in rem_by_page.values():
+        for ch in chars:
+            df[ch] += 1
+
+    shared = {ch for ch, count in df.items() if count >= 2}
+    buckets: list[tuple[str, set[str]]] = []
+    if shared:
+        buckets.append(("Shared", shared))
+
+    uniques: list[tuple[str, set[str]]] = []
+    for rel, chars in rem_by_page.items():
+        unique = chars - shared
+        if unique:
+            uniques.append((rel, unique))
+    uniques.sort(key=lambda item: (-len(item[1]), item[0]))
+
+    next_idx = 1
+    small_buckets: list[set[str]] = []
+
+    for _rel, unique in uniques:
+        if len(unique) >= dedicated_min:
+            buckets.append((f"Content-{next_idx}", set(unique)))
+            next_idx += 1
+            continue
+        if small_buckets and len(small_buckets[-1] | unique) <= max_bucket_chars:
+            small_buckets[-1].update(unique)
+        else:
+            small_buckets.append(set(unique))
+
+    for group in small_buckets:
+        if group:
+            buckets.append((f"Content-{next_idx}", group))
+            next_idx += 1
+
+    return buckets
+
+
+def collect_split_chars() -> tuple[set[str], dict[str, set[str]]]:
     if not DIST_DIR.exists():
         raise FileNotFoundError(f"dist directory not found: {DIST_DIR}")
 
     ui_chars = collect_base_chars()
     ui_chars.update(collect_dynamic_ui_chars())
-    all_html_chars: set[str] = set()
+    content_pages: dict[str, set[str]] = {}
 
     for html_file in sorted(DIST_DIR.rglob("*.html")):
         rel = html_file.relative_to(DIST_DIR).as_posix()
-        visible = extract_visible_html_text(
-            html_file.read_text(encoding="utf-8", errors="ignore")
+        visible = filter_printable(
+            extract_visible_html_text(
+                html_file.read_text(encoding="utf-8", errors="ignore")
+            )
         )
-        all_html_chars.update(visible)
-        if not is_content_only_page(rel):
+        if is_content_only_page(rel):
+            content_pages[rel] = visible
+        else:
             ui_chars.update(visible)
 
     ui_chars = filter_printable(ui_chars)
-    content_chars = filter_printable(all_html_chars) - ui_chars
-    return ui_chars, content_chars
+    rem_by_page: dict[str, set[str]] = {}
+    for rel, chars in content_pages.items():
+        rem = chars - ui_chars
+        if rem:
+            rem_by_page[rel] = rem
+    return ui_chars, rem_by_page
 
 
 def format_unicode_range(codepoints: set[int]) -> str:
@@ -197,6 +255,20 @@ def copy_to_dist(src: Path) -> None:
         shutil.copy2(src, DIST_FONTS_DIR / src.name)
 
 
+def cleanup_stale_slices(keep_names: set[str]) -> None:
+    patterns = (
+        "ZhuqueFangsong-Regular-Shared.woff2",
+        "ZhuqueFangsong-Regular-Content*.woff2",
+    )
+    for directory in (PUBLIC_FONTS_DIR, DIST_FONTS_DIR):
+        if not directory.exists():
+            continue
+        for pattern in patterns:
+            for path in directory.glob(pattern):
+                if path.name not in keep_names:
+                    path.unlink(missing_ok=True)
+
+
 def render_font_face(filename: str, codepoints: set[int], comment: str) -> str:
     return (
         "@font-face {\n"
@@ -216,45 +288,47 @@ def main() -> int:
         print(f"subset-ui-font: source not found: {SOURCE_TTF}", file=sys.stderr)
         return 1
 
-    ui_chars, content_chars = collect_split_chars()
+    ui_chars, rem_by_page = collect_split_chars()
     PUBLIC_FONTS_DIR.mkdir(parents=True, exist_ok=True)
 
     old_ui_size = UI_WOFF2.stat().st_size if UI_WOFF2.exists() else 0
     ui_codepoints = build_subset(ui_chars, UI_WOFF2, "ui")
     copy_to_dist(UI_WOFF2)
 
+    emitted_codepoints = set(ui_codepoints)
+    emitted_names = {UI_WOFF2.name}
+
     blocks = [
         render_font_face(
             UI_WOFF2.name,
             ui_codepoints,
-            "由 scripts/subset-ui-font.py 生成：UI 壳与非文章页子集（低优先级预加载）。",
+            "由 scripts/subset-ui-font.py 生成：UI 壳与非内容页核心子集（低优先级预加载）。",
         )
     ]
 
-    content_summary = "content=0"
-    if content_chars:
-        content_codepoints = build_subset(content_chars, CONTENT_WOFF2, "content")
-        # 严格互斥，确保浏览器只为文章/相册独有字符拉取 Content 分片。
-        content_codepoints -= ui_codepoints
-        if content_codepoints:
-            copy_to_dist(CONTENT_WOFF2)
-            blocks.append(
-                render_font_face(
-                    CONTENT_WOFF2.name,
-                    content_codepoints,
-                    "文章正文与相册详情页独有字符分片（不预加载，按 unicode-range 按需拉取）。",
-                )
-            )
-            content_size = CONTENT_WOFF2.stat().st_size
-            content_summary = (
-                f"content={len(content_chars)} chars -> {len(content_codepoints)} glyphs, "
-                f"{content_size / 1024:.0f}KB"
-            )
-        else:
-            CONTENT_WOFF2.unlink(missing_ok=True)
-    else:
-        CONTENT_WOFF2.unlink(missing_ok=True)
+    slice_summaries: list[str] = []
+    for bucket_tag, bucket_chars in partition_content_buckets(rem_by_page):
+        output_path = PUBLIC_FONTS_DIR / f"ZhuqueFangsong-Regular-{bucket_tag}.woff2"
+        codepoints = build_subset(bucket_chars, output_path, bucket_tag.lower())
+        codepoints -= emitted_codepoints
+        if not codepoints:
+            output_path.unlink(missing_ok=True)
+            continue
+        emitted_codepoints |= codepoints
+        emitted_names.add(output_path.name)
+        copy_to_dist(output_path)
+        comment = (
+            "多内容页共享字符分片（不预加载，按 unicode-range 按需拉取）。"
+            if bucket_tag == "Shared"
+            else f"内容页独有字符分片 {bucket_tag}（不预加载，按 unicode-range 按需拉取）。"
+        )
+        blocks.append(render_font_face(output_path.name, codepoints, comment))
+        slice_size = output_path.stat().st_size
+        slice_summaries.append(
+            f"{bucket_tag}={len(bucket_chars)}c/{len(codepoints)}g/{slice_size / 1024:.0f}KB"
+        )
 
+    cleanup_stale_slices(emitted_names)
     TARGET_CSS.write_text("\n".join(blocks), encoding="utf-8", newline="\n")
 
     new_ui_size = UI_WOFF2.stat().st_size
@@ -264,9 +338,10 @@ def main() -> int:
         if old_ui_size
         else f"{new_ui_size / 1024:.0f}KB"
     )
+    slices_text = ", ".join(slice_summaries) if slice_summaries else "none"
     print(
         f"subset-ui-font: ui={len(ui_chars)} chars -> {len(ui_codepoints)} glyphs, "
-        f"{delta} | {content_summary}"
+        f"{delta} | slices: {slices_text}"
     )
     return 0
 

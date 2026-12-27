@@ -63,6 +63,30 @@ function normalizeCategory(category: string | null | undefined) {
   data-post-count-label={postCountLabel}
   data-posts-count-label={postCountLabel}
 >
+  <form
+    role="search"
+    data-archive-search-form
+    class="mb-4 flex items-stretch gap-2"
+  >
+    <input
+      id="archive-search-input"
+      data-archive-search-input
+      type="search"
+      name="q"
+      placeholder="搜索文章标题、摘要、标签或分类…"
+      aria-label="搜索归档文章"
+      autocomplete="off"
+      class="w-full min-h-11 px-3.5 py-2 text-base bg-(--control-surface-bg) border border-(--control-surface-border) text-(--text-main) placeholder:text-(--text-tertiary) focus:border-(--primary) focus:outline-none rounded-none"
+    />
+    <button
+      type="button"
+      data-archive-search-clear
+      class="hidden shrink-0 min-h-11 min-w-11 px-3.5 border border-(--control-surface-border) bg-(--control-surface-bg) text-sm text-85 hover:border-(--primary) hover:text-(--primary-text) cursor-pointer transition-colors"
+      aria-label="清空搜索关键词"
+    >
+      清空
+    </button>
+  </form>
   {
     categories.length > 0 && (
       <nav
@@ -72,7 +96,7 @@ function normalizeCategory(category: string | null | undefined) {
         <a
           href="/archive/"
           data-archive-category-link=""
-          class="inline-flex items-center gap-1 min-h-10 md:min-h-8 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+          class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
         >
           <span>全部</span>
           <span class="text-50 tabular-nums">{sortedPosts.length}</span>
@@ -81,7 +105,7 @@ function normalizeCategory(category: string | null | undefined) {
           <a
             href={`/archive/?category=${encodeURIComponent(cat)}`}
             data-archive-category-link={cat}
-            class="inline-flex items-center gap-1 min-h-10 md:min-h-8 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+            class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
           >
             <span>{cat}</span>
             <span class="text-50 tabular-nums">{count}</span>
@@ -104,7 +128,8 @@ function normalizeCategory(category: string | null | undefined) {
     </div>
     <a
       href="/archive/"
-      class="inline-flex items-center gap-1 min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-1 text-xs text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+      data-archive-reset-link
+      class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-1 text-xs text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
     >
       <span>查看全部</span>
       <span aria-hidden="true">&times;</span>
@@ -135,6 +160,14 @@ function normalizeCategory(category: string | null | undefined) {
           group.posts.map((post) => {
             const category = normalizeCategory(post.data.category);
             const isUncategorized = category === "";
+            const searchText = [
+              post.data.title,
+              post.data.description ?? "",
+              category,
+              ...(post.data.tags ?? []),
+            ]
+              .join(" ")
+              .toLowerCase();
 
             return (
               <a
@@ -144,6 +177,7 @@ function normalizeCategory(category: string | null | undefined) {
                 data-category={category}
                 data-tags={JSON.stringify(post.data.tags ?? [])}
                 data-uncategorized={isUncategorized ? "true" : "false"}
+                data-search-text={searchText}
               >
                 <div class="flex flex-row justify-start items-center min-h-11 md:h-full">
                   <time
@@ -182,3 +216,12 @@ function normalizeCategory(category: string | null | undefined) {
     {emptyStateText}
   </p>
 </div>
+
+<style>
+  #archive-search-input::-webkit-search-cancel-button,
+  #archive-search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+</style>

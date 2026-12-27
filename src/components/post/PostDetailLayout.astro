@@ -63,6 +63,7 @@ const articleMeta = {
 	/>
 	<script>
 		import "../../scripts/toc-collapse.ts";
+		import "../../scripts/mobile-toc.ts";
 	</script>
 	{/* 阅读栏：桌面端收窄至 50rem 并居中（正文行宽 ≈40 个汉字，WCAG AAA 1.4.8），
 	    卡片、正文操作区与上下篇导航保持同一中轴。 */}
@@ -138,7 +139,7 @@ const articleMeta = {
 				<button
 					type="button"
 					data-copy-post-link
-					class="ml-auto profile-social-btn rounded-lg min-h-10 md:min-h-9 px-3 py-1.5 gap-1.5 text-xs font-medium cursor-pointer"
+					class="ml-auto profile-social-btn rounded-lg min-h-11 md:min-h-9 px-3 py-1.5 gap-1.5 text-xs font-medium cursor-pointer"
 					aria-label="复制文章链接"
 				>
 					<Icon name="material-symbols:link-rounded" class="text-sm text-(--primary)" />
@@ -217,7 +218,7 @@ const articleMeta = {
 						{entry.data.tags.map((tag: string) => (
 							<a
 								href={getTagUrl(tag)}
-								class="post-tag-chip inline-flex items-center min-h-10 md:min-h-8 px-3 py-1.5 md:py-1 text-xs font-medium bg-(--surface-tint) border border-[color:var(--editorial-rule)] text-75 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
+								class="post-tag-chip inline-flex items-center min-h-11 md:min-h-8 px-3 py-1.5 md:py-1 text-xs font-medium bg-(--surface-tint) border border-[color:var(--editorial-rule)] text-75 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
 							>
 								#{tag}
 							</a>
@@ -237,6 +238,86 @@ const articleMeta = {
 
 	<GiscusComments />
 	</div>
+
+	{
+		mobileTocHeadings.length > 0 && (
+			<Fragment slot="overlay">
+				<button
+					id="mobile-toc-fab"
+					type="button"
+					class="mobile-toc-fab is-hidden lg:hidden"
+					aria-label="打开文章目录"
+					aria-controls="mobile-toc-drawer"
+					aria-expanded="false"
+					aria-hidden="true"
+					tabindex="-1"
+				>
+					<Icon name="material-symbols:toc-rounded" class="text-2xl" />
+				</button>
+				<div
+					id="mobile-toc-drawer"
+					class="mobile-toc-drawer lg:hidden"
+					data-open="false"
+					hidden
+				>
+					<div
+						class="mobile-toc-backdrop"
+						data-mobile-toc-backdrop
+						aria-hidden="true"
+					/>
+					<div
+						class="mobile-toc-sheet"
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="mobile-toc-drawer-title"
+					>
+						<div class="mobile-toc-drawer-header">
+							<div class="inline-flex items-center gap-2 min-w-0">
+								<Icon
+									name="material-symbols:toc-rounded"
+									class="text-lg text-(--primary) shrink-0"
+								/>
+								<h2
+									id="mobile-toc-drawer-title"
+									class="text-base font-bold text-(--primary-text) m-0"
+								>
+									文章目录
+								</h2>
+								<span class="text-xs text-50 tabular-nums shrink-0">
+									（{mobileTocHeadings.length} 节）
+								</span>
+							</div>
+							<button
+								type="button"
+								class="mobile-toc-drawer-close"
+								data-mobile-toc-close
+								aria-label="关闭目录"
+							>
+								<Icon name="material-symbols:close" class="text-xl" />
+							</button>
+						</div>
+						<nav
+							class="mobile-toc-drawer-nav"
+							data-mobile-toc-list
+							aria-label="移动端悬浮文章目录"
+						>
+							{mobileTocHeadings.map((h) => (
+								<a
+									href={`#${h.slug}`}
+									data-mobile-drawer-toc-link
+									data-heading-id={h.slug}
+									class="mobile-toc-drawer-link"
+									style={`padding-left: ${0.75 + (h.depth - minHeadingDepth) * 0.65}rem;`}
+								>
+									{h.text.replace(/\s*#+\s*$/, "")}
+								</a>
+							))}
+						</nav>
+					</div>
+				</div>
+			</Fragment>
+		)
+	}
 </MainGridLayout>
 
 <style is:global>
@@ -352,53 +433,6 @@ const articleMeta = {
 					btn.remove();
 				});
 			});
-
-			const mobileToc = document.querySelector<HTMLDetailsElement>(".mobile-toc");
-			if (mobileToc) {
-				const onTocClick = (event: MouseEvent) => {
-					const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
-						"a[data-mobile-toc-link]",
-					);
-					if (!link) return;
-					if (
-						event.button !== 0 ||
-						event.metaKey ||
-						event.ctrlKey ||
-						event.shiftKey ||
-						event.altKey
-					) {
-						mobileToc.open = false;
-						return;
-					}
-					const href = link.getAttribute("href") || "";
-					let id = "";
-					if (href.startsWith("#")) {
-						const raw = href.slice(1);
-						try {
-							id = decodeURIComponent(raw);
-						} catch {
-							id = raw;
-						}
-					}
-					const element = id ? document.getElementById(id) : null;
-					mobileToc.open = false;
-					if (!element) return;
-					event.preventDefault();
-					const top = Math.max(
-						0,
-						element.getBoundingClientRect().top + window.scrollY - 88,
-					);
-					const behavior: ScrollBehavior = window.matchMedia(
-						"(prefers-reduced-motion: reduce)",
-					).matches
-						? "auto"
-						: "smooth";
-					window.scrollTo({ top, behavior });
-					window.history.replaceState(window.history.state, "", `#${id}`);
-				};
-				mobileToc.addEventListener("click", onTocClick);
-				cleanups.push(() => mobileToc.removeEventListener("click", onTocClick));
-			}
 
 			return () => {
 				cleanups.forEach((fn) => fn());
