@@ -139,7 +139,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 		transform: translateY(-50%);
 		width: 0.25rem;
 		height: 1.1rem;
-		border-radius: 999px;
+		border-radius: 0;
 		background: var(--primary);
 	}
 
@@ -184,9 +184,9 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 		display: block;
 		width: 100%;
 		height: auto;
-		border-radius: 0.75rem;
+		border-radius: 0;
 		border: 1px solid var(--editorial-thumb-border);
-		box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+		box-shadow: var(--plate-shadow);
 	}
 
 	.about-figcaption {

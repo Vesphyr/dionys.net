@@ -88,9 +88,8 @@
 .custom-md img {
   display: block;
   border-radius: 0.5rem;
-  max-width: min(100%, 42rem);
+  max-width: min(100%, 42rem, calc(28rem * var(--img-ar, 100)));
   max-height: 28rem;
-  width: auto;
   height: auto;
   margin-inline: auto;
 }

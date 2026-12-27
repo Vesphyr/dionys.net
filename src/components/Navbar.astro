@@ -3,11 +3,12 @@ import Icon from "./misc/Icon.astro";
 import { navBarConfig, siteConfig } from "../config";
 import { LinkPresets } from "../constants/link-presets";
 import { LinkPreset, type NavBarLink } from "../types/config";
-import { pathsEqual, url } from "../utils/url-utils";
+import { url } from "../utils/url-utils";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import DropdownMenu from "./widget/DropdownMenu.astro";
 
 const className = Astro.props.class;
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "";
 let links: NavBarLink[] = navBarConfig.links.map(
   (item: NavBarLink | LinkPreset): NavBarLink => {
@@ -45,7 +46,7 @@ const themeToggleLabel = "当前炭灰夜版，点击切换至骨白海报昼版
   >
     <a
       href={url("/")}
-      class="navbar-brand btn-plain scale-animation rounded-lg h-10 md:h-13 px-3 md:px-4 font-bold active:scale-95 shrink-0 transition-all duration-300"
+      class="navbar-brand btn-plain scale-animation rounded-lg h-11 md:h-13 px-3 md:px-4 font-bold active:scale-95 shrink-0 transition-all duration-300"
     >
       <div class="flex flex-row items-center text-md">
         {
@@ -100,8 +101,15 @@ const themeToggleLabel = "当前炭灰夜版，点击切换至骨白海报昼版
       >
         {
           mobileLinks.map((link) => {
+            const targetPath = !link.external
+              ? url(link.url).replace(/\/+$/, "") || "/"
+              : "";
             const isActive =
-              !link.external && pathsEqual(Astro.url.pathname, url(link.url));
+              !link.external &&
+              (targetPath === "/"
+                ? currentPath === "/"
+                : currentPath === targetPath ||
+                  currentPath.startsWith(`${targetPath}/`));
             return (
               <a
                 href={link.external ? link.url : url(link.url)}

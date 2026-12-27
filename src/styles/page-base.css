@@ -267,7 +267,6 @@ canvas {
 :focus-visible {
   outline: 3px solid var(--primary-text);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
 #main-content:focus,

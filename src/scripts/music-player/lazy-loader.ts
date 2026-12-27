@@ -15,6 +15,9 @@ async function hydrateMusicPlayer(triggerBtn: HTMLElement): Promise<void> {
 
   triggerBtn.setAttribute("aria-busy", "true");
   triggerBtn.classList.add("is-loading");
+  const hadFocusOnLauncher =
+    document.activeElement === triggerBtn ||
+    host.contains(document.activeElement);
 
   mountPromise = Promise.all([
     import("svelte"),
@@ -25,6 +28,10 @@ async function hydrateMusicPlayer(triggerBtn: HTMLElement): Promise<void> {
       if (!currentHost || currentHost.dataset.musicPlayerMounted === "true") {
         return;
       }
+      const shouldRestoreFocus =
+        hadFocusOnLauncher ||
+        document.activeElement === triggerBtn ||
+        currentHost.contains(document.activeElement);
       currentHost.replaceChildren();
       currentHost.dataset.musicPlayerMounted = "true";
       const PlayerComponent = MusicPlayer as unknown as Component<{
@@ -34,6 +41,15 @@ async function hydrateMusicPlayer(triggerBtn: HTMLElement): Promise<void> {
         target: currentHost,
         props: { initialOpen: true },
       });
+      if (shouldRestoreFocus) {
+        requestAnimationFrame(() => {
+          currentHost
+            .querySelector<HTMLElement>(
+              ".expanded-player .play-hero-btn:not([disabled]), .expanded-player .player-icon-btn:not([disabled])",
+            )
+            ?.focus({ preventScroll: true });
+        });
+      }
     })
     .catch(() => {
       mountPromise = null;

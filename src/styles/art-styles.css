@@ -331,8 +331,9 @@ html[data-reading-dim="true"] #bg-gold-dust {
   opacity: 0.34;
 }
 
-/* 文章页首屏即进入沉静阅读态，让位给正文，零羽化遮罩 */
-body.is-post-page #bg-gold-dust {
+/* 文章页与关于页长文首屏即进入沉静阅读态，让位给正文，零羽化遮罩 */
+body.is-post-page #bg-gold-dust,
+body:has(.about-page-card) #bg-gold-dust {
   opacity: 0.3;
 }
 
@@ -447,7 +448,8 @@ html[data-theme="day"] .theme-label-day {
     opacity: 0.36;
   }
 
-  body.is-post-page #bg-gold-dust {
+  body.is-post-page #bg-gold-dust,
+  body:has(.about-page-card) #bg-gold-dust {
     opacity: 0.26;
   }
 }
@@ -633,26 +635,6 @@ html[data-theme="day"]
   ),
 html[data-theme="day"] .pagination-active {
   color: #f5ede0;
-}
-
-html[data-theme="day"] .prose,
-html[data-theme="day"] .prose-invert {
-  --tw-prose-body: var(--article-body-text);
-  --tw-prose-headings: var(--article-heading-color);
-  --tw-prose-lead: var(--text-secondary);
-  --tw-prose-links: var(--article-link-color);
-  --tw-prose-bold: var(--article-strong-color);
-  --tw-prose-counters: var(--primary);
-  --tw-prose-bullets: var(--primary);
-  --tw-prose-hr: var(--editorial-rule);
-  --tw-prose-quotes: var(--article-muted-text);
-  --tw-prose-quote-borders: var(--primary);
-  --tw-prose-captions: var(--content-meta);
-  --tw-prose-code: var(--code-inline-color);
-  --tw-prose-pre-code: var(--text-main);
-  --tw-prose-pre-bg: var(--codeblock-bg);
-  --tw-prose-th-borders: var(--editorial-rule-strong);
-  --tw-prose-td-borders: var(--editorial-rule-subtle);
 }
 
 /* Shiki 双主题（夜版 github-dark / 昼版 github-light），背景跟随 --codeblock-bg */

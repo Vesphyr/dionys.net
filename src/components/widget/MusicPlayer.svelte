@@ -674,6 +674,13 @@
       if (activeDragCleanup === cleanupDrag) {
         activeDragCleanup = null;
       }
+      if (currentSong.id && duration > 0) {
+        lastSavedTime = Math.floor(currentTime);
+        savePersistedPlayerState({
+          songId: currentSong.id,
+          currentTime: lastSavedTime,
+        });
+      }
     };
 
     activeDragCleanup = cleanupDrag;
@@ -740,10 +747,24 @@
         onPrevious: previousSong,
         onNext: () => nextSong(true),
         onSeekTo: (time) => {
-          if (audio && duration > 0) {
-            const clamped = Math.min(Math.max(time, 0), duration);
-            audio.currentTime = clamped;
+          const effectiveDuration =
+            audio && Number.isFinite(audio.duration) && audio.duration > 0
+              ? audio.duration
+              : duration;
+          if (audio && effectiveDuration > 0) {
+            const clamped = Math.min(Math.max(time, 0), effectiveDuration);
             currentTime = clamped;
+            if (audio.readyState >= 1) {
+              audio.currentTime = clamped;
+              pendingSeekTime = null;
+            } else {
+              pendingSeekTime = clamped;
+            }
+            lastSavedTime = Math.floor(clamped);
+            savePersistedPlayerState({
+              songId: currentSong.id,
+              currentTime: lastSavedTime,
+            });
           }
         },
       }),

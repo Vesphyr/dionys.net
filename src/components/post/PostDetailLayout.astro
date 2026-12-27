@@ -340,7 +340,7 @@ const articleMeta = {
 							liveStatus.textContent = "";
 						}, 2000);
 					} catch {
-						window.location.hash = id;
+						window.history.replaceState(window.history.state, "", `#${id}`);
 					}
 				};
 
@@ -356,12 +356,45 @@ const articleMeta = {
 			const mobileToc = document.querySelector<HTMLDetailsElement>(".mobile-toc");
 			if (mobileToc) {
 				const onTocClick = (event: MouseEvent) => {
-					const link = (event.target as Element | null)?.closest(
-						"[data-mobile-toc-link]",
+					const link = (event.target as Element | null)?.closest<HTMLAnchorElement>(
+						"a[data-mobile-toc-link]",
 					);
-					if (link) {
+					if (!link) return;
+					if (
+						event.button !== 0 ||
+						event.metaKey ||
+						event.ctrlKey ||
+						event.shiftKey ||
+						event.altKey
+					) {
 						mobileToc.open = false;
+						return;
 					}
+					const href = link.getAttribute("href") || "";
+					let id = "";
+					if (href.startsWith("#")) {
+						const raw = href.slice(1);
+						try {
+							id = decodeURIComponent(raw);
+						} catch {
+							id = raw;
+						}
+					}
+					const element = id ? document.getElementById(id) : null;
+					mobileToc.open = false;
+					if (!element) return;
+					event.preventDefault();
+					const top = Math.max(
+						0,
+						element.getBoundingClientRect().top + window.scrollY - 88,
+					);
+					const behavior: ScrollBehavior = window.matchMedia(
+						"(prefers-reduced-motion: reduce)",
+					).matches
+						? "auto"
+						: "smooth";
+					window.scrollTo({ top, behavior });
+					window.history.replaceState(window.history.state, "", `#${id}`);
 				};
 				mobileToc.addEventListener("click", onTocClick);
 				cleanups.push(() => mobileToc.removeEventListener("click", onTocClick));

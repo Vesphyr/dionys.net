@@ -15,6 +15,10 @@ const CORE_CSS = new Set([
 const REMOVABLE_CSS = new Set([
   "vendor-fancybox",
   "fancybox-custom",
+  // Vite loads _astro/MusicPlayer.*.css dynamically via __vite__mapDeps when
+  // MusicPlayer.svelte is imported on launcher click; keep the file in _astro/
+  // and omit the eager <link> from initial HTML to save ~16 KB cold CSS.
+  "MusicPlayer",
   // Redundant font @font-face chunks. All @font-face rules are served as a single
   // async stylesheet from /css/font-faces.css (see scripts/copy-font-css.js), so
   // these auto-emitted duplicates must not be linked (browser would fetch ~250KB

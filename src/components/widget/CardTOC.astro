@@ -241,7 +241,10 @@ const visibleHeadings = headings
 			if (!element) return;
 
 			event.preventDefault();
-			const top = element.getBoundingClientRect().top + window.scrollY - 80;
+			const top = Math.max(
+				0,
+				element.getBoundingClientRect().top + window.scrollY - 88,
+			);
 			const behavior: ScrollBehavior = window.matchMedia(
 				"(prefers-reduced-motion: reduce)",
 			).matches

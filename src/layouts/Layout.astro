@@ -214,6 +214,14 @@ const skipToContentLabel = "跳转到正文";
           const newDoc = (event as Event & { newDocument?: Document }).newDocument;
           if (newDoc) {
             newDoc.documentElement.setAttribute("data-theme", mode);
+            if (
+              document.documentElement.getAttribute("data-music-playing") ===
+              "true"
+            ) {
+              newDoc.documentElement.setAttribute("data-music-playing", "true");
+            } else {
+              newDoc.documentElement.removeAttribute("data-music-playing");
+            }
             newDoc
               .querySelector('meta[name="theme-color"]')
               ?.setAttribute("content", CONSTRUCT_MODE_THEME_COLORS[mode]);
@@ -299,11 +307,11 @@ const skipToContentLabel = "跳转到正文";
     left: 1rem;
     z-index: 70;
     padding: 0.75rem 1rem;
-    border-radius: 999px;
-    border: 1px solid color-mix(in oklch, var(--primary) 20%, transparent);
-    background: color-mix(in oklch, var(--card-bg) 92%, white);
+    border-radius: 0;
+    border: 1px solid var(--primary);
+    background: var(--page-bg);
     color: var(--text-main);
-    box-shadow: var(--shadow-md);
+    box-shadow: 4px 4px 0 var(--primary);
     transform: translateY(-180%);
     transition: transform 180ms ease;
   }

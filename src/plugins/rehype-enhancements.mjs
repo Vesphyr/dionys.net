@@ -89,6 +89,17 @@ export function rehypeTableHeaderScope() {
     });
   };
 }
+function appendImgAspectRatio(props, width, height) {
+  const w = Number(width);
+  const h = Number(height);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return;
+  const ratio = Number((w / h).toFixed(4));
+  const existing = typeof props.style === "string" ? props.style.trim() : "";
+  if (existing.includes("--img-ar:")) return;
+  const sep = existing ? (existing.endsWith(";") ? " " : "; ") : "";
+  props.style = `${existing}${sep}--img-ar: ${ratio};`;
+}
+
 export function rehypeImageWidth() {
   const regex = / w-([0-9]+)%/;
   return async (tree) => {
@@ -154,6 +165,10 @@ export function rehypeImageWidth() {
           }
         }
       }
+
+      if (props.width && props.height) {
+        appendImgAspectRatio(props, props.width, props.height);
+      }
     });
 
     await Promise.all(
@@ -162,6 +177,7 @@ export function rehypeImageWidth() {
         if (!dims) return;
         props.width ??= dims.width;
         props.height ??= dims.height;
+        appendImgAspectRatio(props, props.width, props.height);
         const thumbSrc = getPostThumbPath(src);
         if (thumbSrc && dims.width > 900) {
           const sizes = props.sizes ?? "(max-width: 767px) 92vw, 760px";

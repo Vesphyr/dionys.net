@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { rehypeImageWidth } from "../src/plugins/rehype-enhancements.mjs";
 import { parseDirectiveNode } from "../src/plugins/remark-directive-rehype.js";
 import { fadeAudioVolume } from "../src/scripts/music-player/audio-controller.ts";
 import { resolveFeedImageImportPath } from "../src/utils/feed-image-path.ts";
@@ -143,4 +144,59 @@ test("fadeAudioVolume completes via fallback timer when rAF is stalled", async (
     globalThis.requestAnimationFrame = origRaf;
     globalThis.cancelAnimationFrame = origCancel;
   }
+});
+
+test("rehypeImageWidth appends --img-ar for explicit dimensions and preserves w-% inline style", async () => {
+  const tree = {
+    type: "root",
+    children: [
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          {
+            type: "element",
+            tagName: "img",
+            properties: {
+              src: "https://example.com/chart.webp",
+              alt: "Chart",
+              width: 2800,
+              height: 1360,
+            },
+            children: [],
+          },
+        ],
+      },
+      {
+        type: "element",
+        tagName: "p",
+        properties: {},
+        children: [
+          {
+            type: "element",
+            tagName: "img",
+            properties: {
+              src: "https://example.com/portrait.webp",
+              alt: "Portrait w-50%",
+              width: 1600,
+              height: 2133,
+            },
+            children: [],
+          },
+        ],
+      },
+    ],
+  };
+
+  await rehypeImageWidth()(tree);
+  assert.equal(
+    tree.children[0].children[0].properties.style,
+    "--img-ar: 2.0588;",
+  );
+  assert.equal(tree.children[1].tagName, "figure");
+  assert.equal(
+    tree.children[1].children[0].properties.style,
+    "display: block; margin: 0 auto; width: 50%; height: auto; --img-ar: 0.7501;",
+  );
 });
