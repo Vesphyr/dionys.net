@@ -1,6 +1,7 @@
 ---
 import Icon from "./misc/Icon.astro";
 import { formatDateToYYYYMMDD } from "../utils/date-utils";
+import { formatCount } from "../utils/number-utils";
 import { getCategoryUrl } from "../utils/url-utils";
 
 export interface Props {
@@ -100,7 +101,7 @@ const mediaLabel =
                 />
               </div>
               <span class="text-50 text-sm font-medium tabular-nums">
-                {words} 字
+                {formatCount(words ?? 0)} 字
               </span>
             </div>
           )}

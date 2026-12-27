@@ -359,7 +359,8 @@ body:has(.about-page-card) #bg-gold-dust {
 }
 
 .post-article-title::before,
-.albums-page-card h1::before {
+.albums-page-card h1::before,
+.editorial-page-title::before {
   border-radius: 0 !important;
   box-shadow: none !important;
 }

@@ -4,6 +4,7 @@ import Icon from "../misc/Icon.astro";
 import { siteConfig } from "../../config";
 import { getSortedPosts } from "../../utils/content-utils";
 import { getRunningDays } from "../../utils/date-utils";
+import { formatCount } from "../../utils/number-utils";
 import WidgetLayout from "./WidgetLayout.astro";
 
 interface Props {
@@ -22,10 +23,6 @@ const totalWords = renderedPosts.reduce(
   (sum, entry) => sum + Number(entry.remarkPluginFrontmatter?.words ?? 0),
   0,
 );
-
-function formatNumber(num: number): string {
-  return num.toLocaleString();
-}
 
 const stats = [
   {
@@ -82,7 +79,7 @@ const stats = [
           </span>
         </div>
         <span class="text-base font-bold text-90 ml-1 tabular-nums whitespace-nowrap">
-          {formatNumber(stats[1].value)}
+          {formatCount(stats[1].value)}
         </span>
       </div>
     </div>
@@ -106,7 +103,7 @@ const stats = [
               data-start-date={stat.dynamic ? siteStartDate : undefined}
               data-timezone-offset={stat.dynamic ? String(timeZoneOffset) : undefined}
             >
-              {stat.formatted ? formatNumber(stat.value) : stat.value}
+              {formatCount(stat.value)}
             </span>
             {stat.suffix && (
               <span class="text-base text-50 ml-1 whitespace-nowrap">{stat.suffix}</span>
@@ -121,6 +118,7 @@ const stats = [
 <script>
   import { registerPageScript } from "../../scripts/page-lifecycle.ts";
   import { getRunningDays } from "../../utils/date-utils";
+  import { formatCount } from "../../utils/number-utils";
 
   registerPageScript("site-stats", {
     shouldRun() {
@@ -142,7 +140,7 @@ const stats = [
             startDate,
             Number.isFinite(tzOffset) ? tzOffset : 0,
           );
-          element.textContent = days.toString();
+          element.textContent = formatCount(days);
         });
       };
 

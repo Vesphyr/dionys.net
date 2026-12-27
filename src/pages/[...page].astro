@@ -5,7 +5,6 @@ import PostPage from "../components/PostPage.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
-import { siteConfig } from "../config";
 export const getStaticPaths = (async ({ paginate }) => {
     const allBlogPosts = await getSortedPosts();
     return paginate(allBlogPosts, { pageSize: PAGE_SIZE });
@@ -13,13 +12,26 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 const pageHeading =
     page.currentPage > 1
-        ? `${siteConfig.title} · 第 ${page.currentPage} 页`
-        : siteConfig.title;
+        ? `最新文章 · 第 ${page.currentPage} 页`
+        : "最新文章";
 const len = page.data.length;
 ---
 
 <MainGridLayout title={page.currentPage > 1 ? `第 ${page.currentPage} 页` : undefined}>
-	<h1 class="sr-only">{pageHeading}</h1>
+	<div class="page-header px-3 mb-2 pb-3 border-b border-[color:var(--editorial-rule)] flex items-baseline justify-between gap-4">
+		<h1
+			class="editorial-page-title text-[1.65rem] md:text-[1.85rem] font-bold text-90 m-0 relative pl-4
+			       before:w-1 before:h-6 before:bg-(--primary)
+			       before:absolute before:top-1/2 before:-translate-y-1/2 before:left-0"
+		>
+			{pageHeading}
+		</h1>
+		<span class="text-xs text-50 tracking-wider tabular-nums shrink-0">
+			{page.lastPage > 1
+				? `共 ${page.total} 篇 · 第 ${page.currentPage} / ${page.lastPage} 页`
+				: `共 ${page.total} 篇`}
+		</span>
+	</div>
 	<PostPage page={page}></PostPage>
 	<Pagination
 		class="mx-auto onload-animation"

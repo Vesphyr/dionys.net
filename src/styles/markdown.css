@@ -668,7 +668,7 @@
   border: 1px solid var(--editorial-rule);
 }
 
-.custom-md > section:nth-of-type(n + 3) {
+.custom-md > section:nth-of-type(n + 2) {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 2400px;
 }

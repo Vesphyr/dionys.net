@@ -5,6 +5,7 @@ import { rehypeImageWidth } from "../src/plugins/rehype-enhancements.mjs";
 import { parseDirectiveNode } from "../src/plugins/remark-directive-rehype.js";
 import { fadeAudioVolume } from "../src/scripts/music-player/audio-controller.ts";
 import { resolveFeedImageImportPath } from "../src/utils/feed-image-path.ts";
+import { formatCount } from "../src/utils/number-utils.ts";
 
 test("resolveFeedImageImportPath handles root, deeply nested ./, and ../ paths", () => {
   assert.equal(
@@ -365,3 +366,12 @@ test("subset-ui-font.py collect_crimson_codepoints includes ASCII and allowed sy
   const result = spawnSync("python3", ["-c", pyCode], { encoding: "utf-8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
+
+test("formatCount formats integers with deterministic thousands separators", () => {
+  assert.equal(formatCount(0), "0");
+  assert.equal(formatCount(360), "360");
+  assert.equal(formatCount(2826), "2,826");
+  assert.equal(formatCount(15784), "15,784");
+  assert.equal(formatCount(20261), "20,261");
+});
+

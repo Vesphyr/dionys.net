@@ -63,6 +63,18 @@ function normalizeCategory(category: string | null | undefined) {
   data-post-count-label={postCountLabel}
   data-posts-count-label={postCountLabel}
 >
+  <div class="page-header mb-6 border-b border-[color:var(--editorial-rule)] pb-4">
+    <h1
+      class="editorial-page-title text-[1.85rem] md:text-[2rem] font-bold text-90 mt-0 mb-2 relative pl-4
+             before:w-1 before:h-7 before:bg-(--primary)
+             before:absolute before:top-1/2 before:-translate-y-1/2 before:left-0"
+    >
+      归档
+    </h1>
+    <p class="text-[0.95rem] text-60 leading-7 m-0 tabular-nums">
+      共 {sortedPosts.length} 篇文章，按时间与分类检索。
+    </p>
+  </div>
   <form
     role="search"
     data-archive-search-form

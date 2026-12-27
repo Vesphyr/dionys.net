@@ -9,6 +9,7 @@ import PostNavigation from "./PostNavigation.astro";
 import GiscusComments from "./GiscusComments.astro";
 import { getTagUrl } from "../../utils/url-utils";
 import { serializeJsonLd } from "../../utils/blog-schema";
+import { formatCount } from "../../utils/number-utils";
 interface Props {
     entry: CollectionEntry<"posts">;
     headings?: MarkdownHeading[];
@@ -106,7 +107,7 @@ const articleMeta = {
 									<Icon name="material-symbols:notes-rounded" />
 								</div>
 								<div class="tabular-nums">
-									{wordCount} 字
+									{formatCount(wordCount)} 字
 								</div>
 							</div>
 							{mediaTotal >= 5 && (

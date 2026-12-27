@@ -188,6 +188,7 @@ export function initGoldDustBackground(): void {
   });
 
   document.addEventListener("astro:page-load", () => {
+    if (!initialized) return;
     wake(1600);
   });
 
