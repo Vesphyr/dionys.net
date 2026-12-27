@@ -148,10 +148,15 @@ const photoCount = album.photos.length - videoCount;
 									aria-label={photo.alt || `${album.title} ${index + 1}`}
 								>
 									<picture class="block w-full h-full">
-										{(photo.thumbnailSmAvif || photo.thumbnailAvif) && (
+										{(photo.thumbnailXsAvif ||
+											photo.thumbnailSmAvif ||
+											photo.thumbnailAvif) && (
 											<source
 												type="image/avif"
 												srcset={[
+													photo.thumbnailXsAvif
+														? `${photo.thumbnailXsAvif} 480w`
+														: "",
 													photo.thumbnailSmAvif
 														? `${photo.thumbnailSmAvif} 640w`
 														: "",

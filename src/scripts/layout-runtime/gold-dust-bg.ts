@@ -58,7 +58,7 @@ export function initGoldDustBackground(): void {
       return false;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
     width = nextW;
     height = nextH;
     canvas.width = Math.round(width * dpr);
@@ -95,7 +95,6 @@ export function initGoldDustBackground(): void {
       document.documentElement.getAttribute("data-reading-dim") === "true" ||
       document.body.classList.contains("is-post-page");
     if (
-      (isMobilePerf() || isReadingDim) &&
       !isMusicPlaying &&
       now >= activeUntil &&
       (scene.isSettled?.() ?? true)
@@ -105,14 +104,16 @@ export function initGoldDustBackground(): void {
     }
     const minFrameInterval =
       now < activeUntil
-        ? 33
+        ? isMobilePerf()
+          ? 33
+          : 40
         : isMusicPlaying
           ? isMobilePerf() || isReadingDim
             ? 50
-            : 33
+            : 40
           : isMobilePerf() || isReadingDim
             ? 84
-            : 62;
+            : 66;
     if (lastTime > 0 && now - lastTime < minFrameInterval) {
       rafId = requestAnimationFrame(tick);
       return;
@@ -141,7 +142,7 @@ export function initGoldDustBackground(): void {
     }
     const dpr = Math.min(
       window.devicePixelRatio || 1,
-      isMobilePerf() ? 1.25 : 2,
+      isMobilePerf() ? 1.25 : 1.5,
     );
     if (scene.prewarmStep && scene.prewarmStep(width, height, dpr)) {
       prewarmTimerId = window.setTimeout(runPrewarmSlice, 0);

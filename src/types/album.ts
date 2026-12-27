@@ -6,6 +6,7 @@ export interface Photo {
   thumbnail?: string;
   thumbnailAvif?: string;
   thumbnailSmAvif?: string;
+  thumbnailXsAvif?: string;
   tags?: string[];
   description?: string;
   date?: string;
@@ -22,6 +23,7 @@ export interface AlbumGroup {
   coverThumb?: string;
   coverThumbAvif?: string;
   coverThumbSmAvif?: string;
+  coverThumbXsAvif?: string;
   date: string;
   location?: string;
   tags?: string[];

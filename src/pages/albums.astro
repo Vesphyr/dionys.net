@@ -38,10 +38,15 @@ const totalMedia = albumsData.reduce((sum, album) => sum + album.photos.length, 
 							<a href={`/albums/${album.id}/`} class="block h-full">
 								<div class="album-plate-frame aspect-4/3 overflow-hidden bg-black/25">
 									<picture class="block w-full h-full">
-										{(album.coverThumbSmAvif || album.coverThumbAvif) && (
+										{(album.coverThumbXsAvif ||
+											album.coverThumbSmAvif ||
+											album.coverThumbAvif) && (
 											<source
 												type="image/avif"
 												srcset={[
+													album.coverThumbXsAvif
+														? `${album.coverThumbXsAvif} 480w`
+														: "",
 													album.coverThumbSmAvif
 														? `${album.coverThumbSmAvif} 640w`
 														: "",

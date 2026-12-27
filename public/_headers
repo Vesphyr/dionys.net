@@ -88,11 +88,10 @@
 /images/*
   Cache-Control: public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400
 
-# font-faces.css 是构建产物且 URL 不带 hash，因此刻意放在 /css/ 而非 /fonts/
-# （后者是 immutable 一年）。若沿用 immutable，老访客一年内都拿不到新的 @font-face
-# 规则（字体子集字符范围更新后会永久失效）。这里用 5 分钟浏览器缓存 + 边缘短暂缓存。
+# font-faces.css 在构建末期由 scripts/optimize-render-blocking.js 为所有 HTML 引用
+# 注入 ?v=<sha256前8位> 查询参数，内容变更时 URL 会同步变化，因此可长缓存一年。
 /css/font-faces.css
-  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
+  Cache-Control: public, max-age=31536000, immutable
   Access-Control-Allow-Origin: *
 
 /css/giscus-*.css

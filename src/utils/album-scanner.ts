@@ -37,8 +37,9 @@ function resolveThumbVariant(
 ): string | undefined {
   if (!publicSrc.startsWith("/assets/posts/")) return undefined;
   const cleanPath = decodeURIComponent(publicSrc.split(/[?#]/, 1)[0]);
-  if (!/\.(jpe?g)$/i.test(cleanPath)) return undefined;
-  const thumbPublicPath = cleanPath.replace(/\.(jpe?g)$/i, suffix);
+  if (cleanPath.endsWith(".thumb.webp")) return undefined;
+  if (!/\.(jpe?g|webp)$/i.test(cleanPath)) return undefined;
+  const thumbPublicPath = cleanPath.replace(/\.(jpe?g|webp)$/i, suffix);
   const thumbDiskPath = path.join(
     process.cwd(),
     "public",
@@ -145,6 +146,7 @@ async function processAlbumFolder(
     coverThumb: resolveThumbPath(albumAssets.cover),
     coverThumbAvif: resolveThumbVariant(albumAssets.cover, ".thumb.avif"),
     coverThumbSmAvif: resolveThumbVariant(albumAssets.cover, ".thumb-640.avif"),
+    coverThumbXsAvif: resolveThumbVariant(albumAssets.cover, ".thumb-480.avif"),
     date: info.date || new Date().toISOString().split("T")[0],
     location: info.location || "",
     tags: Array.isArray(info.tags) ? info.tags : [],
@@ -259,6 +261,7 @@ async function processExternalPhotos(
         thumbnail: photo.thumbnail || resolveThumbPath(photo.src),
         thumbnailAvif: resolveThumbVariant(photo.src, ".thumb.avif"),
         thumbnailSmAvif: resolveThumbVariant(photo.src, ".thumb-640.avif"),
+        thumbnailXsAvif: resolveThumbVariant(photo.src, ".thumb-480.avif"),
         alt: photo.alt || photo.title || `Photo ${index + 1}`,
         title: photo.title,
         description: photo.description,

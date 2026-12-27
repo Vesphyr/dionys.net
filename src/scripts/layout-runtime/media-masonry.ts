@@ -44,22 +44,10 @@ export function computeTwoColumnMasonry(
 interface GridBinding {
   layout: () => void;
   dispose: () => void;
+  setLastWidth: (width: number) => void;
 }
 
 const activeBindings = new Map<HTMLElement, GridBinding>();
-
-function getGridGapPx(grid: HTMLElement): number {
-  const parsed = Number.parseFloat(getComputedStyle(grid).columnGap);
-  if (Number.isFinite(parsed) && parsed > 0) {
-    return parsed;
-  }
-  const rootFontSize =
-    Number.parseFloat(getComputedStyle(document.documentElement).fontSize) ||
-    16;
-  return window.matchMedia("(min-width: 768px)").matches
-    ? rootFontSize * 0.9
-    : rootFontSize * 0.75;
-}
 
 function disposeAllBindings(): void {
   for (const binding of activeBindings.values()) {
@@ -77,51 +65,95 @@ function pruneDetachedBindings(): void {
   }
 }
 
+interface MasonryMeasure {
+  grid: HTMLElement;
+  items: HTMLElement[];
+  colWidth: number;
+  gap: number;
+  containerWidth: number;
+}
+
+function layoutGrids(
+  grids: readonly HTMLElement[],
+  onWidthMeasured?: (grid: HTMLElement, width: number) => void,
+): void {
+  const connected = grids.filter((grid) => grid.isConnected);
+  if (connected.length === 0) return;
+
+  const rootFontSize =
+    Number.parseFloat(getComputedStyle(document.documentElement).fontSize) ||
+    16;
+  const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+  const fallbackGap = isDesktop ? rootFontSize * 0.9 : rootFontSize * 0.75;
+
+  // Phase 1: read container widths & gaps for all grids before any style writes.
+  const measures: MasonryMeasure[] = [];
+  for (const grid of connected) {
+    const items = Array.from(grid.children).filter(
+      (child): child is HTMLElement =>
+        child instanceof HTMLElement &&
+        child.classList.contains("md-media-item"),
+    );
+    if (items.length < 2) continue;
+
+    const containerWidth = grid.clientWidth;
+    if (containerWidth <= 0) continue;
+
+    const parsedGap = Number.parseFloat(getComputedStyle(grid).columnGap);
+    const gap =
+      Number.isFinite(parsedGap) && parsedGap > 0 ? parsedGap : fallbackGap;
+    const colWidth = (containerWidth - gap) / 2;
+    if (colWidth <= 0) continue;
+
+    measures.push({ grid, items, colWidth, gap, containerWidth });
+  }
+  if (measures.length === 0) return;
+
+  // Phase 2: apply masonry class & column widths across all grids.
+  for (const m of measures) {
+    m.grid.classList.add("is-masonry");
+    for (const item of m.items) {
+      item.style.width = `${m.colWidth}px`;
+    }
+  }
+
+  // Phase 3: read all item heights in a single reflow across all grids.
+  const allHeights = measures.map((m) =>
+    m.items.map((item) => item.getBoundingClientRect().height),
+  );
+
+  // Phase 4: write final absolute coordinates & container heights.
+  for (let g = 0; g < measures.length; g += 1) {
+    const m = measures[g];
+    const { positions, totalHeight } = computeTwoColumnMasonry(
+      allHeights[g],
+      m.colWidth,
+      m.gap,
+    );
+    for (let i = 0; i < m.items.length; i += 1) {
+      m.items[i].style.left = `${positions[i].left}px`;
+      m.items[i].style.top = `${positions[i].top}px`;
+    }
+    m.grid.style.height = `${totalHeight}px`;
+    onWidthMeasured?.(m.grid, m.containerWidth);
+  }
+}
+
 function bindMediaGrid(grid: HTMLElement): GridBinding {
   let rafId = 0;
   let lastWidth = -1;
   let disposed = false;
   const cleanupListeners: Array<() => void> = [];
 
+  const setLastWidth = (width: number) => {
+    lastWidth = width;
+  };
+
   const layout = (): void => {
     if (disposed || !grid.isConnected) return;
-
-    const items = Array.from(grid.children).filter(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement &&
-        child.classList.contains("md-media-item"),
-    );
-    if (items.length < 2) return;
-
-    const containerWidth = grid.clientWidth;
-    if (containerWidth <= 0) return;
-
-    const gap = getGridGapPx(grid);
-    const colWidth = (containerWidth - gap) / 2;
-    if (colWidth <= 0) return;
-
-    grid.classList.add("is-masonry");
-
-    // Batch 1: apply uniform column width so height measurements reflect final aspect ratios.
-    for (const item of items) {
-      item.style.width = `${colWidth}px`;
-    }
-
-    // Batch 2: read all rendered heights in a single reflow.
-    const heights = items.map((item) => item.getBoundingClientRect().height);
-
-    // Batch 3: position each item into the currently shorter column.
-    const { positions, totalHeight } = computeTwoColumnMasonry(
-      heights,
-      colWidth,
-      gap,
-    );
-    for (let i = 0; i < items.length; i += 1) {
-      items[i].style.left = `${positions[i].left}px`;
-      items[i].style.top = `${positions[i].top}px`;
-    }
-    grid.style.height = `${totalHeight}px`;
-    lastWidth = containerWidth;
+    layoutGrids([grid], (_g, width) => {
+      lastWidth = width;
+    });
   };
 
   const scheduleLayout = (): void => {
@@ -168,8 +200,6 @@ function bindMediaGrid(grid: HTMLElement): GridBinding {
     });
   }
 
-  layout();
-
   const dispose = (): void => {
     disposed = true;
     if (rafId !== 0) {
@@ -182,23 +212,28 @@ function bindMediaGrid(grid: HTMLElement): GridBinding {
     cleanupListeners.length = 0;
   };
 
-  return { layout, dispose };
+  return {
+    layout,
+    dispose,
+    setLastWidth,
+  };
 }
 
 export function initMediaMasonry(): () => void {
   pruneDetachedBindings();
 
-  const grids = document.querySelectorAll<HTMLElement>(
-    ".custom-md .md-media-grid",
+  const grids = Array.from(
+    document.querySelectorAll<HTMLElement>(".custom-md .md-media-grid"),
   );
   for (const grid of grids) {
-    const existing = activeBindings.get(grid);
-    if (existing) {
-      existing.layout();
-      continue;
+    if (!activeBindings.has(grid)) {
+      activeBindings.set(grid, bindMediaGrid(grid));
     }
-    activeBindings.set(grid, bindMediaGrid(grid));
   }
+
+  layoutGrids(grids, (grid, width) => {
+    activeBindings.get(grid)?.setLastWidth(width);
+  });
 
   return disposeAllBindings;
 }
