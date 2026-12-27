@@ -193,14 +193,20 @@ export function initGoldDustBackground(): void {
   const start = (keepLastTime = false) => {
     stop();
     if (!keepLastTime) lastTime = 0;
-    bumpActivity(1500);
-    if (reducedMotionQuery.matches || document.hidden) {
+    const isMusicPlaying =
+      document.documentElement.getAttribute("data-music-playing") === "true";
+    if (
+      reducedMotionQuery.matches ||
+      document.hidden ||
+      (isMobilePerf() && !isMusicPlaying)
+    ) {
       if (reducedMotionQuery.matches) {
         renderFrame(performance.now(), false);
       }
       canvas.dataset.bgState = "idle";
       return;
     }
+    bumpActivity(1500);
     canvas.dataset.bgState = "running";
     rafId = requestAnimationFrame(tick);
   };

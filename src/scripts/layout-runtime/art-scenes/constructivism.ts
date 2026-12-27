@@ -224,7 +224,11 @@ export function createConstructivismScene(): SceneRenderer {
   let beaconPhase = 0;
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
-  let assemblyDone = prefersReducedMotion();
+  const isMobileInit =
+    typeof window !== "undefined" &&
+    (window.matchMedia?.("(pointer: coarse)").matches ||
+      window.innerWidth < 768);
+  let assemblyDone = prefersReducedMotion() || isMobileInit;
 
   let cachedGeom: TowerSceneGeometry | null = null;
   let geomKey = "";
@@ -675,9 +679,10 @@ export function createConstructivismScene(): SceneRenderer {
       beaconPhase,
     };
 
+    const isMobile = w < 768;
     if (seenGeneration !== assemblyGeneration) {
       seenGeneration = assemblyGeneration;
-      if (!prefersReducedMotion()) {
+      if (!prefersReducedMotion() && !isMobile) {
         assemblyStartMs = now;
         assemblyDone = false;
       }
@@ -697,7 +702,6 @@ export function createConstructivismScene(): SceneRenderer {
     }
     const ease = assemblyDone ? 1 : easeMechOut(rawProgress);
     const inv = 1 - ease;
-    const isMobile = w < 768;
     const alphaScale = isMobile ? 0.5 : 1;
 
     const geom = ensureGeometry(w, h);

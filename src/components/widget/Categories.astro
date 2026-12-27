@@ -32,7 +32,7 @@ const style = Astro.props.style;
 			<ButtonLink
 				url={c.url}
 				badge={String(c.count)}
-				label={`查看「${c.name.trim()}」分类下的所有文章`}
+				label={`${c.name.trim()} ${c.count} 篇文章`}
 			>
 				{c.name.trim()}
 			</ButtonLink>
