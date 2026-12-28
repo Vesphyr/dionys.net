@@ -1,4 +1,5 @@
 ---
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -93,8 +94,14 @@ if (!isLocal && isPublic && src.startsWith("/assets/posts/")) {
     /\.(jpe?g|webp)$/i.test(cleanPath)
   ) {
     const candidate = cleanPath.replace(/\.(jpe?g|webp)$/i, ".thumb.webp");
-    if (fs.existsSync(path.join(process.cwd(), "public", candidate.slice(1)))) {
-      publicThumbSrc = candidate;
+    const candidateDisk = path.join(process.cwd(), "public", candidate.slice(1));
+    if (fs.existsSync(candidateDisk)) {
+      const hash = crypto
+        .createHash("sha1")
+        .update(fs.readFileSync(candidateDisk))
+        .digest("hex")
+        .slice(0, 8);
+      publicThumbSrc = `${candidate}?v=${hash}`;
     }
   }
 }

@@ -1,3 +1,4 @@
+import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import sharp from "sharp";
@@ -5,6 +6,19 @@ import type { AlbumGroup, Photo } from "../types/album";
 
 const ALBUMS_DIR = path.join(process.cwd(), "public/images/albums");
 const COVER_FILE_NAME = "cover.jpg";
+const thumbHashCache = new Map<string, string>();
+
+function getThumbHash(diskPath: string): string {
+  const cached = thumbHashCache.get(diskPath);
+  if (cached !== undefined) return cached;
+  const hash = crypto
+    .createHash("sha1")
+    .update(fs.readFileSync(diskPath))
+    .digest("hex")
+    .slice(0, 8);
+  thumbHashCache.set(diskPath, hash);
+  return hash;
+}
 
 async function readOrientedImageSize(
   diskPath: string,
@@ -45,7 +59,8 @@ function resolveThumbVariant(
     "public",
     thumbPublicPath.slice(1),
   );
-  return fs.existsSync(thumbDiskPath) ? thumbPublicPath : undefined;
+  if (!fs.existsSync(thumbDiskPath)) return undefined;
+  return `${thumbPublicPath}?v=${getThumbHash(thumbDiskPath)}`;
 }
 
 function resolveThumbPath(publicSrc: string): string | undefined {

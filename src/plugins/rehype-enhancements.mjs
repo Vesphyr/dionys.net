@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -5,6 +6,19 @@ import { SKIP, visit } from "unist-util-visit";
 
 const ABOVE_FOLD_TEXT_CHAR_LIMIT = 240;
 const imageDimensionCache = new Map();
+const thumbHashCache = new Map();
+
+function getThumbHash(diskPath) {
+  const cached = thumbHashCache.get(diskPath);
+  if (cached !== undefined) return cached;
+  const hash = crypto
+    .createHash("sha1")
+    .update(fs.readFileSync(diskPath))
+    .digest("hex")
+    .slice(0, 8);
+  thumbHashCache.set(diskPath, hash);
+  return hash;
+}
 
 function getPostThumbVariant(src, suffix = ".thumb.webp") {
   if (typeof src !== "string" || !src.startsWith("/assets/posts/")) {
@@ -19,7 +33,8 @@ function getPostThumbVariant(src, suffix = ".thumb.webp") {
     "public",
     thumbPublicPath.slice(1),
   );
-  return fs.existsSync(thumbDiskPath) ? thumbPublicPath : null;
+  if (!fs.existsSync(thumbDiskPath)) return null;
+  return `${thumbPublicPath}?v=${getThumbHash(thumbDiskPath)}`;
 }
 
 function getPostThumbPath(src) {

@@ -49,9 +49,9 @@ test("rehypeImageWidth wraps webp post images in AVIF picture with 480w/640w/840
   assert.equal(source.tagName, "source");
   assert.equal(source.properties.type, "image/avif");
   const srcSet = String(source.properties.srcSet);
-  assert.match(srcSet, /chart01_kline-v3\.thumb-480\.avif 480w/);
-  assert.match(srcSet, /chart01_kline-v3\.thumb-640\.avif 640w/);
-  assert.match(srcSet, /chart01_kline-v3\.thumb\.avif 840w/);
+  assert.match(srcSet, /chart01_kline-v3\.thumb-480\.avif\?v=[0-9a-f]{8} 480w/);
+  assert.match(srcSet, /chart01_kline-v3\.thumb-640\.avif\?v=[0-9a-f]{8} 640w/);
+  assert.match(srcSet, /chart01_kline-v3\.thumb\.avif\?v=[0-9a-f]{8} 840w/);
   assert.equal(img.tagName, "img");
   assert.equal(img.properties.src, src);
   assert.equal(img.properties["data-src"], src);
