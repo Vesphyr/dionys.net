@@ -1928,9 +1928,10 @@ function drawBucket(
   pal: TowerPalette,
   alphaScale: number,
 ): void {
-  // Draw lines first in bucket 0 or mixed carefully by depth against polygons.
+  // Draw lines and polygons interleaved by depth without redundant dash resets.
   let li = 0;
   let pi = 0;
+  let isDashed = false;
   while (li < bucket.lines.length || pi < bucket.polys.length) {
     const nextLine = bucket.lines[li];
     const nextPoly = bucket.polys[pi];
@@ -1940,14 +1941,15 @@ function drawBucket(
       ctx.lineCap = nextLine.cap ?? "butt";
       if (nextLine.dash && nextLine.dash.length > 0) {
         ctx.setLineDash([...nextLine.dash]);
-      } else {
+        isDashed = true;
+      } else if (isDashed) {
         ctx.setLineDash([]);
+        isDashed = false;
       }
       ctx.beginPath();
       ctx.moveTo(nextLine.a[0], nextLine.a[1]);
       ctx.lineTo(nextLine.b[0], nextLine.b[1]);
       ctx.stroke();
-      ctx.setLineDash([]);
       li += 1;
     } else if (nextPoly) {
       tracePoly(ctx, nextPoly.pts);
@@ -1960,6 +1962,10 @@ function drawBucket(
       ctx.fill();
       const stroke = strokeForKind(nextPoly.strokeKind, pal, alphaScale);
       if (stroke && nextPoly.lineWidth > 0) {
+        if (isDashed) {
+          ctx.setLineDash([]);
+          isDashed = false;
+        }
         ctx.strokeStyle = stroke;
         ctx.lineWidth = nextPoly.lineWidth;
         ctx.lineJoin = nextPoly.lineJoin ?? "miter";
@@ -1968,6 +1974,24 @@ function drawBucket(
       pi += 1;
     }
   }
+  if (isDashed) {
+    ctx.setLineDash([]);
+  }
+}
+
+export function renderTowerBackBucket(
+  ctx: CanvasRenderingContext2D,
+  geom: TowerSceneGeometry,
+  pal: TowerPalette,
+  bucketIndex: number,
+  alphaScale = 1,
+): void {
+  const bucket = geom.backBuckets[bucketIndex];
+  if (!bucket) return;
+  ctx.save();
+  ctx.miterLimit = 2.6;
+  drawBucket(ctx, bucket, pal, alphaScale);
+  ctx.restore();
 }
 
 export function renderTowerBackLayer(

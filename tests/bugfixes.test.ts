@@ -270,9 +270,10 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
     "big_a = {chr(0x6000 + i) for i in range(250)}",
     "big_b = {chr(0x6200 + i) for i in range(220)}",
     "shared = {'共', '享', '字'}",
+    "pair = {'双', '页'}",
     "small_1 = {'甲', '乙'}",
     "small_2 = {'丙', '丁'}",
-    "rem = {'posts/a/index.html': big_a | shared, 'posts/b/index.html': big_b | shared, 'albums/x/index.html': small_1, 'about/index.html': small_2}",
+    "rem = {'posts/a/index.html': big_a | shared | pair, 'posts/b/index.html': big_b | shared | pair, 'albums/x/index.html': small_1 | shared, 'about/index.html': small_2}",
     "buckets = mod.partition_content_buckets(rem, dedicated_min=200, max_bucket_chars=300)",
     "names = [n for n, _ in buckets]",
     "assert names[0] == 'Shared', names",
@@ -280,8 +281,8 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
     "for name, chars in buckets:",
     "    assert seen.isdisjoint(chars), f'overlap in {name}'",
     "    seen |= chars",
-    "assert seen == (big_a | big_b | shared | small_1 | small_2)",
-    "assert len(buckets) == 4, names",
+    "assert seen == (big_a | big_b | shared | pair | small_1 | small_2)",
+    "assert len(buckets) == 5, names",
     "print(json.dumps({'names': names, 'total': len(seen)}))",
   ].join("\n");
 
@@ -293,11 +294,12 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
   };
   assert.deepEqual(parsed.names, [
     "Shared",
+    "Content-Pair-Misc",
     "Content-1",
     "Content-2",
     "Content-3",
   ]);
-  assert.equal(parsed.total, 477);
+  assert.equal(parsed.total, 479);
 });
 
 test("findActiveHeadingIndex skips heading layout read when parent .custom-md > section does not straddle offsetTop", async () => {

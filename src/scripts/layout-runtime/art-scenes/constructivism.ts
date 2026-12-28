@@ -2,6 +2,7 @@ import {
   buildProunTowerGeometry,
   computeTowerLayout,
   renderProunCoreDynamic,
+  renderTowerBackBucket,
   renderTowerBackLayer,
   renderTowerFrontLayer,
   type TowerPalette,
@@ -240,12 +241,14 @@ export function createConstructivismScene(): SceneRenderer {
   let frameStaticCanvas: HTMLCanvasElement | null = null;
   let bakeKey = "";
   let bakeStage = 0;
+  let bakeBackCursor = 0;
 
   const resize = (_w: number, _h: number) => {
     geomKey = "";
     cacheKey = "";
     bakeKey = "";
     bakeStage = 0;
+    bakeBackCursor = 0;
   };
 
   const ensureGeometry = (w: number, h: number): TowerSceneGeometry => {
@@ -256,6 +259,7 @@ export function createConstructivismScene(): SceneRenderer {
       cacheKey = "";
       bakeKey = "";
       bakeStage = 0;
+      bakeBackCursor = 0;
     }
     return cachedGeom;
   };
@@ -276,11 +280,13 @@ export function createConstructivismScene(): SceneRenderer {
     if (bakeKey !== nextCacheKey) {
       bakeKey = nextCacheKey;
       bakeStage = 0;
+      bakeBackCursor = 0;
     }
 
     const geom = cachedGeom;
     const layout = geom.layout ?? computeTowerLayout(w, h);
-    const alphaScale = w < 768 ? 0.5 : 1;
+    const isMobile = w < 768;
+    const alphaScale = isMobile ? 0.5 : 1;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
 
@@ -308,16 +314,30 @@ export function createConstructivismScene(): SceneRenderer {
         drawLeftVernierRulerStatic(fctx, pal, w, h);
       }
       bakeStage = 1;
+      bakeBackCursor = 0;
       return true;
     }
 
     if (bakeStage === 1) {
       towerBackCanvas ??= document.createElement("canvas");
-      const tbctx = prepareOffscreen(towerBackCanvas, targetW, targetH, dpr);
-      if (tbctx) {
-        renderTowerBackLayer(tbctx, geom, pal, alphaScale);
+      let tbctx: CanvasRenderingContext2D | null;
+      if (bakeBackCursor === 0) {
+        tbctx = prepareOffscreen(towerBackCanvas, targetW, targetH, dpr);
+      } else {
+        tbctx = towerBackCanvas.getContext("2d");
+        tbctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
-      bakeStage = 2;
+      const step = isMobile ? 1 : 2;
+      const end = Math.min(geom.backBuckets.length, bakeBackCursor + step);
+      if (tbctx) {
+        for (let i = bakeBackCursor; i < end; i++) {
+          renderTowerBackBucket(tbctx, geom, pal, i, alphaScale);
+        }
+      }
+      bakeBackCursor = end;
+      if (bakeBackCursor >= geom.backBuckets.length) {
+        bakeStage = 2;
+      }
       return true;
     }
 

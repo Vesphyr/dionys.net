@@ -58,7 +58,7 @@ export function initGoldDustBackground(): void {
       return false;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
     width = nextW;
     height = nextH;
     canvas.width = Math.round(width * dpr);
@@ -140,12 +140,10 @@ export function initGoldDustBackground(): void {
       initialized = false;
       return;
     }
-    const dpr = Math.min(
-      window.devicePixelRatio || 1,
-      isMobilePerf() ? 1.25 : 1.5,
-    );
+    const mobile = isMobilePerf();
+    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
     if (scene.prewarmStep && scene.prewarmStep(width, height, dpr)) {
-      prewarmTimerId = window.setTimeout(runPrewarmSlice, 0);
+      prewarmTimerId = window.setTimeout(runPrewarmSlice, mobile ? 16 : 0);
       return;
     }
     finishBoot();
@@ -211,19 +209,26 @@ export function initGoldDustBackground(): void {
     rafId = requestAnimationFrame(tick);
   };
 
-  requestAnimationFrame(() => {
+  const scheduleInitialBoot = () => {
+    const mobile = isMobilePerf();
     if (typeof window.requestIdleCallback === "function") {
       idleCallbackId = window.requestIdleCallback(
         () => {
           idleCallbackId = null;
           boot(false);
         },
-        { timeout: 220 },
+        { timeout: mobile ? 1000 : 220 },
       );
     } else {
-      window.setTimeout(() => boot(false), 60);
+      window.setTimeout(() => boot(false), mobile ? 320 : 60);
     }
-  });
+  };
+
+  if (isMobilePerf() && document.readyState !== "complete") {
+    window.addEventListener("load", scheduleInitialBoot, { once: true });
+  } else {
+    requestAnimationFrame(scheduleInitialBoot);
+  }
 
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener("resize", () => {

@@ -37,14 +37,16 @@ TARGET_CSS = ROOT / "src" / "styles" / "generated-zhuque-ui-font.css"
 PLAYLIST_JSON = ROOT / "functions" / "api" / "music" / "playlist.json"
 CONFIG_TS = ROOT / "src" / "config.ts"
 NAVBAR_TEXT_RE = re.compile(r'navbarTitle:\s*\{[\s\S]*?text:\s*"([^"]+)"')
-DYNAMIC_UI_FILES = [
-    ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",
-    ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
-    ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
+UI_SHELL_DYNAMIC_FILES = [
     ROOT / "src" / "scripts" / "navbar" / "navbar-panels.ts",
     ROOT / "src" / "scripts" / "archive-panel.ts",
     ROOT / "src" / "components" / "ArchivePanel.astro",
     ROOT / "src" / "scripts" / "mobile-toc.ts",
+]
+INTERACTIVE_UI_FILES = [
+    ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",
+    ROOT / "src" / "components" / "widget" / "MusicMiniToggle.svelte",
+    ROOT / "src" / "components" / "widget" / "MusicPlaylistDrawer.svelte",
     ROOT / "src" / "components" / "post" / "PostDetailLayout.astro",
 ]
 CRIMSON_WEIGHTS = ("Medium", "SemiBold", "Bold", "Italic")
@@ -93,8 +95,10 @@ CRIMSON_EXCLUDED = {
     0x2026,
 }
 EXTRA_UI_TEXT = (
-    "昼版夜版切换至炭灰骨白海报未分类已复制复制失败评论区加载中暂时无法请检查网络或前往参与讨论"
-    "已复制章节链接置顶数据表格浏览相册返回相册列表张照片段视频筛选搜索关键词清空结果关闭当前章节"
+    "昼版夜版切换至炭灰骨白海报未分类置顶数据表格浏览相册返回相册列表张照片段视频筛选搜索关键词清空结果关闭当前章节"
+)
+EXTRA_INTERACTIVE_TEXT = (
+    "已复制复制失败评论区加载中暂时无法请检查网络或前往参与讨论已复制章节链接"
 )
 
 ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
@@ -142,12 +146,9 @@ def collect_base_chars() -> set[str]:
     return chars
 
 
-def collect_dynamic_ui_chars() -> set[str]:
-    chars: set[str] = set(EXTRA_UI_TEXT)
-    if PLAYLIST_JSON.exists():
-        data = json.loads(PLAYLIST_JSON.read_text(encoding="utf-8"))
-        chars.update(decode_escapes(json.dumps(data, ensure_ascii=False)))
-    for file_path in DYNAMIC_UI_FILES:
+def _collect_chars_from_files(files: list[Path]) -> set[str]:
+    chars: set[str] = set()
+    for file_path in files:
         if not file_path.exists():
             continue
         raw = file_path.read_text(encoding="utf-8", errors="ignore")
@@ -157,6 +158,21 @@ def collect_dynamic_ui_chars() -> set[str]:
         raw = decode_escapes(raw)
         # 仅保留非 ASCII 字符（ASCII 已在 base 中完整包含）。
         chars.update(c for c in raw if ord(c) >= 0x80)
+    return chars
+
+
+def collect_dynamic_ui_chars() -> set[str]:
+    chars: set[str] = set(EXTRA_UI_TEXT)
+    chars.update(_collect_chars_from_files(UI_SHELL_DYNAMIC_FILES))
+    return chars
+
+
+def collect_interactive_ui_chars() -> set[str]:
+    chars: set[str] = set(EXTRA_INTERACTIVE_TEXT)
+    if PLAYLIST_JSON.exists():
+        data = json.loads(PLAYLIST_JSON.read_text(encoding="utf-8"))
+        chars.update(decode_escapes(json.dumps(data, ensure_ascii=False)))
+    chars.update(_collect_chars_from_files(INTERACTIVE_UI_FILES))
     return chars
 
 
@@ -175,20 +191,43 @@ def partition_content_buckets(
     rem_by_page: dict[str, set[str]],
     dedicated_min: int = 200,
     max_bucket_chars: int = 300,
+    pair_dedicated_min: int = 25,
 ) -> list[tuple[str, set[str]]]:
     df: Counter[str] = Counter()
-    for chars in rem_by_page.values():
+    owners_by_char: dict[str, list[str]] = {}
+    for rel, chars in rem_by_page.items():
         for ch in chars:
             df[ch] += 1
+            owners_by_char.setdefault(ch, []).append(rel)
 
-    shared = {ch for ch, count in df.items() if count >= 2}
+    # 3+ 页面共用的高频字放进 Shared，2 页共用的按页面对拆成小包，避免 /about/ 等短页陪下整包长文字符。
+    shared = {ch for ch, count in df.items() if count >= 3}
     buckets: list[tuple[str, set[str]]] = []
     if shared:
         buckets.append(("Shared", shared))
 
+    pair_groups: dict[tuple[str, ...], set[str]] = {}
+    for ch, count in df.items():
+        if count == 2:
+            key = tuple(sorted(owners_by_char[ch]))
+            pair_groups.setdefault(key, set()).add(ch)
+
+    pair_idx = 1
+    pair_misc: set[str] = set()
+    for _pair_key, chars in sorted(
+        pair_groups.items(), key=lambda item: (-len(item[1]), item[0])
+    ):
+        if len(chars) >= pair_dedicated_min:
+            buckets.append((f"Content-Pair-{pair_idx}", set(chars)))
+            pair_idx += 1
+        else:
+            pair_misc.update(chars)
+    if pair_misc:
+        buckets.append(("Content-Pair-Misc", pair_misc))
+
     uniques: list[tuple[str, set[str]]] = []
     for rel, chars in rem_by_page.items():
-        unique = chars - shared
+        unique = {ch for ch in chars if df[ch] == 1}
         if unique:
             uniques.append((rel, unique))
     uniques.sort(key=lambda item: (-len(item[1]), item[0]))
@@ -214,12 +253,13 @@ def partition_content_buckets(
     return buckets
 
 
-def collect_split_chars() -> tuple[set[str], dict[str, set[str]]]:
+def collect_split_chars() -> tuple[set[str], set[str], dict[str, set[str]]]:
     if not DIST_DIR.exists():
         raise FileNotFoundError(f"dist directory not found: {DIST_DIR}")
 
     ui_chars = collect_base_chars()
     ui_chars.update(collect_dynamic_ui_chars())
+    interactive_chars = collect_interactive_ui_chars()
     content_pages: dict[str, set[str]] = {}
 
     for html_file in sorted(DIST_DIR.rglob("*.html")):
@@ -235,12 +275,13 @@ def collect_split_chars() -> tuple[set[str], dict[str, set[str]]]:
             ui_chars.update(visible)
 
     ui_chars = filter_printable(ui_chars)
+    interactive_only = filter_printable(interactive_chars) - ui_chars
     rem_by_page: dict[str, set[str]] = {}
     for rel, chars in content_pages.items():
         rem = chars - ui_chars
         if rem:
             rem_by_page[rel] = rem
-    return ui_chars, rem_by_page
+    return ui_chars, interactive_only, rem_by_page
 
 
 def format_unicode_range(codepoints: set[int]) -> str:
@@ -306,6 +347,7 @@ def copy_to_dist(src: Path) -> None:
 def cleanup_stale_slices(keep_names: set[str]) -> None:
     patterns = (
         "ZhuqueFangsong-Regular-Shared.woff2",
+        "ZhuqueFangsong-Regular-Interactive.woff2",
         "ZhuqueFangsong-Regular-Content*.woff2",
     )
     for directory in (PUBLIC_FONTS_DIR, DIST_FONTS_DIR):
@@ -438,7 +480,7 @@ def main() -> int:
         print(f"subset-ui-font: source not found: {SOURCE_TTF}", file=sys.stderr)
         return 1
 
-    ui_chars, rem_by_page = collect_split_chars()
+    ui_chars, interactive_only, rem_by_page = collect_split_chars()
     PUBLIC_FONTS_DIR.mkdir(parents=True, exist_ok=True)
 
     old_ui_size = UI_WOFF2.stat().st_size if UI_WOFF2.exists() else 0
@@ -452,7 +494,7 @@ def main() -> int:
         render_font_face(
             UI_WOFF2.name,
             ui_codepoints,
-            "由 scripts/subset-ui-font.py 生成：UI 壳与非内容页核心子集（低优先级预加载）。",
+            "由 scripts/subset-ui-font.py 生成：UI 壳与非内容页核心子集（预加载）。",
         )
     ]
 
@@ -468,9 +510,9 @@ def main() -> int:
         emitted_names.add(output_path.name)
         copy_to_dist(output_path)
         comment = (
-            "多内容页共享字符分片（不预加载，按 unicode-range 按需拉取）。"
+            "3+ 内容页共享字符分片（不预加载，按 unicode-range 按需拉取）。"
             if bucket_tag == "Shared"
-            else f"内容页独有字符分片 {bucket_tag}（不预加载，按 unicode-range 按需拉取）。"
+            else f"内容页字符分片 {bucket_tag}（不预加载，按 unicode-range 按需拉取）。"
         )
         blocks.append(render_font_face(output_path.name, codepoints, comment))
         slice_size = output_path.stat().st_size
@@ -478,10 +520,39 @@ def main() -> int:
             f"{bucket_tag}={len(bucket_chars)}c/{len(codepoints)}g/{slice_size / 1024:.0f}KB"
         )
 
+    remaining_interactive = {
+        ch for ch in interactive_only if ord(ch) not in emitted_codepoints
+    }
+    if remaining_interactive:
+        interactive_path = (
+            PUBLIC_FONTS_DIR / "ZhuqueFangsong-Regular-Interactive.woff2"
+        )
+        interactive_cps = build_subset(
+            remaining_interactive, interactive_path, "interactive"
+        )
+        interactive_cps -= emitted_codepoints
+        if interactive_cps:
+            emitted_codepoints |= interactive_cps
+            emitted_names.add(interactive_path.name)
+            copy_to_dist(interactive_path)
+            blocks.append(
+                render_font_face(
+                    interactive_path.name,
+                    interactive_cps,
+                    "播放器与动态提示按需字符分片（不预加载，按 unicode-range 按需拉取）。",
+                )
+            )
+            slice_size = interactive_path.stat().st_size
+            slice_summaries.append(
+                f"Interactive={len(remaining_interactive)}c/{len(interactive_cps)}g/{slice_size / 1024:.0f}KB"
+            )
+        else:
+            interactive_path.unlink(missing_ok=True)
+
     cleanup_stale_slices(emitted_names)
     TARGET_CSS.write_text("\n".join(blocks), encoding="utf-8", newline="\n")
 
-    all_site_chars = set(ui_chars)
+    all_site_chars = set(ui_chars) | set(interactive_only)
     for page_chars in rem_by_page.values():
         all_site_chars.update(page_chars)
     crimson_summaries = build_crimson_subsets(all_site_chars)

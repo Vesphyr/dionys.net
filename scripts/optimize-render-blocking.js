@@ -235,6 +235,11 @@ async function optimizeHtmlFile(htmlPath, cssManifest, fontHashes) {
       ) {
         link.setAttribute("href", fontHashes.crimsonMediumHref);
         modified = true;
+      } else if (href === "/css/font-faces.css" && fontHashes.inlineFontCss) {
+        link.replaceWith(
+          `<style data-inlined="font-faces">${fontHashes.inlineFontCss}</style>`,
+        );
+        modified = true;
       } else if (href === "/css/font-faces.css" && fontHashes.fontCssHash) {
         link.setAttribute(
           "href",
@@ -289,6 +294,14 @@ async function hashFilePrefix(filePath) {
     return "";
   }
 }
+function minifyFontFaceCss(rawCss) {
+  return rawCss
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{}:;,])\s*/g, "$1")
+    .replace(/;}/g, "}")
+    .trim();
+}
 async function optimizeAll() {
   const cssManifest = await buildCssManifest();
   console.log(`Found ${cssManifest.size} CSS files in /assets/`);
@@ -300,6 +313,12 @@ async function optimizeAll() {
     : await hashFilePrefix(
         path.join(distDir, "assets/fonts/CrimsonPro-Medium.woff2"),
       );
+  const fontCssPath = path.join(distDir, "css/font-faces.css");
+  let inlineFontCss = "";
+  try {
+    const rawFontCss = await fs.readFile(fontCssPath, "utf-8");
+    inlineFontCss = minifyFontFaceCss(rawFontCss);
+  } catch {}
   const fontHashes = {
     uiFontHash: await hashFilePrefix(
       path.join(distDir, "assets/fonts/ZhuqueFangsong-Regular-UI.woff2"),
@@ -309,7 +328,8 @@ async function optimizeAll() {
       : crimsonFullHash
         ? `/assets/fonts/CrimsonPro-Medium.woff2?v=${crimsonFullHash}`
         : "",
-    fontCssHash: await hashFilePrefix(path.join(distDir, "css/font-faces.css")),
+    fontCssHash: await hashFilePrefix(fontCssPath),
+    inlineFontCss,
   };
   const htmlFiles = await findHtmlFiles(distDir);
   console.log(`Processing ${htmlFiles.length} HTML files...`);
