@@ -38,5 +38,5 @@ pnpm dev
 
 ## 许可
 
-- 源代码在 `package.json` 中标注为 Apache-2.0 许可（仓库当前未附独立 `LICENSE` 文件）。
+- 源代码遵循 [Apache-2.0](LICENSE) 许可。
 - 文章、摄影与个人内容 © Dionys，保留所有权利。

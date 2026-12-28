@@ -1,5 +1,10 @@
-import { createConstructivismScene } from "./art-scenes/constructivism";
+import {
+  createConstructivismScene,
+  triggerConstructivismAssembly,
+} from "./art-scenes/constructivism";
 import type { SceneRenderer } from "./art-scenes/types";
+
+export { triggerConstructivismAssembly };
 
 declare global {
   interface Window {
@@ -209,26 +214,9 @@ export function initGoldDustBackground(): void {
     rafId = requestAnimationFrame(tick);
   };
 
-  const scheduleInitialBoot = () => {
-    const mobile = isMobilePerf();
-    if (typeof window.requestIdleCallback === "function") {
-      idleCallbackId = window.requestIdleCallback(
-        () => {
-          idleCallbackId = null;
-          boot(false);
-        },
-        { timeout: mobile ? 1000 : 220 },
-      );
-    } else {
-      window.setTimeout(() => boot(false), mobile ? 320 : 60);
-    }
-  };
-
-  if (isMobilePerf() && document.readyState !== "complete") {
-    window.addEventListener("load", scheduleInitialBoot, { once: true });
-  } else {
-    requestAnimationFrame(scheduleInitialBoot);
-  }
+  requestAnimationFrame(() => {
+    boot(false);
+  });
 
   let resizeTimer: ReturnType<typeof setTimeout> | undefined;
   window.addEventListener("resize", () => {

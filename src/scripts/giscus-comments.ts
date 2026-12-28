@@ -95,7 +95,9 @@ registerPageScript("giscus-comments", {
         const iframe = document.querySelector<HTMLIFrameElement>(
           "iframe.giscus-frame",
         );
-        if (!iframe?.contentWindow) return;
+        if (!iframe?.contentWindow || event.source !== iframe.contentWindow) {
+          return;
+        }
         initialThemeSynced = true;
         syncGiscusTheme();
       }

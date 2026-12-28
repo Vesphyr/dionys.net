@@ -45,7 +45,7 @@ jobs:
         run: pip install fonttools brotli playwright
 
       - name: Cache generated image thumbnails
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             .cache/image-thumbs-manifest.json
