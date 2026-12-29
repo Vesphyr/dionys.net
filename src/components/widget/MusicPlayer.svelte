@@ -25,6 +25,7 @@
   import MusicPlaylistDrawer from "./MusicPlaylistDrawer.svelte";
 
   export let initialOpen = false;
+  export let initialAutoPlay: "user" | "passive" | false = false;
 
   let playlistEndpoint = musicPlayerConfig.playlistEndpoint;
   const DEFAULT_AUDIO_VOLUME = 1;
@@ -72,6 +73,8 @@
   let failedPlaybackAttempts = 0;
   let playHistory: number[] = [];
   let activeDragCleanup: (() => void) | null = null;
+  let passiveAutoPlayActive = false;
+  let pendingPassiveRetryCleanup: (() => void) | null = null;
 
   function syncInert(node: HTMLElement, value: boolean) {
     node.inert = value;
@@ -157,6 +160,44 @@
     loadSongTimeout = undefined;
   }
 
+  function clearPassiveRetry() {
+    if (pendingPassiveRetryCleanup) {
+      pendingPassiveRetryCleanup();
+      pendingPassiveRetryCleanup = null;
+    }
+    passiveAutoPlayActive = false;
+  }
+
+  function armPassiveRetry() {
+    if (pendingPassiveRetryCleanup || typeof document === "undefined") return;
+    const onNextGesture = (event: MouseEvent) => {
+      if (
+        !event.isTrusted ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (target instanceof Element && playerRoot?.contains(target)) {
+        // Player controls handle their own playback logic cleanly.
+        clearPassiveRetry();
+        return;
+      }
+      clearPassiveRetry();
+      if (!isPlaying && currentSong.url && !userPaused) {
+        playCurrentAudio();
+      }
+    };
+    document.addEventListener("click", onNextGesture, { capture: true });
+    pendingPassiveRetryCleanup = () => {
+      document.removeEventListener("click", onNextGesture, { capture: true });
+    };
+  }
+
   function startAudioLoadTimeout() {
     clearAudioLoadTimeout();
     const loadingSongUrl = currentSong.url;
@@ -240,15 +281,19 @@
             ? persisted.currentTime
             : null;
         willAutoPlay = autoPlay;
-        loadSong(playlist[currentIndex], true);
+        loadSong(playlist[currentIndex], true, autoPlay);
         return true;
       } else {
         setPlayerFallback("播放列表中没有可用歌曲");
-        showErrorMessage("播放列表中没有可用歌曲");
+        if (!passiveAutoPlayActive) {
+          showErrorMessage("播放列表中没有可用歌曲");
+        }
       }
     } catch (_error) {
       setPlayerFallback("音乐暂不可用");
-      showErrorMessage("获取播放列表失败");
+      if (!passiveAutoPlayActive) {
+        showErrorMessage("获取播放列表失败");
+      }
       isLoading = false;
     } finally {
       if (playlist.length === 0) isLoading = false;
@@ -276,7 +321,9 @@
   function playCurrentAudio() {
     if (!audio || !currentSong.url) {
       setPlayerFallback("音乐暂不可用");
-      showErrorMessage("该歌曲暂未提供离线版本，请稍后重试");
+      if (!passiveAutoPlayActive) {
+        showErrorMessage("该歌曲暂未提供离线版本，请稍后重试");
+      }
       return;
     }
 
@@ -298,7 +345,11 @@
         isPlaying = false;
         clearAudioLoadTimeout();
         if (error.name === "NotAllowedError") {
-          showErrorMessage("浏览器阻止了自动播放，请点击播放按钮开始");
+          if (passiveAutoPlayActive) {
+            armPassiveRetry();
+          } else {
+            showErrorMessage("浏览器阻止了自动播放，请点击播放按钮开始");
+          }
         } else if (error.name === "AbortError") {
           return;
         } else {
@@ -317,6 +368,7 @@
   }
 
   async function togglePlay() {
+    clearPassiveRetry();
     if (!playlistLoaded || playlist.length === 0) {
       const wasInFlight = playlistLoadPromise !== null;
       userPaused = false;
@@ -390,8 +442,19 @@
             ?.focus({ preventScroll: true });
         });
       }
-    } else if (!playlistLoaded) {
-      void lazyLoadPlaylist(false);
+    } else {
+      if (hadFocusInside) {
+        tick().then(() => {
+          playerRoot
+            ?.querySelector<HTMLElement>(
+              ".expanded-player .play-hero-btn:not([disabled]), .expanded-player .player-icon-btn:not([disabled])",
+            )
+            ?.focus({ preventScroll: true });
+        });
+      }
+      if (!playlistLoaded) {
+        void lazyLoadPlaylist(false);
+      }
     }
   }
 
@@ -478,6 +541,7 @@
 
   function playSong(index: number, autoPlay = true, recordHistory = true) {
     if (index < 0 || index >= playlist.length) return;
+    clearPassiveRetry();
 
     if (recordHistory && index !== currentIndex) {
       playHistory.push(currentIndex);
@@ -493,7 +557,11 @@
     loadSong(playlist[currentIndex], false);
   }
 
-  function loadSong(song: Song, preservePendingSeek = false) {
+  function loadSong(
+    song: Song,
+    preservePendingSeek = false,
+    immediate = false,
+  ) {
     if (!song) return;
 
     if (!preservePendingSeek) {
@@ -526,17 +594,31 @@
       const shouldStartPlayback = willAutoPlay || isPlaying;
       isLoading = shouldStartPlayback;
       const loadingSongUrl = song.url;
-      loadSongTimeout = setTimeout(() => {
+      const startLoadingSong = () => {
         if (!audio || currentSong.url !== loadingSongUrl) return;
+        const nextSrc = getAssetPath(loadingSongUrl);
         audio.preload = shouldStartPlayback ? "auto" : "none";
-        audio.load();
+        if (audio.getAttribute("src") !== nextSrc) {
+          audio.src = nextSrc;
+        } else {
+          audio.load();
+        }
         if (shouldStartPlayback) {
           playCurrentAudio();
         }
-      }, 50);
+      };
+      if (immediate) {
+        startLoadingSong();
+      } else {
+        loadSongTimeout = setTimeout(startLoadingSong, 50);
+      }
       return;
     }
 
+    if (audio) {
+      audio.removeAttribute("src");
+      audio.load();
+    }
     isLoading = false;
   }
 
@@ -579,6 +661,7 @@
   }
 
   function handleAudioPlay() {
+    clearPassiveRetry();
     isPlaying = true;
     userPaused = false;
     updateMediaSessionPlaybackState(true);
@@ -728,9 +811,6 @@
   onMount(() => {
     const cleanups: Array<() => void> = [];
     isHidden = !initialOpen;
-    if (initialOpen) {
-      void lazyLoadPlaylist(false);
-    }
     const persisted = loadPersistedPlayerState();
     if (typeof persisted.isShuffled === "boolean") {
       isShuffled = persisted.isShuffled;
@@ -744,6 +824,13 @@
     if (audio) {
       audio.volume = DEFAULT_AUDIO_VOLUME;
       audio.muted = false;
+    }
+    if (initialAutoPlay) {
+      passiveAutoPlayActive = initialAutoPlay === "passive";
+      userPaused = false;
+      void lazyLoadPlaylist(true);
+    } else if (initialOpen) {
+      void lazyLoadPlaylist(false);
     }
 
     const handleResize = () => queueSongTitleMeasure();
@@ -812,6 +899,7 @@
 
     return () => {
       document.documentElement.removeAttribute("data-music-playing");
+      clearPassiveRetry();
       activeDragCleanup?.();
       cancelAudioFade();
       clearAudioLoadTimeout();
@@ -825,7 +913,6 @@
 
 <audio
   bind:this={audio}
-  src={currentSong.url ? getAssetPath(currentSong.url) : undefined}
   on:play={handleAudioPlay}
   on:playing={markAudioReady}
   on:pause={handleAudioPause}

@@ -204,6 +204,18 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
     page.goto(f"{base_url}/posts/trader-manual/", wait_until="domcontentloaded")
     page.wait_for_timeout(400)
 
+    # Cold load must not eagerly load MusicPlayer CSS before any interaction
+    cold_music_css = page.evaluate(
+        """() => Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+            .map((l) => l.getAttribute('href') || '')
+            .filter((h) => h.includes('MusicPlayer'))"""
+    )
+    assert_true(
+        len(cold_music_css) == 0,
+        f"Expected 0 eager MusicPlayer CSS links, got {cold_music_css}",
+        failures,
+    )
+
     chart_info = page.evaluate(
         """() => {
             const img = Array.from(document.querySelectorAll('.custom-md img'))
@@ -341,21 +353,31 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         failures,
     )
 
-    # Lazy MusicPlayer CSS & focus
-    cold_music_css = page.evaluate(
-        """() => Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
-            .map((l) => l.getAttribute('href') || '')
-            .filter((h) => h.includes('MusicPlayer'))"""
+    # First page click hydrates MusicPlayer silently in minimized mode; Enter on orb expands & focuses inside
+    page.wait_for_timeout(400)
+    pre_expand_state = page.evaluate(
+        """() => {
+            const expanded = document.querySelector('.expanded-player');
+            const cssLoaded = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+                .some((l) => (l.getAttribute('href') || '').includes('MusicPlayer'));
+            return {
+                mounted: Boolean(expanded),
+                isHidden: Boolean(expanded && expanded.classList.contains('is-hidden')),
+                cssLoaded,
+            };
+        }"""
     )
     assert_true(
-        len(cold_music_css) == 0,
-        f"Expected 0 eager MusicPlayer CSS links, got {cold_music_css}",
+        pre_expand_state["mounted"]
+        and pre_expand_state["isHidden"]
+        and pre_expand_state["cssLoaded"],
+        f"Silent click-to-hydrate MusicPlayer check failed: {pre_expand_state}",
         failures,
     )
-    launcher = page.locator("[data-music-launcher-btn]")
-    launcher.focus()
+    orb = page.locator(".music-player .orb-player")
+    orb.focus()
     page.keyboard.press("Enter")
-    page.wait_for_timeout(700)
+    page.wait_for_timeout(400)
     music_state = page.evaluate(
         """() => {
             const expanded = document.querySelector('.expanded-player');
@@ -364,6 +386,7 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
                 .some((l) => (l.getAttribute('href') || '').includes('MusicPlayer'));
             return {
                 mounted: Boolean(expanded),
+                isOpen: Boolean(expanded && !expanded.classList.contains('is-hidden')),
                 cssLoaded,
                 focusInside: Boolean(expanded && expanded.contains(document.activeElement)),
                 titleText: title ? title.textContent?.trim() : '',
@@ -371,8 +394,11 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         }"""
     )
     assert_true(
-        music_state["mounted"] and music_state["cssLoaded"] and music_state["focusInside"],
-        f"Lazy MusicPlayer check failed: {music_state}",
+        music_state["mounted"]
+        and music_state["isOpen"]
+        and music_state["cssLoaded"]
+        and music_state["focusInside"],
+        f"Lazy MusicPlayer expand/focus check failed: {music_state}",
         failures,
     )
 

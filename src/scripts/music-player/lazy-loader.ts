@@ -6,18 +6,56 @@ declare global {
   }
 }
 
-let mountPromise: Promise<void> | null = null;
+type InitialAutoPlayMode = "user" | "passive" | false;
 
-async function hydrateMusicPlayer(triggerBtn: HTMLElement): Promise<void> {
+interface HydrateOptions {
+  open: boolean;
+  autoPlay: InitialAutoPlayMode;
+}
+
+let mountPromise: Promise<void> | null = null;
+let autoStartAttempted = false;
+let pendingOpenOnMount = false;
+let pendingFocusOnMount = false;
+
+function focusExpandedPlayer(host: HTMLElement): void {
+  requestAnimationFrame(() => {
+    host
+      .querySelector<HTMLElement>(
+        ".expanded-player .play-hero-btn:not([disabled]), .expanded-player .player-icon-btn:not([disabled])",
+      )
+      ?.focus({ preventScroll: true });
+  });
+}
+
+async function hydrateMusicPlayer(
+  triggerBtn: HTMLElement | null,
+  options: HydrateOptions,
+): Promise<void> {
   const host = document.getElementById("music-player-host");
   if (!host || host.dataset.musicPlayerMounted === "true") return;
+
+  if (options.open) {
+    pendingOpenOnMount = true;
+    if (
+      triggerBtn &&
+      (document.activeElement === triggerBtn ||
+        host.contains(document.activeElement))
+    ) {
+      pendingFocusOnMount = true;
+    }
+  }
+
   if (mountPromise) return mountPromise;
 
-  triggerBtn.setAttribute("aria-busy", "true");
-  triggerBtn.classList.add("is-loading");
-  const hadFocusOnLauncher =
-    document.activeElement === triggerBtn ||
-    host.contains(document.activeElement);
+  if (triggerBtn) {
+    triggerBtn.classList.add("is-loading");
+    if (options.open) {
+      triggerBtn.setAttribute("aria-busy", "true");
+    }
+  }
+
+  const shouldRestoreFocus = pendingFocusOnMount;
 
   mountPromise = Promise.all([
     import("svelte"),
@@ -28,48 +66,59 @@ async function hydrateMusicPlayer(triggerBtn: HTMLElement): Promise<void> {
       if (!currentHost || currentHost.dataset.musicPlayerMounted === "true") {
         return;
       }
-      const shouldRestoreFocus =
-        hadFocusOnLauncher ||
-        document.activeElement === triggerBtn ||
+      const focusStillInHost =
+        shouldRestoreFocus ||
+        pendingFocusOnMount ||
+        Boolean(triggerBtn && document.activeElement === triggerBtn) ||
         currentHost.contains(document.activeElement);
+      const openNow = options.open || pendingOpenOnMount;
+
       currentHost.replaceChildren();
       currentHost.dataset.musicPlayerMounted = "true";
       const PlayerComponent = MusicPlayer as unknown as Component<{
         initialOpen?: boolean;
+        initialAutoPlay?: InitialAutoPlayMode;
       }>;
       mount(PlayerComponent, {
         target: currentHost,
-        props: { initialOpen: true },
+        props: {
+          initialOpen: openNow,
+          initialAutoPlay: options.autoPlay,
+        },
       });
-      if (shouldRestoreFocus) {
-        requestAnimationFrame(() => {
-          currentHost
-            .querySelector<HTMLElement>(
-              ".expanded-player .play-hero-btn:not([disabled]), .expanded-player .player-icon-btn:not([disabled])",
-            )
-            ?.focus({ preventScroll: true });
-        });
+
+      pendingOpenOnMount = false;
+      pendingFocusOnMount = false;
+
+      if (openNow && focusStillInHost) {
+        focusExpandedPlayer(currentHost);
       }
     })
     .catch(() => {
       mountPromise = null;
-      triggerBtn.removeAttribute("aria-busy");
-      triggerBtn.classList.remove("is-loading");
-      triggerBtn.setAttribute("title", "播放器加载失败，请点击重试");
-      const currentHost = document.getElementById("music-player-host");
-      if (currentHost) {
-        let notice = currentHost.querySelector<HTMLElement>(
-          "[data-music-load-error]",
-        );
-        if (!notice) {
-          notice = document.createElement("span");
-          notice.dataset.musicLoadError = "true";
-          notice.setAttribute("role", "status");
-          notice.setAttribute("aria-live", "polite");
-          notice.className = "music-load-error sr-only";
-          currentHost.appendChild(notice);
+      pendingOpenOnMount = false;
+      pendingFocusOnMount = false;
+      if (triggerBtn) {
+        triggerBtn.removeAttribute("aria-busy");
+        triggerBtn.classList.remove("is-loading");
+        triggerBtn.setAttribute("title", "播放器加载失败，请点击重试");
+      }
+      if (options.open) {
+        const currentHost = document.getElementById("music-player-host");
+        if (currentHost) {
+          let notice = currentHost.querySelector<HTMLElement>(
+            "[data-music-load-error]",
+          );
+          if (!notice) {
+            notice = document.createElement("span");
+            notice.dataset.musicLoadError = "true";
+            notice.setAttribute("role", "status");
+            notice.setAttribute("aria-live", "polite");
+            notice.className = "music-load-error sr-only";
+            currentHost.appendChild(notice);
+          }
+          notice.textContent = "音乐播放器加载失败，请稍后重试。";
         }
-        notice.textContent = "音乐播放器加载失败，请稍后重试。";
       }
     });
 
@@ -80,25 +129,52 @@ export function initMusicPlayerLauncher(): void {
   if (typeof window === "undefined" || window.__musicLauncherBound) return;
   window.__musicLauncherBound = true;
 
-  document.addEventListener("click", (event) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const launcherBtn = target.closest<HTMLElement>(
-      "[data-music-launcher-btn]",
-    );
-    if (!launcherBtn) return;
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const target = event.target;
+      if (!(target instanceof Element)) return;
 
-    event.preventDefault();
-    void hydrateMusicPlayer(launcherBtn);
-  });
+      const launcherBtn = target.closest<HTMLElement>(
+        "[data-music-launcher-btn]",
+      );
+      if (launcherBtn) {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        autoStartAttempted = true;
+        void hydrateMusicPlayer(launcherBtn, {
+          open: true,
+          autoPlay: "user",
+        });
+        return;
+      }
+
+      // First genuine user click anywhere on the site starts music playback
+      // silently in the background (without opening the drawer or stealing focus).
+      if (autoStartAttempted || !event.isTrusted) return;
+      const host = document.getElementById("music-player-host");
+      if (!host || host.dataset.musicPlayerMounted === "true") {
+        autoStartAttempted = true;
+        return;
+      }
+      autoStartAttempted = true;
+      const fallbackBtn = document.querySelector<HTMLElement>(
+        "[data-music-launcher-btn]",
+      );
+      void hydrateMusicPlayer(fallbackBtn, {
+        open: false,
+        autoPlay: "passive",
+      });
+    },
+    { capture: true },
+  );
 }
