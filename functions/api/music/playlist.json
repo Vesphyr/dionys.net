@@ -5,7 +5,8 @@
     "artist": "竹達彩奈",
     "pic": "/music/cover/900000006.jpg",
     "url": "/music/900000006.m4a",
-    "duration": 286800
+    "duration": 286800,
+    "bitrate": 256
   },
   {
     "id": 900000003,
@@ -13,7 +14,8 @@
     "artist": "Magnus Ringblom",
     "pic": "/music/cover/900000003.jpg",
     "url": "/music/900000003.m4a",
-    "duration": 178200
+    "duration": 178200,
+    "bitrate": 256
   },
   {
     "id": 107892450,
@@ -21,7 +23,8 @@
     "artist": "Paradox Interactive / Andreas Waldetoft",
     "pic": "/music/cover/107892450.jpg",
     "url": "/music/107892450.m4a",
-    "duration": 232381
+    "duration": 232381,
+    "bitrate": 256
   },
   {
     "id": 204457078,
@@ -29,7 +32,8 @@
     "artist": "Andreas Waldetoft",
     "pic": "/music/cover/204457078.jpg",
     "url": "/music/204457078.m4a",
-    "duration": 510667
+    "duration": 510667,
+    "bitrate": 256
   },
   {
     "id": 213656009,
@@ -37,7 +41,8 @@
     "artist": "Andreas Waldetoft",
     "pic": "/music/cover/213656009.jpg",
     "url": "/music/213656009.m4a",
-    "duration": 393712
+    "duration": 393712,
+    "bitrate": 256
   },
   {
     "id": 204537714,
@@ -45,7 +50,8 @@
     "artist": "Andreas Waldetoft",
     "pic": "/music/cover/204537714.jpg",
     "url": "/music/204537714.m4a",
-    "duration": 352615
+    "duration": 352615,
+    "bitrate": 256
   },
   {
     "id": 900000005,
@@ -53,7 +59,8 @@
     "artist": "Mangalf / Andreas Waldetoft",
     "pic": "/music/cover/900000005.jpg",
     "url": "/music/900000005.m4a",
-    "duration": 210821
+    "duration": 210821,
+    "bitrate": 256
   },
   {
     "id": 900000001,
@@ -61,7 +68,8 @@
     "artist": "Roosevelt",
     "pic": "/music/cover/900000001.jpg",
     "url": "/music/900000001.m4a",
-    "duration": 313690
+    "duration": 313690,
+    "bitrate": 256
   },
   {
     "id": 297499290,
@@ -69,7 +77,8 @@
     "artist": "Artur Tokhtash",
     "pic": "/music/cover/297499290.jpg",
     "url": "/music/297499290.m4a",
-    "duration": 268000
+    "duration": 268000,
+    "bitrate": 256
   },
   {
     "id": 297499305,
@@ -77,7 +86,8 @@
     "artist": "Artur Tokhtash",
     "pic": "/music/cover/297499305.jpg",
     "url": "/music/297499305.m4a",
-    "duration": 133895
+    "duration": 133895,
+    "bitrate": 256
   },
   {
     "id": 900000004,
@@ -85,7 +95,8 @@
     "artist": "Les Apollo",
     "pic": "/music/cover/900000004.jpg",
     "url": "/music/900000004.m4a",
-    "duration": 199290
+    "duration": 199290,
+    "bitrate": 256
   },
   {
     "id": 900000002,
@@ -93,6 +104,7 @@
     "artist": "Finley & Mark",
     "pic": "/music/cover/900000002.jpg",
     "url": "/music/900000002.m4a",
-    "duration": 170658
+    "duration": 170658,
+    "bitrate": 256
   }
 ]
