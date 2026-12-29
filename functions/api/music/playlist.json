@@ -1,5 +1,13 @@
 [
   {
+    "id": 900000006,
+    "name": "恋のEveryDay☆HappyDay (Full Size)",
+    "artist": "竹達彩奈",
+    "pic": "/music/cover/900000006.jpg",
+    "url": "/music/900000006.m4a",
+    "duration": 286800
+  },
+  {
     "id": 900000003,
     "name": "Flower Gardens",
     "artist": "Magnus Ringblom",
@@ -32,6 +40,30 @@
     "duration": 393712
   },
   {
+    "id": 204537714,
+    "name": "Allies Main Theme",
+    "artist": "Andreas Waldetoft",
+    "pic": "/music/cover/204537714.jpg",
+    "url": "/music/204537714.m4a",
+    "duration": 352615
+  },
+  {
+    "id": 900000005,
+    "name": "Battle Of Wuhan",
+    "artist": "Mangalf / Andreas Waldetoft",
+    "pic": "/music/cover/900000005.jpg",
+    "url": "/music/900000005.m4a",
+    "duration": 210821
+  },
+  {
+    "id": 900000001,
+    "name": "A Day Which Will Live In Infamy",
+    "artist": "Roosevelt",
+    "pic": "/music/cover/900000001.jpg",
+    "url": "/music/900000001.m4a",
+    "duration": 313690
+  },
+  {
     "id": 297499290,
     "name": "Peaceful Warrior",
     "artist": "Artur Tokhtash",
@@ -48,22 +80,6 @@
     "duration": 133895
   },
   {
-    "id": 204537714,
-    "name": "Allies Main Theme",
-    "artist": "Andreas Waldetoft",
-    "pic": "/music/cover/204537714.jpg",
-    "url": "/music/204537714.m4a",
-    "duration": 352615
-  },
-  {
-    "id": 900000001,
-    "name": "A Day Which Will Live In Infamy",
-    "artist": "Roosevelt",
-    "pic": "/music/cover/900000001.jpg",
-    "url": "/music/900000001.m4a",
-    "duration": 313690
-  },
-  {
     "id": 900000004,
     "name": "M3",
     "artist": "Les Apollo",
@@ -78,21 +94,5 @@
     "pic": "/music/cover/900000002.jpg",
     "url": "/music/900000002.m4a",
     "duration": 170658
-  },
-  {
-    "id": 900000005,
-    "name": "Battle Of Wuhan",
-    "artist": "Mangalf / Andreas Waldetoft",
-    "pic": "/music/cover/900000005.jpg",
-    "url": "/music/900000005.m4a",
-    "duration": 210821
-  },
-  {
-    "id": 900000006,
-    "name": "恋のEveryDay☆HappyDay (Full Size)",
-    "artist": "竹達彩奈",
-    "pic": "/music/cover/900000006.jpg",
-    "url": "/music/900000006.m4a",
-    "duration": 286800
   }
 ]
