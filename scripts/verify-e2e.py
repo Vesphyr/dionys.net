@@ -417,6 +417,23 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         f"View Transitions dropped data-music-playing: {vt_playing}",
         failures,
     )
+    vt_music_css = page.evaluate(
+        """() => {
+            const cssLoaded = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+                .some((l) => (l.getAttribute('href') || '').includes('MusicPlayer'));
+            const np = document.querySelector('.orb-now-playing');
+            return {
+                cssLoaded,
+                npPosition: np ? getComputedStyle(np).position : null,
+            };
+        }"""
+    )
+    assert_true(
+        vt_music_css["cssLoaded"]
+        and vt_music_css["npPosition"] in (None, "absolute"),
+        f"View Transitions stripped MusicPlayer CSS: {vt_music_css}",
+        failures,
+    )
     about_opacity = page.evaluate(
         """() => {
             const c = document.getElementById('bg-gold-dust');

@@ -17,6 +17,38 @@ let mountPromise: Promise<void> | null = null;
 let autoStartAttempted = false;
 let pendingOpenOnMount = false;
 let pendingFocusOnMount = false;
+const musicCssHrefs = new Set<string>();
+
+function isMusicPlayerStylesheet(href: string): boolean {
+  return href.includes("MusicPlayer") && href.includes(".css");
+}
+
+function recordMusicPlayerStylesheets(): void {
+  for (const link of document.head.querySelectorAll<HTMLLinkElement>(
+    'link[rel="stylesheet"][href]',
+  )) {
+    const href = link.getAttribute("href") ?? "";
+    if (isMusicPlayerStylesheet(href)) {
+      musicCssHrefs.add(href);
+    }
+  }
+}
+
+function ensureMusicPlayerStylesheets(doc: Document): void {
+  if (!doc.head || musicCssHrefs.size === 0) return;
+  for (const href of musicCssHrefs) {
+    const exists = Array.from(
+      doc.head.querySelectorAll<HTMLLinkElement>(
+        'link[rel="stylesheet"][href]',
+      ),
+    ).some((link) => link.getAttribute("href") === href);
+    if (exists) continue;
+    const link = doc.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    doc.head.appendChild(link);
+  }
+}
 
 function focusExpandedPlayer(host: HTMLElement): void {
   requestAnimationFrame(() => {
@@ -66,6 +98,7 @@ async function hydrateMusicPlayer(
       if (!currentHost || currentHost.dataset.musicPlayerMounted === "true") {
         return;
       }
+      recordMusicPlayerStylesheets();
       const focusStillInHost =
         shouldRestoreFocus ||
         pendingFocusOnMount ||
@@ -128,6 +161,27 @@ async function hydrateMusicPlayer(
 export function initMusicPlayerLauncher(): void {
   if (typeof window === "undefined" || window.__musicLauncherBound) return;
   window.__musicLauncherBound = true;
+
+  // Astro View Transitions replaces <head> stylesheets not present in the
+  // destination HTML, which would otherwise strip the dynamically loaded
+  // MusicPlayer CSS while #music-player-host persists.
+  document.addEventListener("astro:before-swap", (event) => {
+    recordMusicPlayerStylesheets();
+    const newDocument = (event as Event & { newDocument?: Document })
+      .newDocument;
+    if (newDocument) {
+      ensureMusicPlayerStylesheets(newDocument);
+    }
+  });
+
+  document.addEventListener("astro:after-swap", () => {
+    if (
+      document.getElementById("music-player-host")?.dataset
+        .musicPlayerMounted === "true"
+    ) {
+      ensureMusicPlayerStylesheets(document);
+    }
+  });
 
   document.addEventListener(
     "click",
