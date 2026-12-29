@@ -5,11 +5,13 @@ import PostPage from "../components/PostPage.astro";
 import { PAGE_SIZE } from "../constants/constants";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { getSortedPosts } from "../utils/content-utils";
+import { resolveGeneratedOgImage } from "../utils/og-card-url";
 export const getStaticPaths = (async ({ paginate }) => {
     const allBlogPosts = await getSortedPosts();
     return paginate(allBlogPosts, { pageSize: PAGE_SIZE });
 }) satisfies GetStaticPaths;
 const { page } = Astro.props;
+const siteOg = resolveGeneratedOgImage("site");
 const pageHeading =
     page.currentPage > 1
         ? `最新文章 · 第 ${page.currentPage} 页`
@@ -22,6 +24,9 @@ const len = page.data.length;
 	description={page.currentPage > 1
 		? `Dionys 文章列表第 ${page.currentPage} 页，共 ${page.total} 篇文章。`
 		: undefined}
+	ogImage={siteOg.image}
+	ogImageWidth={siteOg.width}
+	ogImageHeight={siteOg.height}
 >
 	<div class="page-header px-3 mb-2 pb-3 border-b border-[color:var(--editorial-rule)] flex items-baseline justify-between gap-4">
 		<h1

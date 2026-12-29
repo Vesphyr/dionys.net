@@ -28,8 +28,10 @@ ROUTES = [
     "/archive/",
     "/albums/",
     "/albums/guangzhou-2026/",
+    "/albums/daocheng-yading/",
     "/about/",
     "/posts/trader-manual/",
+    "/posts/yunnan-sichuan-2026/",
     "/404.html",
 ]
 
@@ -747,6 +749,146 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
     m_ctx.close()
 
 
+def check_og_assets(failures: list[str]) -> None:
+    expected_pngs = [
+        "site.png",
+        "about.png",
+        "archive.png",
+        "albums.png",
+        "post-trader-manual.png",
+        "post-yunnan-sichuan-2026.png",
+        "album-daocheng-yading.png",
+    ]
+    for name in expected_pngs:
+        png = DIST_DIR / "og" / name
+        assert_true(
+            png.exists() and png.stat().st_size > 10_000,
+            f"Missing or empty dist/og/{name}",
+            failures,
+        )
+
+    html_expectations = [
+        ("index.html", "/og/site.png?v="),
+        ("albums/index.html", "/og/albums.png?v="),
+        ("posts/yunnan-sichuan-2026/index.html", "/og/post-yunnan-sichuan-2026.png?v="),
+        ("albums/daocheng-yading/index.html", "/og/album-daocheng-yading.png?v="),
+    ]
+    for rel_html, needle in html_expectations:
+        html_path = DIST_DIR / rel_html
+        if not html_path.exists():
+            failures.append(f"Missing {rel_html} for OG check")
+            continue
+        text = html_path.read_text(encoding="utf-8", errors="ignore")
+        assert_true(
+            needle in text,
+            f"{rel_html} missing expected og:image {needle}",
+            failures,
+        )
+        assert_true(
+            'property="og:image:width" content="1200"' in text
+            and 'property="og:image:height" content="630"' in text,
+            f"{rel_html} missing og:image:width=1200/height=630",
+            failures,
+        )
+
+
+def run_footprint_and_links_checks(
+    browser: Any, base_url: str, failures: list[str]
+) -> None:
+    ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = ctx.new_page()
+
+    # 1. Interactive Footprint Map on /albums/
+    page.goto(f"{base_url}/albums/", wait_until="domcontentloaded")
+    page.wait_for_timeout(300)
+
+    total_cards = page.locator(".album-card[data-album-id]:visible").count()
+    assert_true(
+        total_cards == 12,
+        f"Expected 12 visible album cards initially, got {total_cards}",
+        failures,
+    )
+
+    page.locator('[data-footprint-filter][data-filter-value="江西"]').click()
+    page.wait_for_timeout(150)
+    jx_cards = page.locator(".album-card[data-album-id]:visible").count()
+    assert_true(
+        jx_cards == 2,
+        f"Expected 2 visible album cards after filtering 江西, got {jx_cards}",
+        failures,
+    )
+
+    page.locator('[data-footprint-filter][data-filter-value="yunnan-sichuan-2026"]').click()
+    page.wait_for_timeout(150)
+    yc_cards = page.locator(".album-card[data-album-id]:visible").count()
+    assert_true(
+        yc_cards == 9,
+        f"Expected 9 visible album cards after filtering 2026 滇川行, got {yc_cards}",
+        failures,
+    )
+
+    page.locator('[data-map-node="daocheng-yading"]').click()
+    page.wait_for_timeout(150)
+    inspector_title = (page.locator("[data-stop-title]").text_content() or "").strip()
+    inspector_album_href = page.locator("[data-stop-album-link]").get_attribute("href") or ""
+    inspector_post_href = page.locator("[data-stop-post-link]").get_attribute("href") or ""
+    assert_true(
+        "稻城亚丁" in inspector_title
+        and inspector_album_href == "/albums/daocheng-yading/"
+        and "/posts/yunnan-sichuan-2026/#" in inspector_post_href,
+        f"Footprint node selection mismatch: title={inspector_title}, album={inspector_album_href}, post={inspector_post_href}",
+        failures,
+    )
+
+    page.locator('[data-footprint-filter][data-filter-value="all"]').click()
+    page.wait_for_timeout(150)
+    restored_cards = page.locator(".album-card[data-album-id]:visible").count()
+    assert_true(
+        restored_cards == 12,
+        f"Expected 12 visible album cards after resetting filter, got {restored_cards}",
+        failures,
+    )
+
+    # 2. Album detail -> travelogue anchor + journey prev/next links
+    page.goto(f"{base_url}/albums/daocheng-yading/", wait_until="domcontentloaded")
+    page.wait_for_timeout(250)
+    cta_href = page.locator(".album-post-cta").get_attribute("href") or ""
+    assert_true(
+        cta_href.startswith("/posts/yunnan-sichuan-2026/#"),
+        f"Expected album-post-cta to link to yunnan-sichuan-2026 anchor, got {cta_href}",
+        failures,
+    )
+    journey_hrefs = page.eval_on_selector_all(
+        ".journey-stop-nav a.journey-nav-card",
+        "els => els.map(el => el.getAttribute('href'))",
+    )
+    assert_true(
+        "/albums/shangri-la-highlights/" in journey_hrefs
+        and "/albums/chengdu-2026/" in journey_hrefs,
+        f"Unexpected journey prev/next links on daocheng-yading: {journey_hrefs}",
+        failures,
+    )
+
+    page.locator(".album-post-cta").click()
+    page.wait_for_load_state("domcontentloaded")
+    page.wait_for_timeout(300)
+    has_yading_anchor = page.evaluate('() => document.getElementById("稻城亚丁") !== null')
+    assert_true(
+        has_yading_anchor is True,
+        "Expected #稻城亚丁 heading anchor on /posts/yunnan-sichuan-2026/",
+        failures,
+    )
+
+    # 3. Travelogue -> 9 related album stops
+    related_count = page.locator("#related-albums a.related-album-stop").count()
+    assert_true(
+        related_count == 9,
+        f"Expected 9 related album stop links on yunnan-sichuan-2026, got {related_count}",
+        failures,
+    )
+    ctx.close()
+
+
 def main() -> int:
     if not DIST_DIR.exists():
         print(f"verify-e2e: dist directory not found: {DIST_DIR}", file=sys.stderr)
@@ -761,6 +903,7 @@ def main() -> int:
 
     try:
         check_no_scrim_in_dist(failures)
+        check_og_assets(failures)
         chrome = find_chrome_executable()
         with sync_playwright() as p:
             browser = (
@@ -772,6 +915,7 @@ def main() -> int:
                 browser, base_url, failures
             )
             run_functional_checks(browser, base_url, failures)
+            run_footprint_and_links_checks(browser, base_url, failures)
             browser.close()
     finally:
         server.shutdown()

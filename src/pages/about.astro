@@ -1,11 +1,16 @@
 ---
 import MainGridLayout from "../layouts/MainGridLayout.astro";
+import { resolveGeneratedOgImage } from "../utils/og-card-url";
+
+const aboutOg = resolveGeneratedOgImage("about", "/images/about/avatar-004.webp");
 ---
 
 <MainGridLayout
 	title="关于"
 	description="关于本站，以及站名 Dionys 与头像成田真理的来历"
-	ogImage="/images/about/avatar-004.webp"
+	ogImage={aboutOg.image}
+	ogImageWidth={aboutOg.width}
+	ogImageHeight={aboutOg.height}
 	jsonLdType="person"
 	breadcrumbs={[{ name: "关于", url: "/about/" }]}
 >

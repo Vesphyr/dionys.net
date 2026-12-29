@@ -13,6 +13,19 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/01.jpg",
+  "postSlug": "yunnan-sichuan-2026",
+  "postAnchor": "香格里拉上虎跳峡",
+  "region": "云南",
+  "coords": [
+    100.06,
+    27.19
+  ],
+  "journey": {
+    "id": "yunnan-sichuan-2026",
+    "title": "2026 滇川行",
+    "order": 5,
+    "shortLabel": "上虎跳峡"
+  },
   "photos": [
     {
       "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/01.jpg",

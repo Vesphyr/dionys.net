@@ -1,0 +1,185 @@
+---
+import type { AlbumGroup } from "../../types/album";
+import { countAlbumMedia } from "../../utils/album-relations";
+import Icon from "../misc/Icon.astro";
+
+interface Props {
+	albums: AlbumGroup[];
+}
+
+const { albums } = Astro.props;
+const totalPhotos = albums.reduce(
+	(sum, album) => sum + countAlbumMedia(album).photos,
+	0,
+);
+const totalVideos = albums.reduce(
+	(sum, album) => sum + countAlbumMedia(album).videos,
+	0,
+);
+const journeyIds = new Set(albums.map((a) => a.journey?.id).filter(Boolean));
+const overviewHref =
+	journeyIds.size === 1
+		? `/albums/?journey=${encodeURIComponent(Array.from(journeyIds)[0] as string)}`
+		: "/albums/";
+---
+
+{
+	albums.length > 0 && (
+		<section
+			id="related-albums"
+			aria-labelledby="related-albums-heading"
+			class="related-albums mt-8 pt-6 border-t border-[color:var(--editorial-rule)] max-w-(--reading-measure)"
+		>
+			<div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+				<div class="flex items-center gap-2.5">
+					<span class="w-1 h-5 bg-(--primary) shrink-0" aria-hidden="true" />
+					<h2 id="related-albums-heading" class="text-lg font-bold text-90 m-0">
+						关联相册
+					</h2>
+					<span class="text-xs text-50 tabular-nums">
+						{albums.length > 1
+							? `${albums.length} 站 · ${totalPhotos} 张${totalVideos > 0 ? ` · ${totalVideos} 视频` : ""}`
+							: countAlbumMedia(albums[0]).label}
+					</span>
+				</div>
+				<a
+					href={overviewHref}
+					class="profile-social-btn inline-flex items-center min-h-11 md:min-h-9 px-3 py-1.5 gap-1.5 text-xs font-medium"
+				>
+					<Icon name="material-symbols:photo-library" class="text-sm text-(--primary)" />
+					<span>足迹总览</span>
+				</a>
+			</div>
+
+			{albums.length === 1 ? (
+				(() => {
+					const album = albums[0];
+					const media = countAlbumMedia(album);
+					return (
+						<a
+							href={`/albums/${album.id}/`}
+							class="related-album-card group grid grid-cols-1 sm:grid-cols-[12rem_1fr] border border-[color:var(--editorial-rule-strong)] bg-(--filter-bar-bg) hover:border-(--primary) transition-colors"
+						>
+							<div class="aspect-4/3 sm:aspect-auto sm:h-full overflow-hidden bg-black/25">
+								<picture class="block w-full h-full">
+									{(album.coverThumbXsAvif || album.coverThumbSmAvif || album.coverThumbAvif) && (
+										<source
+											type="image/avif"
+											srcset={[
+												album.coverThumbXsAvif ? `${album.coverThumbXsAvif} 480w` : "",
+												album.coverThumbSmAvif ? `${album.coverThumbSmAvif} 640w` : "",
+												album.coverThumbAvif ? `${album.coverThumbAvif} 840w` : "",
+											]
+												.filter(Boolean)
+												.join(", ")}
+											sizes="(max-width: 639px) 92vw, 192px"
+										/>
+									)}
+									<img
+										src={album.coverThumb || album.cover}
+										alt={album.title}
+										width={480}
+										height={360}
+										loading="lazy"
+										decoding="async"
+										class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+									/>
+								</picture>
+							</div>
+							<div class="p-4 flex flex-col justify-between gap-2 min-w-0">
+								<div>
+									<div class="flex flex-wrap items-center gap-2 text-xs text-50 tabular-nums mb-1.5">
+										{album.region && (
+											<span class="px-1.5 py-0.5 bg-(--primary-fill) text-[#f5efe2]">
+												{album.region}
+											</span>
+										)}
+										<span>{media.label}</span>
+										<time datetime={album.date}>{album.date.replace(/-/g, "/")}</time>
+									</div>
+									<h3 class="text-base font-bold text-90 group-hover:text-(--primary-text) m-0 mb-1">
+										{album.title}
+									</h3>
+									{album.description && (
+										<p class="text-sm text-60 leading-relaxed m-0 line-clamp-2">
+											{album.description}
+										</p>
+									)}
+								</div>
+								<div class="text-xs font-medium text-(--primary-text) inline-flex items-center gap-1 pt-2 border-t border-[color:var(--editorial-rule-subtle)]">
+									<span>浏览完整相册</span>
+									<Icon name="material-symbols:chevron-right-rounded" class="text-base text-(--primary)" />
+								</div>
+							</div>
+						</a>
+					);
+				})()
+			) : (
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+					{albums.map((album) => {
+						const media = countAlbumMedia(album);
+						const orderLabel = album.journey
+							? String(album.journey.order).padStart(2, "0")
+							: undefined;
+						return (
+							<a
+								href={`/albums/${album.id}/`}
+								class="related-album-stop group grid grid-cols-[6.5rem_1fr] border border-[color:var(--editorial-rule-strong)] bg-(--filter-bar-bg) hover:border-(--primary) transition-colors min-h-20"
+							>
+								<div class="relative overflow-hidden bg-black/25 h-full">
+									<picture class="block w-full h-full">
+										{(album.coverThumbXsAvif || album.coverThumbSmAvif || album.coverThumbAvif) && (
+											<source
+												type="image/avif"
+												srcset={[
+													album.coverThumbXsAvif ? `${album.coverThumbXsAvif} 480w` : "",
+													album.coverThumbSmAvif ? `${album.coverThumbSmAvif} 640w` : "",
+													album.coverThumbAvif ? `${album.coverThumbAvif} 840w` : "",
+												]
+													.filter(Boolean)
+													.join(", ")}
+												sizes="104px"
+											/>
+										)}
+										<img
+											src={album.coverThumb || album.cover}
+											alt={album.title}
+											width={480}
+											height={360}
+											loading="lazy"
+											decoding="async"
+											class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+										/>
+									</picture>
+									{orderLabel && (
+										<span class="absolute top-1 left-1 px-1.5 py-0.5 text-[0.7rem] font-bold tabular-nums bg-(--primary-fill) text-[#f5efe2]">
+											{orderLabel}
+										</span>
+									)}
+								</div>
+								<div class="px-3 py-2.5 flex flex-col justify-center min-w-0">
+									<h3 class="text-sm font-bold text-90 group-hover:text-(--primary-text) m-0 truncate">
+										{album.title}
+									</h3>
+									<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-50 tabular-nums">
+										<span class="text-(--primary-text)">{media.label}</span>
+										<time datetime={album.date}>{album.date.replace(/-/g, "/")}</time>
+									</div>
+								</div>
+							</a>
+						);
+					})}
+				</div>
+			)}
+		</section>
+	)
+}
+
+<style>
+	.line-clamp-2 {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+</style>

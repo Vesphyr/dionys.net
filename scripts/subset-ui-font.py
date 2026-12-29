@@ -42,6 +42,8 @@ UI_SHELL_DYNAMIC_FILES = [
     ROOT / "src" / "scripts" / "archive-panel.ts",
     ROOT / "src" / "components" / "ArchivePanel.astro",
     ROOT / "src" / "scripts" / "mobile-toc.ts",
+    ROOT / "src" / "scripts" / "albums-footprint.ts",
+    ROOT / "src" / "utils" / "footprint-map.ts",
 ]
 INTERACTIVE_UI_FILES = [
     ROOT / "src" / "components" / "widget" / "MusicPlayer.svelte",

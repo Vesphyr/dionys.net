@@ -1,32 +1,74 @@
 ---
+import Icon from "../../../components/misc/Icon.astro";
 import MainGridLayout from "../../../layouts/MainGridLayout.astro";
 import type { AlbumGroup, Photo } from "../../../types/album";
+import {
+	buildPostHref,
+	getJourneyNeighbors,
+	isVideoSrc,
+	type JourneyNeighbors,
+} from "../../../utils/album-relations";
 import { scanAlbums } from "../../../utils/album-scanner";
+import { getSortedPosts } from "../../../utils/content-utils";
+import { resolveGeneratedOgImage } from "../../../utils/og-card-url";
+import { getCanonicalPostSlug } from "../../../utils/post-routes";
+
+interface LinkedPostInfo {
+	title: string;
+	href: string;
+}
 
 export const getStaticPaths = async () => {
-	const albumsData = await scanAlbums();
-	return albumsData.map((album) => ({
-		params: { id: album.id },
-		props: { album },
-	}));
+	const [albumsData, posts] = await Promise.all([
+		scanAlbums(),
+		getSortedPosts(),
+	]);
+	const postBySlug = new Map(
+		posts.map((post) => [getCanonicalPostSlug(post), post]),
+	);
+
+	return albumsData.map((album) => {
+		const matchedPost = album.postSlug
+			? postBySlug.get(album.postSlug)
+			: undefined;
+		const linkedPost: LinkedPostInfo | undefined =
+			matchedPost && album.postSlug
+				? {
+						title: matchedPost.data.title,
+						href: buildPostHref(album.postSlug, album.postAnchor),
+					}
+				: undefined;
+		const journeyNav = getJourneyNeighbors(albumsData, album);
+		return {
+			params: { id: album.id },
+			props: { album, linkedPost, journeyNav },
+		};
+	});
 };
 
 interface Props {
 	album: AlbumGroup;
+	linkedPost?: LinkedPostInfo;
+	journeyNav: JourneyNeighbors | null;
 }
 
-const { album } = Astro.props;
+const { album, linkedPost, journeyNav } = Astro.props;
 
 const galleryName = `album-${album.id}`;
-const isVideoSrc = (src: string) => /\.(mp4|webm|mov)$/i.test(src);
 const videoCount = album.photos.filter((item) => isVideoSrc(item.src)).length;
 const photoCount = album.photos.length - videoCount;
+const albumOg = resolveGeneratedOgImage(
+	`album-${album.id}`,
+	album.coverThumb || album.cover,
+);
 ---
 
 <MainGridLayout
 	title={album.title}
 	description={album.description || album.title}
-	ogImage={album.coverThumb || album.cover}
+	ogImage={albumOg.image}
+	ogImageWidth={albumOg.width}
+	ogImageHeight={albumOg.height}
 	jsonLdType="gallery"
 	breadcrumbs={[
 		{ name: "相册", url: "/albums/" },
@@ -37,7 +79,7 @@ const photoCount = album.photos.length - videoCount;
 		class="flex w-full relative min-h-32"
 	>
 		<div class="card-base z-10 px-4 md:px-6 py-6 relative w-full">
-			<div class="mb-6">
+			<div class="mb-6 flex flex-wrap items-center justify-between gap-2.5">
 				<a
 					href="/albums/"
 					class="profile-social-btn inline-flex min-h-11 rounded-none px-3.5 py-2 gap-1.5 text-sm font-medium"
@@ -57,6 +99,17 @@ const photoCount = album.photos.length - videoCount;
 					</svg>
 					返回相册列表
 				</a>
+
+				{linkedPost && (
+					<a
+						href={linkedPost.href}
+						title={`阅读《${linkedPost.title}》`}
+						class="album-post-cta inline-flex items-center min-h-11 rounded-none px-3.5 py-2 gap-1.5 text-sm font-medium transition-colors"
+					>
+						<Icon name="material-symbols:article-outline-rounded" class="text-base" />
+						<span>{album.postAnchor ? "阅读对应章节" : "阅读对应游记"}</span>
+					</a>
+				)}
 			</div>
 
 			<div class="page-header mb-8 border-b border-[color:var(--editorial-rule)] pb-5">
@@ -77,6 +130,14 @@ const photoCount = album.photos.length - videoCount;
 				}
 
 				<div class="flex flex-wrap items-center gap-4 text-sm text-50 tabular-nums">
+					{
+						journeyNav && (
+							<span class="px-2 py-0.5 text-xs font-medium bg-(--primary-fill) text-[#f5efe2]">
+								{journeyNav.journeyTitle} · 第 {String(journeyNav.index).padStart(2, "0")} /{" "}
+								{String(journeyNav.total).padStart(2, "0")} 站
+							</span>
+						)
+					}
 					<span class="text-(--primary-text)">
 						{photoCount} 张照片{videoCount > 0 ? ` · ${videoCount} 段视频` : ""}
 					</span>
@@ -213,11 +274,90 @@ const photoCount = album.photos.length - videoCount;
 				}
 			</div>
 			)}
+
+			{journeyNav && (journeyNav.prev || journeyNav.next) && (
+				<nav
+					aria-label="同路线相册导航"
+					class="journey-stop-nav mt-8 pt-6 border-t border-[color:var(--editorial-rule)]"
+				>
+					<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+						<div class="flex items-center gap-2">
+							<span class="w-1 h-4 bg-(--primary) shrink-0" aria-hidden="true" />
+							<span class="text-sm font-bold text-90 tabular-nums">
+								{journeyNav.journeyTitle} · 第 {String(journeyNav.index).padStart(2, "0")} /{" "}
+								{String(journeyNav.total).padStart(2, "0")} 站
+							</span>
+						</div>
+						<a
+							href={`/albums/?journey=${encodeURIComponent(journeyNav.journeyId)}`}
+							class="profile-social-btn inline-flex items-center min-h-11 px-3 py-1.5 gap-1.5 text-xs font-medium"
+						>
+							<Icon name="material-symbols:photo-library" class="text-sm text-(--primary)" />
+							<span>查看全部 {journeyNav.total} 站</span>
+						</a>
+					</div>
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+						{journeyNav.prev ? (
+							<a
+								href={`/albums/${journeyNav.prev.id}/`}
+								class="journey-nav-card group flex items-center gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-(--filter-bar-bg) hover:border-(--primary) transition-colors"
+							>
+								<Icon
+									name="material-symbols:chevron-left-rounded"
+									class="text-2xl text-(--primary) shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5"
+								/>
+								<div class="min-w-0 text-left">
+									<div class="text-xs text-50 tabular-nums mb-0.5">
+										上一站 · {String(journeyNav.prev.journey?.order ?? "").padStart(2, "0")}
+									</div>
+									<div class="text-sm font-bold text-90 group-hover:text-(--primary-text) truncate">
+										{journeyNav.prev.title}
+									</div>
+								</div>
+							</a>
+						) : (
+							<div class="hidden md:block" aria-hidden="true" />
+						)}
+						{journeyNav.next ? (
+							<a
+								href={`/albums/${journeyNav.next.id}/`}
+								class="journey-nav-card group flex items-center justify-end gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-(--filter-bar-bg) hover:border-(--primary) transition-colors"
+							>
+								<div class="min-w-0 text-right">
+									<div class="text-xs text-50 tabular-nums mb-0.5">
+										下一站 · {String(journeyNav.next.journey?.order ?? "").padStart(2, "0")}
+									</div>
+									<div class="text-sm font-bold text-90 group-hover:text-(--primary-text) truncate">
+										{journeyNav.next.title}
+									</div>
+								</div>
+								<Icon
+									name="material-symbols:chevron-right-rounded"
+									class="text-2xl text-(--primary) shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+								/>
+							</a>
+						) : (
+							<div class="hidden md:block" aria-hidden="true" />
+						)}
+					</div>
+				</nav>
+			)}
 		</div>
 	</div>
 </MainGridLayout>
 
 <style>
+	.album-post-cta {
+		background: var(--primary-fill);
+		border: 1px solid var(--primary);
+		color: #f5efe2;
+	}
+
+	.album-post-cta:hover {
+		background: var(--primary);
+		color: #f5efe2;
+	}
+
 	.grid-layout {
 		display: grid;
 		gap: 1rem;

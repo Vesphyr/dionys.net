@@ -5,23 +5,32 @@ import Markdown from "@components/misc/Markdown.astro";
 import PostDetailLayout from "@components/post/PostDetailLayout.astro";
 import { getSortedPosts } from "@utils/content-utils";
 import { getPostUrl } from "@utils/url-utils";
-import { getAllPostSlugs } from "@utils/post-routes.js";
+import { getAllPostSlugs, getCanonicalPostSlug } from "@utils/post-routes.js";
+import type { AlbumGroup } from "../../types/album";
+import { getAlbumsForPost } from "../../utils/album-relations";
+import { scanAlbums } from "../../utils/album-scanner";
+import { resolveGeneratedOgImage } from "../../utils/og-card-url";
 import { profileConfig, siteConfig } from "../../config";
 import { buildBlogPostingJsonLd } from "../../utils/blog-schema";
 
 export async function getStaticPaths() {
-  const blogEntries = await getSortedPosts();
+  const [blogEntries, allAlbums] = await Promise.all([
+    getSortedPosts(),
+    scanAlbums(),
+  ]);
 
   const paths: {
     params: { slug: string };
-    props: { entry: CollectionEntry<"posts"> };
+    props: { entry: CollectionEntry<"posts">; relatedAlbums: AlbumGroup[] };
   }[] = [];
 
   for (const entry of blogEntries) {
+    const canonicalSlug = getCanonicalPostSlug(entry);
+    const relatedAlbums = getAlbumsForPost(allAlbums, canonicalSlug);
     for (const slug of getAllPostSlugs(entry)) {
       paths.push({
         params: { slug },
-        props: { entry },
+        props: { entry, relatedAlbums },
       });
     }
   }
@@ -29,10 +38,11 @@ export async function getStaticPaths() {
   return paths;
 }
 
-const { entry } = Astro.props;
+const { entry, relatedAlbums } = Astro.props;
 const { Content, headings, remarkPluginFrontmatter } = await render(entry);
 
 const normalizedCategory = entry.data.category || undefined;
+const canonicalSlug = getCanonicalPostSlug(entry);
 const canonicalPath = getPostUrl(entry);
 const canonicalUrl = Astro.site
   ? new URL(canonicalPath, Astro.site).toString()
@@ -44,10 +54,15 @@ const postImages = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true },
 );
 const siteOrigin = Astro.site || Astro.url;
+const generatedOg = resolveGeneratedOgImage(`post-${canonicalSlug}`);
 let imageAbsoluteUrl: string | undefined;
 let ogImageWidth: number | undefined;
 let ogImageHeight: number | undefined;
-if (coverImage) {
+if (generatedOg.image) {
+  imageAbsoluteUrl = new URL(generatedOg.image, siteOrigin).toString();
+  ogImageWidth = generatedOg.width;
+  ogImageHeight = generatedOg.height;
+} else if (coverImage) {
   if (coverImage.startsWith("http://") || coverImage.startsWith("https://")) {
     imageAbsoluteUrl = coverImage;
   } else if (coverImage.startsWith("/")) {
@@ -110,6 +125,7 @@ const jsonLd = buildBlogPostingJsonLd({
   ogImageWidth={ogImageWidth}
   ogImageHeight={ogImageHeight}
   remarkPluginFrontmatter={remarkPluginFrontmatter}
+  relatedAlbums={relatedAlbums}
 >
   <Markdown class="mb-6 markdown-content onload-animation">
     <Content />

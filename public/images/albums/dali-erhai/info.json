@@ -13,6 +13,19 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/dali-erhai/01.jpg",
+  "postSlug": "yunnan-sichuan-2026",
+  "postAnchor": "大理崇圣寺三塔与洱海",
+  "region": "云南",
+  "coords": [
+    100.23,
+    25.6
+  ],
+  "journey": {
+    "id": "yunnan-sichuan-2026",
+    "title": "2026 滇川行",
+    "order": 2,
+    "shortLabel": "大理"
+  },
   "photos": [
     {
       "src": "/assets/posts/dali-erhai/01.jpg",

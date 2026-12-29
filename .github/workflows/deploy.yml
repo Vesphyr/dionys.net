@@ -55,6 +55,16 @@ jobs:
           restore-keys: |
             thumbs-${{ runner.os }}-
 
+      - name: Cache generated OG images
+        uses: actions/cache@v6
+        with:
+          path: |
+            .cache/og-images-manifest.json
+            public/og/*.png
+          key: og-${{ runner.os }}-${{ hashFiles('scripts/generate-og-images.mjs', 'src/config.ts', 'src/content/posts/**/*.md', 'public/images/albums/*/info.json', 'fonts/ZhuqueFangsong-Regular.ttf') }}
+          restore-keys: |
+            og-${{ runner.os }}-
+
       - name: Build
         run: pnpm run build
 

@@ -13,6 +13,19 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",
+  "postSlug": "yunnan-sichuan-2026",
+  "postAnchor": "丽江玉龙雪山",
+  "region": "云南",
+  "coords": [
+    100.22,
+    27.1
+  ],
+  "journey": {
+    "id": "yunnan-sichuan-2026",
+    "title": "2026 滇川行",
+    "order": 4,
+    "shortLabel": "玉龙雪山"
+  },
   "photos": [
     {
       "src": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",

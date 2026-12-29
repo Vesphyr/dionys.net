@@ -100,6 +100,9 @@ public/assets/posts/**/*.thumb.webp
 public/assets/posts/**/*.thumb*.avif
 .cache/
 
+# Generated Open Graph cards (created on build)
+public/og/
+
 # Python bytecode cache
 __pycache__/
 *.pyc

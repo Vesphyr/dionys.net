@@ -1,0 +1,498 @@
+---
+import type { AlbumGroup } from "../../types/album";
+import { buildFootprintMapData, type FootprintPlate } from "../../utils/footprint-map";
+import Icon from "../misc/Icon.astro";
+
+interface Props {
+	albums: AlbumGroup[];
+}
+
+const { albums } = Astro.props;
+const mapData = buildFootprintMapData(albums);
+const defaultStop = mapData.stops[0] ?? null;
+const plates: Array<{ plate: FootprintPlate; kind: "journey" | "standalone" }> = [
+	...(mapData.journeyPlate
+		? [{ plate: mapData.journeyPlate, kind: "journey" as const }]
+		: []),
+	...(mapData.standalonePlate
+		? [{ plate: mapData.standalonePlate, kind: "standalone" as const }]
+		: []),
+];
+const serializedStops = JSON.stringify(mapData.stops);
+---
+
+{
+	plates.length > 0 && defaultStop && (
+		<section
+			class="footprint-panel mb-8 border border-[color:var(--editorial-rule-strong)] bg-(--card-bg)"
+			aria-labelledby="footprint-map-heading"
+			data-footprint-root
+			data-stops={serializedStops}
+			data-selected-id={defaultStop.id}
+		>
+			<div class="footprint-header flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)]">
+				<div class="flex items-center gap-2.5">
+					<span class="w-1 h-4 bg-(--primary) shrink-0" aria-hidden="true" />
+					<h2 id="footprint-map-heading" class="text-base font-bold text-90 m-0">
+						足迹路线图
+					</h2>
+				</div>
+				<p class="text-xs text-50 tabular-nums m-0">
+					{mapData.summary.albumCount} 组影像 · {mapData.summary.regionCount} 省区 ·{" "}
+					{mapData.summary.journeyCount} 条跨省路线
+				</p>
+			</div>
+
+			<div
+				class="footprint-filters flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-(--filter-bar-bg)"
+				role="toolbar"
+				aria-label="按路线或地区筛选相册"
+			>
+				{mapData.filters.map((chip, idx) => (
+					<button
+						type="button"
+						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-11 px-3 py-1.5 text-sm font-medium border transition-colors cursor-pointer"
+						data-footprint-filter
+						data-filter-type={chip.type}
+						data-filter-value={chip.value}
+						aria-pressed={idx === 0 ? "true" : "false"}
+					>
+						<span>{chip.label}</span>
+						<span class="ml-1.5 text-xs opacity-75 tabular-nums">({chip.count})</span>
+					</button>
+				))}
+				<span
+					class="ml-auto text-xs text-50 tabular-nums"
+					data-footprint-status
+					aria-live="polite"
+				>
+					显示 {mapData.summary.albumCount} / {mapData.summary.albumCount} 组
+				</span>
+			</div>
+
+			<div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-3 p-3 md:p-4">
+				{plates.map(({ plate, kind }) => (
+					<div class="footprint-plate border border-[color:var(--editorial-rule)] bg-(--plate-bg) relative overflow-hidden">
+						<div class="flex items-baseline justify-between gap-2 px-3 py-1.5 border-b border-[color:var(--editorial-rule-subtle)] text-[0.72rem] tabular-nums">
+							<span class="font-bold text-90">
+								<span class="text-(--primary) mr-1.5">{plate.code}</span>
+								{plate.title}
+							</span>
+							<span class="text-50 shrink-0">{plate.subtitle}</span>
+						</div>
+
+						<svg
+							viewBox={`0 0 ${plate.width} ${plate.height}`}
+							class="footprint-svg block w-full h-auto select-none"
+							aria-hidden="true"
+						>
+							{/* Graticule grid lines */}
+							<g class="footprint-graticule">
+								{plate.lonTicks.map((tick) => (
+									<>
+										<line
+											x1={tick.pos}
+											y1={14}
+											x2={tick.pos}
+											y2={plate.height - 20}
+											stroke="var(--editorial-rule-subtle)"
+											stroke-width="1"
+											stroke-dasharray="2 3"
+										/>
+										<text
+											x={tick.pos}
+											y={plate.height - 6}
+											text-anchor="middle"
+											class="footprint-tick-text"
+										>
+											{tick.label}
+										</text>
+									</>
+								))}
+								{plate.latTicks.map((tick) => (
+									<>
+										<line
+											x1={10}
+											y1={tick.pos}
+											x2={plate.width - 10}
+											y2={tick.pos}
+											stroke="var(--editorial-rule-subtle)"
+											stroke-width="1"
+											stroke-dasharray="2 3"
+										/>
+										<text
+											x={12}
+											y={tick.pos - 4}
+											text-anchor="start"
+											class="footprint-tick-text"
+										>
+											{tick.label}
+										</text>
+									</>
+								))}
+							</g>
+
+							{/* Constructivist corner crop ticks */}
+							<g stroke="var(--editorial-rule-strong)" stroke-width="1.2" fill="none">
+								<path d="M6 16 V6 H16" />
+								<path d={`M${plate.width - 16} 6 H${plate.width - 6} V16`} />
+								<path d={`M6 ${plate.height - 16} V${plate.height - 6} H16`} />
+								<path
+									d={`M${plate.width - 16} ${plate.height - 6} H${plate.width - 6} V${plate.height - 16}`}
+								/>
+							</g>
+
+							{/* Journey route polyline */}
+							{kind === "journey" && plate.routePoints.length > 1 && (
+								<>
+									<polyline
+										points={plate.routePoints.map((p) => `${p.x},${p.y}`).join(" ")}
+										fill="none"
+										stroke="var(--construct-steel)"
+										stroke-width="3"
+										stroke-opacity="0.32"
+									/>
+									<polyline
+										points={plate.routePoints.map((p) => `${p.x},${p.y}`).join(" ")}
+										fill="none"
+										stroke="var(--primary)"
+										stroke-width="1.8"
+										stroke-linejoin="miter"
+									/>
+								</>
+							)}
+
+							{/* Southern China overview locator inset on standalone plate */}
+							{plate.locator && (
+								<g class="footprint-locator">
+									<rect
+										x={plate.locator.frame.x}
+										y={plate.locator.frame.y}
+										width={plate.locator.frame.width}
+										height={plate.locator.frame.height}
+										fill="var(--card-bg)"
+										stroke="var(--editorial-rule-strong)"
+										stroke-width="1"
+									/>
+									<text
+										x={plate.locator.frame.x + 2}
+										y={plate.locator.frame.y - 4}
+										class="footprint-locator-title"
+									>
+										华南—西南区位示意图
+									</text>
+									<line
+										x1={plate.locator.frame.x}
+										y1={plate.locator.frame.y + plate.locator.frame.height / 2}
+										x2={plate.locator.frame.x + plate.locator.frame.width}
+										y2={plate.locator.frame.y + plate.locator.frame.height / 2}
+										stroke="var(--editorial-rule-subtle)"
+										stroke-width="0.8"
+									/>
+									<line
+										x1={plate.locator.frame.x + plate.locator.frame.width / 2}
+										y1={plate.locator.frame.y}
+										x2={plate.locator.frame.x + plate.locator.frame.width / 2}
+										y2={plate.locator.frame.y + plate.locator.frame.height}
+										stroke="var(--editorial-rule-subtle)"
+										stroke-width="0.8"
+									/>
+									{plate.locator.boxes.map((box) => (
+										<g>
+											<rect
+												x={box.x}
+												y={box.y}
+												width={box.width}
+												height={box.height}
+												fill={
+													box.accent === "primary"
+														? "var(--primary)"
+														: "var(--construct-steel)"
+												}
+												fill-opacity="0.24"
+												stroke={
+													box.accent === "primary"
+														? "var(--primary)"
+														: "var(--text-main)"
+												}
+												stroke-width="1.2"
+												stroke-dasharray={box.accent === "steel" ? "3 2" : undefined}
+											/>
+											<text
+												x={box.x + box.width / 2}
+												y={box.y + box.height + 10}
+												text-anchor="middle"
+												class="footprint-locator-label"
+											>
+												{box.label}
+											</text>
+										</g>
+									))}
+								</g>
+							)}
+
+							{/* Leader lines (rendered below markers) */}
+							<g class="footprint-leaders">
+								{plate.nodes.map(
+									(node) =>
+										node.leaderLine && (
+											<line
+												x1={node.leaderLine.x1}
+												y1={node.leaderLine.y1}
+												x2={node.leaderLine.x2}
+												y2={node.leaderLine.y2}
+												stroke="var(--editorial-rule-strong)"
+												stroke-width="0.9"
+												stroke-dasharray="2 2"
+												data-leader-for={node.id}
+											/>
+										),
+								)}
+							</g>
+
+							{/* Interactive station markers (no role="button" or <a> inside SVG to keep 320px touch targets clean) */}
+							{plate.nodes.map((node) => {
+								const isSelected = node.id === defaultStop.id;
+								const labelText = node.orderLabel
+									? `${node.orderLabel} ${node.shortLabel}`
+									: node.shortLabel;
+								return (
+									<g
+										class="footprint-node cursor-pointer"
+										data-map-node={node.id}
+										data-region={node.region}
+										data-journey={node.journeyId || ""}
+										data-selected={isSelected ? "true" : "false"}
+									>
+										<circle cx={node.x} cy={node.y} r="18" fill="transparent" />
+										<rect
+											class="footprint-node-ring"
+											x={node.x - 10}
+											y={node.y - 10}
+											width="20"
+											height="20"
+											fill="none"
+											stroke="var(--primary)"
+											stroke-width="1.4"
+										/>
+										{kind === "journey" ? (
+											<rect
+												class="footprint-node-marker"
+												x={node.x - 5.5}
+												y={node.y - 5.5}
+												width="11"
+												height="11"
+												transform={`rotate(45 ${node.x} ${node.y})`}
+												stroke-width="1.6"
+											/>
+										) : (
+											<rect
+												class="footprint-node-marker"
+												x={node.x - 6}
+												y={node.y - 6}
+												width="12"
+												height="12"
+												stroke-width="1.6"
+											/>
+										)}
+										<rect
+											class="footprint-label-bg"
+											x={node.labelBox.x - 2}
+											y={node.labelBox.y - 1}
+											width={node.labelBox.width + 4}
+											height={node.labelBox.height + 2}
+											fill="var(--card-bg)"
+											fill-opacity="0.88"
+										/>
+										<text
+											x={node.labelX}
+											y={node.labelY}
+											text-anchor={node.textAnchor}
+											class="footprint-node-label"
+										>
+											{labelText}
+										</text>
+									</g>
+								);
+							})}
+						</svg>
+					</div>
+				))}
+			</div>
+
+			{/* Accessible selected-stop inspector & action bar */}
+			<div class="footprint-inspector flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-[color:var(--editorial-rule)] bg-(--filter-bar-bg)">
+				<div class="min-w-0">
+					<div class="flex flex-wrap items-center gap-2 text-xs mb-1 tabular-nums">
+						<span
+							class="inline-block px-1.5 py-0.5 bg-(--primary-fill) text-[#f5efe2] font-medium"
+							data-stop-stamp
+						>
+							{defaultStop.stamp}
+						</span>
+						<span class="text-50" data-stop-date>
+							{defaultStop.date}
+						</span>
+						<span class="text-50" data-stop-coords>
+							{defaultStop.coordsLabel}
+						</span>
+						<span class="text-(--primary-text)" data-stop-media>
+							{defaultStop.mediaLabel}
+						</span>
+					</div>
+					<div class="flex flex-wrap items-baseline gap-2">
+						<span class="text-base font-bold text-90 truncate" data-stop-title>
+							{defaultStop.title}
+						</span>
+						<span
+							class="text-xs text-60"
+							data-stop-location
+							hidden={!defaultStop.location || defaultStop.location === defaultStop.title}
+						>
+							{defaultStop.location}
+						</span>
+					</div>
+				</div>
+
+				<div class="flex flex-wrap items-center gap-2 shrink-0">
+					<div class="flex items-center gap-1.5">
+						<button
+							type="button"
+							class="profile-social-btn inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 text-sm cursor-pointer"
+							data-stop-prev
+							aria-label="上一站"
+						>
+							<Icon name="material-symbols:chevron-left-rounded" class="text-lg" />
+						</button>
+						<button
+							type="button"
+							class="profile-social-btn inline-flex items-center justify-center min-h-11 min-w-11 px-2.5 text-sm cursor-pointer"
+							data-stop-next
+							aria-label="下一站"
+						>
+							<Icon name="material-symbols:chevron-right-rounded" class="text-lg" />
+						</button>
+					</div>
+
+					<a
+						href={defaultStop.albumHref}
+						data-stop-album-link
+						class="footprint-cta-primary inline-flex items-center justify-center min-h-11 px-3.5 py-2 gap-1.5 text-sm font-medium transition-colors"
+					>
+						<Icon name="material-symbols:photo-library" class="text-base" />
+						<span>进入相册</span>
+					</a>
+
+					<a
+						href={defaultStop.postHref || "#"}
+						data-stop-post-link
+						hidden={!defaultStop.postHref}
+						class="profile-social-btn inline-flex items-center justify-center min-h-11 px-3.5 py-2 gap-1.5 text-sm font-medium"
+					>
+						<Icon name="material-symbols:article-outline-rounded" class="text-base text-(--primary)" />
+						<span data-stop-post-label>{defaultStop.postLabel || "阅读对应游记"}</span>
+					</a>
+				</div>
+			</div>
+		</section>
+	)
+}
+
+<style>
+	.footprint-panel {
+		box-shadow: none;
+	}
+
+	.footprint-filter-btn {
+		background: var(--card-bg);
+		border-color: var(--editorial-rule-strong);
+		color: var(--text-main);
+	}
+
+	.footprint-filter-btn:hover {
+		border-color: var(--primary);
+		background: var(--btn-plain-bg-hover);
+	}
+
+	.footprint-filter-btn[aria-pressed="true"] {
+		background: var(--primary-fill);
+		border-color: var(--primary);
+		color: #f5efe2;
+	}
+
+	.footprint-tick-text {
+		font-size: 9px;
+		fill: var(--content-meta);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.footprint-locator-title {
+		font-size: 8px;
+		fill: var(--text-tertiary);
+	}
+
+	.footprint-locator-label {
+		font-size: 8.5px;
+		fill: var(--text-main);
+	}
+
+	.footprint-node {
+		transition: opacity 160ms ease;
+	}
+
+	.footprint-node[data-filtered-out="true"] {
+		opacity: 0.24;
+	}
+
+	.footprint-node-marker {
+		fill: var(--card-bg);
+		stroke: var(--primary);
+		transition: fill 160ms ease, stroke 160ms ease;
+	}
+
+	.footprint-node-ring {
+		opacity: 0;
+		transition: opacity 160ms ease;
+	}
+
+	.footprint-node:hover .footprint-node-marker,
+	.footprint-node[data-selected="true"] .footprint-node-marker {
+		fill: var(--primary);
+		stroke: var(--text-main);
+	}
+
+	.footprint-node[data-selected="true"] .footprint-node-ring {
+		opacity: 1;
+	}
+
+	.footprint-node-label {
+		font-size: 11px;
+		fill: var(--text-main);
+		font-weight: 500;
+	}
+
+	.footprint-node[data-selected="true"] .footprint-node-label {
+		font-weight: 700;
+		fill: var(--primary-text);
+	}
+
+	.footprint-node[data-selected="true"] .footprint-label-bg {
+		stroke: var(--primary);
+		stroke-width: 0.9;
+	}
+
+	.footprint-cta-primary {
+		background: var(--primary-fill);
+		border: 1px solid var(--primary);
+		color: #f5efe2;
+	}
+
+	.footprint-cta-primary:hover {
+		background: var(--primary);
+		color: #f5efe2;
+	}
+
+	.footprint-leaders line[data-filtered-out="true"] {
+		opacity: 0.2;
+	}
+</style>

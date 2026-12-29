@@ -12,6 +12,12 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/guangzhou-2026/01.jpg",
+  "postSlug": "guangzhou-2026",
+  "region": "广东",
+  "coords": [
+    113.26,
+    23.13
+  ],
   "photos": [
     {
       "src": "/assets/posts/guangzhou-2026/01.jpg",

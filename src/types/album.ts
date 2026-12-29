@@ -15,6 +15,13 @@ export interface Photo {
   height?: number;
 }
 
+export interface AlbumJourney {
+  id: string;
+  title: string;
+  order: number;
+  shortLabel?: string;
+}
+
 export interface AlbumGroup {
   id: string;
   title: string;
@@ -29,5 +36,10 @@ export interface AlbumGroup {
   tags?: string[];
   layout?: "grid" | "masonry";
   columns?: number;
+  postSlug?: string;
+  postAnchor?: string;
+  region?: string;
+  coords?: [number, number];
+  journey?: AlbumJourney;
   photos: Photo[];
 }

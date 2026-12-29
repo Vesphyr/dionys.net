@@ -13,6 +13,19 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/lijiang-luguhu/01.jpg",
+  "postSlug": "yunnan-sichuan-2026",
+  "postAnchor": "丽江泸沽湖",
+  "region": "云南",
+  "coords": [
+    100.78,
+    27.7
+  ],
+  "journey": {
+    "id": "yunnan-sichuan-2026",
+    "title": "2026 滇川行",
+    "order": 3,
+    "shortLabel": "泸沽湖"
+  },
   "photos": [
     {
       "src": "/assets/posts/lijiang-luguhu/01.jpg",

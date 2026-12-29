@@ -2,7 +2,7 @@ import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import sharp from "sharp";
-import type { AlbumGroup, Photo } from "../types/album";
+import type { AlbumGroup, AlbumJourney, Photo } from "../types/album";
 
 const ALBUMS_DIR = path.join(process.cwd(), "public/images/albums");
 const COVER_FILE_NAME = "cover.jpg";
@@ -104,7 +104,44 @@ interface AlbumInfo {
   layout?: AlbumGroup["layout"];
   columns?: number;
   cover?: string;
+  postSlug?: string;
+  postAnchor?: string;
+  region?: string;
+  coords?: [number, number];
+  journey?: AlbumJourney;
   photos?: ExternalPhotoInfo[];
+}
+
+function parseCoords(raw: unknown): [number, number] | undefined {
+  if (!Array.isArray(raw) || raw.length !== 2) return undefined;
+  const lon = Number(raw[0]);
+  const lat = Number(raw[1]);
+  if (
+    !Number.isFinite(lon) ||
+    !Number.isFinite(lat) ||
+    lon < -180 ||
+    lon > 180 ||
+    lat < -90 ||
+    lat > 90
+  ) {
+    return undefined;
+  }
+  return [lon, lat];
+}
+
+function parseJourney(raw: unknown): AlbumJourney | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const candidate = raw as Partial<AlbumJourney>;
+  const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
+  const title =
+    typeof candidate.title === "string" ? candidate.title.trim() : "";
+  const order = Number(candidate.order);
+  if (!id || !title || !Number.isFinite(order) || order <= 0) return undefined;
+  const shortLabel =
+    typeof candidate.shortLabel === "string" && candidate.shortLabel.trim()
+      ? candidate.shortLabel.trim()
+      : undefined;
+  return { id, title, order, shortLabel };
 }
 
 export async function scanAlbums(): Promise<AlbumGroup[]> {
@@ -153,6 +190,19 @@ async function processAlbumFolder(
     return null;
   }
 
+  const postSlug =
+    typeof info.postSlug === "string" && info.postSlug.trim()
+      ? info.postSlug.trim()
+      : undefined;
+  const postAnchor =
+    typeof info.postAnchor === "string" && info.postAnchor.trim()
+      ? info.postAnchor.trim()
+      : undefined;
+  const region =
+    typeof info.region === "string" && info.region.trim()
+      ? info.region.trim()
+      : undefined;
+
   return {
     id: folderName,
     title: info.title || folderName,
@@ -169,6 +219,11 @@ async function processAlbumFolder(
     tags: Array.isArray(info.tags) ? info.tags : [],
     layout: info.layout || "grid",
     columns: info.columns || 3,
+    postSlug,
+    postAnchor,
+    region,
+    coords: parseCoords(info.coords),
+    journey: parseJourney(info.journey),
     photos: albumAssets.photos,
   };
 }

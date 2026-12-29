@@ -13,6 +13,19 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/daocheng-yading/01.jpg",
+  "postSlug": "yunnan-sichuan-2026",
+  "postAnchor": "稻城亚丁",
+  "region": "四川",
+  "coords": [
+    100.34,
+    28.46
+  ],
+  "journey": {
+    "id": "yunnan-sichuan-2026",
+    "title": "2026 滇川行",
+    "order": 8,
+    "shortLabel": "稻城亚丁"
+  },
   "photos": [
     {
       "src": "/assets/posts/daocheng-yading/01.jpg",

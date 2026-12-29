@@ -7,6 +7,7 @@ import { musicPlayerConfig, profileConfig, siteConfig } from "@/config";
 import { PAGE_WIDTH } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
 import type { Favicon } from "../types/config";
+import { resolveGeneratedOgImage } from "../utils/og-card-url";
 import { resolveLocalOgImageDimensions } from "../utils/og-image";
 import { pathsEqual, url } from "../utils/url-utils";
 
@@ -69,15 +70,25 @@ if (title) {
 }
 const pageDescription = description ?? siteConfig.subtitle;
 const siteOrigin = Astro.site || Astro.url;
+const defaultSiteOg = !ogImage
+    ? resolveGeneratedOgImage("site", "/images/about/avatar-004.webp")
+    : null;
 const resolveOgImageUrl = (raw?: string): string => {
-    if (!raw) return new URL("/images/about/avatar-004.webp", siteOrigin).toString();
+    if (!raw) {
+        return new URL(
+            defaultSiteOg?.image || "/images/about/avatar-004.webp",
+            siteOrigin,
+        ).toString();
+    }
     if (/^https?:\/\//i.test(raw)) return raw;
     return new URL(raw, siteOrigin).toString();
 };
 const ogImageUrl = resolveOgImageUrl(ogImage);
+const effectiveOgWidth = ogImageWidth ?? defaultSiteOg?.width;
+const effectiveOgHeight = ogImageHeight ?? defaultSiteOg?.height;
 const ogImageDims =
-    ogImageWidth && ogImageHeight
-        ? { width: ogImageWidth, height: ogImageHeight }
+    effectiveOgWidth && effectiveOgHeight
+        ? { width: effectiveOgWidth, height: effectiveOgHeight }
         : await resolveLocalOgImageDimensions(ogImageUrl, siteOrigin);
 const favicons: Favicon[] = siteConfig.favicon.length > 0 ? siteConfig.favicon : defaultFavicons;
 if (!lang) {

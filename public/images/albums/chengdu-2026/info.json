@@ -12,6 +12,19 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/chengdu-2026/01.jpg",
+  "postSlug": "yunnan-sichuan-2026",
+  "postAnchor": "成都",
+  "region": "四川",
+  "coords": [
+    104.07,
+    30.67
+  ],
+  "journey": {
+    "id": "yunnan-sichuan-2026",
+    "title": "2026 滇川行",
+    "order": 9,
+    "shortLabel": "成都"
+  },
   "photos": [
     {
       "src": "/assets/posts/chengdu-2026/01.jpg",
