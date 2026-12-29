@@ -66,9 +66,9 @@
   max-height: 3.25rem;
 }
 
-/* 展开态：窄高竖版构成主义唱片卡，停靠右下角，大封面置顶，歌单抽屉在左侧展开 */
+/* 展开态：紧凑竖版构成主义唱片卡，停靠右下角，封面约为原尺寸 4 倍面积（84×84），歌单在上方展开 */
 .music-player:not(.hidden-mode) {
-  --player-width: min(18rem, calc(100vw - 2.5rem));
+  --player-width: min(19.5rem, calc(100vw - 2.5rem));
   left: auto;
   right: 1.75rem;
   bottom: 1.75rem;
@@ -91,15 +91,15 @@
 }
 
 .music-player:not(.hidden-mode) .playlist-panel {
-  position: absolute;
-  right: calc(100% + 0.65rem);
-  bottom: 0;
-  width: min(20rem, calc(100vw - 22.5rem));
-  max-height: min(27rem, calc(100dvh - 6.5rem));
+  position: relative;
+  right: auto;
+  bottom: auto;
+  width: 100%;
+  max-height: min(21.5rem, 52dvh);
 }
 
 .music-player:not(.hidden-mode) .playlist-content {
-  max-height: min(23.5rem, calc(100dvh - 9.75rem));
+  max-height: min(18rem, 42dvh);
 }
 
 .music-player:not(.hidden-mode) .expanded-player {
@@ -339,24 +339,26 @@
   width: 100%;
   height: auto;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0 0.75rem;
   box-sizing: border-box;
 }
 
-/* 顶部大图方封面 */
+/* 左侧方封面（84×84，约为原 42×42 面积的 4 倍） */
 .deck-cover {
+  grid-column: 1;
+  grid-row: 1;
   position: relative;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1 / 1;
+  width: 5.25rem;
+  height: 5.25rem;
+  margin: 0.75rem 0 0.65rem 0.75rem;
   flex-shrink: 0;
   overflow: hidden;
   border-radius: 0;
-  border: none;
-  border-bottom: 1px solid var(--editorial-rule-strong);
+  border: 1px solid var(--editorial-rule-strong);
   background: var(--player-cover-bg);
 }
 
@@ -376,20 +378,23 @@
 }
 
 .deck-cover-empty svg {
-  width: 3.5rem;
-  height: 3.5rem;
+  width: 2rem;
+  height: 2rem;
   opacity: 0.65;
 }
 
-/* 歌名 + 歌手/时长 + 全宽进度条 */
+/* 右侧歌名 + 歌手/时长 + 进度条 */
 .deck-info {
+  grid-column: 2;
+  grid-row: 1;
   flex: none;
   min-width: 0;
-  padding: 0.75rem 0.9rem 0.6rem;
+  padding: 0;
+  margin: 0.75rem 0.85rem 0.65rem 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.38rem;
+  gap: 0.35rem;
 }
 
 .deck-meta-bar {
@@ -499,6 +504,8 @@
 
 /* 控制栏 */
 .controls {
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -22,7 +22,7 @@
   }
 
   .music-player:not(.hidden-mode) {
-    --player-width: min(19rem, calc(100vw - 2rem));
+    --player-width: min(19.5rem, calc(100vw - 2rem));
     left: 50% !important;
     right: auto !important;
     transform: translateX(-50%) !important;
@@ -35,24 +35,31 @@
   }
 
   .expanded-player-surface {
-    flex-direction: column;
-    flex-wrap: nowrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
     height: auto;
     padding: 0;
-    gap: 0;
+    gap: 0 0.75rem;
   }
 
   .deck-cover {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    max-height: min(19rem, 40dvh);
+    grid-column: 1;
+    grid-row: 1;
+    width: 5.25rem;
+    height: 5.25rem;
+    max-height: none;
+    margin: 0.75rem 0 0.65rem 0.75rem;
   }
 
   .deck-info {
+    grid-column: 2;
+    grid-row: 1;
     flex: none;
-    width: 100%;
-    padding: 0.7rem 0.85rem 0.55rem;
+    width: auto;
+    padding: 0;
+    margin: 0.75rem 0.75rem 0.65rem 0;
   }
 
   .deck-meta-bar {
@@ -60,7 +67,7 @@
   }
 
   .song-title {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   .song-artist {
@@ -68,6 +75,8 @@
   }
 
   .controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
     width: 100%;
     justify-content: space-between;
     padding: 0.45rem 0.45rem 0.55rem;
@@ -94,19 +103,19 @@
     right: auto;
     bottom: auto;
     width: 100%;
-    max-height: min(15rem, 36dvh);
+    max-height: min(17.5rem, 46dvh);
   }
 
   .music-player:not(.hidden-mode) .playlist-content {
-    max-height: min(11.75rem, 28dvh);
+    max-height: min(14.2rem, 37dvh);
   }
 
   .playlist-panel {
-    max-height: min(15rem, 36dvh);
+    max-height: min(17.5rem, 46dvh);
   }
 
   .playlist-content {
-    max-height: min(11.75rem, 28dvh);
+    max-height: min(14.2rem, 37dvh);
   }
 
   .music-player-stack.is-hidden .music-error-toast {
