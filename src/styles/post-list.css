@@ -50,8 +50,9 @@
   align-items: center;
   justify-content: center;
   padding: 0.14rem 0.42rem;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-content);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.08em;

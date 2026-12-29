@@ -494,8 +494,9 @@
 .progress-times-inline {
   grid-column: 2;
   grid-row: 1;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-content);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.74rem;
   line-height: 1;
   color: var(--player-fg-muted);
   letter-spacing: 0.03em;

@@ -453,11 +453,11 @@ html[data-theme="day"] .theme-label-day {
   color: var(--badge-fg);
 }
 
-/* 排版降噪与等宽表格对齐 */
+/* 排版降噪与等宽数字对齐（统一沿用站内 Crimson Pro + 朱雀仿宋体系） */
 .post-meta-group {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.84rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-content);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
   font-variant-numeric: tabular-nums;
   column-gap: 1.15rem;
 }
@@ -489,8 +489,8 @@ html[data-theme="day"] .theme-label-day {
 }
 
 #site-stats :is(span.text-90, [data-stat-id="running-days"]) {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  font-size: 0.9rem;
+  font-family: var(--font-content);
+  font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
   color: var(--stat-value-color);
 }
