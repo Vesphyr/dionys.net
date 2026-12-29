@@ -106,7 +106,6 @@ html[data-theme="night"] {
     #f5efe2 62%,
     #e83625 100%
   );
-  --navbar-scrolled-bg: #0a0909;
   --nav-link-muted: rgba(239, 229, 208, 0.72);
   --nav-rule-mid: rgba(239, 229, 208, 0.34);
   --nav-rule-edge: rgba(239, 229, 208, 0.18);
@@ -229,7 +228,6 @@ html[data-theme="day"] {
     #151313 62%,
     #c8281c 100%
   );
-  --navbar-scrolled-bg: #efe5d0;
   --nav-link-muted: rgba(21, 19, 19, 0.72);
   --nav-rule-mid: rgba(21, 19, 19, 0.32);
   --nav-rule-edge: rgba(21, 19, 19, 0.14);
@@ -327,13 +325,6 @@ body:has(.about-page-card) #bg-gold-dust {
   border-color: var(--control-surface-border);
   background: var(--control-surface-bg-translucent);
   color: var(--btn-content);
-}
-
-#navbar[data-scrolled="true"] > div {
-  background: var(--navbar-scrolled-bg) !important;
-  border-radius: 0 !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 58%, transparent) !important;
-  box-shadow: none !important;
 }
 
 #navbar .navbar-brand-text {
