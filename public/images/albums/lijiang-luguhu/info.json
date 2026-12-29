@@ -13,8 +13,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/lijiang-luguhu/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "丽江泸沽湖",
   "region": "云南",
   "coords": [
     100.78,
@@ -26,6 +24,11 @@
     "order": 3,
     "shortLabel": "泸沽湖"
   },
+  "notes": [
+    "行程时间：2026/6/10 - 2026/6/11",
+    "泸沽湖地点偏僻，需要专程前往，与洱海同类型。景点很大且无公共交通，需要拼车环湖，住宿不贵，海拔较高，从现在起需要备好冲锋衣等注意保暖。",
+    "由于汛期白天无法出片，夜里随意拍了几张。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/lijiang-luguhu/01.jpg",

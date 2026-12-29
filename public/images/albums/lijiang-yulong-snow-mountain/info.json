@@ -13,8 +13,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "丽江玉龙雪山",
   "region": "云南",
   "coords": [
     100.22,
@@ -26,6 +24,11 @@
     "order": 4,
     "shortLabel": "玉龙雪山"
   },
+  "notes": [
+    "行程时间：2026/6/12",
+    "景点收费较贵，为了应对高反需要提前吃药，备好氧气瓶，备好冲锋衣，不需要防寒服没有那么冷，不建议跟旅行社，浪费时间，景点游玩顺序需要提前做好规划。",
+    "我去的那天天气不好，不出片。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",

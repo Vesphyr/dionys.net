@@ -164,6 +164,17 @@ const albumOg = resolveGeneratedOgImage(
 				</div>
 			</div>
 
+			{album.notes && album.notes.length > 0 && (
+				<section
+					class="album-notes mb-8 max-w-(--reading-measure) border-l-2 border-(--primary) bg-(--filter-bar-bg) px-4 md:px-5 py-3.5 text-[0.98rem] leading-8 text-85 space-y-2.5"
+					aria-label="行程笔记"
+				>
+					{album.notes.map((paragraph) => (
+						<p class="m-0">{paragraph}</p>
+					))}
+				</section>
+			)}
+
 			{album.photos.length === 0 ? (
 				<div class="py-12 text-center text-60 border border-[color:var(--editorial-rule)]">
 					该相册暂无内容。
@@ -253,21 +264,35 @@ const albumOg = resolveGeneratedOgImage(
 										/>
 									</picture>
 								</a>
-								<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100 group-focus-within:opacity-100">
-									<div class="flex items-center justify-between gap-2">
-										<span class="truncate font-medium">
-											{photo.title || photo.alt || album.title}
-										</span>
-										<span class="tabular-nums text-[#f5ede0] shrink-0">
-											#{String(index + 1).padStart(2, "0")}
-										</span>
-									</div>
-									{photo.description && (
-										<p class="mt-1 truncate text-[0.72rem] text-white/75 m-0">
-											{photo.description}
-										</p>
-									)}
-								</figcaption>
+								{photo.description && photo.description.length > 24 ? (
+									<figcaption class="px-4 pt-3 pb-5 text-sm leading-relaxed text-85 bg-(--card-bg) border-t border-[color:var(--editorial-rule)]">
+										<div class="flex items-baseline justify-between gap-2 mb-1.5">
+											<span class="font-bold text-90 text-[0.94rem] leading-snug text-balance">
+												{photo.title || photo.alt || album.title}
+											</span>
+											<span class="text-xs tabular-nums text-50 shrink-0">
+												#{String(index + 1).padStart(2, "0")}
+											</span>
+										</div>
+										<p class="m-0 text-[0.88rem] text-75">{photo.description}</p>
+									</figcaption>
+								) : (
+									<figcaption class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-8 text-xs text-white/92 opacity-0 transition-opacity duration-250 group-hover:opacity-100 group-focus-within:opacity-100">
+										<div class="flex items-center justify-between gap-2">
+											<span class="truncate font-medium">
+												{photo.title || photo.alt || album.title}
+											</span>
+											<span class="tabular-nums text-[#f5ede0] shrink-0">
+												#{String(index + 1).padStart(2, "0")}
+											</span>
+										</div>
+										{photo.description && (
+											<p class="mt-1 truncate text-[0.72rem] text-white/75 m-0">
+												{photo.description}
+											</p>
+										)}
+									</figcaption>
+								)}
 							</figure>
 						),
 					)

@@ -109,6 +109,7 @@ interface AlbumInfo {
   region?: string;
   coords?: [number, number];
   journey?: AlbumJourney;
+  notes?: string[];
   photos?: ExternalPhotoInfo[];
 }
 
@@ -202,6 +203,11 @@ async function processAlbumFolder(
     typeof info.region === "string" && info.region.trim()
       ? info.region.trim()
       : undefined;
+  const notes = Array.isArray(info.notes)
+    ? info.notes
+        .map((line) => (typeof line === "string" ? line.trim() : ""))
+        .filter((line) => line.length > 0)
+    : undefined;
 
   return {
     id: folderName,
@@ -224,6 +230,7 @@ async function processAlbumFolder(
     region,
     coords: parseCoords(info.coords),
     journey: parseJourney(info.journey),
+    notes: notes && notes.length > 0 ? notes : undefined,
     photos: albumAssets.photos,
   };
 }

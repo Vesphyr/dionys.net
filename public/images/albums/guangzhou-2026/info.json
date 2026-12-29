@@ -1,7 +1,7 @@
 {
   "mode": "external",
   "title": "广州",
-  "description": "广州之行原图影像记录（9 张）。",
+  "description": "2026 年 6 月，广州随拍。",
   "date": "2026-06-26",
   "location": "广州",
   "tags": [
@@ -12,11 +12,13 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/guangzhou-2026/01.jpg",
-  "postSlug": "guangzhou-2026",
   "region": "广东",
   "coords": [
     113.26,
     23.13
+  ],
+  "notes": [
+    "2026/6/26，广州。"
   ],
   "photos": [
     {

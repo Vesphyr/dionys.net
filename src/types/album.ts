@@ -41,5 +41,6 @@ export interface AlbumGroup {
   region?: string;
   coords?: [number, number];
   journey?: AlbumJourney;
+  notes?: string[];
   photos: Photo[];
 }

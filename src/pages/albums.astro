@@ -37,7 +37,7 @@ const albumsOg = resolveGeneratedOgImage(
 					相册
 				</h1>
 				<p class="text-[1.05rem] text-60 leading-8 max-w-(--reading-measure)">
-					旅途与日常随拍。点选路线图站位或按地区筛选，对应游记已双向关联。
+					旅途与日常随拍。点选路线图站位或按地区筛选，行程记录已收纳于各相册内。
 				</p>
 			</div>
 
@@ -50,6 +50,11 @@ const albumsOg = resolveGeneratedOgImage(
 						const stopBadge = album.journey
 							? `滇川 ${String(album.journey.order).padStart(2, "0")}`
 							: album.region || undefined;
+						const hasRichNotes = Boolean(
+							album.notes?.some(
+								(line) => !/^(\d{4}\/\d+\/\d+[^。]*。|行程时间：)/.test(line),
+							),
+						);
 						return (
 							<article
 								class="album-card group relative transition-all duration-300"
@@ -116,11 +121,15 @@ const albumsOg = resolveGeneratedOgImage(
 														{stopBadge}
 													</span>
 												)}
-												{album.postSlug && (
+												{album.postSlug ? (
 													<span class="px-1.5 py-0.5 text-[0.7rem] font-medium bg-(--primary-fill) text-[#f5efe2]">
 														含游记
 													</span>
-												)}
+												) : hasRichNotes ? (
+													<span class="px-1.5 py-0.5 text-[0.7rem] font-medium bg-(--primary-fill) text-[#f5efe2]">
+														含笔记
+													</span>
+												) : null}
 											</div>
 										</div>
 

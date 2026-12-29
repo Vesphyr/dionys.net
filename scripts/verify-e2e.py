@@ -29,9 +29,9 @@ ROUTES = [
     "/albums/",
     "/albums/guangzhou-2026/",
     "/albums/daocheng-yading/",
+    "/albums/jingdezhen-trip/",
     "/about/",
     "/posts/trader-manual/",
-    "/posts/yunnan-sichuan-2026/",
     "/404.html",
 ]
 
@@ -492,20 +492,20 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         failures,
     )
     page.goto(
-        f"{base_url}/archive/?category={page.evaluate('encodeURIComponent(\"游记\")')}",
+        f"{base_url}/archive/?category={page.evaluate('encodeURIComponent(\"交易笔记\")')}",
         wait_until="domcontentloaded",
     )
     page.wait_for_timeout(200)
     cat_total = page.evaluate(
         '() => document.querySelectorAll("[data-archive-post]:not(.hidden)").length'
     )
-    page.locator("[data-archive-search-input]").fill("广州")
+    page.locator("[data-archive-search-input]").fill("手册")
     page.wait_for_timeout(150)
     combo_visible = page.evaluate(
         '() => document.querySelectorAll("[data-archive-post]:not(.hidden)").length'
     )
     assert_true(
-        0 < combo_visible < cat_total,
+        cat_total == 1 and combo_visible == 1,
         f"Archive category+search combo failed: cat_total={cat_total}, combo={combo_visible}",
         failures,
     )
@@ -756,8 +756,9 @@ def check_og_assets(failures: list[str]) -> None:
         "archive.png",
         "albums.png",
         "post-trader-manual.png",
-        "post-yunnan-sichuan-2026.png",
+        "post-elaina.png",
         "album-daocheng-yading.png",
+        "album-jingdezhen-trip.png",
     ]
     for name in expected_pngs:
         png = DIST_DIR / "og" / name
@@ -770,7 +771,7 @@ def check_og_assets(failures: list[str]) -> None:
     html_expectations = [
         ("index.html", "/og/site.png?v="),
         ("albums/index.html", "/og/albums.png?v="),
-        ("posts/yunnan-sichuan-2026/index.html", "/og/post-yunnan-sichuan-2026.png?v="),
+        ("posts/trader-manual/index.html", "/og/post-trader-manual.png?v="),
         ("albums/daocheng-yading/index.html", "/og/album-daocheng-yading.png?v="),
     ]
     for rel_html, needle in html_expectations:
@@ -831,12 +832,12 @@ def run_footprint_and_links_checks(
     page.wait_for_timeout(150)
     inspector_title = (page.locator("[data-stop-title]").text_content() or "").strip()
     inspector_album_href = page.locator("[data-stop-album-link]").get_attribute("href") or ""
-    inspector_post_href = page.locator("[data-stop-post-link]").get_attribute("href") or ""
+    post_link_hidden = page.locator("[data-stop-post-link]").is_hidden()
     assert_true(
         "稻城亚丁" in inspector_title
         and inspector_album_href == "/albums/daocheng-yading/"
-        and "/posts/yunnan-sichuan-2026/#" in inspector_post_href,
-        f"Footprint node selection mismatch: title={inspector_title}, album={inspector_album_href}, post={inspector_post_href}",
+        and post_link_hidden is True,
+        f"Footprint node selection mismatch: title={inspector_title}, album={inspector_album_href}, postHidden={post_link_hidden}",
         failures,
     )
 
@@ -849,13 +850,18 @@ def run_footprint_and_links_checks(
         failures,
     )
 
-    # 2. Album detail -> travelogue anchor + journey prev/next links
+    # 2. Album detail migrated notes + journey prev/next links
     page.goto(f"{base_url}/albums/daocheng-yading/", wait_until="domcontentloaded")
     page.wait_for_timeout(250)
-    cta_href = page.locator(".album-post-cta").get_attribute("href") or ""
+    notes_text = page.locator(".album-notes").text_content() or ""
     assert_true(
-        cta_href.startswith("/posts/yunnan-sichuan-2026/#"),
-        f"Expected album-post-cta to link to yunnan-sichuan-2026 anchor, got {cta_href}",
+        "不小心打到黑车" in notes_text and "稻城亚丁海拔很高" in notes_text,
+        "Expected migrated travel notes on /albums/daocheng-yading/",
+        failures,
+    )
+    assert_true(
+        page.locator(".album-post-cta").count() == 0,
+        "Did not expect stale .album-post-cta after deleting travelogue posts",
         failures,
     )
     journey_hrefs = page.eval_on_selector_all(
@@ -869,21 +875,16 @@ def run_footprint_and_links_checks(
         failures,
     )
 
-    page.locator(".album-post-cta").click()
-    page.wait_for_load_state("domcontentloaded")
-    page.wait_for_timeout(300)
-    has_yading_anchor = page.evaluate('() => document.getElementById("稻城亚丁") !== null')
+    # 3. Jingdezhen migrated intro + full visible photo descriptions
+    page.goto(f"{base_url}/albums/jingdezhen-trip/", wait_until="domcontentloaded")
+    page.wait_for_timeout(250)
+    jdz_text = page.locator("#main-content .card-base").first.text_content() or ""
     assert_true(
-        has_yading_anchor is True,
-        "Expected #稻城亚丁 heading anchor on /posts/yunnan-sichuan-2026/",
-        failures,
-    )
-
-    # 3. Travelogue -> 9 related album stops
-    related_count = page.locator("#related-albums a.related-album-stop").count()
-    assert_true(
-        related_count == 9,
-        f"Expected 9 related album stop links on yunnan-sichuan-2026, got {related_count}",
+        "景德镇手工瓷业遗存" in jdz_text
+        and "御窑博物馆的建筑本体很有特色" in jdz_text
+        and "老国营宇宙瓷厂改建而成" in jdz_text
+        and "无语佛" in jdz_text,
+        "Expected full migrated Jingdezhen text on /albums/jingdezhen-trip/",
         failures,
     )
     ctx.close()

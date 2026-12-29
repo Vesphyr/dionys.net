@@ -31,7 +31,7 @@ function boxesOverlap(a: FootprintLabelBox, b: FootprintLabelBox): boolean {
   );
 }
 
-test("all 12 albums carry coords, region, and valid post relations", async () => {
+test("all 12 albums carry coords, region, migrated notes, and valid journey order", async () => {
   const albums = await scanAlbums();
   assert.equal(albums.length, 12);
 
@@ -41,28 +41,37 @@ test("all 12 albums carry coords, region, and valid post relations", async () =>
       Array.isArray(album.coords) && album.coords.length === 2,
       `album ${album.id} missing coords`,
     );
-    assert.ok(album.postSlug, `album ${album.id} missing postSlug`);
+    assert.ok(
+      Array.isArray(album.notes) && album.notes.length > 0,
+      `album ${album.id} missing migrated notes`,
+    );
+    assert.equal(
+      album.postSlug,
+      undefined,
+      `album ${album.id} should no longer link to deleted post`,
+    );
   }
 
-  const yunnanStops = getAlbumsForPost(albums, "yunnan-sichuan-2026");
+  const yunnanStops = albums
+    .filter((a) => a.journey?.id === "yunnan-sichuan-2026")
+    .sort((a, b) => (a.journey?.order ?? 0) - (b.journey?.order ?? 0));
   assert.equal(yunnanStops.length, 9);
   assert.deepEqual(
     yunnanStops.map((a) => a.journey?.order),
     [1, 2, 3, 4, 5, 6, 7, 8, 9],
   );
-  for (const stop of yunnanStops) {
-    assert.ok(stop.postAnchor, `journey stop ${stop.id} missing postAnchor`);
-    assert.match(
-      buildPostHref(stop.postSlug!, stop.postAnchor),
-      /^\/posts\/yunnan-sichuan-2026\/#/,
-    );
-  }
 
-  assert.equal(getAlbumsForPost(albums, "jingdezhen-trip").length, 1);
-  assert.equal(getAlbumsForPost(albums, "longhushan-2026").length, 1);
-  assert.equal(getAlbumsForPost(albums, "guangzhou-2026").length, 1);
+  const jingdezhen = albums.find((a) => a.id === "jingdezhen-trip");
+  assert.ok(jingdezhen);
+  assert.ok(jingdezhen.notes!.some((n) => n.includes("景德镇手工瓷业遗存")));
+  assert.ok(jingdezhen.photos.every((p) => (p.description?.length ?? 0) > 24));
+
   assert.equal(getAlbumsForPost(albums, "trader-manual").length, 0);
   assert.equal(getAlbumsForPost(albums, "elaina").length, 0);
+  assert.equal(
+    buildPostHref("trader-manual", "K线"),
+    "/posts/trader-manual/#K%E7%BA%BF",
+  );
 
   const firstNav = getJourneyNeighbors(albums, yunnanStops[0]);
   assert.ok(firstNav);

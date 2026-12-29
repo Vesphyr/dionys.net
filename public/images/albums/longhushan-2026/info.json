@@ -1,7 +1,7 @@
 {
   "mode": "external",
   "title": "鹰潭龙虎山",
-  "description": "江西鹰潭龙虎山原图影像记录（9 张）。",
+  "description": "2026 年 6 月，江西鹰潭龙虎山随拍。",
   "date": "2026-06-26",
   "location": "江西鹰潭",
   "tags": [
@@ -13,11 +13,13 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/longhushan-2026/01.jpg",
-  "postSlug": "longhushan-2026",
   "region": "江西",
   "coords": [
     116.97,
     28.11
+  ],
+  "notes": [
+    "2026/6/26，江西鹰潭龙虎山。"
   ],
   "photos": [
     {

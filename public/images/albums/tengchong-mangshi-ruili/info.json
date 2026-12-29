@@ -14,8 +14,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/tengchong-mangshi-ruili/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "腾冲--芒市--瑞丽",
   "region": "云南",
   "coords": [
     98.49,
@@ -27,6 +25,11 @@
     "order": 1,
     "shortLabel": "腾冲·芒市·瑞丽"
   },
+  "notes": [
+    "行程时间：2026/6/4 - 2026/6/6（2026毕业季滇川行全程：2026/6/4 - 2026/6/19）",
+    "路线：腾冲 / 芒市 / 瑞丽 → 大理 → 泸沽湖 → 玉龙雪山 → 虎跳峡 → 香格里拉 → 稻城亚丁 → 成都",
+    "靠近缅甸，别有风情。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/tengchong-mangshi-ruili/video-01.mp4",

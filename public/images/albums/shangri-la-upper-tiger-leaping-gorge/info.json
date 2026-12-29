@@ -13,8 +13,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "香格里拉上虎跳峡",
   "region": "云南",
   "coords": [
     100.06,
@@ -26,6 +24,10 @@
     "order": 5,
     "shortLabel": "上虎跳峡"
   },
+  "notes": [
+    "行程时间：2026/6/13",
+    "虎跳峡位于丽江与香格里拉之间，其中香格里拉虎跳峡的名气大于丽江虎跳峡的。虎跳峡分为上中下三个部分，上虎跳峡是景区景点，供一般游客参观，游玩时间2h足矣。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/shangri-la-upper-tiger-leaping-gorge/01.jpg",

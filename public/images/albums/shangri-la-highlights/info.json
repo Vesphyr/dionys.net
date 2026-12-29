@@ -13,8 +13,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/shangri-la-highlights/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "香格里拉转经筒普达措大经幡与松赞林寺",
   "region": "云南",
   "coords": [
     99.71,
@@ -26,6 +24,13 @@
     "order": 7,
     "shortLabel": "香格里拉"
   },
+  "notes": [
+    "行程时间：2026/6/14 - 2026/6/16",
+    "转经筒在龟山公园内，免费，而且比较有意思。",
+    "普达措就是个森林公园，休闲散步比较好，但门票挺贵的，也不惊艳，可以不去。",
+    "大经幡地点比较偏而且单独一个小小的景区，就骗骗小姑娘拍照出片了，很无聊纯诈骗。",
+    "松赞林寺还行，可以看看。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/shangri-la-highlights/01.jpg",

@@ -13,8 +13,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/dali-erhai/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "大理崇圣寺三塔与洱海",
   "region": "云南",
   "coords": [
     100.23,
@@ -26,6 +24,11 @@
     "order": 2,
     "shortLabel": "大理"
   },
+  "notes": [
+    "行程时间：2026/6/7 - 2026/6/9",
+    "来大理需做好防晒，大理的精华在于洱海。",
+    "6-8月为汛期需要注意，我在7号与8号被晒伤，9号开始云南长期处于雨天与阴天交替，自然景点不再出片。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/dali-erhai/01.jpg",

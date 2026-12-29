@@ -13,8 +13,6 @@
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/daocheng-yading/01.jpg",
-  "postSlug": "yunnan-sichuan-2026",
-  "postAnchor": "稻城亚丁",
   "region": "四川",
   "coords": [
     100.34,
@@ -26,6 +24,12 @@
     "order": 8,
     "shortLabel": "稻城亚丁"
   },
+  "notes": [
+    "行程时间：2026/6/17",
+    "稻城亚丁海拔很高且高海拔徒步与停留时间较长，需要注意高反，尽量轻装上阵。",
+    "我去的时候景区天气多变，由于对高考生免门票，当时游客很多，导致体验不是很好。",
+    "当晚离开景点后，不小心打到黑车，和5个高考生坐在商务车后两排，挤着到第二天9点，从稻城县坐到了成都市。"
+  ],
   "photos": [
     {
       "src": "/assets/posts/daocheng-yading/01.jpg",
