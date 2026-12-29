@@ -78,5 +78,21 @@
     "pic": "/music/cover/900000002.jpg",
     "url": "/music/900000002.m4a",
     "duration": 170658
+  },
+  {
+    "id": 900000005,
+    "name": "Battle Of Wuhan",
+    "artist": "Mangalf / Andreas Waldetoft",
+    "pic": "/music/cover/900000005.jpg",
+    "url": "/music/900000005.m4a",
+    "duration": 210821
+  },
+  {
+    "id": 900000006,
+    "name": "恋のEveryDay☆HappyDay (Full Size)",
+    "artist": "竹達彩奈",
+    "pic": "/music/cover/900000006.jpg",
+    "url": "/music/900000006.m4a",
+    "duration": 286800
   }
 ]
