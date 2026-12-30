@@ -27,15 +27,17 @@ const style = Astro.props.style;
 	class={className}
 	style={style}
 >
-	{
-		categories.map((c) => (
-			<ButtonLink
-				url={c.url}
-				badge={String(c.count)}
-				label={`${c.name.trim()} ${c.count} 篇文章`}
-			>
-				{c.name.trim()}
-			</ButtonLink>
-		))
-	}
+	<div class="grid grid-cols-2 lg:grid-cols-1 gap-1">
+		{
+			categories.map((c) => (
+				<ButtonLink
+					url={c.url}
+					badge={String(c.count)}
+					label={`${c.name.trim()} ${c.count} 篇文章`}
+				>
+					{c.name.trim()}
+				</ButtonLink>
+			))
+		}
+	</div>
 </WidgetLayout>

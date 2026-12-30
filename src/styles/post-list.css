@@ -1,5 +1,7 @@
 #post-list-container {
   min-height: 200px;
+  background: var(--surface-reading);
+  border: 1px solid var(--surface-reading-border);
   transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -10,39 +12,29 @@
 }
 
 #post-list-container .post-card-shell {
-  padding: 1.65rem 0.75rem;
+  padding: 1.15rem 1.5rem;
   border: none !important;
+  border-left: 2px solid transparent !important;
   box-shadow: none !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+#post-list-container .post-card-shell:hover {
+  background: var(--surface-tint) !important;
+  border-left-color: var(--primary) !important;
 }
 
 #post-list-container .post-card-shell + .post-card-shell::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 1.5rem;
+  right: 1.5rem;
   height: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--editorial-rule-subtle) 15%,
-    color-mix(in srgb, var(--primary) 48%, transparent) 50%,
-    var(--editorial-rule-subtle) 85%,
-    transparent
-  );
-}
-
-#post-list-container .post-card-shell + .post-card-shell::after {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 50%;
-  width: 10px;
-  height: 2px;
-  transform: translateX(-50%);
-  background: var(--primary);
-  pointer-events: none;
+  background: var(--editorial-rule-subtle);
 }
 
 .post-index-stamp {
@@ -87,37 +79,10 @@
   color: var(--primary) !important;
 }
 
-#post-list-container .post-card-shell .post-card-body::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1.65rem;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--primary) 72%, transparent) 0%,
-    color-mix(in srgb, var(--primary) 16%, transparent) 55%,
-    transparent 100%
-  );
-  opacity: 0;
-  transform: scaleX(0.92);
-  transform-origin: left center;
-  pointer-events: none;
-  transition:
-    opacity 0.22s ease,
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#post-list-container .post-card-shell:hover .post-card-body::after {
-  opacity: 1;
-  transform: scaleX(1);
-}
-
 #post-list-container .post-card-shell .post-card-excerpt {
   color: var(--excerpt-text);
   font-weight: 400;
-  line-height: 1.82;
+  line-height: 1.68;
 }
 
 #post-list-container > * {
@@ -142,7 +107,12 @@
 
 @media (max-width: 767px) {
   #post-list-container .post-card-shell {
-    padding: 1.35rem 0.25rem;
+    padding: 1rem 0.95rem;
+  }
+
+  #post-list-container .post-card-shell + .post-card-shell::before {
+    left: 0.95rem;
+    right: 0.95rem;
   }
 
   #post-list-container > :first-child {

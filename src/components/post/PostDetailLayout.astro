@@ -80,18 +80,18 @@ const articleMeta = {
 		<div
 			id="post-container"
 			class:list={[
-				"card-base content-panel-card post-article-card z-10 px-4 md:px-12 pt-8 md:pt-10 pb-8 md:pb-10 relative w-full ",
+				"card-base content-panel-card post-article-card z-10 px-4 md:px-10 pt-5 md:pt-8 pb-8 md:pb-10 relative w-full ",
 				{},
 			]}
 		>
 			<div
-				class="post-reading-meta content-panel-meta flex flex-row flex-wrap items-center text-(--content-meta) gap-x-5 gap-y-2 md:gap-6 mb-4 md:mb-5 transition onload-animation"
+				class="post-reading-meta content-panel-meta flex flex-row flex-wrap items-center text-(--content-meta) gap-x-3.5 gap-y-1.5 md:gap-x-5 mb-2.5 md:mb-3.5 transition onload-animation text-[0.86rem]"
 			>
 				{
 					isPhotoOnly ? (
 						<div class="flex flex-row items-center">
 							<div
-								class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+								class="transition h-5 w-5 rounded-lg bg-(--line-divider) flex items-center justify-center mr-1.5"
 							>
 								<Icon name="material-symbols:photo-library" />
 							</div>
@@ -102,7 +102,7 @@ const articleMeta = {
 					) : (
 						<div class="flex flex-row items-center">
 							<div
-								class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+								class="transition h-5 w-5 rounded-lg bg-(--line-divider) flex items-center justify-center mr-1.5"
 							>
 								<Icon name="material-symbols:notes-rounded" />
 							</div>
@@ -116,7 +116,7 @@ const articleMeta = {
 					!isPhotoOnly && (
 						<div class="flex flex-row items-center">
 							<div
-								class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+								class="transition h-5 w-5 rounded-lg bg-(--line-divider) flex items-center justify-center mr-1.5"
 							>
 								<Icon
 									name="material-symbols:schedule-outline-rounded"
@@ -128,7 +128,7 @@ const articleMeta = {
 						</div>
 					)
 				}
-				<div class="ml-auto flex flex-wrap items-center gap-2">
+				<div class="ml-auto flex flex-wrap items-center gap-1.5">
 					{relatedAlbums.length > 0 && (
 						<a
 							href={
@@ -136,7 +136,7 @@ const articleMeta = {
 									? `/albums/${relatedAlbums[0].id}/`
 									: "#related-albums"
 							}
-							class="profile-social-btn rounded-lg min-h-11 md:min-h-9 px-3 py-1.5 gap-1.5 text-xs font-medium"
+							class="profile-social-btn rounded-lg min-h-11 md:min-h-9 px-2.5 py-1 gap-1 text-xs font-medium"
 						>
 							<Icon
 								name="material-symbols:photo-library"
@@ -152,7 +152,7 @@ const articleMeta = {
 					<button
 						type="button"
 						data-copy-post-link
-						class="profile-social-btn rounded-lg min-h-11 md:min-h-9 px-3 py-1.5 gap-1.5 text-xs font-medium cursor-pointer"
+						class="profile-social-btn rounded-lg min-h-11 md:min-h-9 px-2.5 py-1 gap-1 text-xs font-medium cursor-pointer"
 					>
 						<Icon name="material-symbols:link-rounded" class="text-sm text-(--primary)" />
 						<span data-copy-post-link-text aria-live="polite">复制链接</span>
@@ -162,15 +162,15 @@ const articleMeta = {
 
 			<div class="relative onload-animation">
 				<h1
-					class="content-panel-title post-article-title transition w-full block font-bold mb-4 md:mb-5"
+					class="content-panel-title post-article-title transition w-full block font-bold mb-2.5 md:mb-3.5"
 				>
 					{entry.data.title}
 				</h1>
 			</div>
 
-			<div class="onload-animation border-b border-[color:var(--editorial-rule)] pb-5 mb-7">
+			<div class="onload-animation border-b border-[color:var(--editorial-rule)] pb-3.5 md:pb-4 mb-5 md:mb-6">
 				<PostMetadata
-					className="mb-1"
+					className="mb-0"
 					published={entry.data.published}
 					updated={entry.data.updated}
 					category={entry.data.category || undefined}

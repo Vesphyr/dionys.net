@@ -441,8 +441,8 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         }"""
     )
     assert_true(
-        about_opacity == "0.22",
-        f"Desktop /about/ night tower opacity expected 0.22, got {about_opacity}",
+        about_opacity == "0.18",
+        f"Desktop /about/ night tower opacity expected 0.18, got {about_opacity}",
         failures,
     )
 
@@ -469,8 +469,8 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         )
         assert_true(
             about_day_opacity is not None
-            and abs(float(about_day_opacity) - 0.18) <= 0.005,
-            f"Desktop /about/ day tower opacity expected 0.18, got {about_day_opacity}",
+            and abs(float(about_day_opacity) - 0.14) <= 0.005,
+            f"Desktop /about/ day tower opacity expected 0.14, got {about_day_opacity}",
             failures,
         )
 
@@ -588,8 +588,8 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         '() => { const c = document.getElementById("bg-gold-dust"); return c ? getComputedStyle(c).opacity : null; }'
     )
     assert_true(
-        mobile_post_opacity == "0.18",
-        f"Mobile post tower opacity expected 0.18, got {mobile_post_opacity}",
+        mobile_post_opacity == "0.08",
+        f"Mobile post tower opacity expected 0.08, got {mobile_post_opacity}",
         failures,
     )
 
@@ -785,8 +785,8 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         '() => { const c = document.getElementById("bg-gold-dust"); return c ? getComputedStyle(c).opacity : null; }'
     )
     assert_true(
-        mobile_about_opacity == "0.18",
-        f"Mobile /about/ tower opacity expected 0.18, got {mobile_about_opacity}",
+        mobile_about_opacity == "0.08",
+        f"Mobile /about/ tower opacity expected 0.08, got {mobile_about_opacity}",
         failures,
     )
     m_ctx.close()
@@ -871,6 +871,8 @@ def run_footprint_and_links_checks(
         failures,
     )
 
+    page.locator("[data-footprint-disclosure] summary").click()
+    page.wait_for_timeout(150)
     page.locator('[data-map-node="daocheng-yading"]').click()
     page.wait_for_timeout(150)
     inspector_title = (page.locator("[data-stop-title]").text_content() or "").strip()

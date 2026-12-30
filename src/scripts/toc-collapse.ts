@@ -6,10 +6,11 @@ function getStoredCollapsed(): boolean {
   try {
     const val = localStorage.getItem(TOC_STORAGE_KEY);
     if (val === "false") return false;
+    if (val === "true") return true;
   } catch {
     // Ignore storage errors in private browsing.
   }
-  return true;
+  return window.innerWidth < 1280;
 }
 
 function setStoredCollapsed(collapsed: boolean): void {

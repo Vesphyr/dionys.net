@@ -212,7 +212,11 @@ const skipToContentLabel = "跳转到正文";
         day: "#efe5d0",
       };
       document.documentElement.setAttribute("data-theme", constructMode);
-      if (storedTocCollapsed === "false") {
+      const defaultTocOpen = window.innerWidth >= 1280;
+      if (
+        storedTocCollapsed === "false" ||
+        (storedTocCollapsed === null && defaultTocOpen)
+      ) {
         document.documentElement.dataset.tocPref = "open";
       }
       const themeColorMeta = document.querySelector('meta[name="theme-color"]');

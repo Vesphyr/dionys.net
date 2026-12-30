@@ -21,29 +21,30 @@ const albumsOg = resolveGeneratedOgImage(
 	ogImageHeight={albumsOg.height}
 	jsonLdType="collection"
 	breadcrumbs={[{ name: "相册", url: "/albums/" }]}
+	showSidebar={false}
 >
 	<script>
 		import "../scripts/albums-footprint.ts";
 	</script>
 
 	<div class="flex w-full relative min-h-32">
-		<div class="card-base albums-page-card z-10 px-4 md:px-6 py-6 relative w-full">
-			<div class="page-header mb-6 border-b border-[color:var(--editorial-rule)] pb-5">
+		<div class="card-base albums-page-card z-10 px-4 md:px-6 py-5 relative w-full">
+			<div class="page-header mb-4 border-b border-[color:var(--editorial-rule)] pb-3.5">
 				<h1
-					class="text-[1.85rem] md:text-[2rem] font-bold text-90 mb-2.5 relative pl-4
+					class="text-[1.75rem] md:text-[1.9rem] font-bold text-90 mb-1.5 relative pl-4
                   before:w-1 before:h-7 before:bg-(--primary)
                   before:absolute before:top-1/2 before:-translate-y-1/2 before:left-0"
 				>
 					相册
 				</h1>
-				<p class="text-[1.05rem] text-60 leading-8 max-w-(--reading-measure)">
-					旅途与日常随拍。点选路线图站位或按地区筛选，行程记录已收纳于各相册内。
+				<p class="text-[0.98rem] text-60 leading-7 max-w-(--reading-measure) m-0">
+					旅途与日常随拍。按地区筛选或展开足迹路线图点选站位。
 				</p>
 			</div>
 
 			<FootprintMap albums={albumsData} />
 
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-6" data-albums-grid>
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-albums-grid>
 				{
 					albumsData.map((album, index) => {
 						const media = countAlbumMedia(album);
@@ -84,7 +85,7 @@ const albumsOg = resolveGeneratedOgImage(
 													]
 														.filter(Boolean)
 														.join(", ")}
-													sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 294px"
+													sizes="(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 360px"
 												/>
 											)}
 											<img
@@ -96,7 +97,7 @@ const albumsOg = resolveGeneratedOgImage(
 												}
 												sizes={
 													album.coverThumb
-														? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 294px"
+														? "(max-width: 767px) 92vw, (max-width: 1023px) 46vw, 360px"
 														: undefined
 												}
 												width={840}
