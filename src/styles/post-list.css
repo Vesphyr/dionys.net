@@ -1,7 +1,5 @@
 #post-list-container {
   min-height: 200px;
-  background: var(--surface-reading);
-  border: 1px solid var(--surface-reading-border);
   transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -12,7 +10,7 @@
 }
 
 #post-list-container .post-card-shell {
-  padding: 1.15rem 1.5rem;
+  padding: 1.15rem 0.75rem;
   border: none !important;
   border-left: 2px solid transparent !important;
   box-shadow: none !important;
@@ -30,8 +28,8 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 1.5rem;
-  right: 1.5rem;
+  left: 0;
+  right: 0;
   height: 1px;
   pointer-events: none;
   background: var(--editorial-rule-subtle);
@@ -107,12 +105,12 @@
 
 @media (max-width: 767px) {
   #post-list-container .post-card-shell {
-    padding: 1rem 0.95rem;
+    padding: 1rem 0.25rem;
   }
 
   #post-list-container .post-card-shell + .post-card-shell::before {
-    left: 0.95rem;
-    right: 0.95rem;
+    left: 0;
+    right: 0;
   }
 
   #post-list-container > :first-child {

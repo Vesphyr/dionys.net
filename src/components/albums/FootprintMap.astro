@@ -24,28 +24,41 @@ const serializedStops = JSON.stringify(mapData.stops);
 {
 	plates.length > 0 && defaultStop && (
 		<section
-			class="footprint-panel mb-6 border border-[color:var(--editorial-rule-strong)] bg-(--card-bg)"
+			class="footprint-panel mb-8 border border-[color:var(--editorial-rule-strong)] bg-(--card-bg)"
 			aria-labelledby="footprint-map-heading"
 			data-footprint-root
 			data-stops={serializedStops}
 			data-selected-id={defaultStop.id}
 		>
+			<div class="footprint-header flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)]">
+				<div class="flex items-center gap-2.5">
+					<span class="w-1 h-4 bg-(--primary) shrink-0" aria-hidden="true" />
+					<h2 id="footprint-map-heading" class="text-base font-bold text-90 m-0">
+						足迹路线图
+					</h2>
+				</div>
+				<p class="text-xs text-50 tabular-nums m-0">
+					{mapData.summary.albumCount} 组影像 · {mapData.summary.regionCount} 省区 ·{" "}
+					{mapData.summary.journeyCount} 条跨省路线
+				</p>
+			</div>
+
 			<div
-				class="footprint-filters flex flex-wrap items-center gap-2 px-3.5 py-2.5 bg-(--filter-bar-bg)"
+				class="footprint-filters flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-(--filter-bar-bg)"
 				role="toolbar"
 				aria-label="按路线或地区筛选相册"
 			>
 				{mapData.filters.map((chip, idx) => (
 					<button
 						type="button"
-						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-11 md:min-h-10 md:min-w-10 px-2.5 py-1 text-sm font-medium border transition-colors cursor-pointer"
+						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-11 px-3 py-1.5 text-sm font-medium border transition-colors cursor-pointer"
 						data-footprint-filter
 						data-filter-type={chip.type}
 						data-filter-value={chip.value}
 						aria-pressed={idx === 0 ? "true" : "false"}
 					>
 						<span>{chip.label}</span>
-						<span class="ml-1 text-xs opacity-75 tabular-nums">({chip.count})</span>
+						<span class="ml-1.5 text-xs opacity-75 tabular-nums">({chip.count})</span>
 					</button>
 				))}
 				<span
@@ -57,26 +70,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 				</span>
 			</div>
 
-			<details class="footprint-map-disclosure border-t border-[color:var(--editorial-rule)]" data-footprint-disclosure>
-				<summary class="footprint-disclosure-summary flex items-center justify-between gap-3 min-h-11 md:min-h-10 px-3.5 py-2 cursor-pointer select-none list-none text-sm font-medium text-90">
-					<span class="flex items-center gap-2 min-w-0">
-						<span class="w-1 h-4 bg-(--primary) shrink-0" aria-hidden="true" />
-						<h2 id="footprint-map-heading" class="text-sm font-bold text-90 m-0 whitespace-nowrap">
-							足迹路线图
-						</h2>
-						<span class="hidden sm:inline text-xs text-50 tabular-nums font-normal truncate">
-							{mapData.summary.albumCount} 组影像 · {mapData.summary.regionCount} 省区 ·{" "}
-							{mapData.summary.journeyCount} 条跨省路线
-						</span>
-					</span>
-					<span class="footprint-disclosure-label inline-flex items-center gap-1 text-xs text-60 shrink-0">
-						<span class="footprint-label-closed">展开路线图</span>
-						<span class="footprint-label-open">收起路线图</span>
-						<Icon name="material-symbols:chevron-right-rounded" class="footprint-disclosure-chevron text-base transition-transform duration-200" />
-					</span>
-				</summary>
-
-				<div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-3 p-3 md:p-4 border-t border-[color:var(--editorial-rule-subtle)]">
+			<div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-3 p-3 md:p-4">
 				{plates.map(({ plate, kind }) => (
 					<div class="footprint-plate border border-[color:var(--editorial-rule)] bg-(--plate-bg) relative overflow-hidden">
 						<div class="flex items-baseline justify-between gap-2 px-3 py-1.5 border-b border-[color:var(--editorial-rule-subtle)] text-[0.72rem] tabular-nums">
@@ -400,7 +394,6 @@ const serializedStops = JSON.stringify(mapData.stops);
 					</a>
 				</div>
 			</div>
-			</details>
 		</section>
 	)
 }
@@ -408,30 +401,6 @@ const serializedStops = JSON.stringify(mapData.stops);
 <style>
 	.footprint-panel {
 		box-shadow: none;
-	}
-
-	.footprint-disclosure-summary::-webkit-details-marker {
-		display: none;
-	}
-
-	.footprint-disclosure-summary:hover {
-		background: var(--btn-plain-bg-hover);
-	}
-
-	.footprint-label-open {
-		display: none;
-	}
-
-	.footprint-map-disclosure[open] .footprint-label-closed {
-		display: none;
-	}
-
-	.footprint-map-disclosure[open] .footprint-label-open {
-		display: inline;
-	}
-
-	.footprint-map-disclosure[open] .footprint-disclosure-chevron {
-		transform: rotate(90deg);
 	}
 
 	.footprint-filter-btn {

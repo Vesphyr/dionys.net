@@ -48,28 +48,36 @@
 }
 
 @media (min-width: 1024px) {
-  #main-grid[data-is-post-page="false"][data-has-sidebar="true"]
-    #left-sidebar-column {
+  #main-grid[data-is-post-page="false"] #left-sidebar-column {
     position: sticky;
-    top: 1.25rem;
-    padding: 0.75rem 0.5rem 1rem;
-    background: var(--surface-reading);
-    border: 1px solid var(--surface-reading-border);
+    top: 1rem;
+    padding-right: 1.5rem;
+    padding-bottom: 5.5rem;
   }
 
-  /* 非文章页统一使用 var(--page-width)（75rem），与顶栏左右边缘严格对齐 */
+  /* 除文章页外的全部页面统一使用居中 65rem 主体宽度，与顶部导航栏对齐 */
   #main-grid[data-is-post-page="false"] {
-    max-width: var(--page-width);
-    gap: 2rem;
+    max-width: 65rem;
+    grid-template-columns: 19.5rem minmax(0, 1fr);
+    gap: 2.25rem;
     margin-inline: auto;
   }
 
-  #main-grid[data-is-post-page="false"][data-has-sidebar="true"] {
-    grid-template-columns: 16.5rem minmax(0, 1fr);
-  }
-
-  #main-grid[data-is-post-page="false"][data-has-sidebar="false"] {
-    grid-template-columns: minmax(0, 1fr);
+  #main-grid[data-is-post-page="false"] #left-sidebar-column::after {
+    content: "";
+    position: absolute;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    right: 0;
+    width: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--editorial-rule) 14%,
+      var(--editorial-rule) 86%,
+      transparent
+    );
   }
 
   /* 文章页保持 50rem（正文 44rem / ≈40 汉字）居中阅读栏，展开/收起目录时零重影 */
@@ -96,7 +104,7 @@
     display: block;
   }
 
-  /* 紧贴正文左侧的页边目录：克制底衬防止背景钢架干扰，零圆角零投影 */
+  /* 无框页边批注式目录：透明底、零外框/投影，紧贴正文左侧 */
   #main-grid[data-is-post-page="true"][data-toc-collapsed="false"]
     #left-sidebar-column,
   :root[data-toc-pref="open"]
@@ -107,9 +115,9 @@
     top: 5.5rem;
     width: var(--toc-width);
     max-width: var(--toc-width);
-    padding: 0.75rem 0.65rem 0.75rem 0.5rem;
-    background: var(--surface-reading);
-    border: 1px solid var(--surface-reading-border);
+    padding: 0;
+    background: transparent;
+    border: none;
     box-shadow: none;
     z-index: 40;
   }
@@ -155,14 +163,6 @@
   #main-grid,
   #main-grid > * {
     min-width: 0;
-  }
-
-  #main-grid[data-is-post-page="false"][data-has-sidebar="true"]
-    #left-sidebar-column {
-    background: var(--surface-reading);
-    border: 1px solid var(--surface-reading-border);
-    padding: 0.5rem 0.25rem;
-    margin-bottom: 1rem;
   }
 
   .mobile-no-sidebar {

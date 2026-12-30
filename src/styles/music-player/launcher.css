@@ -22,19 +22,19 @@
 }
 
 .music-player.hidden-mode {
-  width: 2.875rem;
-  height: 2.875rem;
-  min-width: 2.875rem;
-  max-width: 2.875rem;
-  min-height: 2.875rem;
-  max-height: 2.875rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  min-width: 3.25rem;
+  max-width: 3.25rem;
+  min-height: 3.25rem;
+  max-height: 3.25rem;
 }
 
 @media (min-width: 1280px) {
   .music-player.hidden-mode {
-    left: max(1.25rem, calc(50vw - 37.5rem - 4.1rem));
+    left: 3.5rem;
     right: auto;
-    bottom: 2rem;
+    bottom: 2.75rem;
     transform: none;
   }
 }
@@ -44,17 +44,17 @@
     --player-width: min(86dvw, 19.5rem);
     width: var(--player-width) !important;
     max-width: var(--player-width) !important;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
-    right: 0.75rem !important;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: 1rem !important;
   }
 
   .music-player.hidden-mode {
-    width: 2.75rem !important;
-    height: 2.75rem !important;
-    min-width: 2.75rem !important;
-    max-width: 2.75rem !important;
-    min-height: 2.75rem !important;
-    max-height: 2.75rem !important;
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    min-width: 3.25rem !important;
+    max-width: 3.25rem !important;
+    min-height: 3.25rem !important;
+    max-height: 3.25rem !important;
   }
 }
 
@@ -69,7 +69,7 @@
   -webkit-backdrop-filter: none;
   border: 1px solid var(--control-surface-border);
   box-shadow: none !important;
-  opacity: 0.88;
+  opacity: 0.96;
   cursor: pointer;
   transition:
     transform 0.18s ease,

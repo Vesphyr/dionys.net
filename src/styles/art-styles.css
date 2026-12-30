@@ -16,8 +16,6 @@ html[data-theme="night"] {
 
   --page-bg: #0a0909;
   --card-bg: #111010;
-  --surface-reading: rgba(13, 12, 12, 0.88);
-  --surface-reading-border: rgba(239, 229, 208, 0.14);
   --card-bg-transparent: rgba(14, 13, 13, 0.24);
   --display-panel-bg: rgba(12, 11, 11, 0.98);
   --btn-content: #f5efe2;
@@ -138,8 +136,6 @@ html[data-theme="day"] {
 
   --page-bg: #efe5d0;
   --card-bg: #e8dcc6;
-  --surface-reading: rgba(244, 236, 222, 0.9);
-  --surface-reading-border: rgba(21, 19, 19, 0.14);
   --card-bg-transparent: rgba(239, 229, 208, 0.72);
   --display-panel-bg: rgba(245, 237, 224, 0.98);
   --btn-content: #151313;
@@ -304,26 +300,15 @@ html[data-theme="day"] body::before {
   box-shadow: none !important;
 }
 
-/* 主要内容容器与文章页使用微透实体底衬（保留构成主义网格透出感，杜绝背景钢架压字） */
-:is(
-  #post-container.post-article-card,
-  .about-page-card,
-  #archive-panel,
-  .albums-page-card
-) {
-  background: var(--surface-reading) !important;
-  border: 1px solid var(--surface-reading-border) !important;
-}
-
 /* 长文下滑进入正文阅读态时，柔和压暗动态背景画布 */
 html[data-reading-dim="true"] #bg-gold-dust {
-  opacity: 0.24;
+  opacity: 0.34;
 }
 
 /* 文章页与关于页长文首屏即进入沉静阅读态，让位给正文，零羽化遮罩 */
 body.is-post-page #bg-gold-dust,
 body:has(.about-page-card) #bg-gold-dust {
-  opacity: 0.22;
+  opacity: 0.3;
 }
 
 :is(
@@ -423,36 +408,32 @@ html[data-theme="day"] .theme-label-day {
 
 @media (min-width: 768px) and (max-width: 1535px) {
   #bg-gold-dust {
-    opacity: 0.28;
+    opacity: 0.34;
   }
 
   html[data-theme="day"] #bg-gold-dust {
-    opacity: 0.2;
+    opacity: 0.26;
   }
 
   body.is-post-page #bg-gold-dust,
   body:has(.about-page-card) #bg-gold-dust {
-    opacity: 0.18;
+    opacity: 0.22;
   }
 
   html[data-theme="day"] body.is-post-page #bg-gold-dust,
   html[data-theme="day"] body:has(.about-page-card) #bg-gold-dust {
-    opacity: 0.14;
+    opacity: 0.18;
   }
 }
 
 @media (max-width: 767px) {
   #bg-gold-dust {
-    opacity: 0.12;
-  }
-
-  html[data-theme="day"] #bg-gold-dust {
-    opacity: 0.1;
+    opacity: 0.28;
   }
 
   body.is-post-page #bg-gold-dust,
   body:has(.about-page-card) #bg-gold-dust {
-    opacity: 0.08;
+    opacity: 0.18;
   }
 }
 

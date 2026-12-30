@@ -183,8 +183,8 @@
   }
 }
 
-/* 桌面端全站统一：导航栏与主体共享 var(--page-width)（75rem），
-   「Dionys」左缘与右侧切换按钮右缘严格对齐下方主容器左右边框。 */
+/* 桌面端全站统一：导航栏收窄至 65rem 并居中对齐主体，
+   「Dionys」左缘对齐头像框左缘（4.5rem），右侧切换按钮右缘对齐文章区右缘（1rem）。 */
 @media (min-width: 1024px) {
   #top-row:has(#navbar) {
     padding-inline: 0;
@@ -192,20 +192,20 @@
 
   #navbar .navbar-shell {
     display: grid;
-    max-width: var(--page-width);
-    padding-inline: 1rem;
+    max-width: 65rem;
+    padding-inline: 0;
     grid-template-columns: auto 1fr auto;
     column-gap: 1rem;
   }
 
   #navbar .navbar-shell::after {
-    left: 1rem;
+    left: 4.5rem;
     right: 1rem;
   }
 
   #navbar .navbar-brand {
     justify-self: start;
-    margin-left: 0;
+    margin-left: 4.5rem;
     padding-inline: 0;
     justify-content: flex-start;
   }
@@ -213,6 +213,6 @@
   #navbar .navbar-actions {
     justify-self: end;
     margin-left: 0;
-    margin-right: 0;
+    margin-right: 1rem;
   }
 }

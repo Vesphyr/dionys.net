@@ -58,12 +58,12 @@
 }
 
 .music-player.hidden-mode {
-  width: 2.875rem;
-  height: 2.875rem;
-  min-width: 2.875rem;
-  max-width: 2.875rem;
-  min-height: 2.875rem;
-  max-height: 2.875rem;
+  width: 3.25rem;
+  height: 3.25rem;
+  min-width: 3.25rem;
+  max-width: 3.25rem;
+  min-height: 3.25rem;
+  max-height: 3.25rem;
 }
 
 /* 展开态：紧凑竖版构成主义唱片卡，停靠右下角，封面约为原尺寸 4 倍面积（84×84），歌单在上方展开 */
@@ -106,12 +106,13 @@
   transform-origin: bottom right;
 }
 
-/* 桌面宽屏（>= 1280px）：收起态音浪按钮对齐主容器左侧外沿（与内容轴呼应） */
+/* 桌面宽屏（>= 1280px）：收起态音浪按钮停靠左下外留白立柱（x=56px），
+   避开左侧标尺/角标（<=38px）、侧栏（>=192px）以及右侧塔特林钢塔与 3 块 Proun 几何体。 */
 @media (min-width: 1280px) {
   .music-player.hidden-mode {
-    left: max(1.25rem, calc(50vw - 37.5rem - 4.1rem));
+    left: 3.5rem;
     right: auto;
-    bottom: 2rem;
+    bottom: 2.75rem;
     transform: none;
   }
 
@@ -124,7 +125,7 @@
   .music-player.hidden-mode .music-player-stack.is-hidden .music-error-toast {
     left: 0;
     right: auto;
-    bottom: calc(2.875rem + 0.65rem);
+    bottom: calc(3.25rem + 0.65rem);
   }
 
   .music-player .orb-now-playing {

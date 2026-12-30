@@ -3,17 +3,17 @@
     --player-width: min(86dvw, 19.5rem);
     width: var(--player-width) !important;
     max-width: var(--player-width) !important;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)) !important;
-    right: 0.75rem !important;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
+    right: 1rem !important;
   }
 
   .music-player.hidden-mode {
-    width: 2.75rem !important;
-    height: 2.75rem !important;
-    min-width: 2.75rem !important;
-    max-width: 2.75rem !important;
-    min-height: 2.75rem !important;
-    max-height: 2.75rem !important;
+    width: 3.25rem !important;
+    height: 3.25rem !important;
+    min-width: 3.25rem !important;
+    max-width: 3.25rem !important;
+    min-height: 3.25rem !important;
+    max-height: 3.25rem !important;
   }
 
   .music-player-stack {
