@@ -28,18 +28,7 @@ const albumsOg = resolveGeneratedOgImage(
 
 	<div class="flex w-full relative min-h-32">
 		<div class="card-base albums-page-card z-10 px-4 md:px-6 py-6 relative w-full">
-			<div class="page-header mb-6 border-b border-[color:var(--editorial-rule)] pb-5">
-				<h1
-					class="text-[1.85rem] md:text-[2rem] font-bold text-90 mb-2.5 relative pl-4
-                  before:w-1 before:h-7 before:bg-(--primary)
-                  before:absolute before:top-1/2 before:-translate-y-1/2 before:left-0"
-				>
-					相册
-				</h1>
-				<p class="text-[1.05rem] text-60 leading-8 max-w-(--reading-measure)">
-					旅途与日常随拍。点选路线图站位或按地区筛选，行程记录已收纳于各相册内。
-				</p>
-			</div>
+			<h1 class="sr-only">相册</h1>
 
 			<FootprintMap albums={albumsData} />
 

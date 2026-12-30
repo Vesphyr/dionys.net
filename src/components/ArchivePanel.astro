@@ -14,8 +14,6 @@ type ArchiveGroup = {
 const { sortedPosts = [] } = Astro.props;
 
 const groupsByYear = new Map<number, PostForList[]>();
-const categoryCounts = new Map<string, number>();
-let uncategorizedCount = 0;
 
 for (const post of sortedPosts) {
   const dateStr = formatDateToYYYYMMDD(post.data.published);
@@ -23,16 +21,7 @@ for (const post of sortedPosts) {
   const yearPosts = groupsByYear.get(year) ?? [];
   yearPosts.push(post);
   groupsByYear.set(year, yearPosts);
-
-  const cat = post.data.category?.trim() ?? "";
-  if (cat) {
-    categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
-  } else {
-    uncategorizedCount += 1;
-  }
 }
-
-const categories = [...categoryCounts.entries()].sort((a, b) => b[1] - a[1]);
 
 const groups: ArchiveGroup[] = [...groupsByYear.entries()]
   .sort((left, right) => right[0] - left[0])
@@ -66,18 +55,7 @@ function normalizeCategory(category: string | null | undefined) {
   data-post-count-label={postCountLabel}
   data-posts-count-label={postCountLabel}
 >
-  <div class="page-header mb-6 border-b border-[color:var(--editorial-rule)] pb-4">
-    <h1
-      class="editorial-page-title text-[1.85rem] md:text-[2rem] font-bold text-90 mt-0 mb-2 relative pl-4
-             before:w-1 before:h-7 before:bg-(--primary)
-             before:absolute before:top-1/2 before:-translate-y-1/2 before:left-0"
-    >
-      归档
-    </h1>
-    <p class="text-[0.95rem] text-60 leading-7 m-0 tabular-nums">
-      共 {sortedPosts.length} 篇文章，按时间与分类检索。
-    </p>
-  </div>
+  <h1 class="sr-only">归档</h1>
   <form
     role="search"
     data-archive-search-form
@@ -102,43 +80,6 @@ function normalizeCategory(category: string | null | undefined) {
       清空
     </button>
   </form>
-  {
-    (categories.length > 0 || uncategorizedCount > 0) && (
-      <nav
-        aria-label="分类筛选"
-        class="mb-5 flex flex-wrap items-center gap-2 border-b border-[color:var(--editorial-rule)] pb-4 text-xs"
-      >
-        <a
-          href="/archive/"
-          data-archive-category-link=""
-          class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
-        >
-          <span>全部</span>
-          <span class="text-50 tabular-nums">{sortedPosts.length}</span>
-        </a>
-        {categories.map(([cat, count]) => (
-          <a
-            href={`/archive/?category=${encodeURIComponent(cat)}`}
-            data-archive-category-link={cat}
-            class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
-          >
-            <span>{cat}</span>
-            <span class="text-50 tabular-nums">{count}</span>
-          </a>
-        ))}
-        {uncategorizedCount > 0 && (
-          <a
-            href="/archive/?uncategorized=true"
-            data-archive-category-link="__uncategorized__"
-            class="inline-flex items-center gap-1 min-h-11 md:min-h-9 border border-[color:var(--editorial-rule)] bg-(--surface-tint) px-3 py-2 md:py-1 text-85 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
-          >
-            <span>未分类</span>
-            <span class="text-50 tabular-nums">{uncategorizedCount}</span>
-          </a>
-        )}
-      </nav>
-    )
-  }
   <div
     data-archive-filter-bar
     class="hidden mb-5 flex items-center justify-between gap-3 rounded-none border border-(--primary)/30 bg-(--primary)/10 px-4 py-2.5 text-sm"
