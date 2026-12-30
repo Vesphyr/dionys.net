@@ -1,7 +1,7 @@
 {
   "name": "Dionys",
   "short_name": "Dionys",
-  "description": "Dionys 的个人站点：交易笔记、游记、随笔与相册。",
+  "description": "Dionys 的个人站点：交易笔记、角色档案与旅途相册。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

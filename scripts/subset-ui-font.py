@@ -7,7 +7,7 @@
 2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，font-display: swap）
    覆盖在 ≥3 个内容页中复用的共享字符。
 3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，font-display: swap）
-   按文档聚类精细拆分长尾与双页共享字符：单页独有 ≥60 字独立成片，双页共享 ≥12 字独立成片，避免短页与单篇陪下无关字符，并确保慢网加载完成后 100% 切换为朱雀仿宋不混排回退字体。
+   按文档聚类合并分片：单页独有 ≥200 字独立成片，双页共享 ≥50 字独立成片，其余按 ≤300 字合并，避免请求过于零碎导致慢网逐片闪变，并确保加载完成后 100% 切换为朱雀仿宋不混排回退字体。
 
 所有 @font-face 共用 "Zhuque Fangsong UI" 家族名且 unicode-range 严格互斥，
 字形与源字体 100% 一致，没有任何缺字或视觉降级。
@@ -191,9 +191,9 @@ def is_content_only_page(rel_posix: str) -> bool:
 
 def partition_content_buckets(
     rem_by_page: dict[str, set[str]],
-    dedicated_min: int = 60,
-    max_bucket_chars: int = 120,
-    pair_dedicated_min: int = 12,
+    dedicated_min: int = 200,
+    max_bucket_chars: int = 300,
+    pair_dedicated_min: int = 50,
 ) -> list[tuple[str, set[str]]]:
     df: Counter[str] = Counter()
     owners_by_char: dict[str, list[str]] = {}

@@ -107,7 +107,7 @@ const albumOg = resolveGeneratedOgImage(
 						class="album-post-cta inline-flex items-center min-h-11 rounded-none px-3.5 py-2 gap-1.5 text-sm font-medium transition-colors"
 					>
 						<Icon name="material-symbols:article-outline-rounded" class="text-base" />
-						<span>{album.postAnchor ? "阅读对应章节" : "阅读对应游记"}</span>
+						<span>{album.postAnchor ? "阅读对应章节" : "阅读对应文章"}</span>
 					</a>
 				)}
 			</div>
@@ -166,7 +166,7 @@ const albumOg = resolveGeneratedOgImage(
 
 			{album.notes && album.notes.length > 0 && (
 				<section
-					class="album-notes mb-8 max-w-(--reading-measure) border-l-2 border-(--primary) bg-(--filter-bar-bg) px-4 md:px-5 py-3.5 text-[0.98rem] leading-8 text-85 space-y-2.5"
+					class="album-notes mb-8 max-w-(--reading-measure) border-l-2 border-(--primary) bg-transparent px-4 md:px-5 py-3 text-[0.98rem] leading-8 text-85 space-y-2.5"
 					aria-label="行程笔记"
 				>
 					{album.notes.map((paragraph) => (
@@ -265,7 +265,7 @@ const albumOg = resolveGeneratedOgImage(
 									</picture>
 								</a>
 								{photo.description && photo.description.length > 24 ? (
-									<figcaption class="px-4 pt-3 pb-5 text-sm leading-relaxed text-85 bg-(--card-bg) border-t border-[color:var(--editorial-rule)]">
+									<figcaption class="px-4 pt-3 pb-5 text-sm leading-relaxed text-85 bg-transparent border-t border-[color:var(--editorial-rule)]">
 										<div class="flex items-baseline justify-between gap-2 mb-1.5">
 											<span class="font-bold text-90 text-[0.94rem] leading-snug text-balance">
 												{photo.title || photo.alt || album.title}
@@ -325,7 +325,7 @@ const albumOg = resolveGeneratedOgImage(
 						{journeyNav.prev ? (
 							<a
 								href={`/albums/${journeyNav.prev.id}/`}
-								class="journey-nav-card group flex items-center gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-(--filter-bar-bg) hover:border-(--primary) transition-colors"
+								class="journey-nav-card group flex items-center gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-transparent hover:border-(--primary) transition-colors"
 							>
 								<Icon
 									name="material-symbols:chevron-left-rounded"
@@ -346,7 +346,7 @@ const albumOg = resolveGeneratedOgImage(
 						{journeyNav.next ? (
 							<a
 								href={`/albums/${journeyNav.next.id}/`}
-								class="journey-nav-card group flex items-center justify-end gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-(--filter-bar-bg) hover:border-(--primary) transition-colors"
+								class="journey-nav-card group flex items-center justify-end gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-transparent hover:border-(--primary) transition-colors"
 							>
 								<div class="min-w-0 text-right">
 									<div class="text-xs text-50 tabular-nums mb-0.5">

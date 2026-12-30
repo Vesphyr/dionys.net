@@ -588,7 +588,8 @@
   }
 
   th:first-child,
-  td:first-child {
+  td:first-child,
+  td:nth-child(3):has(> strong) {
     white-space: nowrap;
   }
 

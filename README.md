@@ -1,6 +1,6 @@
 # Dionys
 
-Dionys 的自留地：资产拆解、路上见闻，还有纯粹因为喜欢而写下的东西。
+Dionys 的个人站点：交易笔记、角色档案与旅途相册。
 
 🔗 https://dionys.net
 
