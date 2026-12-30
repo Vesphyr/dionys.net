@@ -39,7 +39,6 @@ const stats = [
     icon: "material-symbols:calendar-clock-outline",
     label: "运行天数",
     value: initialRunningDays,
-    suffix: "天",
     dynamic: true,
     id: "running-days",
   },
@@ -65,9 +64,6 @@ const stats = [
             >
               {formatCount(stat.value)}
             </span>
-            {stat.suffix && (
-              <span class="text-[0.72rem] text-50 whitespace-nowrap">{stat.suffix}</span>
-            )}
           </div>
           <span class="text-75 font-medium text-[0.76rem] leading-tight whitespace-nowrap">
             {stat.label}

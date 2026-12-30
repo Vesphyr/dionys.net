@@ -1,17 +1,29 @@
 ---
 import { profileConfig } from "../config";
 import { url } from "../utils/url-utils";
+interface Props {
+	showDivider?: boolean;
+}
+
+const { showDivider = true } = Astro.props;
 const currentYear = new Date().getFullYear();
 ---
 
-<div class="arcane-divider arcane-divider-wide my-8 mx-auto w-2/3 max-w-md" aria-hidden="true">
-	<span class="arcane-divider-line"></span>
-	<span class="arcane-divider-star"></span>
-	<span class="arcane-divider-line"></span>
-</div>
+{
+	showDivider && (
+		<div class="arcane-divider arcane-divider-wide my-8 mx-auto w-2/3 max-w-md" aria-hidden="true">
+			<span class="arcane-divider-line"></span>
+			<span class="arcane-divider-star"></span>
+			<span class="arcane-divider-line"></span>
+		</div>
+	)
+}
 
 <footer
-	class="transition mb-24 lg:mb-12 flex flex-col items-center justify-center px-6"
+	class:list={[
+		"transition mb-24 lg:mb-12 flex flex-col items-center justify-center px-6",
+		{ "mt-8": !showDivider },
+	]}
 >
 	<div class="transition text-50 text-[13px] leading-6 text-center tabular-nums">
 		<div class="mb-2 tracking-wide flex flex-wrap items-center justify-center">

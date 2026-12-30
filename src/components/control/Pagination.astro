@@ -54,17 +54,7 @@ const isSinglePage = page.lastPage <= 1;
 ---
 
 {
-	isSinglePage ? (
-		<div
-			class:list={[className, "flex items-center justify-center gap-4 py-3"]}
-			style={style}
-			aria-hidden="true"
-		>
-			<span class="h-px w-16 bg-gradient-to-r from-transparent to-(--editorial-rule-strong)"></span>
-			<span class="h-2 w-2 bg-(--primary)"></span>
-			<span class="h-px w-16 bg-gradient-to-l from-transparent to-(--editorial-rule-strong)"></span>
-		</div>
-	) : (
+	!isSinglePage && (
 <nav
 	class:list={[className, "flex flex-row gap-3 justify-center"]}
 	style={style}
