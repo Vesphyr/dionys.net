@@ -4,10 +4,10 @@
 1. ZhuqueFangsong-Regular-UI.woff2（全站低优先级预加载，font-display: swap）
    仅覆盖首页、归档、相册列表、404、播放清单与动态 UI 组件文案，
    排除 /about/、文章正文与相册详情页的独有用字。
-2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，font-display: optional）
+2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，font-display: swap）
    覆盖在 ≥3 个内容页中复用的共享字符。
-3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，font-display: optional）
-   按文档聚类精细拆分长尾与双页共享字符：单页独有 ≥60 字独立成片，双页共享 ≥12 字独立成片，避免短页与单篇陪下无关字符，并在弱网下避免二次重排。
+3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，font-display: swap）
+   按文档聚类精细拆分长尾与双页共享字符：单页独有 ≥60 字独立成片，双页共享 ≥12 字独立成片，避免短页与单篇陪下无关字符，并确保慢网加载完成后 100% 切换为朱雀仿宋不混排回退字体。
 
 所有 @font-face 共用 "Zhuque Fangsong UI" 家族名且 unicode-range 严格互斥，
 字形与源字体 100% 一致，没有任何缺字或视觉降级。
@@ -526,7 +526,7 @@ def main() -> int:
                 output_path.name,
                 codepoints,
                 comment,
-                font_display="optional",
+                font_display="swap",
             )
         )
         slice_size = output_path.stat().st_size
@@ -554,7 +554,7 @@ def main() -> int:
                     interactive_path.name,
                     interactive_cps,
                     "播放器与动态提示按需字符分片（不预加载，按 unicode-range 按需拉取）。",
-                    font_display="optional",
+                    font_display="swap",
                 )
             )
             slice_size = interactive_path.stat().st_size

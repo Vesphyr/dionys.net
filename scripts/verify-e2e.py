@@ -933,6 +933,18 @@ def run_footprint_and_links_checks(
     ctx.close()
 
 
+def check_font_display_swap(failures: list[str]) -> None:
+    index_html = DIST_DIR / "index.html"
+    if not index_html.exists():
+        failures.append("Missing dist/index.html for font-display check")
+        return
+    html = index_html.read_text(encoding="utf-8", errors="ignore")
+    if "font-display:optional" in html or "font-display: optional" in html:
+        failures.append(
+            "Found font-display: optional in dist/index.html; all Zhuque/Crimson slices must use swap to avoid mixed fallback fonts"
+        )
+
+
 def main() -> int:
     if not DIST_DIR.exists():
         print(f"verify-e2e: dist directory not found: {DIST_DIR}", file=sys.stderr)
@@ -948,6 +960,7 @@ def main() -> int:
     try:
         check_no_scrim_in_dist(failures)
         check_og_assets(failures)
+        check_font_display_swap(failures)
         chrome = find_chrome_executable()
         with sync_playwright() as p:
             browser = (

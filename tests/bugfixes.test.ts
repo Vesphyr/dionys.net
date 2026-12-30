@@ -302,9 +302,11 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
   assert.equal(parsed.total, 479);
 });
 
-test("subset-ui-font.py uses font-display optional for non-UI slices and swap for UI slice", () => {
+test("subset-ui-font.py uses font-display swap for all slices and never emits optional", () => {
   const pyCode = [
-    "import importlib.util, inspect",
+    "import importlib.util, inspect, pathlib",
+    "src = pathlib.Path('scripts/subset-ui-font.py').read_text(encoding='utf-8')",
+    "assert 'font_display=\"optional\"' not in src and 'font-display: optional' not in src",
     "spec = importlib.util.spec_from_file_location('subset_ui_font', 'scripts/subset-ui-font.py')",
     "mod = importlib.util.module_from_spec(spec)",
     "spec.loader.exec_module(mod)",
@@ -312,8 +314,8 @@ test("subset-ui-font.py uses font-display optional for non-UI slices and swap fo
     "assert sig.parameters['dedicated_min'].default == 60",
     "assert sig.parameters['max_bucket_chars'].default == 120",
     "assert sig.parameters['pair_dedicated_min'].default == 12",
-    "assert 'font-display: swap;' in mod.render_font_face('UI.woff2', {0x4E2D}, 'ui', font_display='swap')",
-    "assert 'font-display: optional;' in mod.render_font_face('Content-1.woff2', {0x4E2D}, 'content', font_display='optional')",
+    "assert 'font-display: swap;' in mod.render_font_face('UI.woff2', {0x4E2D}, 'ui')",
+    "assert 'font-display: swap;' in mod.render_font_face('Content-1.woff2', {0x4E2D}, 'content', font_display='swap')",
   ].join("\n");
   const result = spawnSync("python3", ["-c", pyCode], { encoding: "utf-8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);

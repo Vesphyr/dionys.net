@@ -27,7 +27,7 @@ const style = Astro.props.style;
 	class={className}
 	style={style}
 >
-	<div class="grid grid-cols-2 lg:grid-cols-1 gap-1">
+	<div class="flex flex-col gap-1">
 		{
 			categories.map((c) => (
 				<ButtonLink

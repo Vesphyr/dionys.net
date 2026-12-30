@@ -5,8 +5,8 @@ import { url } from "../../utils/url-utils";
 import ImageWrapper from "../misc/ImageWrapper.astro";
 ---
 
-<div class="card-base content-panel-card profile-lacquer-card py-3 px-3 lg:py-3 lg:px-2 flex flex-row lg:flex-col items-center gap-4 lg:gap-0">
-  <div class="avatar-arcane-stage relative shrink-0 lg:mx-auto mt-0 lg:mt-2 mb-0 lg:mb-3 w-[76px] h-[76px] lg:w-[136px] lg:h-[136px] p-1 rounded-2xl">
+<div class="card-base content-panel-card profile-lacquer-card py-5 px-4 lg:py-3 lg:px-2 flex flex-col items-center text-center">
+  <div class="avatar-arcane-stage relative mx-auto mt-1 lg:mt-2 mb-3.5 lg:mb-3 w-[116px] h-[116px] lg:w-[136px] lg:h-[136px] p-1 rounded-2xl">
     <a
       aria-label="前往关于页面"
       href={url("/about/")}
@@ -28,7 +28,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
         width={136}
         height={136}
         widths={[136, 272]}
-        sizes="(max-width: 1023px) 76px, 136px"
+        sizes="(max-width: 1023px) 116px, 136px"
         loading="eager"
         aspectRatio="1/1"
       />
@@ -39,31 +39,31 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
         width={136}
         height={136}
         widths={[136, 272]}
-        sizes="(max-width: 1023px) 76px, 136px"
+        sizes="(max-width: 1023px) 116px, 136px"
         aspectRatio="1/1"
       />
     </a>
   </div>
-  <div class="min-w-0 flex-1 lg:w-full px-0 lg:px-1.5">
+  <div class="w-full px-0 lg:px-1.5">
     <div
-      class="font-bold text-lg lg:text-xl tracking-[0.06em] text-left lg:text-center mb-1 lg:mb-1.5 transition"
+      class="font-bold text-[1.3rem] lg:text-xl tracking-[0.08em] lg:tracking-[0.06em] text-center mb-2 lg:mb-1.5 transition"
       style="color: var(--text-main);"
     >
       {profileConfig.name}
     </div>
-    <div class="arcane-divider mb-2.5 hidden lg:flex" aria-hidden="true">
+    <div class="arcane-divider mb-3 lg:mb-2.5" aria-hidden="true">
       <span class="arcane-divider-line"></span>
       <span class="arcane-divider-star"></span>
       <span class="arcane-divider-line"></span>
     </div>
 
     <div
-      class="profile-bio-text relative lg:mx-auto mb-2.5 lg:mb-3 py-0 lg:py-1 text-[0.86rem] lg:text-[0.88rem] leading-snug lg:leading-relaxed text-left lg:text-center font-normal transition whitespace-pre-line"
+      class="profile-bio-text relative max-w-[16rem] mx-auto mb-4 lg:mb-3 py-0.5 lg:py-1 text-[0.94rem] lg:text-[0.88rem] leading-[1.7] lg:leading-relaxed text-center font-normal transition whitespace-pre-line"
     >
       <span class="block">{profileConfig.bio}</span>
     </div>
 
-    <div class="flex flex-wrap gap-x-2.5 lg:gap-x-3.5 gap-y-2 justify-start lg:justify-center mb-0 lg:mb-1">
+    <div class="flex flex-wrap gap-3.5 justify-center mb-0 lg:mb-1">
       {
         profileConfig.links.length > 1 &&
           profileConfig.links.map((item) => (
@@ -74,7 +74,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
               target="_blank"
               class="profile-social-btn h-11 w-11 lg:h-10 lg:w-10 rounded-lg active:scale-90"
             >
-              <Icon name={item.icon} class="text-[1.25rem] lg:text-[1.4rem]" />
+              <Icon name={item.icon} class="text-[1.35rem] lg:text-[1.4rem]" />
             </a>
           ))
       }
@@ -85,7 +85,7 @@ import ImageWrapper from "../misc/ImageWrapper.astro";
             aria-label={profileConfig.links[0].name}
             href={profileConfig.links[0].url}
             target="_blank"
-            class="btn-regular rounded-lg h-10 gap-2 px-3 font-bold active:scale-95"
+            class="btn-regular rounded-lg h-11 lg:h-10 gap-2 px-3 font-bold active:scale-95"
           >
             <Icon name={profileConfig.links[0].icon} class="text-[1.35rem]" />
             {profileConfig.links[0].name}
