@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -6,40 +5,6 @@ import { SKIP, visit } from "unist-util-visit";
 
 const ABOVE_FOLD_TEXT_CHAR_LIMIT = 240;
 const imageDimensionCache = new Map();
-const thumbHashCache = new Map();
-
-function getThumbHash(diskPath) {
-  const cached = thumbHashCache.get(diskPath);
-  if (cached !== undefined) return cached;
-  const hash = crypto
-    .createHash("sha1")
-    .update(fs.readFileSync(diskPath))
-    .digest("hex")
-    .slice(0, 8);
-  thumbHashCache.set(diskPath, hash);
-  return hash;
-}
-
-function getPostThumbVariant(src, suffix = ".thumb.webp") {
-  if (typeof src !== "string" || !src.startsWith("/assets/posts/")) {
-    return null;
-  }
-  const cleanPath = decodeURIComponent(src.split(/[?#]/, 1)[0]);
-  if (cleanPath.toLowerCase().endsWith(".thumb.webp")) return null;
-  if (!/\.(jpe?g|webp)$/i.test(cleanPath)) return null;
-  const thumbPublicPath = cleanPath.replace(/\.(jpe?g|webp)$/i, suffix);
-  const thumbDiskPath = path.join(
-    process.cwd(),
-    "public",
-    thumbPublicPath.slice(1),
-  );
-  if (!fs.existsSync(thumbDiskPath)) return null;
-  return `${thumbPublicPath}?v=${getThumbHash(thumbDiskPath)}`;
-}
-
-function getPostThumbPath(src) {
-  return getPostThumbVariant(src, ".thumb.webp");
-}
 
 export function resolveOrientedDimensions(meta) {
   if (!meta?.width || !meta?.height) return null;
@@ -208,58 +173,12 @@ export function rehypeImageWidth() {
     });
 
     await Promise.all(
-      localImages.map(async ({ node, props, src }) => {
+      localImages.map(async ({ props, src }) => {
         const dims = await getLocalImageDimensions(src);
         if (!dims) return;
         props.width ??= dims.width;
         props.height ??= dims.height;
         appendImgAspectRatio(props, props.width, props.height);
-        const thumbSrc = getPostThumbPath(src);
-        if (dims.width > 900) {
-          const sizes = props.sizes ?? "(max-width: 767px) 92vw, 760px";
-          const xsAvifSrc = getPostThumbVariant(src, ".thumb-480.avif");
-          const smAvifSrc = getPostThumbVariant(src, ".thumb-640.avif");
-          const avifSrc = getPostThumbVariant(src, ".thumb.avif");
-          const hasAvif = Boolean(xsAvifSrc || smAvifSrc || avifSrc);
-
-          if (thumbSrc) {
-            props["data-src"] ??= src;
-            props.src = thumbSrc;
-            props.srcSet = `${thumbSrc} 840w`;
-            props.sizes = sizes;
-          } else if (hasAvif) {
-            props["data-src"] ??= src;
-          }
-
-          if (hasAvif) {
-            const avifSrcSet = [
-              xsAvifSrc ? `${xsAvifSrc} 480w` : "",
-              smAvifSrc ? `${smAvifSrc} 640w` : "",
-              avifSrc ? `${avifSrc} 840w` : "",
-            ]
-              .filter(Boolean)
-              .join(", ");
-            const imgClone = {
-              type: "element",
-              tagName: "img",
-              properties: { ...props },
-              children: [],
-            };
-            const sourceNode = {
-              type: "element",
-              tagName: "source",
-              properties: {
-                type: "image/avif",
-                srcSet: avifSrcSet,
-                sizes,
-              },
-              children: [],
-            };
-            node.tagName = "picture";
-            node.properties = {};
-            node.children = [sourceNode, imgClone];
-          }
-        }
       }),
     );
   };

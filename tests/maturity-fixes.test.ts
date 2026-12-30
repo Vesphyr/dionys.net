@@ -8,13 +8,10 @@ import { isAllowedPlaylistVersion, onRequest } from "../functions/music/[file].t
 import { rehypeImageWidth } from "../src/plugins/rehype-enhancements.mjs";
 import { fetchLocalPlaylistSongs } from "../src/scripts/music-player/player-meting.ts";
 
-test("rehypeImageWidth wraps webp post images in AVIF picture with 480w/640w/840w while keeping original fallback", async () => {
+test("rehypeImageWidth keeps webp post images at original uncompressed quality with explicit dimensions", async () => {
   const src = "/assets/posts/trader-manual/chart01_kline-v3.webp";
-  const diskThumb = path.join(
-    process.cwd(),
-    "public/assets/posts/trader-manual/chart01_kline-v3.thumb.avif",
-  );
-  if (!fs.existsSync(diskThumb)) {
+  const diskFile = path.join(process.cwd(), "public", src.slice(1));
+  if (!fs.existsSync(diskFile)) {
     return;
   }
 
@@ -40,21 +37,15 @@ test("rehypeImageWidth wraps webp post images in AVIF picture with 480w/640w/840
   await rehypeImageWidth()(tree);
   const child = tree.children[0].children[0] as {
     tagName: string;
-    children: Array<{ tagName: string; properties: Record<string, unknown> }>;
+    properties: Record<string, unknown>;
   };
 
-  assert.equal(child.tagName, "picture");
-  const source = child.children[0];
-  const img = child.children[1];
-  assert.equal(source.tagName, "source");
-  assert.equal(source.properties.type, "image/avif");
-  const srcSet = String(source.properties.srcSet);
-  assert.match(srcSet, /chart01_kline-v3\.thumb-480\.avif\?v=[0-9a-f]{8} 480w/);
-  assert.match(srcSet, /chart01_kline-v3\.thumb-640\.avif\?v=[0-9a-f]{8} 640w/);
-  assert.match(srcSet, /chart01_kline-v3\.thumb\.avif\?v=[0-9a-f]{8} 840w/);
-  assert.equal(img.tagName, "img");
-  assert.equal(img.properties.src, src);
-  assert.equal(img.properties["data-src"], src);
+  assert.equal(child.tagName, "img");
+  assert.equal(child.properties.src, src);
+  assert.equal(child.properties["data-src"], undefined);
+  assert.equal(child.properties.srcSet, undefined);
+  assert.ok(Number(child.properties.width) > 900);
+  assert.ok(Number(child.properties.height) > 0);
 });
 
 test("parseUncategorizedParam rejects false/0/null and accepts empty/true/1", async () => {

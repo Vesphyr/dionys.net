@@ -1,18 +1,18 @@
 ---
 title: 《魔女之旅》伊蕾娜
 published: 2026-03-04
-image: "./guide/cover.webp"
+image: "/images/posts/elaina/cover.webp"
 description: 《魔女之旅》主角「灰之魔女」伊蕾娜的角色档案、战术自恋语录与各卷旅途经历。
 tags: [动画, 角色, 魔女之旅]
 category: 角色介绍
-pinned: true
+pinned: false
 ---
 
 > 「その可憐な少女は魔女であり、旅人でした。——そう、私です。」
 >
 > 「请别在意，我是个旅人，得继续旅行才行。」
 
-![《魔女之旅》伊蕾娜](./guide/cover.webp)
+![《魔女之旅》伊蕾娜](/images/posts/elaina/cover.webp)
 
 ## 角色档案
 
