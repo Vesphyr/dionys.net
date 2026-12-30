@@ -20,6 +20,8 @@ const AVIF_EFFORT = 4;
 const CONCURRENCY = 4;
 const SOURCE_EXTS = new Set([".jpg", ".jpeg", ".webp"]);
 const SOURCE_EXT_RE = /\.(jpe?g|webp)$/i;
+const EXCLUDED_TOP_DIRS = new Set(["trader-manual"]);
+const THUMB_FILE_RE = /\.thumb(?:-\d+)?\.(?:webp|avif)$/i;
 const FORCE = process.argv.includes("--force");
 
 const CONFIG_SIG = JSON.stringify({
@@ -35,6 +37,22 @@ const CONFIG_SIG = JSON.stringify({
   AVIF_EFFORT,
 });
 
+async function cleanupExcludedThumbs() {
+  let removed = 0;
+  for (const name of EXCLUDED_TOP_DIRS) {
+    const targetDir = path.join(POSTS_MEDIA_DIR, name);
+    if (!fs.existsSync(targetDir)) continue;
+    const entries = await fsp.readdir(targetDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isFile() && THUMB_FILE_RE.test(entry.name)) {
+        await fsp.unlink(path.join(targetDir, entry.name));
+        removed += 1;
+      }
+    }
+  }
+  return removed;
+}
+
 async function walkSources(dir) {
   if (!fs.existsSync(dir)) return [];
   const entries = await fsp.readdir(dir, { withFileTypes: true });
@@ -42,6 +60,9 @@ async function walkSources(dir) {
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
     if (entry.isDirectory()) {
+      if (dir === POSTS_MEDIA_DIR && EXCLUDED_TOP_DIRS.has(entry.name)) {
+        continue;
+      }
       files.push(...(await walkSources(fullPath)));
     } else if (
       entry.isFile() &&
@@ -127,7 +148,9 @@ async function processFile(filePath, stats, oldEntries, nextEntries) {
   const meta = await sharp(input).metadata();
   const orientation = meta.orientation ?? 1;
   const width =
-    orientation >= 5 && orientation <= 8 ? (meta.height ?? 0) : (meta.width ?? 0);
+    orientation >= 5 && orientation <= 8
+      ? (meta.height ?? 0)
+      : (meta.width ?? 0);
 
   if (width <= MIN_SOURCE_WIDTH) {
     stats.ignoredSmall += 1;
@@ -252,6 +275,7 @@ async function processFile(filePath, stats, oldEntries, nextEntries) {
 
 async function main() {
   const start = Date.now();
+  const removedExcluded = await cleanupExcludedThumbs();
   const manifest = await loadManifest();
   const nextEntries = {};
   const files = await walkSources(POSTS_MEDIA_DIR);
@@ -310,7 +334,7 @@ async function main() {
   const elapsed = ((Date.now() - start) / 1000).toFixed(1);
 
   console.log(
-    `[generate-image-thumbs] ${files.length} source image(s): webpGen=${stats.generated}, avifGen=${stats.avifGenerated}, avif640Gen=${stats.smAvifGenerated}, avif480Gen=${stats.xsAvifGenerated}, skipped=${stats.skipped}, small=${stats.ignoredSmall}, larger=${stats.ignoredLarger} | orig=${origMB}MB, webp840=${thumbMB}MB, avif840=${avifMB}MB, avif640=${smAvifMB}MB, avif480=${xsAvifMB}MB in ${elapsed}s`,
+    `[generate-image-thumbs] ${files.length} source image(s): webpGen=${stats.generated}, avifGen=${stats.avifGenerated}, avif640Gen=${stats.smAvifGenerated}, avif480Gen=${stats.xsAvifGenerated}, skipped=${stats.skipped}, small=${stats.ignoredSmall}, larger=${stats.ignoredLarger}, removedExcluded=${removedExcluded} | orig=${origMB}MB, webp840=${thumbMB}MB, avif840=${avifMB}MB, avif640=${smAvifMB}MB, avif480=${xsAvifMB}MB in ${elapsed}s`,
   );
 }
 

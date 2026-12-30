@@ -33,8 +33,6 @@ const photoDetailLabel =
 	videoCount > 0
 		? `${imageCount} 张照片 · ${videoCount} 段视频`
 		: `${imageCount} 张照片`;
-const mediaCompactLabel =
-	videoCount > 0 ? `${imageCount} 图 · ${videoCount} 视频` : `${imageCount} 图`;
 const minHeadingDepth =
 	headings.length > 0 ? Math.min(...headings.map((h) => h.depth)) : 2;
 const maxMobileTocDepth = minHeadingDepth + siteConfig.toc.depth - 1;
@@ -102,30 +100,16 @@ const articleMeta = {
 							</div>
 						</div>
 					) : (
-						<>
-							<div class="flex flex-row items-center">
-								<div
-									class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
-								>
-									<Icon name="material-symbols:notes-rounded" />
-								</div>
-								<div class="tabular-nums">
-									{formatCount(wordCount)} 字
-								</div>
+						<div class="flex flex-row items-center">
+							<div
+								class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
+							>
+								<Icon name="material-symbols:notes-rounded" />
 							</div>
-							{mediaTotal >= 5 && (
-								<div class="flex flex-row items-center">
-									<div
-										class="transition h-6 w-6 rounded-lg bg-(--line-divider) flex items-center justify-center mr-2"
-									>
-										<Icon name="material-symbols:photo-library" />
-									</div>
-									<div class="tabular-nums">
-										{mediaCompactLabel}
-									</div>
-								</div>
-							)}
-						</>
+							<div class="tabular-nums">
+								{formatCount(wordCount)} 字
+							</div>
+						</div>
 					)
 				}
 				{

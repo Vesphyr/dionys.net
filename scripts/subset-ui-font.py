@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """按全站渲染 HTML 实际用字，将「Zhuque Fangsong UI」拆分为互斥分片：
 
-1. ZhuqueFangsong-Regular-UI.woff2（全站低优先级预加载）
+1. ZhuqueFangsong-Regular-UI.woff2（全站低优先级预加载，font-display: swap）
    仅覆盖首页、归档、相册列表、404、播放清单与动态 UI 组件文案，
    排除 /about/、文章正文与相册详情页的独有用字。
-2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，按 unicode-range 按需拉取）
-   覆盖在 ≥2 个内容页中复用的共享字符。
-3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，按 unicode-range 按需拉取）
-   按文档聚类拆分长尾独有字符：单页独有 ≥200 字独立成片，其余小页打包成小分片。
+2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，font-display: optional）
+   覆盖在 ≥3 个内容页中复用的共享字符。
+3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，font-display: optional）
+   按文档聚类精细拆分长尾与双页共享字符：单页独有 ≥60 字独立成片，双页共享 ≥12 字独立成片，避免短页与单篇陪下无关字符，并在弱网下避免二次重排。
 
 所有 @font-face 共用 "Zhuque Fangsong UI" 家族名且 unicode-range 严格互斥，
 字形与源字体 100% 一致，没有任何缺字或视觉降级。
@@ -191,9 +191,9 @@ def is_content_only_page(rel_posix: str) -> bool:
 
 def partition_content_buckets(
     rem_by_page: dict[str, set[str]],
-    dedicated_min: int = 200,
-    max_bucket_chars: int = 300,
-    pair_dedicated_min: int = 25,
+    dedicated_min: int = 60,
+    max_bucket_chars: int = 120,
+    pair_dedicated_min: int = 12,
 ) -> list[tuple[str, set[str]]]:
     df: Counter[str] = Counter()
     owners_by_char: dict[str, list[str]] = {}
@@ -361,14 +361,19 @@ def cleanup_stale_slices(keep_names: set[str]) -> None:
                     path.unlink(missing_ok=True)
 
 
-def render_font_face(filename: str, codepoints: set[int], comment: str) -> str:
+def render_font_face(
+    filename: str,
+    codepoints: set[int],
+    comment: str,
+    font_display: str = "swap",
+) -> str:
     return (
         "@font-face {\n"
         '  font-family: "Zhuque Fangsong UI";\n'
         f'  src: url("/assets/fonts/{filename}") format("woff2");\n'
         "  font-weight: 100 900;\n"
         "  font-style: normal;\n"
-        "  font-display: swap;\n"
+        f"  font-display: {font_display};\n"
         f"  /* {comment} */\n"
         f"  unicode-range: {format_unicode_range(codepoints)};\n"
         "}\n"
@@ -516,7 +521,14 @@ def main() -> int:
             if bucket_tag == "Shared"
             else f"内容页字符分片 {bucket_tag}（不预加载，按 unicode-range 按需拉取）。"
         )
-        blocks.append(render_font_face(output_path.name, codepoints, comment))
+        blocks.append(
+            render_font_face(
+                output_path.name,
+                codepoints,
+                comment,
+                font_display="optional",
+            )
+        )
         slice_size = output_path.stat().st_size
         slice_summaries.append(
             f"{bucket_tag}={len(bucket_chars)}c/{len(codepoints)}g/{slice_size / 1024:.0f}KB"
@@ -542,6 +554,7 @@ def main() -> int:
                     interactive_path.name,
                     interactive_cps,
                     "播放器与动态提示按需字符分片（不预加载，按 unicode-range 按需拉取）。",
+                    font_display="optional",
                 )
             )
             slice_size = interactive_path.stat().st_size

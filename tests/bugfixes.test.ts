@@ -302,6 +302,23 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
   assert.equal(parsed.total, 479);
 });
 
+test("subset-ui-font.py uses font-display optional for non-UI slices and swap for UI slice", () => {
+  const pyCode = [
+    "import importlib.util, inspect",
+    "spec = importlib.util.spec_from_file_location('subset_ui_font', 'scripts/subset-ui-font.py')",
+    "mod = importlib.util.module_from_spec(spec)",
+    "spec.loader.exec_module(mod)",
+    "sig = inspect.signature(mod.partition_content_buckets)",
+    "assert sig.parameters['dedicated_min'].default == 60",
+    "assert sig.parameters['max_bucket_chars'].default == 120",
+    "assert sig.parameters['pair_dedicated_min'].default == 12",
+    "assert 'font-display: swap;' in mod.render_font_face('UI.woff2', {0x4E2D}, 'ui', font_display='swap')",
+    "assert 'font-display: optional;' in mod.render_font_face('Content-1.woff2', {0x4E2D}, 'content', font_display='optional')",
+  ].join("\n");
+  const result = spawnSync("python3", ["-c", pyCode], { encoding: "utf-8" });
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
 test("findActiveHeadingIndex skips heading layout read when parent .custom-md > section does not straddle offsetTop", async () => {
   const { findActiveHeadingIndex } = await import("../src/utils/toc-utils.ts");
   let headingCalls = 0;
