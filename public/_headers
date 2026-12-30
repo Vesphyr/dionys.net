@@ -1,21 +1,18 @@
-# Homepage HTML - short edge cache
+# Homepage HTML - short edge cache so deploys show up quickly
 /
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 
-# All non-personalized HTML pages - edge cache (matches homepage policy)
-# Keeps content fresh (s-maxage 5min) while serving stale during revalidation.
+# All non-personalized HTML pages - short edge cache (matches homepage policy)
+# Avoid duplicating /albums/ and /archive/ alongside their /* splats, because
+# Cloudflare Pages matches /* against the trailing-slash directory URL too.
 /about/
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
-/albums/
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 /albums/*
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
-/archive/
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 /archive/*
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 /posts/*
-  Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=3600
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 
 # RSS/Atom/Sitemap/Robots cache & CORS headers
 /atom.xml
