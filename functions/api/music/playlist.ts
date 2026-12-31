@@ -40,6 +40,7 @@ const VERSIONED_BODY = JSON.stringify(
 );
 const BASE_HEADERS: Record<string, string> = {
   "content-type": "application/json; charset=utf-8",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
   "cache-control":
     "public, max-age=300, s-maxage=300, stale-while-revalidate=86400",
   "x-content-type-options": "nosniff",

@@ -103,7 +103,9 @@
 
       const overflowDistance =
         songTitleText.scrollWidth - songTitleViewport.clientWidth;
-      shouldScrollSongTitle = overflowDistance > 2;
+      const nextScrolling = overflowDistance > 2;
+      const scrollingChanged = nextScrolling !== shouldScrollSongTitle;
+      shouldScrollSongTitle = nextScrolling;
       songTitleViewport.style.setProperty(
         "--song-title-scroll-distance",
         `${Math.max(overflowDistance, 0)}px`,
@@ -112,6 +114,28 @@
         "--song-title-scroll-duration",
         `${Math.min(Math.max(songTitleText.scrollWidth / 28, 8), 20)}s`,
       );
+      if (scrollingChanged) {
+        tick().then(() => {
+          if (
+            measureToken !== songTitleMeasureToken ||
+            isHidden ||
+            !songTitleViewport ||
+            !songTitleText
+          ) {
+            return;
+          }
+          const updatedOverflow =
+            songTitleText.scrollWidth - songTitleViewport.clientWidth;
+          songTitleViewport.style.setProperty(
+            "--song-title-scroll-distance",
+            `${Math.max(updatedOverflow, 0)}px`,
+          );
+          songTitleViewport.style.setProperty(
+            "--song-title-scroll-duration",
+            `${Math.min(Math.max(songTitleText.scrollWidth / 28, 8), 20)}s`,
+          );
+        });
+      }
     });
   }
 
@@ -836,6 +860,20 @@
     const handleResize = () => queueSongTitleMeasure();
     window.addEventListener("resize", handleResize);
     cleanups.push(() => window.removeEventListener("resize", handleResize));
+
+    let fontMeasureActive = true;
+    cleanups.push(() => {
+      fontMeasureActive = false;
+    });
+    if ("fonts" in document && document.fonts) {
+      document.fonts.addEventListener?.("loadingdone", handleResize);
+      cleanups.push(() =>
+        document.fonts.removeEventListener?.("loadingdone", handleResize),
+      );
+      void document.fonts.ready.then(() => {
+        if (fontMeasureActive) queueSongTitleMeasure();
+      });
+    }
 
     if ("ResizeObserver" in window && songTitleViewport) {
       const titleObserver = new ResizeObserver(() => queueSongTitleMeasure());

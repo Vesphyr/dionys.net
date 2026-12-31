@@ -148,7 +148,7 @@ registerPageScript("albums-footprint", {
           postLinkEl.href = stop.postHref;
           postLinkEl.hidden = false;
           if (postLabelEl) {
-            postLabelEl.textContent = stop.postLabel || "阅读对应游记";
+            postLabelEl.textContent = stop.postLabel || "阅读对应文章";
           }
         } else {
           postLinkEl.hidden = true;

@@ -447,7 +447,7 @@ async function loadPosts() {
       canonicalSlug,
       title: parseScalar(fm, "title") || canonicalSlug,
       description: parseScalar(fm, "description"),
-      category: parseScalar(fm, "category") || "随笔",
+      category: parseScalar(fm, "category") || "文章",
       published: parseScalar(fm, "published").slice(0, 10),
       coverPath: resolveDiskImage(image, path.dirname(filePath)),
     });
@@ -546,7 +546,7 @@ async function buildCardSpecs() {
     badge: "构成主义印本",
     meta: "DIONYS.NET",
     title: "Dionys",
-    description: "资产拆解、路上见闻，还有纯粹因为喜欢而写下的东西。",
+    description: "交易笔记、角色档案与旅途相册。",
     footnote: `${posts.length} 篇文章 · ${albums.length} 组相册 · 昼夜双版切换`,
     artworkMode: "proun",
     coverPaths: [],
@@ -569,7 +569,7 @@ async function buildCardSpecs() {
     badge: "文章归档",
     meta: `${posts.length} 篇收录`,
     title: "全部文章归档",
-    description: `按时间与分类整理的全部 ${posts.length} 篇文章，涵盖交易笔记、游记与随笔。`,
+    description: `按时间与分类整理的全部 ${posts.length} 篇文章，涵盖交易笔记与角色档案。`,
     footnote: `${categories.size} 个分类 · 支持关键词检索与筛选`,
     artworkMode: "archive",
     coverPaths: [],
@@ -613,7 +613,7 @@ async function buildCardSpecs() {
         `${album.journey.title} · 第 ${String(album.journey.order).padStart(2, "0")} 站`,
       );
     } else if (album.postSlug) {
-      footnoteParts.push("含对应游记");
+      footnoteParts.push("含对应文章");
     }
     specs.push({
       key: safeKey,

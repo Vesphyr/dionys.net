@@ -662,7 +662,7 @@ function buildNodeBase(album: AlbumGroup): FootprintNode {
     postLabel: album.postAnchor
       ? `阅读「${shortLabel}」章节`
       : album.postSlug
-        ? "阅读对应游记"
+        ? "阅读对应文章"
         : undefined,
     rawX: 0,
     rawY: 0,
@@ -918,7 +918,7 @@ export function buildFootprintMapData(albums: AlbumGroup[]): FootprintMapData {
       postLabel: album.postAnchor
         ? "阅读对应章节"
         : album.postSlug
-          ? "阅读对应游记"
+          ? "阅读对应文章"
           : undefined,
     };
   });

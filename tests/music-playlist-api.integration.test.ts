@@ -35,6 +35,10 @@ test("music playlist api returns local tracks without contacting upstream", asyn
   }
 
   assert.match(response.headers.get("cache-control") ?? "", /s-maxage=\d+/);
+  assert.equal(
+    response.headers.get("content-security-policy"),
+    "default-src 'none'; frame-ancestors 'none'",
+  );
 });
 
 test("music playlist api returns 304 when the etag matches", async () => {

@@ -24,7 +24,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 {
 	plates.length > 0 && defaultStop && (
 		<section
-			class="footprint-panel mb-8 border border-[color:var(--editorial-rule-strong)] bg-(--card-bg)"
+			class="footprint-panel mb-8 border border-[color:var(--editorial-rule-strong)] bg-transparent"
 			aria-labelledby="footprint-map-heading"
 			data-footprint-root
 			data-stops={serializedStops}
@@ -44,7 +44,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 			</div>
 
 			<div
-				class="footprint-filters flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-(--filter-bar-bg)"
+				class="footprint-filters flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-transparent"
 				role="toolbar"
 				aria-label="按路线或地区筛选相册"
 			>
@@ -321,7 +321,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 			</div>
 
 			{/* Accessible selected-stop inspector & action bar */}
-			<div class="footprint-inspector flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-[color:var(--editorial-rule)] bg-(--filter-bar-bg)">
+			<div class="footprint-inspector flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 border-t border-[color:var(--editorial-rule)] bg-transparent">
 				<div class="min-w-0">
 					<div class="flex flex-wrap items-center gap-2 text-xs mb-1 tabular-nums">
 						<span
@@ -390,7 +390,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 						class="profile-social-btn inline-flex items-center justify-center min-h-11 px-3.5 py-2 gap-1.5 text-sm font-medium"
 					>
 						<Icon name="material-symbols:article-outline-rounded" class="text-base text-(--primary)" />
-						<span data-stop-post-label>{defaultStop.postLabel || "阅读对应游记"}</span>
+						<span data-stop-post-label>{defaultStop.postLabel || "阅读对应文章"}</span>
 					</a>
 				</div>
 			</div>
@@ -404,7 +404,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 	}
 
 	.footprint-filter-btn {
-		background: var(--card-bg);
+		background: transparent;
 		border-color: var(--editorial-rule-strong);
 		color: var(--text-main);
 	}
