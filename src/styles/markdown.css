@@ -461,9 +461,9 @@
     position: relative;
     font-style: normal;
     font-weight: inherit;
-    font-size: 0.98rem;
-    line-height: 1.88;
-    color: var(--article-muted-text);
+    font-size: 1.03rem;
+    line-height: 1.92;
+    color: var(--text-main);
     background: var(--blockquote-bg);
     border: none;
     border-left: 3px solid var(--primary);
@@ -471,7 +471,7 @@
     padding: 0.9rem 1.25rem 0.9rem 1.35rem;
 
     @media (min-width: 768px) {
-      font-size: 1.04rem;
+      font-size: 1.09rem;
     }
 
     > :first-child {
@@ -666,7 +666,8 @@
 
 .custom-md img,
 .custom-md .md-media-grid img {
-  border: 1px solid var(--editorial-rule);
+  border: 1px solid var(--editorial-rule-strong);
+  box-shadow: var(--plate-shadow);
 }
 
 .custom-md > section:nth-of-type(n + 2) {

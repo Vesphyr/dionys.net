@@ -37,37 +37,40 @@ const serializedStops = JSON.stringify(mapData.stops);
 						足迹路线图
 					</h2>
 				</div>
-				<p class="text-xs text-50 tabular-nums m-0">
-					{mapData.summary.albumCount} 组影像 · {mapData.summary.regionCount} 省区 ·{" "}
-					{mapData.summary.journeyCount} 条跨省路线
-				</p>
+				<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs text-50 tabular-nums">
+					<p class="m-0">
+						{mapData.summary.albumCount} 组影像 · {mapData.summary.regionCount} 省区 ·{" "}
+						{mapData.summary.journeyCount} 条跨省路线
+					</p>
+					<span class="hidden sm:inline opacity-40" aria-hidden="true">|</span>
+					<span
+						class="text-75"
+						data-footprint-status
+						aria-live="polite"
+					>
+						显示 {mapData.summary.albumCount} / {mapData.summary.albumCount} 组
+					</span>
+				</div>
 			</div>
 
 			<div
-				class="footprint-filters flex flex-wrap items-center gap-2 px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-transparent"
+				class="footprint-filters grid grid-cols-2 min-[380px]:grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-transparent"
 				role="toolbar"
 				aria-label="按路线或地区筛选相册"
 			>
 				{mapData.filters.map((chip, idx) => (
 					<button
 						type="button"
-						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-11 px-3 py-1.5 text-sm font-medium border transition-colors cursor-pointer"
+						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-0 sm:min-w-11 px-1.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap border transition-colors cursor-pointer"
 						data-footprint-filter
 						data-filter-type={chip.type}
 						data-filter-value={chip.value}
 						aria-pressed={idx === 0 ? "true" : "false"}
 					>
-						<span>{chip.label}</span>
-						<span class="ml-1.5 text-xs opacity-75 tabular-nums">({chip.count})</span>
+						<span class="truncate">{chip.label}</span>
+						<span class="ml-1 sm:ml-1.5 text-[0.68rem] sm:text-xs opacity-75 tabular-nums shrink-0">({chip.count})</span>
 					</button>
 				))}
-				<span
-					class="ml-auto text-xs text-50 tabular-nums"
-					data-footprint-status
-					aria-live="polite"
-				>
-					显示 {mapData.summary.albumCount} / {mapData.summary.albumCount} 组
-				</span>
 			</div>
 
 			<div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-3 p-3 md:p-4">
@@ -171,6 +174,7 @@ const serializedStops = JSON.stringify(mapData.stops);
 										width={plate.locator.frame.width}
 										height={plate.locator.frame.height}
 										fill="var(--card-bg)"
+										fill-opacity="0.96"
 										stroke="var(--editorial-rule-strong)"
 										stroke-width="1"
 									/>
@@ -432,12 +436,20 @@ const serializedStops = JSON.stringify(mapData.stops);
 
 	.footprint-locator-title {
 		font-size: 8px;
-		fill: var(--text-tertiary);
+		fill: var(--text-secondary);
+		stroke: var(--page-bg);
+		stroke-width: 2.5px;
+		paint-order: stroke;
+		stroke-linejoin: round;
 	}
 
 	.footprint-locator-label {
 		font-size: 8.5px;
 		fill: var(--text-main);
+		stroke: var(--card-bg);
+		stroke-width: 2px;
+		paint-order: stroke;
+		stroke-linejoin: round;
 	}
 
 	.footprint-node {

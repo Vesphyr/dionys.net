@@ -61,20 +61,33 @@ function normalizeCategory(category: string | null | undefined) {
     data-archive-search-form
     class="mb-4 flex items-stretch gap-2"
   >
-    <input
-      id="archive-search-input"
-      data-archive-search-input
-      type="search"
-      name="q"
-      placeholder="搜索文章标题、摘要、标签或分类…"
-      aria-label="搜索归档文章"
-      autocomplete="off"
-      class="w-full min-h-11 px-3.5 py-2 text-base bg-(--control-surface-bg) border border-(--control-surface-border) text-(--text-main) placeholder:text-(--text-tertiary) focus:border-(--primary) focus:outline-none rounded-none"
-    />
+    <div class="relative flex-1 min-w-0">
+      <svg
+        class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-(--content-meta)"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <input
+        id="archive-search-input"
+        data-archive-search-input
+        type="search"
+        name="q"
+        placeholder="搜索文章标题、摘要、标签或分类…"
+        aria-label="搜索归档文章"
+        autocomplete="off"
+        class="w-full min-h-11 pl-10 pr-3.5 py-2 text-base bg-transparent border border-[color:var(--editorial-rule)] text-(--text-main) placeholder:text-(--content-meta) focus:border-(--primary) focus:outline-none rounded-none transition-colors"
+      />
+    </div>
     <button
       type="button"
       data-archive-search-clear
-      class="hidden shrink-0 min-h-11 min-w-11 px-3.5 border border-(--control-surface-border) bg-(--control-surface-bg) text-sm text-85 hover:border-(--primary) hover:text-(--primary-text) cursor-pointer transition-colors"
+      class="hidden shrink-0 min-h-11 min-w-11 px-3.5 border border-[color:var(--editorial-rule)] bg-transparent text-sm text-85 hover:border-(--primary) hover:text-(--primary-text) cursor-pointer transition-colors"
       aria-label="清空搜索关键词"
     >
       清空

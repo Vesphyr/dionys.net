@@ -130,7 +130,10 @@ const { remarkPluginFrontmatter } = await render(entry);
 		line-height: 1.68;
 		font-weight: 430;
 		color: color-mix(in oklch, currentColor 93%, transparent);
-		text-wrap: wrap;
+		text-shadow:
+			0 0 8px var(--page-bg),
+			0 0 2px var(--page-bg);
+		text-wrap: pretty;
 		max-width: 44rem;
 	}
 

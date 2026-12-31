@@ -130,6 +130,8 @@
 
 @media (max-width: 520px) {
   #navbar .navbar-brand-text::after {
-    display: none;
+    margin-left: 0.3rem;
+    width: 5px;
+    height: 5px;
   }
 }

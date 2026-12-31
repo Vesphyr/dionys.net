@@ -148,10 +148,10 @@ html[data-theme="day"] {
   --btn-card-bg-active: rgba(200, 40, 28, 0.2);
 
   --text-main: #151313;
-  --text-secondary: rgba(21, 19, 19, 0.86);
-  --text-tertiary: rgba(21, 19, 19, 0.72);
+  --text-secondary: rgba(21, 19, 19, 0.9);
+  --text-tertiary: rgba(21, 19, 19, 0.78);
   --text-disabled: rgba(21, 19, 19, 0.42);
-  --content-meta: rgba(24, 21, 19, 0.66);
+  --content-meta: rgba(24, 21, 19, 0.74);
   --deep-text: #151313;
   --article-heading-color: #12100f;
   --article-body-text: rgba(24, 21, 19, 0.88);
@@ -317,6 +317,9 @@ body:has(.about-page-card) #bg-gold-dust {
   )
   :where(p, li):not(blockquote p, blockquote li) {
   color: var(--article-body-text);
+  text-shadow:
+    0 0 8px var(--page-bg),
+    0 0 2px var(--page-bg);
 }
 
 .profile-social-btn {
