@@ -20,19 +20,34 @@ test("formatDateToYYYYMMDD respects UTC+8 default and explicit timezone offset",
   );
 });
 
-test("getRunningDays respects the configured site timezone", () => {
+test("getRunningDays counts launch day inclusively in the configured site timezone", () => {
   assert.equal(
     getRunningDays("2026-03-03", 8, new Date("2026-04-15T00:30:00.000Z")),
-    43,
+    44,
   );
 
   assert.equal(
     getRunningDays("2026-03-03", -5, new Date("2026-03-04T04:30:00.000Z")),
-    0,
+    1,
   );
 
   assert.equal(
     getRunningDays("2026-03-03", -5, new Date("2026-03-04T05:30:00.000Z")),
+    2,
+  );
+
+  assert.equal(
+    getRunningDays("2026-01-01", 8, new Date("2025-12-31T15:59:59.000Z")),
+    0,
+  );
+
+  assert.equal(
+    getRunningDays("2026-01-01", 8, new Date("2025-12-31T16:00:00.000Z")),
     1,
+  );
+
+  assert.equal(
+    getRunningDays("2026-01-01", 8, new Date("2026-12-31T08:00:00.000Z")),
+    365,
   );
 });

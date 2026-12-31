@@ -50,9 +50,10 @@ export function getRunningDays(
     return 0;
   }
 
-  return Math.max(
-    0,
+  const dayDiff =
     getDayIndexAtTimeZone(referenceDate, timeZoneOffsetHours) -
-      getDayIndexAtTimeZone(startDate, timeZoneOffsetHours),
-  );
+    getDayIndexAtTimeZone(startDate, timeZoneOffsetHours);
+
+  // Include launch day itself as day 1.
+  return dayDiff < 0 ? 0 : dayDiff + 1;
 }
