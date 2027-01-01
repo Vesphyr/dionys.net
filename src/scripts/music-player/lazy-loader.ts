@@ -11,13 +11,48 @@ type InitialAutoPlayMode = "user" | "passive" | false;
 interface HydrateOptions {
   open: boolean;
   autoPlay: InitialAutoPlayMode;
+  songId?: string | number;
+}
+
+interface MusicStateDetail {
+  songId: string;
+  isPlaying: boolean;
+}
+
+declare global {
+  interface Window {
+    __musicLauncherBound?: boolean;
+    __dionysMusicState?: MusicStateDetail;
+  }
 }
 
 let mountPromise: Promise<void> | null = null;
 let autoStartAttempted = false;
 let pendingOpenOnMount = false;
 let pendingFocusOnMount = false;
+let pendingSongId: string | number | undefined;
 const musicCssHrefs = new Set<string>();
+
+function syncMusicCardStates(state?: MusicStateDetail): void {
+  const current = state ?? window.__dionysMusicState;
+  for (const btn of document.querySelectorAll<HTMLElement>(
+    "[data-music-play-track]",
+  )) {
+    const id = btn.dataset.musicPlayTrack ?? "";
+    const active = Boolean(
+      current?.isPlaying && id && String(current.songId) === String(id),
+    );
+    btn.dataset.playing = active ? "true" : "false";
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+    const label = btn.querySelector<HTMLElement>("[data-music-play-label]");
+    if (label) {
+      label.textContent = active ? "暂停" : "播放";
+    }
+    btn
+      .closest("[data-music-card]")
+      ?.setAttribute("data-playing", active ? "true" : "false");
+  }
+}
 
 function isMusicPlayerStylesheet(href: string): boolean {
   return href.includes("MusicPlayer") && href.includes(".css");
@@ -67,6 +102,10 @@ async function hydrateMusicPlayer(
   const host = document.getElementById("music-player-host");
   if (!host || host.dataset.musicPlayerMounted === "true") return;
 
+  if (options.songId !== undefined) {
+    pendingSongId = options.songId;
+  }
+
   if (options.open) {
     pendingOpenOnMount = true;
     if (
@@ -105,23 +144,27 @@ async function hydrateMusicPlayer(
         Boolean(triggerBtn && document.activeElement === triggerBtn) ||
         currentHost.contains(document.activeElement);
       const openNow = options.open || pendingOpenOnMount;
+      const songIdNow = options.songId ?? pendingSongId;
 
       currentHost.replaceChildren();
       currentHost.dataset.musicPlayerMounted = "true";
       const PlayerComponent = MusicPlayer as unknown as Component<{
         initialOpen?: boolean;
         initialAutoPlay?: InitialAutoPlayMode;
+        initialSongId?: string | number;
       }>;
       mount(PlayerComponent, {
         target: currentHost,
         props: {
           initialOpen: openNow,
           initialAutoPlay: options.autoPlay,
+          initialSongId: songIdNow,
         },
       });
 
       pendingOpenOnMount = false;
       pendingFocusOnMount = false;
+      pendingSongId = undefined;
 
       if (openNow && focusStillInHost) {
         focusExpandedPlayer(currentHost);
@@ -183,6 +226,14 @@ export function initMusicPlayerLauncher(): void {
     }
   });
 
+  window.addEventListener("dionys:music-state", (event) => {
+    syncMusicCardStates((event as CustomEvent<MusicStateDetail>).detail);
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    syncMusicCardStates();
+  });
+
   document.addEventListener(
     "click",
     (event) => {
@@ -197,6 +248,30 @@ export function initMusicPlayerLauncher(): void {
       }
       const target = event.target;
       if (!(target instanceof Element)) return;
+
+      const trackBtn = target.closest<HTMLElement>("[data-music-play-track]");
+      if (trackBtn) {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        const rawId = trackBtn.dataset.musicPlayTrack;
+        if (!rawId) return;
+        autoStartAttempted = true;
+        const host = document.getElementById("music-player-host");
+        if (host && host.dataset.musicPlayerMounted === "true") {
+          window.dispatchEvent(
+            new CustomEvent("dionys:music-play-track", {
+              detail: { id: rawId },
+            }),
+          );
+        } else {
+          void hydrateMusicPlayer(trackBtn, {
+            open: false,
+            autoPlay: "user",
+            songId: rawId,
+          });
+        }
+        return;
+      }
 
       const launcherBtn = target.closest<HTMLElement>(
         "[data-music-launcher-btn]",

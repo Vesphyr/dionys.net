@@ -26,6 +26,7 @@
 
   export let initialOpen = false;
   export let initialAutoPlay: "user" | "passive" | false = false;
+  export let initialSongId: string | number | undefined = undefined;
 
   let playlistEndpoint = musicPlayerConfig.playlistEndpoint;
   const DEFAULT_AUDIO_VOLUME = 1;
@@ -297,13 +298,22 @@
                 (song) => String(song.id) === String(persisted.songId),
               )
             : -1;
-        currentIndex = savedIndex >= 0 ? savedIndex : 0;
+        const targetIndex =
+          initialSongId !== undefined
+            ? playlist.findIndex(
+                (song) => String(song.id) === String(initialSongId),
+              )
+            : -1;
+        const usePersisted = targetIndex < 0 && savedIndex >= 0;
+        currentIndex =
+          targetIndex >= 0 ? targetIndex : savedIndex >= 0 ? savedIndex : 0;
         pendingSeekTime =
-          savedIndex >= 0 &&
+          usePersisted &&
           typeof persisted.currentTime === "number" &&
           persisted.currentTime > 0
             ? persisted.currentTime
             : null;
+        initialSongId = undefined;
         willAutoPlay = autoPlay;
         loadSong(playlist[currentIndex], true, autoPlay);
         return true;
@@ -684,12 +694,24 @@
     startAudioLoadTimeout();
   }
 
+  function emitMusicState() {
+    if (typeof window === "undefined") return;
+    const detail = {
+      songId: currentSong.id ? String(currentSong.id) : "",
+      isPlaying,
+    };
+    (window as Window & { __dionysMusicState?: typeof detail }).__dionysMusicState =
+      detail;
+    window.dispatchEvent(new CustomEvent("dionys:music-state", { detail }));
+  }
+
   function handleAudioPlay() {
     clearPassiveRetry();
     isPlaying = true;
     userPaused = false;
     updateMediaSessionPlaybackState(true);
     savePersistedPlayerState({ songId: currentSong.id, userPaused: false });
+    emitMusicState();
     if (audio && !audio.muted) {
       fadeAudioVolume(audio, 0, DEFAULT_AUDIO_VOLUME, 240);
     }
@@ -700,6 +722,7 @@
     isLoading = false;
     isPlaying = false;
     updateMediaSessionPlaybackState(false);
+    emitMusicState();
     if (audio && currentSong.id) {
       savePersistedPlayerState({
         songId: currentSong.id,
@@ -933,6 +956,38 @@
     window.addEventListener("dionys:overlay-open", handleOverlayOpen);
     cleanups.push(() =>
       window.removeEventListener("dionys:overlay-open", handleOverlayOpen),
+    );
+
+    const handlePlayTrackRequest = async (event: Event) => {
+      const requestedId = (
+        event as CustomEvent<{ id?: string | number }>
+      ).detail?.id;
+      if (requestedId === undefined || requestedId === null) return;
+      clearPassiveRetry();
+      userPaused = false;
+      if (!playlistLoaded || playlist.length === 0) {
+        initialSongId = requestedId;
+        await lazyLoadPlaylist(true);
+        return;
+      }
+      const targetIndex = playlist.findIndex(
+        (song) => String(song.id) === String(requestedId),
+      );
+      if (targetIndex < 0) return;
+      if (targetIndex === currentIndex && isPlaying) {
+        audio?.pause();
+      } else if (targetIndex === currentIndex && !isPlaying) {
+        await togglePlay();
+      } else {
+        playSong(targetIndex, true);
+      }
+    };
+    window.addEventListener("dionys:music-play-track", handlePlayTrackRequest);
+    cleanups.push(() =>
+      window.removeEventListener(
+        "dionys:music-play-track",
+        handlePlayTrackRequest,
+      ),
     );
 
     return () => {
