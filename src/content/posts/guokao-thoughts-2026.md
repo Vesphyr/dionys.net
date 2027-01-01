@@ -2,7 +2,6 @@
 title: 关于国考的一点感想
 published: 2026-11-02
 description: 就业环境下国考竞争加剧、命题创新提速与自学的一点想法。
-tags: [随笔, 国考, 自学]
 category: 随笔
 ---
 

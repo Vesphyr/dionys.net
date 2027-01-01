@@ -4,12 +4,6 @@
   "description": "2026/6/12，玉龙雪山实地记录与防高反、路线提醒。",
   "date": "2026-06-12",
   "location": "云南丽江",
-  "tags": [
-    "旅行",
-    "云南",
-    "丽江",
-    "玉龙雪山"
-  ],
   "layout": "masonry",
   "columns": 3,
   "cover": "/assets/posts/lijiang-yulong-snow-mountain/01.jpg",

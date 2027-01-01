@@ -16,7 +16,6 @@ type BlogPostingSchemaInput = {
   pageUrl?: string | URL;
   imageUrl?: string;
   wordCount?: number;
-  tags?: string[];
   category?: string;
   defaultLang: string;
 };
@@ -32,7 +31,6 @@ export function buildBlogPostingJsonLd({
   pageUrl,
   imageUrl,
   wordCount,
-  tags,
   category,
   defaultLang,
 }: BlogPostingSchemaInput): Record<string, unknown> {
@@ -78,9 +76,6 @@ export function buildBlogPostingJsonLd({
   }
   if (typeof wordCount === "number" && wordCount > 0) {
     schema.wordCount = wordCount;
-  }
-  if (tags && tags.length > 0) {
-    schema.keywords = tags.join(", ");
   }
   if (category) {
     schema.articleSection = category;

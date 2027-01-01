@@ -2,7 +2,6 @@
 title: 读《政治的人生》
 published: 2026-06-28
 description: 读王沪宁 1994 年日记《政治的人生》的简要感想。
-tags: [读书, 随笔, 政治的人生]
 category: 随笔
 ---
 

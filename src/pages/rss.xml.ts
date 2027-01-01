@@ -19,13 +19,7 @@ export async function GET(context: APIContext): Promise<Response> {
   for (const post of posts) {
     const body = parseMarkdown(post.body);
     const content = await processImagesInContent(body, post, context);
-    const categories = Array.from(
-      new Set(
-        [post.data.category, ...(post.data.tags ?? [])].filter(
-          (item): item is string => Boolean(item),
-        ),
-      ),
-    );
+    const categories = post.data.category ? [post.data.category] : [];
 
     feed.push({
       title: post.data.title,

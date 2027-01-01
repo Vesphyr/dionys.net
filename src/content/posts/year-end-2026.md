@@ -2,7 +2,6 @@
 title: 2026 年终总结
 published: 2026-12-31
 description: 转折之年、K 型分化与对未来两三年人工智能影响的记录。
-tags: [随笔, 年终总结, AI]
 category: 随笔
 ---
 

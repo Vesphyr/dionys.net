@@ -14,7 +14,6 @@ const ARCHIVE_RESET_LINK_SELECTOR = "[data-archive-reset-link]";
 
 export interface ArchiveFilterState {
   selectedCategories: string[];
-  selectedTags: string[];
   showUncategorized: boolean;
   searchQuery: string;
 }
@@ -47,30 +46,9 @@ function getSelectedCategories(searchParams: URLSearchParams) {
     .filter((category) => category !== "");
 }
 
-function getSelectedTags(searchParams: URLSearchParams) {
-  return searchParams
-    .getAll("tag")
-    .map((tag) => tag.trim())
-    .filter((tag) => tag !== "");
-}
-
-function getPostTags(postElement: HTMLElement): string[] {
-  const raw = postElement.dataset.tags;
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.map((item) => String(item).trim()).filter(Boolean)
-      : [];
-  } catch {
-    return [];
-  }
-}
-
 function shouldShowPost(
   postElement: HTMLElement,
   selectedCategories: string[],
-  selectedTags: string[],
   showUncategorized: boolean,
   searchQuery: string,
 ) {
@@ -81,13 +59,6 @@ function shouldShowPost(
 
   if (selectedCategories.length > 0) {
     isVisible = category !== "" && selectedCategories.includes(category);
-  }
-
-  if (selectedTags.length > 0) {
-    const lowerPostTags = getPostTags(postElement).map((t) => t.toLowerCase());
-    isVisible =
-      isVisible &&
-      selectedTags.every((tag) => lowerPostTags.includes(tag.toLowerCase()));
   }
 
   if (showUncategorized) {
@@ -113,13 +84,11 @@ const ACTIVE_CATEGORY_CLASSES = [
 function syncActiveCategoryLinks(
   panel: HTMLElement,
   selectedCategories: string[],
-  selectedTags: string[],
   showUncategorized: boolean,
   searchQuery: string,
 ) {
   const hasAnyFilter =
     selectedCategories.length > 0 ||
-    selectedTags.length > 0 ||
     showUncategorized ||
     searchQuery.trim() !== "";
   const links = panel.querySelectorAll<HTMLAnchorElement>(
@@ -131,12 +100,8 @@ function syncActiveCategoryLinks(
       linkCategory === ""
         ? !hasAnyFilter
         : linkCategory === "__uncategorized__"
-          ? showUncategorized &&
-            selectedCategories.length === 0 &&
-            selectedTags.length === 0
-          : selectedCategories.includes(linkCategory) &&
-            selectedTags.length === 0 &&
-            !showUncategorized;
+          ? showUncategorized && selectedCategories.length === 0
+          : selectedCategories.includes(linkCategory) && !showUncategorized;
     if (isActive) {
       link.setAttribute("aria-current", "page");
       link.classList.add(...ACTIVE_CATEGORY_CLASSES);
@@ -177,7 +142,7 @@ function restoreArchivePanel(panel: HTMLElement) {
   panel
     .querySelector<HTMLElement>(ARCHIVE_FILTER_BAR_SELECTOR)
     ?.classList.add("hidden");
-  syncActiveCategoryLinks(panel, [], [], false, "");
+  syncActiveCategoryLinks(panel, [], false, "");
 }
 
 function applyArchiveFilters(panel: HTMLElement, state: ArchiveFilterState) {
@@ -189,7 +154,6 @@ function applyArchiveFilters(panel: HTMLElement, state: ArchiveFilterState) {
 
   const hasFilters =
     state.selectedCategories.length > 0 ||
-    state.selectedTags.length > 0 ||
     state.showUncategorized ||
     trimmedQuery !== "";
 
@@ -217,7 +181,6 @@ function applyArchiveFilters(panel: HTMLElement, state: ArchiveFilterState) {
       const isVisible = shouldShowPost(
         post,
         state.selectedCategories,
-        state.selectedTags,
         state.showUncategorized,
         trimmedQuery,
       );
@@ -249,7 +212,6 @@ function applyArchiveFilters(panel: HTMLElement, state: ArchiveFilterState) {
   syncActiveCategoryLinks(
     panel,
     state.selectedCategories,
-    state.selectedTags,
     state.showUncategorized,
     trimmedQuery,
   );
@@ -261,10 +223,7 @@ function applyArchiveFilters(panel: HTMLElement, state: ArchiveFilterState) {
     ARCHIVE_FILTER_LABEL_SELECTOR,
   );
   if (filterBar && filterLabel) {
-    const labels = [
-      ...state.selectedCategories,
-      ...state.selectedTags.map((tag) => `#${tag}`),
-    ];
+    const labels = [...state.selectedCategories];
     if (state.showUncategorized) {
       labels.push("未分类");
     }
@@ -302,7 +261,6 @@ registerPageScript("archive-panel", {
     const searchParams = new URLSearchParams(window.location.search);
     const state: ArchiveFilterState = {
       selectedCategories: getSelectedCategories(searchParams),
-      selectedTags: getSelectedTags(searchParams),
       showUncategorized: parseUncategorizedParam(
         searchParams.get("uncategorized"),
       ),
@@ -363,7 +321,6 @@ registerPageScript("archive-panel", {
       }
       event.preventDefault();
       state.selectedCategories = [];
-      state.selectedTags = [];
       state.showUncategorized = false;
       state.searchQuery = "";
       if (searchInput) {

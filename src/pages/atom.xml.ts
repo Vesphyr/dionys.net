@@ -58,13 +58,7 @@ export async function GET(context: APIContext): Promise<Response> {
       <name>${escapeXmlText(profileConfig.name)}</name>
     </author>`;
 
-    const categories = Array.from(
-      new Set(
-        [post.data.category, ...(post.data.tags ?? [])].filter(
-          (item): item is string => Boolean(item),
-        ),
-      ),
-    );
+    const categories = post.data.category ? [post.data.category] : [];
     for (const term of categories) {
       atomFeed += `
     <category term="${escapeXmlAttribute(term)}"></category>`;

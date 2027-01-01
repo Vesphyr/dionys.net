@@ -9,7 +9,6 @@ import type { AlbumGroup } from "../../types/album";
 import PostNavigation from "./PostNavigation.astro";
 import RelatedAlbums from "./RelatedAlbums.astro";
 import GiscusComments from "./GiscusComments.astro";
-import { getTagUrl } from "../../utils/url-utils";
 import { serializeJsonLd } from "../../utils/blog-schema";
 import { formatCount } from "../../utils/number-utils";
 interface Props {
@@ -43,7 +42,6 @@ const articleMeta = {
 	publishedTime: entry.data.published.toISOString(),
 	modifiedTime: (entry.data.updated ?? entry.data.published).toISOString(),
 	section: entry.data.category || undefined,
-	tags: entry.data.tags && entry.data.tags.length > 0 ? entry.data.tags : undefined,
 };
 ---
 
@@ -219,28 +217,6 @@ const articleMeta = {
 			<slot name="post-actions" />
 
 			<RelatedAlbums albums={relatedAlbums} />
-
-			{
-				entry.data.tags && entry.data.tags.length > 0 && (
-					<nav
-						class="mt-8 pt-6 border-t border-[color:var(--editorial-rule)] flex flex-wrap items-center gap-2 max-w-(--reading-measure)"
-						aria-label="文章标签"
-					>
-						<Icon
-							name="material-symbols:sell-outline"
-							class="text-base text-(--primary) mr-1 shrink-0"
-						/>
-						{entry.data.tags.map((tag: string) => (
-							<a
-								href={getTagUrl(tag)}
-								class="post-tag-chip inline-flex items-center min-h-11 md:min-h-8 px-3 py-1.5 md:py-1 text-xs font-medium bg-(--surface-tint) border border-[color:var(--editorial-rule)] text-75 hover:border-(--primary) hover:text-(--primary-text) transition-colors"
-							>
-								#{tag}
-							</a>
-						))}
-					</nav>
-				)
-			}
 		</div>
 	</div>
 

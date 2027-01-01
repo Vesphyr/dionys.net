@@ -3,7 +3,6 @@ title: 交易者手册（五）：风控、仓位与交易系统
 published: 2026-05-10
 description: 1R 风险预算、期望值与加仓规则、四倍周期联动、60 秒开仓清单与交易日志复盘。
 image: "/assets/posts/trader-manual/cover.webp"
-tags: [交易, 风控, 仓位管理, 交易系统]
 category: 交易笔记
 ---
 

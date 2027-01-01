@@ -3,7 +3,6 @@ title: 交易者手册（三）：实战指标与正交组合
 published: 2026-04-03
 description: EMA、VWAP、VRVP、ATR、ADX、RSI/MFI 与低滞后工具及正交指标组合速查表。
 image: "/assets/posts/trader-manual/cover.webp"
-tags: [交易, 技术指标, 订单流, 交易系统]
 category: 交易笔记
 ---
 

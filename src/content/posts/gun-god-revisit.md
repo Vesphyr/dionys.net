@@ -2,7 +2,6 @@
 title: 重温《枪神纪》
 published: 2026-05-26
 description: 重温小学时惊艳到自己的《枪神纪》及其漫画与动漫。
-tags: [游戏, 动漫, 枪神纪, 随笔]
 category: 随笔
 ---
 

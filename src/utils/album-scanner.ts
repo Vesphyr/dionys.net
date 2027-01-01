@@ -86,7 +86,6 @@ interface ExternalPhotoInfo {
   alt?: string;
   title?: string;
   description?: string;
-  tags?: string[];
   date?: string;
   location?: string;
   width?: number;
@@ -100,7 +99,6 @@ interface AlbumInfo {
   description?: string;
   date?: string;
   location?: string;
-  tags?: string[];
   layout?: AlbumGroup["layout"];
   columns?: number;
   cover?: string;
@@ -222,7 +220,6 @@ async function processAlbumFolder(
       info.date ||
       new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().split("T")[0],
     location: info.location || "",
-    tags: Array.isArray(info.tags) ? info.tags : [],
     layout: info.layout || "grid",
     columns: info.columns || 3,
     postSlug,
@@ -292,7 +289,7 @@ async function scanPhotos(
     files.map(async (file, index) => {
       const filePath = path.join(folderPath, file);
       const stats = fs.statSync(filePath);
-      const { baseName, tags } = parseFileName(file);
+      const baseName = parseFileName(file);
       const { width, height } = await readOrientedImageSize(filePath);
 
       return {
@@ -300,7 +297,6 @@ async function scanPhotos(
         src: `/images/albums/${albumId}/${file}`,
         alt: baseName,
         title: baseName,
-        tags,
         // Album dates follow the site's +8 (Asia/Shanghai) convention instead
         // of the UTC day, which can otherwise be a day behind local time.
         date: new Date(stats.mtime.getTime() + 8 * 60 * 60 * 1000)
@@ -347,7 +343,6 @@ async function processExternalPhotos(
         alt: photo.alt || photo.title || `Photo ${index + 1}`,
         title: photo.title,
         description: photo.description,
-        tags: Array.isArray(photo.tags) ? photo.tags : [],
         date:
           photo.date ||
           new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().split("T")[0],
@@ -360,20 +355,10 @@ async function processExternalPhotos(
   return results.filter((photo): photo is Photo => photo !== null);
 }
 
-function parseFileName(fileName: string): { baseName: string; tags: string[] } {
+function parseFileName(fileName: string): string {
   const parts = path.basename(fileName, path.extname(fileName)).split("_");
-
-  // Only treat the name as "title_tag1_tag2" when there are at least two
-  // underscores; a single underscore (IMG_2024.jpg) stays a plain filename.
   if (parts.length >= 3) {
-    return {
-      baseName: parts.slice(0, -2).join("_"),
-      tags: parts.slice(-2),
-    };
+    return parts.slice(0, -2).join("_");
   }
-
-  return {
-    baseName: path.basename(fileName, path.extname(fileName)),
-    tags: [],
-  };
+  return path.basename(fileName, path.extname(fileName));
 }

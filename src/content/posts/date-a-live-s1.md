@@ -2,7 +2,6 @@
 title: 看完《约战》第一季
 published: 2026-11-28
 description: 换了 27 寸 4K 显示器在 B 站看完《约战》第一季，顺便想起初中和逝去的青春。
-tags: [动画, 随笔, 约会大作战]
 category: 随笔
 ---
 

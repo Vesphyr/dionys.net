@@ -78,7 +78,7 @@ function normalizeCategory(category: string | null | undefined) {
         data-archive-search-input
         type="search"
         name="q"
-        placeholder="搜索文章标题、摘要、标签或分类…"
+        placeholder="搜索文章标题、摘要或分类…"
         aria-label="搜索归档文章"
         autocomplete="off"
         class="w-full min-h-11 pl-10 pr-3.5 py-2 text-base bg-transparent border border-[color:var(--editorial-rule)] text-(--text-main) placeholder:text-(--content-meta) focus:border-(--primary) focus:outline-none rounded-none transition-colors"
@@ -143,7 +143,6 @@ function normalizeCategory(category: string | null | undefined) {
               post.data.title,
               post.data.description ?? "",
               category,
-              ...(post.data.tags ?? []),
             ]
               .join(" ")
               .toLowerCase();
@@ -154,7 +153,6 @@ function normalizeCategory(category: string | null | undefined) {
                 class="group btn-plain block! [&.hidden]:hidden! min-h-11 md:h-11 w-full rounded-none border-b border-transparent hover:border-[color:var(--editorial-rule)] hover:bg-(--surface-tint) transition-all"
                 data-archive-post
                 data-category={category}
-                data-tags={JSON.stringify(post.data.tags ?? [])}
                 data-uncategorized={isUncategorized ? "true" : "false"}
                 data-search-text={searchText}
               >

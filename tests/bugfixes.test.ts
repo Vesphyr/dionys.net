@@ -276,7 +276,7 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
     "rem = {'posts/a/index.html': big_a | shared | pair, 'posts/b/index.html': big_b | shared | pair, 'albums/x/index.html': small_1 | shared, 'about/index.html': small_2}",
     "buckets = mod.partition_content_buckets(rem, dedicated_min=200, max_bucket_chars=300)",
     "names = [n for n, _ in buckets]",
-    "assert names[0] == 'Shared', names",
+    "assert names[0] == 'Shared-Low', names",
     "seen = set()",
     "for name, chars in buckets:",
     "    assert seen.isdisjoint(chars), f'overlap in {name}'",
@@ -293,7 +293,7 @@ test("subset-ui-font.py marks about/ as content-only and partitions buckets disj
     total: number;
   };
   assert.deepEqual(parsed.names, [
-    "Shared",
+    "Shared-Low",
     "Content-Pair-Misc",
     "Content-1",
     "Content-2",
@@ -311,9 +311,12 @@ test("subset-ui-font.py uses font-display swap for all slices and never emits op
     "mod = importlib.util.module_from_spec(spec)",
     "spec.loader.exec_module(mod)",
     "sig = inspect.signature(mod.partition_content_buckets)",
-    "assert sig.parameters['dedicated_min'].default == 200",
-    "assert sig.parameters['max_bucket_chars'].default == 300",
-    "assert sig.parameters['pair_dedicated_min'].default == 50",
+    "assert sig.parameters['dedicated_min'].default == 40",
+    "assert sig.parameters['max_bucket_chars'].default == 80",
+    "assert sig.parameters['pair_dedicated_min'].default == 20",
+    "assert sig.parameters['pair_max_chars'].default == 60",
+    "assert sig.parameters['shared_core_df'].default == 7",
+    "assert sig.parameters['shared_max_chars'].default == 90",
     "assert 'font-display: swap;' in mod.render_font_face('UI.woff2', {0x4E2D}, 'ui')",
     "assert 'font-display: swap;' in mod.render_font_face('Content-1.woff2', {0x4E2D}, 'content', font_display='swap')",
   ].join("\n");

@@ -110,7 +110,6 @@ const jsonLd = buildBlogPostingJsonLd({
     imageAbsoluteUrl ||
     new URL("/images/about/avatar-004.webp", siteOrigin).toString(),
   wordCount: remarkPluginFrontmatter?.words,
-  tags: entry.data.tags,
   category: normalizedCategory,
   defaultLang: siteConfig.lang,
 });

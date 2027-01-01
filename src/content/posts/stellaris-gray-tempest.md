@@ -2,7 +2,6 @@
 title: 两把《群星》之后与灰风
 published: 2026-07-04
 description: 玩了两把《群星》弃坑后的随感，附 B 站灰风短视频。
-tags: [游戏, 群星, 随笔]
 category: 随笔
 ---
 

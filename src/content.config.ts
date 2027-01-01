@@ -11,7 +11,6 @@ const postsCollection = defineCollection({
     draft: z.boolean().optional().default(false),
     description: z.string().trim().optional().default(""),
     image: z.string().trim().optional().default(""),
-    tags: z.array(z.string().trim()).optional().default([]),
     category: z.string().trim().optional().nullable().default(""),
     lang: z.string().trim().optional().default(""),
     pinned: z.boolean().optional().default(false),

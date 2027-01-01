@@ -2,7 +2,6 @@
 title: 《身为魔王的我娶了奴隶精灵为妻》观后感
 published: 2026-08-08
 description: 看完《身为魔王的我娶了奴隶精灵为妻》的短评。
-tags: [动画, 观后感, 随笔]
 category: 随笔
 ---
 

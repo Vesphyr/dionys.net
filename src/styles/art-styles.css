@@ -369,7 +369,6 @@ body:has(.about-page-card) #bg-gold-dust {
   .album-plate-frame,
   .photo-item,
   .about-img,
-  .post-tag-chip,
   .mobile-toc,
   .link,
   .btn-regular,
@@ -387,7 +386,6 @@ body:has(.about-page-card) #bg-gold-dust {
   .category-pill,
   .post-reading-meta .rounded-lg,
   .about-img,
-  .post-tag-chip,
   .mobile-toc,
   .link,
   .btn-regular

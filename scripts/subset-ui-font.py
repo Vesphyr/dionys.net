@@ -2,12 +2,14 @@
 """按全站渲染 HTML 实际用字，将「Zhuque Fangsong UI」拆分为互斥分片：
 
 1. ZhuqueFangsong-Regular-UI.woff2（全站低优先级预加载，font-display: swap）
-   仅覆盖首页、归档、相册列表、404、播放清单与动态 UI 组件文案，
-   排除 /about/、文章正文与相册详情页的独有用字。
-2. ZhuqueFangsong-Regular-Shared.woff2（不预加载，font-display: swap）
-   覆盖在 ≥3 个内容页中复用的共享字符。
+   覆盖首页、分页、归档、相册列表、404、播放清单与动态 UI 组件文案
+   （含导航、归档标题、相册标题等全部列表页用字），排除 /about/、文章正文与相册详情页独有用字。
+2. ZhuqueFangsong-Regular-Shared-*.woff2（不预加载，font-display: swap）
+   按文档频率与归属页面聚类拆分：≥7 页高频字归入 Shared-Core，3–6 页中低频字按
+   主归属页面聚合成 ≤90 字小分片（Shared-Mid-* / Shared-Low-*）。
 3. ZhuqueFangsong-Regular-Content-*.woff2（不预加载，font-display: swap）
-   按文档聚类合并分片：单页独有 ≥200 字独立成片，双页共享 ≥50 字独立成片，其余按 ≤300 字合并，避免请求过于零碎导致慢网逐片闪变，并确保加载完成后 100% 切换为朱雀仿宋不混排回退字体。
+   双页共享 ≥20 字独立成片，其余按页面对顺序切分为 ≤60 字小分片（Content-Pair-Misc-*）；
+   单页独有 ≥40 字独立成片，其余按 ≤80 字合并（Content-*），避免短文页为少数生僻字拉取整包。
 
 所有 @font-face 共用 "Zhuque Fangsong UI" 家族名且 unicode-range 严格互斥，
 字形与源字体 100% 一致，没有任何缺字或视觉降级。
@@ -189,11 +191,43 @@ def is_content_only_page(rel_posix: str) -> bool:
     return False
 
 
+def _pack_owner_chunks(
+    chars_set: set[str],
+    owners_by_char: dict[str, list[str]],
+    prefix: str,
+    max_chars: int,
+    min_tail_chars: int = 15,
+) -> list[tuple[str, set[str]]]:
+    if not chars_set:
+        return []
+    by_owner: dict[str, set[str]] = {}
+    for ch in chars_set:
+        primary_owner = sorted(owners_by_char[ch])[0]
+        by_owner.setdefault(primary_owner, set()).add(ch)
+
+    chunks: list[set[str]] = []
+    for _owner, grp in sorted(by_owner.items(), key=lambda x: (-len(x[1]), x[0])):
+        if chunks and len(chunks[-1] | grp) <= max_chars:
+            chunks[-1].update(grp)
+        else:
+            chunks.append(set(grp))
+    if len(chunks) >= 2 and len(chunks[-1]) < min_tail_chars:
+        chunks[-2].update(chunks.pop())
+
+    if len(chunks) == 1:
+        return [(prefix, chunks[0])]
+    return [(f"{prefix}-{idx}", grp) for idx, grp in enumerate(chunks, 1)]
+
+
 def partition_content_buckets(
     rem_by_page: dict[str, set[str]],
-    dedicated_min: int = 200,
-    max_bucket_chars: int = 300,
-    pair_dedicated_min: int = 50,
+    dedicated_min: int = 40,
+    max_bucket_chars: int = 80,
+    pair_dedicated_min: int = 20,
+    pair_max_chars: int = 60,
+    shared_min_df: int = 3,
+    shared_core_df: int = 7,
+    shared_max_chars: int = 90,
 ) -> list[tuple[str, set[str]]]:
     df: Counter[str] = Counter()
     owners_by_char: dict[str, list[str]] = {}
@@ -202,12 +236,27 @@ def partition_content_buckets(
             df[ch] += 1
             owners_by_char.setdefault(ch, []).append(rel)
 
-    # 3+ 页面共用的高频字放进 Shared，2 页共用的按页面对拆成小包，避免 /about/ 等短页陪下整包长文字符。
-    shared = {ch for ch, count in df.items() if count >= 3}
     buckets: list[tuple[str, set[str]]] = []
-    if shared:
-        buckets.append(("Shared", shared))
 
+    # 1. 高频共享字（≥shared_core_df 页）放入 Shared-Core；中低频共享字按归属页面聚合成小分片。
+    shared_core = {ch for ch, count in df.items() if count >= shared_core_df}
+    if shared_core:
+        buckets.append(("Shared-Core", shared_core))
+
+    shared_mid = {
+        ch for ch, count in df.items() if 5 <= count < shared_core_df
+    }
+    shared_low = {
+        ch for ch, count in df.items() if shared_min_df <= count < 5
+    }
+    buckets.extend(
+        _pack_owner_chunks(shared_mid, owners_by_char, "Shared-Mid", shared_max_chars)
+    )
+    buckets.extend(
+        _pack_owner_chunks(shared_low, owners_by_char, "Shared-Low", shared_max_chars)
+    )
+
+    # 2. 双页共享字：达到阈值独立成片，其余按页面对顺序切分为小分片。
     pair_groups: dict[tuple[str, ...], set[str]] = {}
     for ch, count in df.items():
         if count == 2:
@@ -215,18 +264,31 @@ def partition_content_buckets(
             pair_groups.setdefault(key, set()).add(ch)
 
     pair_idx = 1
-    pair_misc: set[str] = set()
-    for _pair_key, chars in sorted(
+    pair_misc_groups: list[tuple[tuple[str, ...], set[str]]] = []
+    for pair_key, chars in sorted(
         pair_groups.items(), key=lambda item: (-len(item[1]), item[0])
     ):
         if len(chars) >= pair_dedicated_min:
             buckets.append((f"Content-Pair-{pair_idx}", set(chars)))
             pair_idx += 1
         else:
-            pair_misc.update(chars)
-    if pair_misc:
-        buckets.append(("Content-Pair-Misc", pair_misc))
+            pair_misc_groups.append((pair_key, chars))
 
+    pair_chunks: list[set[str]] = []
+    for _key, chars in sorted(pair_misc_groups, key=lambda item: item[0]):
+        if pair_chunks and len(pair_chunks[-1] | chars) <= pair_max_chars:
+            pair_chunks[-1].update(chars)
+        else:
+            pair_chunks.append(set(chars))
+    if len(pair_chunks) >= 2 and len(pair_chunks[-1]) < 15:
+        pair_chunks[-2].update(pair_chunks.pop())
+    if len(pair_chunks) == 1:
+        buckets.append(("Content-Pair-Misc", pair_chunks[0]))
+    else:
+        for i, grp in enumerate(pair_chunks, 1):
+            buckets.append((f"Content-Pair-Misc-{i}", grp))
+
+    # 3. 单页独有字：达到阈值独立成片，其余按 ≤max_bucket_chars 合并。
     uniques: list[tuple[str, set[str]]] = []
     for rel, chars in rem_by_page.items():
         unique = {ch for ch in chars if df[ch] == 1}
@@ -246,6 +308,8 @@ def partition_content_buckets(
             small_buckets[-1].update(unique)
         else:
             small_buckets.append(set(unique))
+    if len(small_buckets) >= 2 and len(small_buckets[-1]) < 15:
+        small_buckets[-2].update(small_buckets.pop())
 
     for group in small_buckets:
         if group:
@@ -348,7 +412,7 @@ def copy_to_dist(src: Path) -> None:
 
 def cleanup_stale_slices(keep_names: set[str]) -> None:
     patterns = (
-        "ZhuqueFangsong-Regular-Shared.woff2",
+        "ZhuqueFangsong-Regular-Shared*.woff2",
         "ZhuqueFangsong-Regular-Interactive.woff2",
         "ZhuqueFangsong-Regular-Content*.woff2",
     )
@@ -517,8 +581,8 @@ def main() -> int:
         emitted_names.add(output_path.name)
         copy_to_dist(output_path)
         comment = (
-            "3+ 内容页共享字符分片（不预加载，按 unicode-range 按需拉取）。"
-            if bucket_tag == "Shared"
+            f"共享字符分片 {bucket_tag}（不预加载，按 unicode-range 按需拉取）。"
+            if bucket_tag.startswith("Shared")
             else f"内容页字符分片 {bucket_tag}（不预加载，按 unicode-range 按需拉取）。"
         )
         blocks.append(

@@ -3,7 +3,6 @@ title: 交易者手册（二）：量价分析与威科夫交易法
 published: 2026-03-15
 description: 量价分析（VPA）规律、威科夫三大定律，以及吸筹与派发五阶段完整拆解。
 image: "/assets/posts/trader-manual/cover.webp"
-tags: [交易, 量价分析, 威科夫]
 category: 交易笔记
 ---
 

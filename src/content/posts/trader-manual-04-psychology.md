@@ -3,7 +3,6 @@ title: 交易者手册（四）：行为金融与交易心理
 published: 2026-04-17
 description: 有限理性、前景理论、五大认知启发偏差、过度交易与羊群行为应对框架。
 image: "/assets/posts/trader-manual/cover.webp"
-tags: [交易, 行为金融, 交易心理]
 category: 交易笔记
 ---
 

@@ -21,7 +21,6 @@ interface ArticleMeta {
     publishedTime: string;
     modifiedTime?: string;
     section?: string;
-    tags?: string[];
 }
 
 interface Props {
@@ -173,12 +172,6 @@ const skipToContentLabel = "跳转到正文";
       setOGTypeArticle && articleMeta?.section && (
         <meta property="article:section" content={articleMeta.section} />
       )
-    }
-    {
-      setOGTypeArticle &&
-        articleMeta?.tags?.map((tag) => (
-          <meta property="article:tag" content={tag} />
-        ))
     }
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content={canonicalUrl} />
