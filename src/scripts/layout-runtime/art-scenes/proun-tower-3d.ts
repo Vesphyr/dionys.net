@@ -115,7 +115,7 @@ export type TowerSceneGeometry = {
 //   v: mast axis (-0.7 anchored below floor -> 9.4 top collar -> 10.65 finial hub -> 11.02 crown center)
 //   u: cantilever I-beam axis (-3.70 left tip -> 0 mast core -> +1.78 right tail)
 //   w: front-back depth (+w toward viewer)
-const TOWER_TILT_RAD = (23.5 * Math.PI) / 180;
+const TOWER_TILT_RAD = (16 * Math.PI) / 180;
 const COS_TILT = Math.cos(TOWER_TILT_RAD);
 const SIN_TILT = Math.sin(TOWER_TILT_RAD);
 
@@ -269,9 +269,9 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
   }
 
   const apexX = w - Math.max(24, w * 0.028);
-  const apexY = Math.max(46, h * 0.082);
-  const heightUnit = (h * 0.96) / dyApexBase;
-  const minTipX = w < 1536 ? w * 0.68 : w * 0.62;
+  const apexY = Math.max(40, h * 0.052);
+  const heightUnit = (h * 1.16) / dyApexBase;
+  const minTipX = w < 1536 ? w * 0.64 : w * 0.6;
   const maxWidthUnit = Math.max(10, (apexX - minTipX) / dxApexTip);
   const unitPx = Math.min(heightUnit, maxWidthUnit);
   const anchorX = apexX - pApex.x * unitPx;

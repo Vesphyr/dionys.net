@@ -29,6 +29,8 @@ export function initGoldDustBackground(): void {
   const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
   const isMobilePerf = () =>
     coarsePointerQuery.matches || window.innerWidth < 768;
+  const getTargetDpr = (mobile: boolean) =>
+    Math.min(window.devicePixelRatio || 1, mobile ? 2.5 : 2);
 
   let width = 0;
   let height = 0;
@@ -63,7 +65,7 @@ export function initGoldDustBackground(): void {
       return false;
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
+    const dpr = getTargetDpr(mobile);
     width = nextW;
     height = nextH;
     canvas.width = Math.round(width * dpr);
@@ -146,7 +148,7 @@ export function initGoldDustBackground(): void {
       return;
     }
     const mobile = isMobilePerf();
-    const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5);
+    const dpr = getTargetDpr(mobile);
     if (scene.prewarmStep && scene.prewarmStep(width, height, dpr)) {
       prewarmTimerId = window.setTimeout(runPrewarmSlice, mobile ? 16 : 0);
       return;
