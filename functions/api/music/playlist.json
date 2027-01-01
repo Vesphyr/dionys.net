@@ -9,6 +9,51 @@
     "bitrate": 256
   },
   {
+    "id": 900000007,
+    "name": "リテラチュア",
+    "artist": "上田麗奈",
+    "pic": "/music/cover/900000007.jpg",
+    "url": "/music/900000007.m4a",
+    "duration": 240093,
+    "bitrate": 256
+  },
+  {
+    "id": 900000009,
+    "name": "ワールドイズマイン",
+    "artist": "ハンブレッダーズ",
+    "pic": "/music/cover/900000009.jpg",
+    "url": "/music/900000009.m4a",
+    "duration": 228189,
+    "bitrate": 256
+  },
+  {
+    "id": 900000008,
+    "name": "HIGHEST",
+    "artist": "OxT",
+    "pic": "/music/cover/900000008.jpg",
+    "url": "/music/900000008.m4a",
+    "duration": 216552,
+    "bitrate": 256
+  },
+  {
+    "id": 900000010,
+    "name": "SLOW MOTION(CASTLE. Remix)",
+    "artist": "Jonah Marais & Castle.",
+    "pic": "/music/cover/900000010.jpg",
+    "url": "/music/900000010.m4a",
+    "duration": 186977,
+    "bitrate": 256
+  },
+  {
+    "id": 900000004,
+    "name": "M3",
+    "artist": "Les Apollo",
+    "pic": "/music/cover/900000004.jpg",
+    "url": "/music/900000004.m4a",
+    "duration": 199290,
+    "bitrate": 256
+  },
+  {
     "id": 900000003,
     "name": "Flower Gardens",
     "artist": "Magnus Ringblom",
@@ -90,57 +135,12 @@
     "bitrate": 256
   },
   {
-    "id": 900000004,
-    "name": "M3",
-    "artist": "Les Apollo",
-    "pic": "/music/cover/900000004.jpg",
-    "url": "/music/900000004.m4a",
-    "duration": 199290,
-    "bitrate": 256
-  },
-  {
     "id": 900000002,
     "name": "Bless The Lords",
     "artist": "Finley & Mark",
     "pic": "/music/cover/900000002.jpg",
     "url": "/music/900000002.m4a",
     "duration": 170658,
-    "bitrate": 256
-  },
-  {
-    "id": 900000007,
-    "name": "リテラチュア",
-    "artist": "上田麗奈",
-    "pic": "/music/cover/900000007.jpg",
-    "url": "/music/900000007.m4a",
-    "duration": 240093,
-    "bitrate": 256
-  },
-  {
-    "id": 900000008,
-    "name": "HIGHEST",
-    "artist": "OxT",
-    "pic": "/music/cover/900000008.jpg",
-    "url": "/music/900000008.m4a",
-    "duration": 216552,
-    "bitrate": 256
-  },
-  {
-    "id": 900000009,
-    "name": "ワールドイズマイン",
-    "artist": "ハンブレッダーズ",
-    "pic": "/music/cover/900000009.jpg",
-    "url": "/music/900000009.m4a",
-    "duration": 228189,
-    "bitrate": 256
-  },
-  {
-    "id": 900000010,
-    "name": "SLOW MOTION(CASTLE. Remix)",
-    "artist": "Jonah Marais & Castle.",
-    "pic": "/music/cover/900000010.jpg",
-    "url": "/music/900000010.m4a",
-    "duration": 186977,
     "bitrate": 256
   }
 ]
