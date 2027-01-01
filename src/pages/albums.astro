@@ -4,6 +4,7 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
 import { countAlbumMedia } from "../utils/album-relations";
 import { scanAlbums } from "../utils/album-scanner";
 import { resolveGeneratedOgImage } from "../utils/og-card-url";
+import "../styles/album-plates.css";
 
 const albumsData = await scanAlbums();
 const totalMedia = albumsData.reduce((sum, album) => sum + album.photos.length, 0);

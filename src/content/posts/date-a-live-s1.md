@@ -17,15 +17,4 @@ category: 随笔
 
 不要再哀叹过去，已然流逝的无法再拥有。放纵沉湎其中，就要错过未来了。好好投身现实，享受生活吧……😠
 
-<div class="music-rec-card" data-music-card data-playing="false">
-  <img class="music-rec-cover" src="/music/cover/900000006.jpg" alt="恋のEveryDay☆HappyDay (Full Size) 封面" width="72" height="72" loading="lazy" decoding="async" />
-  <div class="music-rec-body">
-    <p class="music-rec-kicker">推荐曲目</p>
-    <p class="music-rec-title">恋のEveryDay☆HappyDay (Full Size)</p>
-    <p class="music-rec-meta">竹達彩奈 · 04:46</p>
-  </div>
-  <button type="button" class="music-rec-play" data-music-play-track="900000006" data-playing="false" aria-pressed="false" aria-label="播放 恋のEveryDay☆HappyDay (Full Size)">
-    <span class="music-rec-play-icon" aria-hidden="true"></span>
-    <span data-music-play-label>播放</span>
-  </button>
-</div>
+::music-card{id="900000006"}

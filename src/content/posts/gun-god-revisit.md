@@ -5,7 +5,7 @@ description: 重温小学时惊艳到自己的《枪神纪》及其漫画与动�
 category: 随笔
 ---
 
-小学的时候惊艳到我的游戏《枪神纪》，很喜欢刀锋。当初看漫画发现这游戏竟然还有同名漫画，后来看到还有新出的动漫，现在重温发现都烂尾了，游戏也凉得透透的……
+小学的时候惊艳到我的游戏《枪神纪》，很喜欢[刀锋](/posts/blade/)。当初看漫画发现这游戏竟然还有同名漫画，后来看到还有新出的动漫，现在重温发现都烂尾了，游戏也凉得透透的……
 
 <a class="link-card no-styling" href="https://www.youtube.com/watch?v=LBjgJ7S-7hU" target="_blank" rel="noopener noreferrer">
   <img class="link-card-cover" src="/images/posts/gun-god-revisit/yt-thumb.webp" alt="《枪神记》EP01-EP36 封面" width="480" height="270" loading="lazy" decoding="async" />

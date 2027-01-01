@@ -90,3 +90,29 @@ export function getJourneyNeighbors(
     next: idx < stops.length - 1 ? stops[idx + 1] : undefined,
   };
 }
+
+export interface StandaloneAlbumNeighbors {
+  index: number;
+  total: number;
+  prev?: AlbumGroup;
+  next?: AlbumGroup;
+}
+
+export function getStandaloneAlbumNeighbors(
+  albums: AlbumGroup[],
+  current: AlbumGroup,
+): StandaloneAlbumNeighbors | null {
+  if (current.journey) return null;
+  const standalone = albums
+    .filter((album) => !album.journey)
+    .sort((left, right) => right.date.localeCompare(left.date));
+  const idx = standalone.findIndex((album) => album.id === current.id);
+  if (idx === -1 || standalone.length <= 1) return null;
+
+  return {
+    index: idx + 1,
+    total: standalone.length,
+    prev: idx > 0 ? standalone[idx - 1] : undefined,
+    next: idx < standalone.length - 1 ? standalone[idx + 1] : undefined,
+  };
+}

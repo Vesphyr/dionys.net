@@ -5,13 +5,16 @@ import type { AlbumGroup, Photo } from "../../../types/album";
 import {
 	buildPostHref,
 	getJourneyNeighbors,
+	getStandaloneAlbumNeighbors,
 	isVideoSrc,
 	type JourneyNeighbors,
+	type StandaloneAlbumNeighbors,
 } from "../../../utils/album-relations";
 import { scanAlbums } from "../../../utils/album-scanner";
 import { getSortedPosts } from "../../../utils/content-utils";
 import { resolveGeneratedOgImage } from "../../../utils/og-card-url";
 import { getCanonicalPostSlug } from "../../../utils/post-routes";
+import "../../../styles/album-plates.css";
 
 interface LinkedPostInfo {
 	title: string;
@@ -39,9 +42,12 @@ export const getStaticPaths = async () => {
 					}
 				: undefined;
 		const journeyNav = getJourneyNeighbors(albumsData, album);
+		const standaloneNav = journeyNav
+			? null
+			: getStandaloneAlbumNeighbors(albumsData, album);
 		return {
 			params: { id: album.id },
-			props: { album, linkedPost, journeyNav },
+			props: { album, linkedPost, journeyNav, standaloneNav },
 		};
 	});
 };
@@ -50,9 +56,10 @@ interface Props {
 	album: AlbumGroup;
 	linkedPost?: LinkedPostInfo;
 	journeyNav: JourneyNeighbors | null;
+	standaloneNav: StandaloneAlbumNeighbors | null;
 }
 
-const { album, linkedPost, journeyNav } = Astro.props;
+const { album, linkedPost, journeyNav, standaloneNav } = Astro.props;
 
 const galleryName = `album-${album.id}`;
 const videoCount = album.photos.filter((item) => isVideoSrc(item.src)).length;
@@ -317,6 +324,74 @@ const albumOg = resolveGeneratedOgImage(
 									</div>
 									<div class="text-sm font-bold text-90 group-hover:text-(--primary-text) truncate">
 										{journeyNav.next.title}
+									</div>
+								</div>
+								<Icon
+									name="material-symbols:chevron-right-rounded"
+									class="text-2xl text-(--primary) shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+								/>
+							</a>
+						) : (
+							<div class="hidden md:block" aria-hidden="true" />
+						)}
+					</div>
+				</nav>
+			)}
+
+			{!journeyNav && standaloneNav && (standaloneNav.prev || standaloneNav.next) && (
+				<nav
+					aria-label="其他独立相册导航"
+					class="journey-stop-nav mt-8 pt-6 border-t border-[color:var(--editorial-rule)]"
+				>
+					<div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+						<div class="flex items-center gap-2">
+							<span class="w-1 h-4 bg-(--primary) shrink-0" aria-hidden="true" />
+							<span class="text-sm font-bold text-90 tabular-nums">
+								其他随拍 · 第 {String(standaloneNav.index).padStart(2, "0")} /{" "}
+								{String(standaloneNav.total).padStart(2, "0")} 组
+							</span>
+						</div>
+						<a
+							href="/albums/"
+							class="profile-social-btn inline-flex items-center min-h-11 px-3 py-1.5 gap-1.5 text-xs font-medium"
+						>
+							<Icon name="material-symbols:photo-library" class="text-sm text-(--primary)" />
+							<span>全部相册</span>
+						</a>
+					</div>
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+						{standaloneNav.prev ? (
+							<a
+								href={`/albums/${standaloneNav.prev.id}/`}
+								class="journey-nav-card group flex items-center gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-transparent hover:border-(--primary) transition-colors"
+							>
+								<Icon
+									name="material-symbols:chevron-left-rounded"
+									class="text-2xl text-(--primary) shrink-0 transition-transform duration-200 group-hover:-translate-x-0.5"
+								/>
+								<div class="min-w-0 text-left">
+									<div class="text-xs text-50 tabular-nums mb-0.5">
+										上一组 · {standaloneNav.prev.date}
+									</div>
+									<div class="text-sm font-bold text-90 group-hover:text-(--primary-text) truncate">
+										{standaloneNav.prev.title}
+									</div>
+								</div>
+							</a>
+						) : (
+							<div class="hidden md:block" aria-hidden="true" />
+						)}
+						{standaloneNav.next ? (
+							<a
+								href={`/albums/${standaloneNav.next.id}/`}
+								class="journey-nav-card group flex items-center justify-end gap-3 min-h-14 px-3.5 py-2.5 border border-[color:var(--editorial-rule-strong)] bg-transparent hover:border-(--primary) transition-colors"
+							>
+								<div class="min-w-0 text-right">
+									<div class="text-xs text-50 tabular-nums mb-0.5">
+										下一组 · {standaloneNav.next.date}
+									</div>
+									<div class="text-sm font-bold text-90 group-hover:text-(--primary-text) truncate">
+										{standaloneNav.next.title}
 									</div>
 								</div>
 								<Icon

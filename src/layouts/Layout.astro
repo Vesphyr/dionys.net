@@ -135,12 +135,6 @@ const skipToContentLabel = "跳转到正文";
     )}
     <ClientRouter />
     <meta name="description" content={pageDescription} />
-
-    {
-      siteConfig.keywords && siteConfig.keywords.length > 0 && (
-        <meta name="keywords" content={siteConfig.keywords.join(", ")} />
-      )
-    }
     <meta name="author" content={profileConfig.name} />
     <meta property="og:site_name" content={siteConfig.title} />
     <meta property="og:locale" content={siteConfig.lang} />

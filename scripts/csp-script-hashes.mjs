@@ -151,7 +151,11 @@ export function rewriteHeadersCsp(
   }
   const cspLine = updated
     .split(/\r?\n/)
-    .find((line) => /^\s*Content-Security-Policy:/i.test(line));
+    .find(
+      (line) =>
+        /^\s*Content-Security-Policy:/i.test(line) &&
+        line.includes("script-src"),
+    );
   if (!cspLine) {
     throw new Error(
       "csp-script-hashes: Content-Security-Policy line missing after rewrite",

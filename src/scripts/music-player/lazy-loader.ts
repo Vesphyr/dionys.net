@@ -230,9 +230,37 @@ export function initMusicPlayerLauncher(): void {
     syncMusicCardStates((event as CustomEvent<MusicStateDetail>).detail);
   });
 
+  const applyTrackDeepLink = (): void => {
+    const rawTrack = new URLSearchParams(window.location.search)
+      .get("track")
+      ?.trim();
+    if (!rawTrack || !/^\d+$/.test(rawTrack)) return;
+    autoStartAttempted = true;
+    const host = document.getElementById("music-player-host");
+    if (host && host.dataset.musicPlayerMounted === "true") {
+      window.dispatchEvent(
+        new CustomEvent("dionys:music-play-track", {
+          detail: { id: rawTrack },
+        }),
+      );
+      return;
+    }
+    const launcherBtn = document.querySelector<HTMLElement>(
+      "[data-music-launcher-btn]",
+    );
+    void hydrateMusicPlayer(launcherBtn, {
+      open: true,
+      autoPlay: "passive",
+      songId: rawTrack,
+    });
+  };
+
   document.addEventListener("astro:page-load", () => {
     syncMusicCardStates();
+    applyTrackDeepLink();
   });
+
+  applyTrackDeepLink();
 
   document.addEventListener(
     "click",

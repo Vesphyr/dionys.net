@@ -15,6 +15,7 @@ import {
   buildPostHref,
   getAlbumsForPost,
   getJourneyNeighbors,
+  getStandaloneAlbumNeighbors,
 } from "../src/utils/album-relations";
 import { scanAlbums } from "../src/utils/album-scanner";
 import {
@@ -93,6 +94,15 @@ test("all 13 albums carry coords, region, migrated notes, and valid journey orde
   assert.ok(lastNav);
   assert.equal(lastNav.prev?.id, "daocheng-yading");
   assert.equal(lastNav.next, undefined);
+
+  const wuhan = albums.find((a) => a.id === "wuhan-2026");
+  assert.ok(wuhan);
+  const wuhanNav = getStandaloneAlbumNeighbors(albums, wuhan);
+  assert.ok(wuhanNav);
+  assert.equal(wuhanNav.index, 1);
+  assert.equal(wuhanNav.total, 4);
+  assert.equal(wuhanNav.prev, undefined);
+  assert.ok(wuhanNav.next);
 });
 
 test("footprint map plates keep nodes separated and label boxes non-overlapping", async () => {
@@ -104,6 +114,23 @@ test("footprint map plates keep nodes separated and label boxes non-overlapping"
   assert.equal(data.journeyPlate.nodes.length, 9);
   assert.equal(data.standalonePlate.nodes.length, 4);
   assert.equal(data.stops.length, 13);
+  assert.match(data.standalonePlate.title, /足迹$/);
+  for (const ch of ["赣", "鄂", "粤"]) {
+    assert.ok(
+      data.standalonePlate.title.includes(ch),
+      `expected ${ch} in ${data.standalonePlate.title}`,
+    );
+  }
+  assert.ok(data.standalonePlate.locator);
+  for (const box of data.standalonePlate.locator.boxes) {
+    assert.ok(box.x >= data.standalonePlate.locator.frame.x - 1);
+    assert.ok(
+      box.x + box.width <=
+        data.standalonePlate.locator.frame.x +
+          data.standalonePlate.locator.frame.width +
+          1,
+    );
+  }
 
   for (const plate of [data.journeyPlate, data.standalonePlate]) {
     for (const node of plate.nodes) {

@@ -111,7 +111,11 @@ export function absolutizeFeedMediaAndLinks(
 }
 
 export function renderFeedMarkdown(content: string | undefined): string {
-  const source = String(content ?? "");
+  const source = String(content ?? "").replace(
+    /^::music-card\{[^}]*id="([^"]+)"[^}]*\}\s*$/gm,
+    (_, id: string) =>
+      `[推荐曲目：在站点播放器收听](/?track=${encodeURIComponent(id.trim())})`,
+  );
   const rendered = marked.parse(source, {
     async: false,
     gfm: true,

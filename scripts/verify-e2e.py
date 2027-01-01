@@ -44,9 +44,18 @@ def load_local_csp_header() -> str | None:
     headers_path = DIST_DIR / "_headers"
     if not headers_path.exists():
         return None
+    current_path: str | None = None
     for line in headers_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if not line[0].isspace():
+            current_path = line.strip()
+            continue
         stripped = line.strip()
-        if stripped.lower().startswith("content-security-policy:"):
+        if (
+            current_path == "/*"
+            and stripped.lower().startswith("content-security-policy:")
+        ):
             value = stripped.split(":", 1)[1].strip()
             value = value.replace("; upgrade-insecure-requests", "").replace(
                 "upgrade-insecure-requests", ""
@@ -156,7 +165,7 @@ def run_route_matrix(
         for route in ROUTES:
             # Skip external third-party assets (giscus, cloudflare insights)
             page.goto(f"{base_url}{route}", wait_until="domcontentloaded")
-            page.wait_for_timeout(350)
+            page.wait_for_timeout(120)
             metrics = page.evaluate(
                 """(checkTargets) => {
                     const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;

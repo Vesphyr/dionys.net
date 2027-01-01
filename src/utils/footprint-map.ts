@@ -723,20 +723,103 @@ function buildPlate(
   };
 }
 
+const REGION_SHORT_NAMES: Record<string, string> = {
+  北京: "京",
+  天津: "津",
+  河北: "冀",
+  山西: "晋",
+  内蒙古: "蒙",
+  辽宁: "辽",
+  吉林: "吉",
+  黑龙江: "黑",
+  上海: "沪",
+  江苏: "苏",
+  浙江: "浙",
+  安徽: "皖",
+  福建: "闽",
+  江西: "赣",
+  山东: "鲁",
+  河南: "豫",
+  湖北: "鄂",
+  湖南: "湘",
+  广东: "粤",
+  广西: "桂",
+  海南: "琼",
+  重庆: "渝",
+  四川: "川",
+  贵州: "黔",
+  云南: "滇",
+  西藏: "藏",
+  陕西: "陕",
+  甘肃: "甘",
+  青海: "青",
+  宁夏: "宁",
+  新疆: "新",
+  台湾: "台",
+  香港: "港",
+  澳门: "澳",
+};
+
+function formatRegionsLabel(albums: AlbumGroup[]): string {
+  const seen: string[] = [];
+  for (const album of albums) {
+    const region = album.region?.trim();
+    if (!region) continue;
+    const short = REGION_SHORT_NAMES[region] ?? region.slice(0, 2);
+    if (!seen.includes(short)) {
+      seen.push(short);
+    }
+  }
+  if (seen.length === 0) return "足迹";
+  if (seen.length > 4) return `${seen.slice(0, 4).join("")}等`;
+  return seen.join("");
+}
+
 function buildLocator(
   journeyAlbums: AlbumGroup[],
   standaloneAlbums: AlbumGroup[],
   frame: { x: number; y: number; width: number; height: number },
 ) {
-  const chinaBounds = { minLon: 95, maxLon: 121, minLat: 17.5, maxLat: 33.5 };
+  const allCoords = [...journeyAlbums, ...standaloneAlbums]
+    .map((a) => a.coords)
+    .filter((c): c is [number, number] => Array.isArray(c) && c.length === 2);
+
+  let minAllLon =
+    allCoords.length > 0 ? Math.min(...allCoords.map((c) => c[0])) : 95;
+  let maxAllLon =
+    allCoords.length > 0 ? Math.max(...allCoords.map((c) => c[0])) : 121;
+  let minAllLat =
+    allCoords.length > 0 ? Math.min(...allCoords.map((c) => c[1])) : 17.5;
+  let maxAllLat =
+    allCoords.length > 0 ? Math.max(...allCoords.map((c) => c[1])) : 33.5;
+
+  const lonPad = Math.max(3.5, (maxAllLon - minAllLon) * 0.16);
+  const latPad = Math.max(3.0, (maxAllLat - minAllLat) * 0.25);
+  minAllLon -= lonPad;
+  maxAllLon += lonPad;
+  minAllLat -= latPad;
+  maxAllLat += latPad;
+
+  const spanLon = Math.max(8, maxAllLon - minAllLon);
+  const spanLat = Math.max(6, maxAllLat - minAllLat);
+  const centerLon = (minAllLon + maxAllLon) / 2;
+  const centerLat = (minAllLat + maxAllLat) / 2;
+
+  const mapBounds = {
+    minLon: centerLon - spanLon / 2,
+    maxLon: centerLon + spanLon / 2,
+    minLat: centerLat - spanLat / 2,
+    maxLat: centerLat + spanLat / 2,
+  };
+
   const project = ([lon, lat]: [number, number]) => ({
     x:
       frame.x +
-      ((lon - chinaBounds.minLon) / (chinaBounds.maxLon - chinaBounds.minLon)) *
+      ((lon - mapBounds.minLon) / (mapBounds.maxLon - mapBounds.minLon)) *
         frame.width,
     y:
       frame.y +
-      ((chinaBounds.maxLat - lat) / (chinaBounds.maxLat - chinaBounds.minLat)) *
+      ((mapBounds.maxLat - lat) / (mapBounds.maxLat - mapBounds.minLat)) *
         frame.height,
   });
 
@@ -763,9 +846,11 @@ function buildLocator(
     };
   };
 
+  const journeyLabel = formatRegionsLabel(journeyAlbums);
+  const standaloneLabel = formatRegionsLabel(standaloneAlbums);
   const boxes = [
-    makeBox(journeyAlbums, "滇川", "primary"),
-    makeBox(standaloneAlbums, "赣鄂粤", "steel"),
+    makeBox(journeyAlbums, journeyLabel, "primary"),
+    makeBox(standaloneAlbums, standaloneLabel, "steel"),
   ].filter((box): box is FootprintLocatorBox => box !== null);
 
   return { frame, boxes };
@@ -811,11 +896,12 @@ export function buildFootprintMapData(albums: AlbumGroup[]): FootprintMapData {
   );
 
   const locatorFrame = { x: 218, y: 186, width: 126, height: 68 };
+  const standaloneRegionsLabel = formatRegionsLabel(standaloneAlbums);
   const standalonePlate = buildPlate(
     {
       id: "standalone",
       code: "PLATE 02",
-      title: "赣鄂粤足迹",
+      title: `${standaloneRegionsLabel}足迹`,
       subtitle: `${standaloneAlbums.length} 组随拍`,
     },
     standaloneAlbums,

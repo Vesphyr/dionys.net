@@ -8,6 +8,7 @@ const ALLOWED_DIRECTIVES = new Set([
   "caution",
   "warning",
   "spoiler",
+  "music-card",
 ]);
 
 export function parseDirectiveNode() {

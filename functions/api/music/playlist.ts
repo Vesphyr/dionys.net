@@ -1,4 +1,3 @@
-// @ts-ignore - JSON import is bundled by the build step.
 import playlistData from "./playlist.json";
 
 function hashString(input: string): string {

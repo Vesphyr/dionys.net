@@ -2,7 +2,6 @@ export type SiteConfig = {
   title: string;
   subtitle: string;
   siteURL: string;
-  keywords?: string[];
   siteStartDate?: string;
 
   timeZone:

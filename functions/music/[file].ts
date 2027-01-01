@@ -1,5 +1,23 @@
-// @ts-ignore - JSON import is bundled by the build step.
 import playlistData from "../api/music/playlist.json";
+
+interface R2ObjectBodyLike {
+  body: ReadableStream<Uint8Array>;
+  size: number;
+  httpEtag?: string;
+  httpMetadata?: {
+    contentType?: string;
+  };
+  range?: { offset: number; length: number };
+}
+
+interface R2BucketLike {
+  get: (
+    key: string,
+    options?: {
+      range?: { offset: number; length?: number };
+    },
+  ) => Promise<R2ObjectBodyLike | null>;
+}
 
 type RequestContext = {
   request: Request;
@@ -11,6 +29,8 @@ type RequestContext = {
     ASSETS: {
       fetch: (request: Request | URL | string) => Promise<Response>;
     };
+    /** Optional Cloudflare R2 binding ("MUSIC_BUCKET") holding music/<file>.m4a */
+    MUSIC_BUCKET?: R2BucketLike;
   };
 };
 
@@ -244,6 +264,44 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
     }
   }
   const edgeStatus: "HIT" | "MISS" = fullResponse ? "HIT" : "MISS";
+
+  if (!fullResponse && env.MUSIC_BUCKET) {
+    try {
+      const r2Object = await env.MUSIC_BUCKET.get(`music/${rawFile}`);
+      if (r2Object) {
+        const cacheHeaders = new Headers({
+          "content-type": r2Object.httpMetadata?.contentType || "audio/mp4",
+          "content-length": String(r2Object.size),
+          "accept-ranges": "bytes",
+          "cache-control": IMMUTABLE_AUDIO_CACHE_CONTROL,
+          "access-control-allow-origin": "*",
+          "x-audio-origin": "r2",
+        });
+        applySecurityHeaders(cacheHeaders);
+        if (r2Object.httpEtag) {
+          cacheHeaders.set("etag", r2Object.httpEtag);
+        }
+        fullResponse = new Response(r2Object.body, {
+          status: 200,
+          headers: cacheHeaders,
+        });
+        if (edgeCache) {
+          const putPromise = edgeCache
+            .put(cacheKey, fullResponse.clone())
+            .catch((err) => {
+              console.error("music:cache-put", err);
+            });
+          if (typeof context.waitUntil === "function") {
+            context.waitUntil(putPromise);
+          } else {
+            await putPromise;
+          }
+        }
+      }
+    } catch (error) {
+      console.error("music:r2-get", error);
+    }
+  }
 
   if (!fullResponse) {
     let assetResponse: Response;

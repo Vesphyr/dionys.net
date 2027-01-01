@@ -12,6 +12,7 @@ import { execFileSync } from "node:child_process";
 import { siteConfig } from "./src/config.ts";
 import { getAllPostSlugs, getCanonicalPostSlug } from "./src/utils/post-routes.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
+import { MusicCardComponent } from "./src/plugins/rehype-component-music-card.mjs";
 import { rehypeWrapTable, rehypeTableHeaderScope, rehypeImageWidth, rehypeMediaGrid } from "./src/plugins/rehype-enhancements.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkContent } from "./src/plugins/remark-content.mjs";
@@ -227,6 +228,7 @@ export default defineConfig({
                         important: (x, y) => AdmonitionComponent(x, y, "important"),
                         caution: (x, y) => AdmonitionComponent(x, y, "caution"),
                         warning: (x, y) => AdmonitionComponent(x, y, "warning"),
+                        "music-card": (x) => MusicCardComponent(x),
                     },
                 },
             ],

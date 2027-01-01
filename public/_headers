@@ -5,6 +5,10 @@
 # All non-personalized HTML pages - short edge cache (matches homepage policy)
 # Avoid duplicating /albums/ and /archive/ alongside their /* splats, because
 # Cloudflare Pages matches /* against the trailing-slash directory URL too.
+/2/
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
+/3/
+  Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 /about/
   Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 /albums/*
@@ -14,31 +18,43 @@
 /posts/*
   Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 
-# RSS/Atom/Sitemap/Robots cache & CORS headers
+# RSS/Atom/Sitemap/Robots cache, CORS & minimal CSP headers
 /atom.xml
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET
   Access-Control-Max-Age: 86400
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 /rss.xml
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET
   Access-Control-Max-Age: 86400
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 /sitemap-index.xml
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 /sitemap-0.xml
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 /robots.txt
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 /.well-known/security.txt
   Cache-Control: public, max-age=86400
   Content-Type: text/plain; charset=utf-8
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 # Static assets - immutable long-term cache (Astro hashes filenames)
 /_astro/*
@@ -85,10 +101,10 @@
 /images/*
   Cache-Control: public, max-age=604800, s-maxage=604800, stale-while-revalidate=86400
 
-# font-faces.css 在构建末期由 scripts/optimize-render-blocking.js 为所有 HTML 引用
-# 注入 ?v=<sha256前8位> 查询参数，内容变更时 URL 会同步变化，因此可长缓存一年。
+# 字体 @font-face 声明已由 scripts/optimize-render-blocking.js 内联进 HTML；
+# 保留短缓存供调试排查，避免无版本 URL 长期命中旧的 immutable 边缘副本。
 /css/font-faces.css
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=300, s-maxage=300, stale-while-revalidate=86400
   Access-Control-Allow-Origin: *
 
 /css/giscus-*.css
@@ -108,6 +124,8 @@
 /site.webmanifest
   Cache-Control: public, max-age=86400
   Content-Type: application/manifest+json; charset=utf-8
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
 
 # 404 error page - explicit short cache (error responses must not be edge-cached long-term)
 /404
@@ -128,5 +146,5 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://giscus.app; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests

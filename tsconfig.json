@@ -5,6 +5,7 @@
 		"moduleResolution": "bundler",
 		"baseUrl": ".",
 		"allowJs": false,
+		"resolveJsonModule": true,
 		"declaration": true,
 		"verbatimModuleSyntax": false,
 		"strict": true,
