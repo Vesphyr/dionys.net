@@ -765,7 +765,7 @@ function buildLocator(
 
   const boxes = [
     makeBox(journeyAlbums, "滇川", "primary"),
-    makeBox(standaloneAlbums, "赣粤", "steel"),
+    makeBox(standaloneAlbums, "赣鄂粤", "steel"),
   ].filter((box): box is FootprintLocatorBox => box !== null);
 
   return { frame, boxes };
@@ -815,7 +815,7 @@ export function buildFootprintMapData(albums: AlbumGroup[]): FootprintMapData {
     {
       id: "standalone",
       code: "PLATE 02",
-      title: "赣粤足迹",
+      title: "赣鄂粤足迹",
       subtitle: `${standaloneAlbums.length} 组随拍`,
     },
     standaloneAlbums,

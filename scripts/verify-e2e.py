@@ -860,8 +860,8 @@ def run_footprint_and_links_checks(
 
     total_cards = page.locator(".album-card[data-album-id]:visible").count()
     assert_true(
-        total_cards == 12,
-        f"Expected 12 visible album cards initially, got {total_cards}",
+        total_cards == 13,
+        f"Expected 13 visible album cards initially, got {total_cards}",
         failures,
     )
 
@@ -900,8 +900,8 @@ def run_footprint_and_links_checks(
     page.wait_for_timeout(150)
     restored_cards = page.locator(".album-card[data-album-id]:visible").count()
     assert_true(
-        restored_cards == 12,
-        f"Expected 12 visible album cards after resetting filter, got {restored_cards}",
+        restored_cards == 13,
+        f"Expected 13 visible album cards after resetting filter, got {restored_cards}",
         failures,
     )
 

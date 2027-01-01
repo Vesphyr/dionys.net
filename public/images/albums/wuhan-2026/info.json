@@ -1,0 +1,55 @@
+{
+  "mode": "external",
+  "title": "武汉",
+  "description": "2026/10/4-2026/10/7，武汉随拍。",
+  "date": "2026-10-04",
+  "location": "湖北武汉",
+  "tags": [
+    "旅行",
+    "湖北",
+    "武汉"
+  ],
+  "layout": "masonry",
+  "columns": 3,
+  "cover": "/assets/posts/wuhan-2026/02.jpg",
+  "region": "湖北",
+  "coords": [
+    114.31,
+    30.59
+  ],
+  "notes": [
+    "2026/10/4-2026/10/7，武汉。"
+  ],
+  "photos": [
+    {
+      "src": "/assets/posts/wuhan-2026/01.jpg",
+      "alt": "武汉 01",
+      "title": "武汉 · 01"
+    },
+    {
+      "src": "/assets/posts/wuhan-2026/02.jpg",
+      "alt": "武汉 02",
+      "title": "武汉 · 02"
+    },
+    {
+      "src": "/assets/posts/wuhan-2026/03.jpg",
+      "alt": "武汉 03",
+      "title": "武汉 · 03"
+    },
+    {
+      "src": "/assets/posts/wuhan-2026/04.jpg",
+      "alt": "武汉 04",
+      "title": "武汉 · 04"
+    },
+    {
+      "src": "/assets/posts/wuhan-2026/05.jpg",
+      "alt": "武汉 05",
+      "title": "武汉 · 05"
+    },
+    {
+      "src": "/assets/posts/wuhan-2026/06.jpg",
+      "alt": "武汉 06",
+      "title": "武汉 · 06"
+    }
+  ]
+}

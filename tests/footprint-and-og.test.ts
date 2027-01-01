@@ -31,9 +31,9 @@ function boxesOverlap(a: FootprintLabelBox, b: FootprintLabelBox): boolean {
   );
 }
 
-test("all 12 albums carry coords, region, migrated notes, and valid journey order", async () => {
+test("all 13 albums carry coords, region, migrated notes, and valid journey order", async () => {
   const albums = await scanAlbums();
-  assert.equal(albums.length, 12);
+  assert.equal(albums.length, 13);
 
   for (const album of albums) {
     assert.ok(album.region, `album ${album.id} missing region`);
@@ -102,8 +102,8 @@ test("footprint map plates keep nodes separated and label boxes non-overlapping"
   assert.ok(data.journeyPlate, "expected journeyPlate");
   assert.ok(data.standalonePlate, "expected standalonePlate");
   assert.equal(data.journeyPlate.nodes.length, 9);
-  assert.equal(data.standalonePlate.nodes.length, 3);
-  assert.equal(data.stops.length, 12);
+  assert.equal(data.standalonePlate.nodes.length, 4);
+  assert.equal(data.stops.length, 13);
 
   for (const plate of [data.journeyPlate, data.standalonePlate]) {
     for (const node of plate.nodes) {
