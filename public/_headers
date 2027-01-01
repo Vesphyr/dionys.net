@@ -18,6 +18,21 @@
 /posts/*
   Cache-Control: public, max-age=0, s-maxage=60, must-revalidate
 
+# HTML pages - security headers (must precede non-HTML `! Content-Security-Policy`
+# detach rules, because Cloudflare Pages `!` only detaches earlier matching rules).
+# 注意：script-src 与 style-src 的 'unsafe-inline' 只是本地预览回退值；构建末期
+# scripts/csp-script-hashes.mjs 会把它们替换为 dist 全部内联 <script>/<style> 的
+# SHA-256 白名单，附加 script-src-attr 'none'，并把 style 拆分为 style-src-elem
+# （不含 'unsafe-inline'）与 style-src-attr 'unsafe-inline'（Astro/Svelte 内联属性所需）。
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://giscus.app; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+
 # RSS/Atom/Sitemap/Robots cache, CORS & minimal CSP headers
 /atom.xml
   Cache-Control: public, max-age=300, s-maxage=600, stale-while-revalidate=3600
@@ -134,17 +149,3 @@
   Cache-Control: public, max-age=60
 /404.html
   Cache-Control: public, max-age=60
-
-# HTML pages - security headers
-# 注意：script-src 与 style-src 的 'unsafe-inline' 只是本地预览回退值；构建末期
-# scripts/csp-script-hashes.mjs 会把它们替换为 dist 全部内联 <script>/<style> 的
-# SHA-256 白名单，附加 script-src-attr 'none'，并把 style 拆分为 style-src-elem
-# （不含 'unsafe-inline'）与 style-src-attr 'unsafe-inline'（Astro/Svelte 内联属性所需）。
-/*
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: SAMEORIGIN
-  Referrer-Policy: strict-origin-when-cross-origin
-  Cross-Origin-Opener-Policy: same-origin-allow-popups
-  Permissions-Policy: accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://giscus.app; style-src 'self' 'unsafe-inline' https://giscus.app; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://giscus.app; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
