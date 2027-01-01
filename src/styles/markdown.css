@@ -260,8 +260,9 @@
     color: var(--article-heading-color);
   }
 
-  /* 参考与延展阅读链接在移动端满足 ≥44px 触控高度 */
+  /* 系列目录与参考阅读链接在移动端满足 ≥44px 触控高度 */
   @media (max-width: 767px) {
+    #系列目录 + ul a,
     #参考与延展阅读 + ul a {
       display: inline-flex;
       align-items: center;

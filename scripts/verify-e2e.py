@@ -31,7 +31,11 @@ ROUTES = [
     "/albums/daocheng-yading/",
     "/albums/jingdezhen-trip/",
     "/about/",
-    "/posts/trader-manual/",
+    "/posts/trader-manual-01-price-action/",
+    "/posts/trader-manual-02-volume-wyckoff/",
+    "/posts/trader-manual-03-indicators/",
+    "/posts/trader-manual-04-psychology/",
+    "/posts/trader-manual-05-risk-system/",
     "/404.html",
 ]
 
@@ -201,7 +205,7 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
     # 1. Desktop checks: CLS, TOC, Fancybox, lazy MusicPlayer, VT data-music-playing, /about/ opacity, theme toggle
     d_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
     page = d_ctx.new_page()
-    page.goto(f"{base_url}/posts/trader-manual/", wait_until="domcontentloaded")
+    page.goto(f"{base_url}/posts/trader-manual-01-price-action/", wait_until="domcontentloaded")
     page.wait_for_timeout(400)
 
     # Cold load must not eagerly load MusicPlayer CSS before any interaction
@@ -548,7 +552,7 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         '() => document.querySelectorAll("[data-archive-post]:not(.hidden)").length'
     )
     assert_true(
-        cat_total == 1 and combo_visible == 1,
+        cat_total == 5 and combo_visible == 5,
         f"Archive category+search combo failed: cat_total={cat_total}, combo={combo_visible}",
         failures,
     )
@@ -557,7 +561,7 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
     # 2. Mobile checks: chart13 CLS, tower opacity, canvas idle sleep & wake, inline + floating TOC
     m_ctx = browser.new_context(viewport={"width": 390, "height": 844})
     mpage = m_ctx.new_page()
-    mpage.goto(f"{base_url}/posts/trader-manual/", wait_until="domcontentloaded")
+    mpage.goto(f"{base_url}/posts/trader-manual-01-price-action/", wait_until="domcontentloaded")
     mpage.wait_for_timeout(400)
 
     mobile_chart_info = mpage.evaluate(
@@ -798,7 +802,11 @@ def check_og_assets(failures: list[str]) -> None:
         "about.png",
         "archive.png",
         "albums.png",
-        "post-trader-manual.png",
+        "post-trader-manual-01-price-action.png",
+        "post-trader-manual-02-volume-wyckoff.png",
+        "post-trader-manual-03-indicators.png",
+        "post-trader-manual-04-psychology.png",
+        "post-trader-manual-05-risk-system.png",
         "post-elaina.png",
         "album-daocheng-yading.png",
         "album-jingdezhen-trip.png",
@@ -814,7 +822,11 @@ def check_og_assets(failures: list[str]) -> None:
     html_expectations = [
         ("index.html", "/og/site.png?v="),
         ("albums/index.html", "/og/albums.png?v="),
-        ("posts/trader-manual/index.html", "/og/post-trader-manual.png?v="),
+        ("posts/trader-manual-01-price-action/index.html", "/og/post-trader-manual-01-price-action.png?v="),
+        ("posts/trader-manual-02-volume-wyckoff/index.html", "/og/post-trader-manual-02-volume-wyckoff.png?v="),
+        ("posts/trader-manual-03-indicators/index.html", "/og/post-trader-manual-03-indicators.png?v="),
+        ("posts/trader-manual-04-psychology/index.html", "/og/post-trader-manual-04-psychology.png?v="),
+        ("posts/trader-manual-05-risk-system/index.html", "/og/post-trader-manual-05-risk-system.png?v="),
         ("albums/daocheng-yading/index.html", "/og/album-daocheng-yading.png?v="),
     ]
     for rel_html, needle in html_expectations:
