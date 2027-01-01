@@ -19,7 +19,7 @@
 
   :is(h1, h2, h3, h4, h5, h6) {
     color: var(--article-heading-color);
-    text-wrap: balance;
+    text-wrap: wrap;
     scroll-margin-top: 5.5rem;
 
     .anchor {

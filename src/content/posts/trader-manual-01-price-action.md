@@ -1,6 +1,6 @@
 ---
 title: 交易者手册（一）：价格行为与市场结构
-published: 2026-02-01
+published: 2026-03-01
 description: K 线语言、道氏趋势结构、123 与 2B 反转模型、斐波那契共振及 ICT 流动性逻辑。
 image: "/assets/posts/trader-manual/cover.webp"
 tags: [交易, 价格行为, 道氏理论, 流动性]

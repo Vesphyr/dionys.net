@@ -1,6 +1,6 @@
 ---
 title: 《影之诗》桃乐丝
-published: 2026-01-09
+published: 2026-01-18
 image: "/images/posts/dorothy/cover.webp"
 description: 《影之诗》「次元魔女·桃乐丝」的角色档案、台词与卡牌演变。
 tags: [游戏, 角色, 影之诗]

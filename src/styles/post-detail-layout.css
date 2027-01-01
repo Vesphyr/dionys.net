@@ -29,7 +29,7 @@
   line-height: 1.28;
   letter-spacing: 0.02em;
   color: var(--article-heading-color);
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 
 .post-article-title::before {
@@ -58,7 +58,7 @@
     letter-spacing: 0.015em;
     width: 100%;
     max-width: none;
-    text-wrap: balance;
+    text-wrap: wrap;
   }
 }
 

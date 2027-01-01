@@ -1,6 +1,6 @@
 ---
 title: 《枪神纪》刀锋
-published: 2026-01-15
+published: 2026-02-15
 image: "/images/posts/blade/princess-alene.jpg"
 description: 《枪神纪》刺客「刀锋」的角色档案、技能设定、名场面与武器演变。
 tags: [游戏, 角色, 枪神纪]
