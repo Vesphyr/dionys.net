@@ -231,6 +231,7 @@
   p:has(> video:only-child),
   p:has(> a:only-child > img:only-child),
   p:has(> a:only-child > picture:only-child),
+  .formula-line,
   :is(
       blockquote,
       .admonition,
@@ -243,6 +244,31 @@
     )
     p {
     text-indent: 0;
+  }
+
+  .formula-line {
+    margin: 1rem 0;
+    padding: 0.65rem 1rem;
+    border-left: 2px solid var(--primary);
+    border-top: 1px solid var(--editorial-rule-subtle);
+    border-bottom: 1px solid var(--editorial-rule-subtle);
+    background: transparent;
+    font-family: var(--font-content);
+    font-size: 1.02rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--article-heading-color);
+  }
+
+  /* 参考与延展阅读链接在移动端满足 ≥44px 触控高度 */
+  @media (max-width: 767px) {
+    #参考与延展阅读 + ul a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding-block: 0.25rem;
+      vertical-align: middle;
+    }
   }
 
   ul,
