@@ -10,6 +10,8 @@
  *        node scripts/upload-music-to-r2.mjs --bucket=dionys-music --upload
  *   3. In Cloudflare Pages -> dionys-blog -> Settings -> Bindings -> R2 bucket:
  *        Variable name: MUSIC_BUCKET   |   Bucket: dionys-music
+ *      Update public/_routes.json to:
+ *        { "version": 1, "include": ["/api/*", "/music/*"], "exclude": ["/music/cover/*"] }
  *      Re-deploy (or trigger a new push). functions/music/[file].ts will
  *      automatically serve from R2 (response header: x-audio-origin: r2).
  *   4. Once verified live, you may safely remove public/music/*.m4a from Git
