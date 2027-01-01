@@ -220,7 +220,23 @@ export function buildOgSvg({
   const titleUnits = measureUnits(title || "");
   const titleFontSize = titleUnits <= 10 ? 58 : titleUnits <= 18 ? 50 : 44;
   const maxTitleUnits = titleFontSize >= 58 ? 9.6 : titleFontSize >= 50 ? 11.2 : 12.6;
-  const titleLines = wrapTextLines(title || "", maxTitleUnits, 2);
+  const rawTitle = String(title || "").replace(/\s+/g, " ").trim();
+  const colonIdx = rawTitle.indexOf("：");
+  let titleLines;
+  if (colonIdx > 0 && colonIdx < rawTitle.length - 1) {
+    const firstPart = rawTitle.slice(0, colonIdx + 1).trim();
+    const secondPart = rawTitle.slice(colonIdx + 1).trim();
+    if (
+      measureUnits(firstPart) <= maxTitleUnits &&
+      measureUnits(secondPart) <= maxTitleUnits
+    ) {
+      titleLines = [firstPart, secondPart];
+    } else {
+      titleLines = wrapTextLines(rawTitle, maxTitleUnits, 2);
+    }
+  } else {
+    titleLines = wrapTextLines(rawTitle, maxTitleUnits, 2);
+  }
   const titleLineHeight = Math.round(titleFontSize * 1.24);
   const hasPhoto = artworkMode === "photo" || artworkMode === "collage";
   const leftColumnWidth = hasPhoto ? 548 : 600;
