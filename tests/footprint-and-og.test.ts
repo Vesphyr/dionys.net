@@ -64,7 +64,10 @@ test("all 12 albums carry coords, region, migrated notes, and valid journey orde
   const jingdezhen = albums.find((a) => a.id === "jingdezhen-trip");
   assert.ok(jingdezhen);
   assert.ok(jingdezhen.notes!.some((n) => n.includes("景德镇手工瓷业遗存")));
-  assert.ok(jingdezhen.photos.every((p) => (p.description?.length ?? 0) > 24));
+  assert.ok(jingdezhen.notes!.some((n) => n.includes("御窑博物馆")));
+  assert.ok(jingdezhen.notes!.some((n) => n.includes("无语佛")));
+  assert.ok(jingdezhen.notes!.some((n) => n.includes("老国营宇宙瓷厂")));
+  assert.ok(jingdezhen.photos.every((p) => !p.description));
 
   assert.equal(getAlbumsForPost(albums, "trader-manual").length, 0);
   assert.equal(getAlbumsForPost(albums, "elaina").length, 0);
