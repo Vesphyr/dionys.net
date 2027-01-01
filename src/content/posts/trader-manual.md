@@ -1,6 +1,6 @@
 ---
 title: 交易者手册
-published: 2026-12-12
+published: 2026-02-01
 description: 价格行为、道氏结构、威科夫量价、低滞后指标、交易心理与 1R 风控。
 image: "/assets/posts/trader-manual/cover.webp"
 tags: [交易, 价格行为, 威科夫, 风控, 交易系统]
