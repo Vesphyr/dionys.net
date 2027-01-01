@@ -1,5 +1,14 @@
 [
   {
+    "id": 900000010,
+    "name": "SLOW MOTION(CASTLE. Remix)",
+    "artist": "Jonah Marais & Castle.",
+    "pic": "/music/cover/900000010.jpg",
+    "url": "/music/900000010.m4a",
+    "duration": 186977,
+    "bitrate": 256
+  },
+  {
     "id": 900000006,
     "name": "恋のEveryDay☆HappyDay (Full Size)",
     "artist": "竹達彩奈",
@@ -33,15 +42,6 @@
     "pic": "/music/cover/900000008.jpg",
     "url": "/music/900000008.m4a",
     "duration": 216552,
-    "bitrate": 256
-  },
-  {
-    "id": 900000010,
-    "name": "SLOW MOTION(CASTLE. Remix)",
-    "artist": "Jonah Marais & Castle.",
-    "pic": "/music/cover/900000010.jpg",
-    "url": "/music/900000010.m4a",
-    "duration": 186977,
     "bitrate": 256
   },
   {

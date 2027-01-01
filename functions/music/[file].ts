@@ -251,9 +251,15 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
     cacheUrl.searchParams.set("v", version);
   }
   const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
+  const rangeHeader = request.headers.get("range");
 
   const assetUrl = new URL(requestUrl.pathname, requestUrl.origin);
   const edgeCache = getEdgeCache();
+  // Avoid Response.clone() / ReadableStream.tee() + caches.default.put on HEAD
+  // and Range requests, where canceling the sliced/HEAD branch early can stall
+  // Cloudflare Workers on cold MISSes.
+  const shouldPopulateCache =
+    Boolean(edgeCache) && request.method === "GET" && !rangeHeader;
 
   let fullResponse: Response | undefined;
   if (edgeCache) {
@@ -285,7 +291,7 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
           status: 200,
           headers: cacheHeaders,
         });
-        if (edgeCache) {
+        if (edgeCache && shouldPopulateCache) {
           const putPromise = edgeCache
             .put(cacheKey, fullResponse.clone())
             .catch((err) => {
@@ -349,7 +355,7 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
       headers: cacheHeaders,
     });
 
-    if (edgeCache) {
+    if (edgeCache && shouldPopulateCache) {
       const putPromise = edgeCache
         .put(cacheKey, fullResponse.clone())
         .catch((err) => {
@@ -382,7 +388,6 @@ export const onRequest = async (context: RequestContext): Promise<Response> => {
     }
   }
 
-  const rangeHeader = request.headers.get("range");
   const rawLength = fullResponse.headers.get("content-length");
   const knownLength = rawLength !== null ? Number(rawLength) : Number.NaN;
   const hasValidLength = Number.isInteger(knownLength) && knownLength >= 0;

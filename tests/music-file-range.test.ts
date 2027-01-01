@@ -245,3 +245,59 @@ test("music file handler applies security headers on passthrough and tolerates c
     (globalThis as { caches?: unknown }).caches = originalCaches;
   }
 });
+
+test("music file handler skips edgeCache.put on HEAD and Range requests", async () => {
+  const originalCaches = (globalThis as { caches?: unknown }).caches;
+  let putCalls = 0;
+  (globalThis as { caches?: unknown }).caches = {
+    default: {
+      match: async () => undefined,
+      put: async () => {
+        putCalls += 1;
+      },
+    },
+  };
+  try {
+    const bytes = new TextEncoder().encode("0123456789abcdef");
+    const headRes = await onRequest(
+      makeContext(
+        new Request("https://dionys.net/music/1.m4a", { method: "HEAD" }),
+        "1.m4a",
+        () =>
+          new Response(makeStream(bytes, 4), {
+            status: 200,
+            headers: {
+              "content-type": "audio/mp4",
+              "content-length": String(bytes.byteLength),
+            },
+          }),
+      ),
+    );
+    assert.equal(headRes.status, 200);
+    assert.equal(headRes.headers.get("accept-ranges"), "bytes");
+    assert.equal(putCalls, 0);
+
+    const rangeRes = await onRequest(
+      makeContext(
+        new Request("https://dionys.net/music/1.m4a", {
+          headers: { range: "bytes=0-3" },
+        }),
+        "1.m4a",
+        () =>
+          new Response(makeStream(bytes, 4), {
+            status: 200,
+            headers: {
+              "content-type": "audio/mp4",
+              "content-length": String(bytes.byteLength),
+            },
+          }),
+      ),
+    );
+    assert.equal(rangeRes.status, 206);
+    assert.equal(rangeRes.headers.get("content-range"), "bytes 0-3/16");
+    assert.equal(await rangeRes.text(), "0123");
+    assert.equal(putCalls, 0);
+  } finally {
+    (globalThis as { caches?: unknown }).caches = originalCaches;
+  }
+});
