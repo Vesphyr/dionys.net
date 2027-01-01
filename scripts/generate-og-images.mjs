@@ -597,7 +597,7 @@ async function buildCardSpecs() {
     badge: "影像相册",
     meta: `${albums.length} 组 · ${regions.size} 省区`,
     title: "旅途与日常相册",
-    description: `收录 ${albums.length} 组影像与足迹路线图，共 ${totalMedia} 件照片与视频。`,
+    description: `收录 ${albums.length} 组影像与足迹路线图，共 ${totalMedia} 张照片。`,
     footnote: "支持路线与地区筛选 · 内含行程笔记",
     artworkMode: collageCovers.length === 4 ? "collage" : "proun",
     coverPaths: collageCovers.length === 4 ? collageCovers : [],
