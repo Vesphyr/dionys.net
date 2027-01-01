@@ -34,19 +34,19 @@ const NIGHT_PALETTE: ConstructPalette = {
   ink: "12, 11, 12", // 深炭墨结构描边
   wire: "226, 216, 196", // 悬索与细框线
   rim: "234, 224, 204", // 哑光黑配重台 / 夹板高光棱
-  steelHi: "134, 148, 164", // 受光钢灰
-  steel: "106, 120, 136", // 标准结构钢
-  steelDark: "68, 78, 92", // 背光深钢
-  steelBack: "48, 56, 68", // 后层与内芯双层桁架暗钢
+  steelHi: "158, 172, 188", // 受光钢灰
+  steel: "128, 142, 158", // 标准结构钢
+  steelDark: "88, 98, 114", // 背光深钢
+  steelBack: "66, 76, 92", // 后层与内芯双层桁架暗钢
   white: "239, 230, 209",
-  black: "24, 24, 28", // 哑光石墨（与 #0a0909 炭黑底保持层次）
-  wedgeAlphaDesktop: 0.055,
-  wedgeAlphaMobile: 0.022,
-  rayLightAlpha: 0.12,
-  arcLightAlphaScale: 1,
-  frameLineAlpha: 0.22,
-  topLineAlpha: 0.14,
-  cornerAlpha: 0.52,
+  black: "38, 38, 44", // 哑光石墨（与 #0a0909 炭黑底保持层次）
+  wedgeAlphaDesktop: 0.095,
+  wedgeAlphaMobile: 0.055,
+  rayLightAlpha: 0.18,
+  arcLightAlphaScale: 1.15,
+  frameLineAlpha: 0.3,
+  topLineAlpha: 0.2,
+  cornerAlpha: 0.62,
 };
 
 const DAY_PALETTE: ConstructPalette = {
@@ -286,7 +286,7 @@ export function createConstructivismScene(): SceneRenderer {
     const geom = cachedGeom;
     const layout = geom.layout ?? computeTowerLayout(w, h);
     const isMobile = w < 768;
-    const alphaScale = isMobile ? 0.5 : 1;
+    const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.5) : 1;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
 
@@ -362,7 +362,8 @@ export function createConstructivismScene(): SceneRenderer {
     ease: number,
   ) => {
     const isMobile = w < 768;
-    const alphaScale = (isMobile ? 0.48 : 1) * (0.25 + 0.75 * ease);
+    const alphaScale =
+      (isMobile ? (pal.isNight ? 0.72 : 0.48) : 1) * (0.25 + 0.75 * ease);
     ctx.save();
 
     const rLen0 = Math.hypot(w, h) * 1.15;
@@ -412,7 +413,9 @@ export function createConstructivismScene(): SceneRenderer {
   ) => {
     const isMobile = w < 768;
     const alphaScale =
-      (isMobile ? 0.48 : 1) * (0.25 + 0.75 * ease) * (1 + 0.36 * transmitting);
+      (isMobile ? (pal.isNight ? 0.72 : 0.48) : 1) *
+      (0.25 + 0.75 * ease) *
+      (1 + 0.36 * transmitting);
     ctx.save();
 
     const arcCount = isMobile ? 3 : 5;
@@ -722,7 +725,7 @@ export function createConstructivismScene(): SceneRenderer {
     }
     const ease = assemblyDone ? 1 : easeMechOut(rawProgress);
     const inv = 1 - ease;
-    const alphaScale = isMobile ? 0.5 : 1;
+    const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.5) : 1;
 
     const geom = ensureGeometry(w, h);
     const layout = geom.layout ?? computeTowerLayout(w, h);

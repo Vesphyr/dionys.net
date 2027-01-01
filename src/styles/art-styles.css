@@ -302,12 +302,21 @@ html[data-theme="day"] body::before {
 
 /* 长文下滑进入正文阅读态时，柔和压暗动态背景画布 */
 html[data-reading-dim="true"] #bg-gold-dust {
+  opacity: 0.55;
+}
+
+html[data-theme="day"][data-reading-dim="true"] #bg-gold-dust {
   opacity: 0.34;
 }
 
 /* 文章页与关于页长文首屏即进入沉静阅读态，让位给正文，零羽化遮罩 */
 body.is-post-page #bg-gold-dust,
 body:has(.about-page-card) #bg-gold-dust {
+  opacity: 0.52;
+}
+
+html[data-theme="day"] body.is-post-page #bg-gold-dust,
+html[data-theme="day"] body:has(.about-page-card) #bg-gold-dust {
   opacity: 0.3;
 }
 
@@ -407,7 +416,7 @@ html[data-theme="day"] .theme-label-day {
 
 @media (min-width: 768px) and (max-width: 1535px) {
   #bg-gold-dust {
-    opacity: 0.34;
+    opacity: 0.68;
   }
 
   html[data-theme="day"] #bg-gold-dust {
@@ -416,7 +425,7 @@ html[data-theme="day"] .theme-label-day {
 
   body.is-post-page #bg-gold-dust,
   body:has(.about-page-card) #bg-gold-dust {
-    opacity: 0.22;
+    opacity: 0.46;
   }
 
   html[data-theme="day"] body.is-post-page #bg-gold-dust,
@@ -427,11 +436,20 @@ html[data-theme="day"] .theme-label-day {
 
 @media (max-width: 767px) {
   #bg-gold-dust {
+    opacity: 0.46;
+  }
+
+  html[data-theme="day"] #bg-gold-dust {
     opacity: 0.28;
   }
 
   body.is-post-page #bg-gold-dust,
   body:has(.about-page-card) #bg-gold-dust {
+    opacity: 0.34;
+  }
+
+  html[data-theme="day"] body.is-post-page #bg-gold-dust,
+  html[data-theme="day"] body:has(.about-page-card) #bg-gold-dust {
     opacity: 0.18;
   }
 }
