@@ -221,6 +221,30 @@
     margin-bottom: 1.1rem;
   }
 
+  /* 正文段落首行缩进 2 字符；排除纯媒体、引用、提示框、列表、表格与图注内段落 */
+  p {
+    text-indent: 2em;
+  }
+
+  p:has(> img:only-child),
+  p:has(> picture:only-child),
+  p:has(> video:only-child),
+  p:has(> a:only-child > img:only-child),
+  p:has(> a:only-child > picture:only-child),
+  :is(
+      blockquote,
+      .admonition,
+      li,
+      td,
+      th,
+      figcaption,
+      .md-figcaption,
+      .md-figure
+    )
+    p {
+    text-indent: 0;
+  }
+
   ul,
   ol {
     margin-top: 1rem;
