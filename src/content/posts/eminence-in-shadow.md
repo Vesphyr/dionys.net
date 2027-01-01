@@ -17,3 +17,5 @@ category: 随笔
   </div>
   <span class="link-card-arrow" aria-hidden="true">↗</span>
 </a>
+
+::music-card{id="900000008"}
