@@ -36,14 +36,6 @@ const albumsOg = resolveGeneratedOgImage(
 				{
 					albumsData.map((album, index) => {
 						const media = countAlbumMedia(album);
-						const stopBadge = album.journey
-							? `滇川 ${String(album.journey.order).padStart(2, "0")}`
-							: album.region || undefined;
-						const hasRichNotes = Boolean(
-							album.notes?.some(
-								(line) => !/^(\d{4}\/\d+\/\d+[^。]*。|行程时间：)/.test(line),
-							),
-						);
 						return (
 							<article
 								class="album-card group relative transition-all duration-300"
@@ -107,24 +99,6 @@ const albumsOg = resolveGeneratedOgImage(
 									</div>
 
 									<div class="album-card-caption flex-1 flex flex-col">
-										{(stopBadge || album.postSlug || hasRichNotes) && (
-											<div class="flex flex-wrap items-center gap-1.5 mb-2">
-												{stopBadge && (
-													<span class="px-1.5 py-0.5 text-[0.7rem] font-medium tabular-nums bg-(--surface-tint) border border-[color:var(--editorial-rule)] text-75">
-														{stopBadge}
-													</span>
-												)}
-												{album.postSlug ? (
-													<span class="px-1.5 py-0.5 text-[0.7rem] font-medium bg-(--primary-fill) text-[#f5efe2]">
-														含文章
-													</span>
-												) : hasRichNotes ? (
-													<span class="px-1.5 py-0.5 text-[0.7rem] font-medium bg-(--primary-fill) text-[#f5efe2]">
-														含笔记
-													</span>
-												) : null}
-											</div>
-										)}
 										<h2 class="font-bold text-lg leading-snug text-90 group-hover:text-(--primary-text) transition-colors m-0 mb-1.5 min-w-0 line-clamp-2">
 											{album.title}
 										</h2>
