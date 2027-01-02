@@ -201,15 +201,15 @@ test("inner vermilion Proun core sits strictly inside outer wireframe cage bound
   );
 });
 
-test("double-layer space-truss emits both outer and inner layers with back-face culling", () => {
+test("monolith architecture emits staggered shear slabs and interlocking cantilevers with back-face culling", () => {
   const geom = buildProunTowerGeometry(1280, 720);
   assert.ok(
-    geom.stats.outerTrussMembers >= 100,
-    `expected >= 100 outer truss members, got ${geom.stats.outerTrussMembers}`,
+    geom.stats.monolithSlabs >= 4,
+    `expected >= 4 monolith shear slabs, got ${geom.stats.monolithSlabs}`,
   );
   assert.ok(
-    geom.stats.innerTrussMembers >= 80,
-    `expected >= 80 inner truss members, got ${geom.stats.innerTrussMembers}`,
+    geom.stats.cantileverElements >= 3,
+    `expected >= 3 cantilever elements, got ${geom.stats.cantileverElements}`,
   );
   assert.ok(
     geom.stats.keptQuadCount > 0 &&
@@ -225,7 +225,7 @@ test("tower render passes execute cleanly against mock canvas 2D context", () =>
   renderProunCoreDynamic(mock.ctx, geom, MOCK_PALETTE, 1, 2400, true);
   renderTowerFrontLayer(mock.ctx, geom, MOCK_PALETTE, 1);
   assert.ok(
-    mock.getOps() > 500,
+    mock.getOps() > 200,
     `expected substantial draw operations, got ${mock.getOps()}`,
   );
 });

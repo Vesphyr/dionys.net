@@ -15,8 +15,8 @@ type ConstructPalette = TowerPalette & {
   cornerAlpha: number;
 };
 
-// 纯粹构成主义 A0（真 3D 轴测 Proun 塔 + 极简套印外框）
-// - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构
+// 纯粹构成主义 A0（利西茨基悬挑体块塔 / Proun Architectural Monolith + 极简套印外框）
+// - 塔体由 proun-tower-3d.ts 以错落实心剪力板与正交朱红/象牙白悬挑梁板实时建构
 // - 线框笼内朱红内芯沿笼体竖轴同轴匀速自转，保持透视严格对齐
 // - 外围仅保留顶部水平细线与桌面四角 L 形套印标，零背景圆弧与斜楔干扰
 const NIGHT_PALETTE: ConstructPalette = {
