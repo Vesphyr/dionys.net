@@ -36,13 +36,16 @@ export type TowerViewportLayout = {
 
 type MaterialKey =
   | "ivorySlab"
+  | "ivoryDeckShadow"
+  | "deckSlab"
   | "steelSlab"
-  | "steelBack"
-  | "vermilionFixedHi"
-  | "vermilionFixedMid"
-  | "vermilionFixedLo"
-  | "black"
-  | "white";
+  | "steelDeckShadow"
+  | "pierSlab"
+  | "blackSlab"
+  | "redBeam"
+  | "cageRight"
+  | "white"
+  | "black";
 
 type Poly3D = {
   pts: readonly Point2D[];
@@ -109,9 +112,9 @@ export type TowerSceneGeometry = {
 
 // Right-handed architectural coordinates:
 // Tower-local (u, v, w):
-//   v: primary monolith axis (-2.4 deep subterranean anchor -> 11.18 ivory spire blade apex)
-//   u: cantilever beam axis (-3.55 vermilion tip -> 0 monolith spine -> +1.48 ivory deck edge)
-//   w: front-back depth (+w toward viewer)
+//   v: primary monolith axis (-3.0 subterranean anchor -> 11.46 hero ivory spire apex)
+//   u: cantilever beam axis (-3.72 solid vermilion tip -> 0 spine -> +2.34 ivory deck right edge)
+//   w: front-back depth (+w sweeps up-right & toward viewer)
 const TOWER_TILT_RAD = (23.5 * Math.PI) / 180;
 const COS_TILT = Math.cos(TOWER_TILT_RAD);
 const SIN_TILT = Math.sin(TOWER_TILT_RAD);
@@ -127,40 +130,31 @@ const SIN_PITCH = Math.sin(CAM_PITCH_RAD);
 // Telephoto architectural lens keeps monumental planes crisp with genuine 3D convergence.
 const FOCAL = 36;
 
-// Constructivist screenprint key light (upper-left-front).
-const RAW_LIGHT: Vec3 = [-0.55, 0.72, 0.42];
-const LIGHT_LEN = Math.hypot(RAW_LIGHT[0], RAW_LIGHT[1], RAW_LIGHT[2]);
-const LIGHT_DIR: Vec3 = [
-  RAW_LIGHT[0] / LIGHT_LEN,
-  RAW_LIGHT[1] / LIGHT_LEN,
-  RAW_LIGHT[2] / LIGHT_LEN,
-];
-
 // Structural key dimensions in tower-local units (Option C: Proun Architectural Monolith).
 export const FRAME_CORNER_PAD = 16;
-const V_BASE_DEEP = -2.4;
-
-const U_BEAM_LEFT = -3.6;
-const U_BEAM_RIGHT = 1.5;
-const V_BEAM_BOT = 3.2;
-const V_BEAM_TOP = 3.7;
+const V_BASE_DEEP = -3.0;
+const V_DECK_BOT = 4.3;
+const V_DECK_TOP = 4.52;
+const V_BEAM_BOT = 2.76;
+const V_BEAM_TOP = 3.62;
 const V_BEAM_CENTER = (V_BEAM_BOT + V_BEAM_TOP) * 0.5;
-const BEAM_LIP_T = 0.055;
 
-const U_SPIRE_LEFT = -0.08;
-const U_SPIRE_RIGHT = 0.44;
-const V_SPIRE_TOP_LEFT = 10.58;
-const V_SPIRE_TOP_RIGHT = 11.18;
-const W_SPIRE_BACK = -0.22;
-const W_SPIRE_FRONT = 0.28;
+const U_BEAM_LEFT = -3.65;
+const U_BEAM_RIGHT_CUT = 0.0;
+const U_TAIL_LEFT = 1.15;
+const U_TAIL_RIGHT = 2.2;
 
-const U_DECK_LEFT = -0.14;
-const U_DECK_RIGHT = 1.68;
-const W_DECK_BACK = 0.06;
-const W_DECK_FRONT = 0.86;
+const U_DECK_LEFT = -0.66;
+const U_DECK_RIGHT = 2.34;
+const W_DECK_BACK = -1.92;
+const W_DECK_FRONT = 1.48;
 
-const U_REAR_BLACK_LEFT = 0.48;
-const U_REAR_BLACK_RIGHT = 0.96;
+const U_SPIRE_LEFT = -0.02;
+const U_SPIRE_RIGHT = 0.34;
+const V_SPIRE_TOP_W0 = 10.68;
+const V_SPIRE_TOP_W1 = 11.46;
+const W_SPIRE_BACK = -1.24;
+const W_SPIRE_FRONT = 1.34;
 
 const APEX_SPAN = 0.36;
 
@@ -209,6 +203,10 @@ function towerDirToWorld(u: number, v: number, w: number): Vec3 {
   return norm3(towerToWorld(u, v, w));
 }
 
+const T_U = towerDirToWorld(1, 0, 0);
+const T_V = towerDirToWorld(0, 1, 0);
+const T_W = towerDirToWorld(0, 0, 1);
+
 function worldToCam(p: Vec3): Vec3 {
   // Yaw around +Y, then pitch around +X.
   const x1 = p[0] * COS_YAW + p[2] * SIN_YAW;
@@ -244,18 +242,58 @@ function projectWorldToScreen(p: Vec3, layout: TowerViewportLayout): Point2D {
 
 export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
   const isMobile = w < 768;
-  const pApex = projectWorldNorm(towerToWorld(0.12, V_SPIRE_TOP_RIGHT, 0.05));
+  const pApex = projectWorldNorm(
+    towerToWorld(0.14, V_SPIRE_TOP_W1, W_SPIRE_FRONT),
+  );
   const pBase = projectWorldNorm(towerToWorld(0, 0, 0));
-  const pTip = projectWorldNorm(towerToWorld(U_BEAM_LEFT, V_BEAM_CENTER, 0.65));
+  const pTip = projectWorldNorm(towerToWorld(U_BEAM_LEFT, V_BEAM_CENTER, 0.62));
+
+  const extremeCandidates: readonly Vec3[] = [
+    // Hero ivory spire top corners
+    towerToWorld(U_SPIRE_LEFT, V_SPIRE_TOP_W0, W_SPIRE_BACK),
+    towerToWorld(U_SPIRE_RIGHT, V_SPIRE_TOP_W0, W_SPIRE_BACK),
+    towerToWorld(U_SPIRE_LEFT, V_SPIRE_TOP_W1, W_SPIRE_FRONT),
+    towerToWorld(U_SPIRE_RIGHT, V_SPIRE_TOP_W1, W_SPIRE_FRONT),
+    // Razor-thin ivory deck right/left extreme corners
+    towerToWorld(U_DECK_RIGHT, V_DECK_TOP, W_DECK_FRONT),
+    towerToWorld(U_DECK_RIGHT, V_DECK_BOT, W_DECK_FRONT),
+    towerToWorld(U_DECK_RIGHT, V_DECK_TOP, W_DECK_BACK),
+    towerToWorld(U_DECK_RIGHT, V_DECK_BOT, W_DECK_BACK),
+    towerToWorld(U_DECK_LEFT, V_DECK_TOP, W_DECK_BACK),
+    towerToWorld(U_DECK_LEFT, V_DECK_BOT, W_DECK_FRONT),
+    // Hero red cantilever left tip corners
+    towerToWorld(U_BEAM_LEFT, V_BEAM_BOT, 0.18),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_TOP, 0.18),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_BOT, 1.06),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_TOP, 1.06),
+    // Lower front-left steel base corner
+    towerToWorld(-0.58, V_BASE_DEEP, -1.86),
+    towerToWorld(-0.58, V_BASE_DEEP, 0.16),
+    // Right red counterweight tail corners
+    towerToWorld(U_TAIL_RIGHT, V_BEAM_BOT - 0.14, 0.78),
+    towerToWorld(U_TAIL_RIGHT, V_BEAM_TOP - 0.14, 0.78),
+    towerToWorld(U_TAIL_RIGHT, V_BEAM_BOT - 0.14, -0.05),
+    // Rear black, slim ivory accent, and rear steel top corners
+    towerToWorld(1.34, 7.3, 1.14),
+    towerToWorld(1.34, 7.05, -0.5),
+    towerToWorld(0.85, 9.8, 1.24),
+    towerToWorld(0.66, 9.96, 1.3),
+  ];
+  const extremeXs = extremeCandidates.map((pt) => projectWorldNorm(pt).x);
+  const dxApexRight = Math.max(0, ...extremeXs.map((x) => x - pApex.x));
+  const dxApexLeft = Math.max(0, ...extremeXs.map((x) => pApex.x - x));
 
   const dyApexBase = Math.max(0.01, pBase.y - pApex.y);
   const dxApexTip = Math.max(0.01, pApex.x - pTip.x);
 
   if (isMobile) {
     const targetHeight = h * 0.72;
-    const maxSpanX = w * 0.78;
-    const unitPx = Math.min(targetHeight / dyApexBase, maxSpanX / dxApexTip);
-    const apexX = w * 0.89;
+    const maxSpanX = w * 0.84;
+    const unitPx = Math.min(
+      targetHeight / dyApexBase,
+      maxSpanX / Math.max(0.01, dxApexLeft + dxApexRight),
+    );
+    const apexX = Math.min(w * 0.92, w - 8 - dxApexRight * unitPx);
     const baseY = h * 0.92;
     const anchorX = apexX - pApex.x * unitPx;
     const anchorY = baseY - pBase.y * unitPx;
@@ -275,25 +313,8 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
     };
   }
 
-  // Exact rightmost corner candidates across the spire blade, rear counterweight, deck, and red tail.
-  const rightCandidates: readonly Vec3[] = [
-    towerToWorld(U_SPIRE_RIGHT, V_SPIRE_TOP_RIGHT, W_SPIRE_FRONT),
-    towerToWorld(U_SPIRE_RIGHT, V_SPIRE_TOP_RIGHT, W_SPIRE_BACK),
-    towerToWorld(U_DECK_RIGHT, 5.18, W_DECK_FRONT),
-    towerToWorld(U_DECK_RIGHT, 4.88, W_DECK_FRONT),
-    towerToWorld(U_DECK_RIGHT, 5.18, W_DECK_BACK),
-    towerToWorld(U_DECK_RIGHT, 4.88, W_DECK_BACK),
-    towerToWorld(U_BEAM_RIGHT, V_BEAM_TOP, 0.24),
-    towerToWorld(U_BEAM_RIGHT, V_BEAM_BOT, 0.24),
-    towerToWorld(U_REAR_BLACK_RIGHT, 8.58, -0.08),
-    towerToWorld(U_REAR_BLACK_RIGHT, 8.58, -0.62),
-  ];
-  const dxApexRight = Math.max(
-    0,
-    ...rightCandidates.map((pt) => projectWorldNorm(pt).x - pApex.x),
-  );
   const maxRightX = w - FRAME_CORNER_PAD;
-  const apexY = Math.max(80, h * 0.105);
+  const apexY = Math.max(76, h * 0.088);
   const heightUnit = (h * 0.96) / dyApexBase;
   const minTipX = w * 0.24;
   const maxWidthUnit = Math.max(
@@ -517,40 +538,51 @@ export function buildProunTowerGeometry(
     }
   };
 
-  const tU = towerDirToWorld(1, 0, 0);
-  const tV = towerDirToWorld(0, 1, 0);
-  const tW = towerDirToWorld(0, 0, 1);
-
-  // Watertight architectural shear slab prism with independent top heights (oblique blade cuts).
-  const addShearSlab = (
+  // Watertight architectural monolith slab broad along w with oblique top cut sloping w0 -> w1.
+  // layerOrder * 20 guarantees deterministic architectural back-to-front ordering while depth-sorting
+  // each individual slab's own 6 faces accurately.
+  const addMonolithSlab = (
     bucketIdx: number,
+    layerOrder: number,
     u0: number,
     u1: number,
     vBot: number,
-    vTopLeft: number,
-    vTopRight: number,
+    vTopW0: number,
+    vTopW1: number,
     w0: number,
     w1: number,
     material: MaterialKey,
     strokeKind: Poly3D["strokeKind"],
     lineWidth: number,
     opts?: {
-      zBias?: number;
-      rimLeftFront?: boolean;
-      rimRightFront?: boolean;
+      faceFilter?: "all" | "bottomOnly" | "sidesOnly" | "noBottom";
+      rimFrontCorner?: boolean;
     },
   ) => {
     const p000 = towerToWorld(u0, vBot, w0);
     const p100 = towerToWorld(u1, vBot, w0);
-    const p110 = towerToWorld(u1, vTopRight, w0);
-    const p010 = towerToWorld(u0, vTopLeft, w0);
+    const p110 = towerToWorld(u1, vTopW0, w0);
+    const p010 = towerToWorld(u0, vTopW0, w0);
     const p001 = towerToWorld(u0, vBot, w1);
     const p101 = towerToWorld(u1, vBot, w1);
-    const p111 = towerToWorld(u1, vTopRight, w1);
-    const p011 = towerToWorld(u0, vTopLeft, w1);
+    const p111 = towerToWorld(u1, vTopW1, w1);
+    const p011 = towerToWorld(u0, vTopW1, w1);
 
-    const topOut = towerDirToWorld(vTopLeft - vTopRight, u1 - u0, 0);
-    const zBias = opts?.zBias ?? 0;
+    const topOut = towerDirToWorld(0, w1 - w0, vTopW0 - vTopW1);
+    const zBias = layerOrder * 20;
+    const filter = opts?.faceFilter ?? "all";
+
+    if (filter === "bottomOnly") {
+      emitPoly(
+        bucketIdx,
+        [p000, p100, p101, p001],
+        material,
+        strokeKind,
+        lineWidth,
+        { expectedOutward: scale3(T_V, -1), zBias },
+      );
+      return;
+    }
 
     // Front (+w)
     emitPoly(
@@ -559,10 +591,7 @@ export function buildProunTowerGeometry(
       material,
       strokeKind,
       lineWidth,
-      {
-        expectedOutward: tW,
-        zBias,
-      },
+      { expectedOutward: T_W, zBias },
     );
     // Back (-w)
     emitPoly(
@@ -571,10 +600,7 @@ export function buildProunTowerGeometry(
       material,
       strokeKind,
       lineWidth,
-      {
-        expectedOutward: scale3(tW, -1),
-        zBias,
-      },
+      { expectedOutward: scale3(T_W, -1), zBias },
     );
     // Left (-u)
     emitPoly(
@@ -583,10 +609,7 @@ export function buildProunTowerGeometry(
       material,
       strokeKind,
       lineWidth,
-      {
-        expectedOutward: scale3(tU, -1),
-        zBias,
-      },
+      { expectedOutward: scale3(T_U, -1), zBias },
     );
     // Right (+u)
     emitPoly(
@@ -595,41 +618,35 @@ export function buildProunTowerGeometry(
       material,
       strokeKind,
       lineWidth,
-      {
-        expectedOutward: tU,
-        zBias,
-      },
-    );
-    // Top (oblique blade cut)
-    emitPoly(
-      bucketIdx,
-      [p011, p111, p110, p010],
-      material,
-      strokeKind,
-      lineWidth,
-      {
-        expectedOutward: topOut,
-        zBias,
-      },
-    );
-    // Bottom (-v)
-    emitPoly(
-      bucketIdx,
-      [p000, p100, p101, p001],
-      material,
-      strokeKind,
-      lineWidth,
-      {
-        expectedOutward: scale3(tV, -1),
-        zBias,
-      },
+      { expectedOutward: T_U, zBias },
     );
 
-    if (opts?.rimLeftFront) {
-      emitLine(bucketIdx, p001, p011, "rim", 1.2, { zBias: zBias + 0.08 });
+    if (filter === "all" || filter === "noBottom") {
+      // Top (oblique cut sweeping up-right along +w)
+      emitPoly(
+        bucketIdx,
+        [p011, p111, p110, p010],
+        material,
+        strokeKind,
+        lineWidth,
+        { expectedOutward: topOut, zBias },
+      );
     }
-    if (opts?.rimRightFront) {
-      emitLine(bucketIdx, p101, p111, "rim", 1.15, { zBias: zBias + 0.08 });
+
+    if (filter === "all") {
+      // Bottom (-v)
+      emitPoly(
+        bucketIdx,
+        [p000, p100, p101, p001],
+        material,
+        strokeKind,
+        lineWidth,
+        { expectedOutward: scale3(T_V, -1), zBias },
+      );
+    }
+
+    if (opts?.rimFrontCorner) {
+      emitLine(bucketIdx, p001, p011, "rim", 1.1, { zBias: zBias + 0.15 });
     }
   };
 
@@ -637,10 +654,10 @@ export function buildProunTowerGeometry(
   // Floating Proun Wireframe Cube & Inner Vermilion Core coordinate setup
   // =========================================================================
   const cubeBasis = buildUprightProunBasis();
-  const cubeCenter = towerToWorld(-1.72, 6.4, 0.52);
-  const cageHalf = 0.8;
-  const tubeHalf = 0.056;
-  const coreHalf = 0.4;
+  const cubeCenter = towerToWorld(-1.62, 6.44, 0.42);
+  const cageHalf = 0.9;
+  const tubeHalf = 0.06;
+  const coreHalf = 0.45;
 
   const cubeCornerWorld = (sx: number, sy: number, sz: number): Vec3 =>
     add3(
@@ -685,270 +702,332 @@ export function buildProunTowerGeometry(
   }
 
   // =========================================================================
-  // BUCKET 0 — Ultra-restrained axonometric tension & projection lines (2 only)
+  // BUCKET 0 — Intentionally empty (zero stray wires/lines, faithful to preview)
   // =========================================================================
-  emitLine(
-    0,
-    towerToWorld(U_SPIRE_LEFT, 9.85, 0.24),
-    towerToWorld(-3.22, V_BEAM_TOP, 0.66),
-    "wire",
-    1.15,
-  );
-  emitLine(
-    0,
-    cubeCornerWorld(1, 1, -1),
-    towerToWorld(-0.74, 6.75, 0.24),
-    "draft",
-    0.85,
-    { dash: [7, 5] },
-  );
 
   // =========================================================================
-  // BUCKET 1 — Slab 1: Rear matte-black counterweight blade + quiet tie-web
+  // BUCKET 1 — Collinear red counterweight tail (far back-right)
   // =========================================================================
-  addShearSlab(
+  addMonolithSlab(
     1,
-    U_REAR_BLACK_LEFT,
-    U_REAR_BLACK_RIGHT,
-    V_BASE_DEEP,
-    9.05,
-    8.58,
-    -0.62,
-    -0.08,
-    "black",
-    "darkEdge",
+    0,
+    U_TAIL_LEFT,
+    U_TAIL_RIGHT,
+    V_BEAM_BOT - 0.14,
+    V_BEAM_TOP - 0.14,
+    V_BEAM_TOP - 0.14,
+    -0.05,
+    0.78,
+    "redBeam",
+    "ink",
     1.25,
-    { rimRightFront: true },
-  );
-  monolithSlabs += 1;
-
-  // Recessed internal structural tie-web anchoring the three vertical blades behind sky slots.
-  addShearSlab(
-    1,
-    -0.24,
-    0.52,
-    V_BASE_DEEP,
-    7.2,
-    7.2,
-    -0.34,
-    -0.1,
-    "steelBack",
-    "ink",
-    1.0,
-    { zBias: -0.04 },
-  );
-
-  // =========================================================================
-  // BUCKET 2 — Right vermilion counterweight tail + Slab 2: Hero bone-ivory spire blade
-  // =========================================================================
-  addShearSlab(
-    2,
-    0.72,
-    U_BEAM_RIGHT,
-    V_BEAM_BOT,
-    V_BEAM_TOP,
-    V_BEAM_TOP,
-    -0.28,
-    0.24,
-    "vermilionFixedMid",
-    "ink",
-    1.2,
-  );
-  // Crisp dark underside soffit on right vermilion tail.
-  emitPoly(
-    2,
-    [
-      towerToWorld(0.72, V_BEAM_BOT - 0.002, -0.28),
-      towerToWorld(U_BEAM_RIGHT, V_BEAM_BOT - 0.002, -0.28),
-      towerToWorld(U_BEAM_RIGHT, V_BEAM_BOT - 0.002, 0.24),
-      towerToWorld(0.72, V_BEAM_BOT - 0.002, 0.24),
-    ],
-    "black",
-    "darkEdge",
-    1.15,
-    { expectedOutward: scale3(tV, -1), zBias: -0.01 },
   );
   cantileverElements += 1;
 
-  // Tallest hero bone-ivory spire blade with crisp oblique Constructivist top cut.
-  addShearSlab(
+  // =========================================================================
+  // BUCKET 2 — Upper vertical monolith slabs rising OUT OF deck (back-to-front by u)
+  // Drawn before the full deck so the deck soffit and fascia cleanly cap all lower edges.
+  // =========================================================================
+  addMonolithSlab(
     2,
+    0,
+    0.88,
+    1.34,
+    V_DECK_TOP,
+    7.05,
+    7.3,
+    -0.5,
+    1.14,
+    "blackSlab",
+    "darkEdge",
+    1.25,
+    { faceFilter: "noBottom", rimFrontCorner: true },
+  );
+  monolithSlabs += 1;
+
+  addMonolithSlab(
+    2,
+    1,
+    0.72,
+    0.85,
+    V_DECK_TOP,
+    9.48,
+    9.8,
+    -0.2,
+    1.24,
+    "ivorySlab",
+    "ink",
+    1.2,
+    { faceFilter: "noBottom" },
+  );
+  monolithSlabs += 1;
+
+  addMonolithSlab(
+    2,
+    2,
+    0.38,
+    0.66,
+    V_DECK_TOP,
+    9.58,
+    9.96,
+    -0.3,
+    1.3,
+    "steelSlab",
+    "ink",
+    1.25,
+    { faceFilter: "noBottom" },
+  );
+  monolithSlabs += 1;
+
+  // Hero bone-ivory main spire slab (broad along w, iconic oblique peak).
+  addMonolithSlab(
+    2,
+    3,
     U_SPIRE_LEFT,
     U_SPIRE_RIGHT,
-    V_BASE_DEEP,
-    V_SPIRE_TOP_LEFT,
-    V_SPIRE_TOP_RIGHT,
+    V_DECK_TOP,
+    V_SPIRE_TOP_W0,
+    V_SPIRE_TOP_W1,
     W_SPIRE_BACK,
     W_SPIRE_FRONT,
     "ivorySlab",
     "ink",
     1.3,
-  );
-  // Fine vertical architectural score reveal along right-front face for quiet depth.
-  emitLine(
-    2,
-    towerToWorld(U_SPIRE_RIGHT - 0.095, V_BASE_DEEP, W_SPIRE_FRONT + 0.003),
-    towerToWorld(
-      U_SPIRE_RIGHT - 0.095,
-      V_SPIRE_TOP_LEFT +
-        (V_SPIRE_TOP_RIGHT - V_SPIRE_TOP_LEFT) *
-          ((U_SPIRE_RIGHT - 0.095 - U_SPIRE_LEFT) /
-            (U_SPIRE_RIGHT - U_SPIRE_LEFT)),
-      W_SPIRE_FRONT + 0.003,
-    ),
-    "draft",
-    0.85,
-    { zBias: 0.06 },
+    { faceFilter: "noBottom" },
   );
   monolithSlabs += 1;
 
-  // =========================================================================
-  // BUCKET 3 — Slab 3: Foreground-left cool steel shear fin
-  // =========================================================================
-  addShearSlab(
-    3,
-    -0.74,
-    -0.2,
-    V_BASE_DEEP,
-    8.42,
-    9.05,
-    0.06,
-    0.44,
+  // Dark vertical shadow recess separating front steel fin from hero ivory spire.
+  addMonolithSlab(
+    2,
+    4,
+    -0.12,
+    U_SPIRE_LEFT,
+    V_DECK_TOP,
+    8.7,
+    9.02,
+    -1.7,
+    0.18,
+    "blackSlab",
+    "ink",
+    1.0,
+    { faceFilter: "noBottom" },
+  );
+
+  // Foreground-left cool steel shear fin flanking the floating Proun cage.
+  addMonolithSlab(
+    2,
+    5,
+    -0.58,
+    -0.12,
+    V_DECK_TOP,
+    8.66,
+    9.02,
+    -1.86,
+    0.16,
     "steelSlab",
     "ink",
     1.25,
+    { faceFilter: "noBottom" },
   );
   monolithSlabs += 1;
 
   // =========================================================================
-  // BUCKET 4 — Hero left cantilever signal vermilion beam slab
+  // BUCKET 3 — Full solid cantilevered ivory deck (matte-black soffit + ivory fascia)
   // =========================================================================
-  const beamMidBot = V_BEAM_BOT + BEAM_LIP_T;
-  const beamMidTop = V_BEAM_TOP - BEAM_LIP_T;
-
-  // Main vermilion body
-  addShearSlab(
-    4,
-    U_BEAM_LEFT,
-    -0.02,
-    beamMidBot,
-    beamMidTop,
-    beamMidTop,
-    0.48,
-    0.82,
-    "vermilionFixedMid",
-    "ink",
-    1.25,
-    { zBias: 0.01 },
-  );
-  // Crisp upper bright vermilion architectural cap lip
-  addShearSlab(
-    4,
-    U_BEAM_LEFT,
-    -0.02,
-    beamMidTop,
-    V_BEAM_TOP,
-    V_BEAM_TOP,
-    0.46,
-    0.84,
-    "vermilionFixedHi",
-    "ink",
-    1.2,
-    { zBias: 0.03 },
-  );
-  // Crisp lower shadowed vermilion lip
-  addShearSlab(
-    4,
-    U_BEAM_LEFT,
-    -0.02,
-    V_BEAM_BOT,
-    beamMidBot,
-    beamMidBot,
-    0.46,
-    0.84,
-    "vermilionFixedLo",
-    "ink",
-    1.15,
-    { zBias: -0.01 },
-  );
-  // Explicit matte-black soffit underside for bold low-angle architectural weight.
-  emitPoly(
-    4,
-    [
-      towerToWorld(U_BEAM_LEFT, V_BEAM_BOT - 0.002, 0.46),
-      towerToWorld(-0.02, V_BEAM_BOT - 0.002, 0.46),
-      towerToWorld(-0.02, V_BEAM_BOT - 0.002, 0.84),
-      towerToWorld(U_BEAM_LEFT, V_BEAM_BOT - 0.002, 0.84),
-    ],
-    "black",
+  addMonolithSlab(
+    3,
+    0,
+    U_DECK_LEFT,
+    U_DECK_RIGHT,
+    V_DECK_BOT,
+    V_DECK_TOP,
+    V_DECK_TOP,
+    W_DECK_BACK,
+    W_DECK_FRONT,
+    "deckSlab",
     "darkEdge",
-    1.2,
-    { expectedOutward: scale3(tV, -1), zBias: -0.015 },
+    1.15,
+    { faceFilter: "bottomOnly" },
   );
-  // Clean planar left endcap unifying the three beam tiers.
-  emitPoly(
-    4,
-    [
-      towerToWorld(U_BEAM_LEFT - 0.002, V_BEAM_BOT, 0.46),
-      towerToWorld(U_BEAM_LEFT - 0.002, V_BEAM_BOT, 0.84),
-      towerToWorld(U_BEAM_LEFT - 0.002, V_BEAM_TOP, 0.84),
-      towerToWorld(U_BEAM_LEFT - 0.002, V_BEAM_TOP, 0.46),
-    ],
-    "vermilionFixedHi",
+  addMonolithSlab(
+    3,
+    1,
+    U_DECK_LEFT,
+    U_DECK_RIGHT,
+    V_DECK_BOT,
+    V_DECK_TOP,
+    V_DECK_TOP,
+    W_DECK_BACK,
+    W_DECK_FRONT,
+    "deckSlab",
     "ink",
     1.3,
-    { expectedOutward: scale3(tU, -1), zBias: 0.06 },
+    { faceFilter: "sidesOnly" },
   );
   cantileverElements += 1;
 
   // =========================================================================
-  // BUCKET 5 — Slab 4: Foreground matte-black buttress pier + asymmetric ivory deck
+  // BUCKET 4 — Lower vertical monolith slabs beneath deck (back-to-front by u)
+  // Drawn after the deck soffit so lower piers rise cleanly up to the underside.
   // =========================================================================
-  addShearSlab(
-    5,
-    -0.02,
-    0.56,
+  addMonolithSlab(
+    4,
+    0,
+    0.88,
+    1.34,
     V_BASE_DEEP,
-    4.78,
-    4.78,
-    0.3,
-    0.78,
-    "black",
+    V_DECK_BOT,
+    V_DECK_BOT,
+    -0.5,
+    1.14,
+    "blackSlab",
     "darkEdge",
-    1.25,
-    { rimLeftFront: true, rimRightFront: true, zBias: 0.02 },
+    1.2,
+    { rimFrontCorner: true },
   );
-  monolithSlabs += 1;
-
-  // Recessed matte-black shadow fascia directly under cantilevered ivory deck.
-  addShearSlab(
-    5,
-    U_DECK_LEFT + 0.1,
-    U_DECK_RIGHT - 0.1,
-    4.76,
-    4.88,
-    4.88,
-    W_DECK_BACK + 0.06,
-    W_DECK_FRONT - 0.08,
-    "black",
-    "darkEdge",
-    1.15,
-    { zBias: 0.03 },
-  );
-  // Asymmetric orthogonal bone-ivory cantilevered deck projecting cleanly off the right flank.
-  addShearSlab(
-    5,
-    U_DECK_LEFT,
-    U_DECK_RIGHT,
-    4.88,
-    5.18,
-    5.18,
-    W_DECK_BACK,
-    W_DECK_FRONT,
+  addMonolithSlab(
+    4,
+    1,
+    0.72,
+    0.85,
+    V_BASE_DEEP,
+    V_DECK_BOT,
+    V_DECK_BOT,
+    -0.2,
+    1.24,
     "ivorySlab",
     "ink",
+    1.15,
+  );
+  addMonolithSlab(
+    4,
+    2,
+    0.36,
+    0.68,
+    V_BASE_DEEP,
+    V_DECK_BOT,
+    V_DECK_BOT,
+    -0.3,
     1.3,
-    { zBias: 0.05 },
+    "pierSlab",
+    "darkEdge",
+    1.2,
+    { rimFrontCorner: true },
+  );
+  // Continuous lower hero ivory slab with unstroked cast shadow directly beneath deck overhang.
+  addMonolithSlab(
+    4,
+    3,
+    U_SPIRE_LEFT,
+    0.34,
+    V_BASE_DEEP,
+    V_DECK_BOT,
+    V_DECK_BOT,
+    -1.16,
+    1.32,
+    "ivorySlab",
+    "ink",
+    1.25,
+  );
+  emitPoly(
+    4,
+    [
+      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.62, -1.15),
+      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.62, 1.31),
+      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.01, 1.31),
+      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.01, -1.15),
+    ],
+    "ivoryDeckShadow",
+    "none",
+    0,
+    { expectedOutward: scale3(T_U, -1), zBias: 4 * 20 },
+  );
+  emitPoly(
+    4,
+    [
+      towerToWorld(U_SPIRE_LEFT, V_DECK_BOT - 0.62, 1.322),
+      towerToWorld(0.34, V_DECK_BOT - 0.62, 1.322),
+      towerToWorld(0.34, V_DECK_BOT - 0.01, 1.322),
+      towerToWorld(U_SPIRE_LEFT, V_DECK_BOT - 0.01, 1.322),
+    ],
+    "ivoryDeckShadow",
+    "none",
+    0,
+    { expectedOutward: T_W, zBias: 4 * 20 },
+  );
+  // Continuous lower front-left steel slab with unstroked deck & red-beam cast shadows.
+  addMonolithSlab(
+    4,
+    5,
+    -0.58,
+    -0.1,
+    V_BASE_DEEP,
+    V_DECK_BOT,
+    V_DECK_BOT,
+    -1.86,
+    0.16,
+    "steelSlab",
+    "ink",
+    1.25,
+  );
+  emitPoly(
+    4,
+    [
+      towerToWorld(-0.582, V_DECK_BOT - 0.56, -1.85),
+      towerToWorld(-0.582, V_DECK_BOT - 0.56, 0.15),
+      towerToWorld(-0.582, V_DECK_BOT - 0.01, 0.15),
+      towerToWorld(-0.582, V_DECK_BOT - 0.01, -1.85),
+    ],
+    "steelDeckShadow",
+    "none",
+    0,
+    { expectedOutward: scale3(T_U, -1), zBias: 6 * 20 },
+  );
+  emitPoly(
+    4,
+    [
+      towerToWorld(-0.58, V_DECK_BOT - 0.56, 0.162),
+      towerToWorld(-0.1, V_DECK_BOT - 0.56, 0.162),
+      towerToWorld(-0.1, V_DECK_BOT - 0.01, 0.162),
+      towerToWorld(-0.58, V_DECK_BOT - 0.01, 0.162),
+    ],
+    "steelDeckShadow",
+    "none",
+    0,
+    { expectedOutward: T_W, zBias: 6 * 20 },
+  );
+  // Crisp dark cast-shadow band directly beneath the overhanging vermilion cantilever slab.
+  emitPoly(
+    4,
+    [
+      towerToWorld(-0.583, V_BEAM_BOT - 0.36, -0.62),
+      towerToWorld(-0.583, V_BEAM_BOT - 0.36, 0.155),
+      towerToWorld(-0.583, V_BEAM_BOT + 0.04, 0.155),
+      towerToWorld(-0.583, V_BEAM_BOT + 0.04, -0.62),
+    ],
+    "black",
+    "none",
+    0,
+    { expectedOutward: scale3(T_U, -1), zBias: 7 * 20 },
+  );
+
+  // =========================================================================
+  // BUCKET 5 — Hero left cantilever signal vermilion solid slab (unbroken in front)
+  // =========================================================================
+  addMonolithSlab(
+    5,
+    0,
+    U_BEAM_LEFT,
+    U_BEAM_RIGHT_CUT,
+    V_BEAM_BOT,
+    V_BEAM_TOP,
+    V_BEAM_TOP,
+    0.18,
+    1.06,
+    "redBeam",
+    "ink",
+    1.3,
   );
   cantileverElements += 1;
 
@@ -989,9 +1068,9 @@ export function buildProunTowerGeometry(
       isU ? barHalf : thick,
       isV ? barHalf : thick,
       !isU && !isV ? barHalf : thick,
-      "black",
-      "darkEdge",
-      1.0,
+      "steelSlab",
+      "ink",
+      1.05,
     );
   }
 
@@ -1006,7 +1085,6 @@ export function buildProunTowerGeometry(
     outward: Vec3,
     inwardDepthDir: Vec3,
     material: MaterialKey,
-    strokeKind: Poly3D["strokeKind"],
     insetRatio: number,
     zBias: number,
   ) => {
@@ -1020,10 +1098,17 @@ export function buildProunTowerGeometry(
       const j = (i + 1) % 4;
       const wi = add3(inner[i], scale3(inwardDepthDir, wallDepth));
       const wj = add3(inner[j], scale3(inwardDepthDir, wallDepth));
-      emitPoly(8, [inner[i], inner[j], wj, wi], "black", "ink", 0.75, {
-        cullBackface: false,
-        zBias: zBias - 0.025,
-      });
+      emitPoly(
+        8,
+        [inner[i], inner[j], wj, wi],
+        "steelDeckShadow",
+        "ink",
+        0.75,
+        {
+          cullBackface: false,
+          zBias: zBias - 0.025,
+        },
+      );
     }
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
@@ -1038,22 +1123,8 @@ export function buildProunTowerGeometry(
     }
     for (let i = 0; i < 4; i++) {
       const j = (i + 1) % 4;
-      emitLine(
-        8,
-        outer[i],
-        outer[j],
-        strokeKind === "darkEdge" ? "rim" : "ink",
-        strokeKind === "darkEdge" ? 1.05 : 1.25,
-        { zBias: zBias + 0.015 },
-      );
-      emitLine(
-        8,
-        inner[i],
-        inner[j],
-        strokeKind === "darkEdge" ? "rim" : "ink",
-        strokeKind === "darkEdge" ? 0.9 : 1.15,
-        { zBias: zBias + 0.015 },
-      );
+      emitLine(8, outer[i], outer[j], "ink", 1.25, { zBias: zBias + 0.015 });
+      emitLine(8, inner[i], inner[j], "ink", 1.15, { zBias: zBias + 0.015 });
     }
   };
 
@@ -1105,8 +1176,7 @@ export function buildProunTowerGeometry(
     leftFace.out,
     scale3(leftFace.out, -1),
     "white",
-    "ink",
-    0.135,
+    0.14,
     0.04,
   );
   emitMiteredFrameRing(
@@ -1116,9 +1186,8 @@ export function buildProunTowerGeometry(
     rightFace.pts[3],
     rightFace.out,
     scale3(rightFace.out, -1),
-    "black",
-    "darkEdge",
-    0.135,
+    "cageRight",
+    0.14,
     0.045,
   );
   emitMiteredFrameRing(
@@ -1129,8 +1198,7 @@ export function buildProunTowerGeometry(
     topNormal,
     scale3(topNormal, -1),
     "white",
-    "ink",
-    0.13,
+    0.135,
     0.055,
   );
   emitLine(8, nearCorner.pos, cubeCornerWorld(nU, -nV, nW), "ink", 1.35, {
@@ -1190,32 +1258,61 @@ function shadeMaterial(
   alpha: number,
 ): string {
   const a = alpha.toFixed(3);
-  const ndl = dot3(nWorld, LIGHT_DIR);
+  const du = dot3(nWorld, T_U);
+  const dv = dot3(nWorld, T_V);
+  const dw = dot3(nWorld, T_W);
   switch (material) {
     case "ivorySlab":
-      if (ndl > 0.6) return `rgba(${pal.white}, ${a})`;
-      if (ndl > 0.15) {
-        return mixRgb(pal.white, pal.steelHi, pal.isNight ? 0.1 : 0.06, alpha);
+      if (du < -0.5) return `rgba(${pal.white}, ${a})`;
+      if (dv < -0.5) return `rgba(${pal.black}, ${a})`;
+      if (dw > 0.5) {
+        return `rgba(${pal.isNight ? pal.steel : pal.steelHi}, ${a})`;
       }
-      return `rgba(${pal.isNight ? pal.steelDark : pal.steel}, ${a})`;
+      return `rgba(${pal.white}, ${a})`;
+    case "ivoryDeckShadow":
+      if (du < -0.5) {
+        return mixRgb(pal.steel, pal.steelHi, pal.isNight ? 0.5 : 0.25, alpha);
+      }
+      if (dw > 0.5) return `rgba(${pal.steelDark}, ${a})`;
+      return `rgba(${pal.black}, ${a})`;
+    case "deckSlab":
+      if (dv < -0.5) return `rgba(${pal.black}, ${a})`;
+      if (du < -0.5) return `rgba(${pal.white}, ${a})`;
+      if (dw > 0.5) {
+        return mixRgb(pal.white, pal.steelHi, pal.isNight ? 0.08 : 0.06, alpha);
+      }
+      return `rgba(${pal.white}, ${a})`;
     case "steelSlab":
-      return ndl > 0.55
-        ? `rgba(${pal.steelHi}, ${a})`
-        : ndl > 0.12
-          ? `rgba(${pal.steel}, ${a})`
-          : `rgba(${pal.steelDark}, ${a})`;
-    case "steelBack":
-      return `rgba(${pal.steelBack}, ${(0.96 * alpha).toFixed(3)})`;
-    case "vermilionFixedHi":
+      if (du < -0.5) return `rgba(${pal.steelHi}, ${a})`;
+      if (dv < -0.5) return `rgba(${pal.black}, ${a})`;
+      if (dw > 0.5) return `rgba(${pal.steelDark}, ${a})`;
+      return `rgba(${pal.steel}, ${a})`;
+    case "steelDeckShadow":
+      if (du < -0.5) return `rgba(${pal.steelDark}, ${a})`;
+      return `rgba(${pal.black}, ${a})`;
+    case "pierSlab":
+      if (du < -0.5) return `rgba(${pal.steelDark}, ${a})`;
+      return `rgba(${pal.black}, ${a})`;
+    case "blackSlab":
+      if (du < -0.5) {
+        return mixRgb(
+          pal.black,
+          pal.steelDark,
+          pal.isNight ? 0.28 : 0.14,
+          alpha,
+        );
+      }
+      return `rgba(${pal.black}, ${a})`;
+    case "redBeam":
+      if (du < -0.5) return `rgba(${pal.vermilionHi}, ${a})`;
+      if (dv < -0.5) return `rgba(${pal.black}, ${a})`;
+      if (dw > 0.5) return `rgba(${pal.vermilion}, ${a})`;
+      if (du > 0.5) return `rgba(${pal.vermilionLo}, ${a})`;
       return `rgba(${pal.vermilionHi}, ${a})`;
-    case "vermilionFixedMid":
-      return `rgba(${pal.vermilion}, ${a})`;
-    case "vermilionFixedLo":
-      return `rgba(${pal.vermilionLo}, ${a})`;
+    case "cageRight":
+      return mixRgb(pal.white, pal.steelHi, pal.isNight ? 0.36 : 0.32, alpha);
     case "white":
-      return ndl > -0.35
-        ? `rgba(${pal.white}, ${a})`
-        : `rgba(${pal.steelHi}, ${a})`;
+      return `rgba(${pal.white}, ${a})`;
     case "black":
       return `rgba(${pal.black}, ${a})`;
   }
