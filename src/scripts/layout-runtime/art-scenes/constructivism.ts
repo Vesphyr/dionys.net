@@ -6,6 +6,7 @@ import {
   renderTowerBackBucket,
   renderTowerBackLayer,
   renderTowerFrontLayer,
+  renderTowerOverlayDynamic,
   type TowerPalette,
   type TowerSceneGeometry,
 } from "./proun-tower-3d";
@@ -22,9 +23,9 @@ type ConstructPalette = TowerPalette & {
 
 // 构成主义 A0（真 3D 轴测 Proun 双层桁架塔 + 未来主义塔尖广播，炭灰夜版 / 骨白海报昼版无缝切换）
 // - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构，严格背面剔除与 9 桶拓扑遮挡
-// - 含双层空间钢桁架核心、仰视朱红工字钢悬臂梁、哑光黑阶梯夹板、四层悬挑信号观测台、
-//   悬浮正交方管线框立方体（内芯双轴慢速自转 + 滚动惯性）与八面体广播塔尖
-// - 叠加极简外框、四角套印标与悬索信号脉冲
+// - 含双层空间钢桁架核心、仰视朱红工字钢悬臂梁与阻尼铅锤配重、哑光黑阶梯夹板、四层悬挑信号观测台与旋转偶极天线、
+//   悬浮正交方管线框立方体（内嵌反向旋转 3D 万向节环 + 双轴自转朱红内芯）与实时旋转八面体广播塔冠
+// - 叠加极简外框、四角套印标与同步发射周期的悬索信号脉冲
 const NIGHT_PALETTE: ConstructPalette = {
   isNight: true,
   vermilion: "218, 52, 35",
@@ -217,10 +218,16 @@ export function createConstructivismScene(): SceneRenderer {
   let smoothedPtrY = 0;
   let transmittingLevel = 0;
   let coreSpinAngle = 0;
+  let crownSpinAngle = (14 * Math.PI) / 180;
+  let dipoleSpinAngle = 0.42;
   let wavePhase = 0;
   let coreFloatPhase = 0;
   let beaconPhase = 0;
-  let pulsePhase = 0;
+  let txCycle = 0;
+  let pendulumAngle = 0;
+  let pendulumVel = 0;
+  let pendulumBreath = 0;
+  let lastThemeTag = "";
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   const isMobileInit =
@@ -364,7 +371,23 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.save();
 
     const rLen0 = Math.hypot(w, h) * 1.15;
-    ctx.fillStyle = `rgba(${pal.vermilion}, ${(isMobile ? pal.wedgeAlphaMobile : pal.wedgeAlphaDesktop) * ease})`;
+    const primaryWedgeAlpha =
+      (isMobile ? pal.wedgeAlphaMobile : pal.wedgeAlphaDesktop) * ease;
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(primaryWedgeAlpha * 0.42).toFixed(4)})`;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(
+      ox + Math.cos((136 * Math.PI) / 180) * rLen0,
+      oy + Math.sin((136 * Math.PI) / 180) * rLen0,
+    );
+    ctx.lineTo(
+      ox + Math.cos((144 * Math.PI) / 180) * rLen0,
+      oy + Math.sin((144 * Math.PI) / 180) * rLen0,
+    );
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${primaryWedgeAlpha.toFixed(4)})`;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     ctx.lineTo(
@@ -645,6 +668,12 @@ export function createConstructivismScene(): SceneRenderer {
       document.documentElement.getAttribute("data-music-playing") === "true";
     const targetTransmitting = isMusicPlaying ? 1 : 0;
     const isFineDesktop = w >= 768 && !prefersReducedMotion();
+    const currentThemeTag = pal.isNight ? "night" : "day";
+
+    if (lastThemeTag !== "" && lastThemeTag !== currentThemeTag && advance) {
+      pendulumVel = Math.max(-0.08, Math.min(0.08, pendulumVel + 0.042));
+    }
+    lastThemeTag = currentThemeTag;
 
     if (advance) {
       const clampedDt = Math.max(dt, 0.25);
@@ -657,6 +686,23 @@ export function createConstructivismScene(): SceneRenderer {
       scrollMomentum *= Math.pow(0.91, clampedDt);
       if (Math.abs(scrollMomentum) < 0.002) {
         scrollMomentum = 0;
+      }
+
+      if (scrollDelta !== 0) {
+        pendulumVel = Math.max(
+          -0.08,
+          Math.min(0.08, pendulumVel - scrollDelta * 0.42),
+        );
+      }
+      const dtSim = Math.min(clampedDt, 2.5);
+      pendulumVel += (-0.018 * pendulumAngle - 0.095 * pendulumVel) * dtSim;
+      pendulumAngle = Math.max(
+        -0.21,
+        Math.min(0.21, pendulumAngle + pendulumVel * dtSim),
+      );
+      if (Math.abs(pendulumAngle) < 0.0018 && Math.abs(pendulumVel) < 0.0018) {
+        pendulumAngle = 0;
+        pendulumVel = 0;
       }
 
       const easeScroll = 1 - Math.pow(0.84, clampedDt);
@@ -686,18 +732,44 @@ export function createConstructivismScene(): SceneRenderer {
       coreSpinAngle +=
         clampedDt * (0.0085 + transmittingLevel * 0.011) +
         scrollMomentum * clampedDt * 0.065;
-      wavePhase += clampedDt * (0.28 + transmittingLevel * 0.28);
+      crownSpinAngle -=
+        clampedDt * (0.0052 + transmittingLevel * 0.0085) -
+        scrollMomentum * clampedDt * 0.025;
+      dipoleSpinAngle += clampedDt * (0.014 + transmittingLevel * 0.018);
+      txCycle += clampedDt * (0.0062 + transmittingLevel * 0.0055);
+      const isMobileWave = w < 768;
+      wavePhase = txCycle * (isMobileWave ? 96 : 92) * 2;
       coreFloatPhase += clampedDt * (0.022 + transmittingLevel * 0.014);
       beaconPhase += clampedDt * (0.009 + transmittingLevel * 0.01);
-      pulsePhase += clampedDt * (0.0068 + transmittingLevel * 0.006);
+      pendulumBreath += clampedDt * (0.019 + transmittingLevel * 0.012);
     } else {
       smoothedScroll = targetScroll;
       lastTargetScroll = targetScroll;
       scrollMomentum = 0;
+      pendulumAngle = 0;
+      pendulumVel = 0;
       transmittingLevel = targetTransmitting;
       smoothedPtrX = 0;
       smoothedPtrY = 0;
     }
+
+    // Coherent discharge flash peaking as climbing cable pulses arrive at the finial collar.
+    const txFrac = ((txCycle % 1) + 1) % 1;
+    let discharge = 0;
+    if (advance) {
+      if (txFrac >= 0.84) {
+        discharge = Math.sin(((txFrac - 0.84) / 0.16) * (Math.PI * 0.5));
+      } else if (txFrac <= 0.16) {
+        discharge = Math.cos((txFrac / 0.16) * (Math.PI * 0.5));
+      }
+      discharge = Math.pow(Math.max(0, discharge), 1.4);
+    }
+
+    const effectivePendulumAngle =
+      pendulumAngle +
+      (advance
+        ? Math.sin(pendulumBreath) * (0.011 + transmittingLevel * 0.014)
+        : 0);
 
     const coreDyn = {
       scroll: smoothedScroll,
@@ -705,6 +777,10 @@ export function createConstructivismScene(): SceneRenderer {
       pointerY: smoothedPtrY,
       transmitting: transmittingLevel,
       coreSpin: coreSpinAngle,
+      crownSpin: crownSpinAngle,
+      dipoleSpin: dipoleSpinAngle,
+      pendulumAngle: effectivePendulumAngle,
+      discharge,
       coreFloatPhase,
       beaconPhase,
     };
@@ -738,7 +814,7 @@ export function createConstructivismScene(): SceneRenderer {
     const layout = geom.layout ?? computeTowerLayout(w, h);
 
     const dpr = ctx.getTransform?.().a || 1;
-    const themeTag = pal.isNight ? "night" : "day";
+    const themeTag = currentThemeTag;
     const nextCacheKey = `${w}x${h}@${dpr}:${themeTag}`;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
@@ -815,13 +891,25 @@ export function createConstructivismScene(): SceneRenderer {
         ctx,
         geom,
         pal,
-        pulsePhase,
+        txCycle,
         transmittingLevel,
         alphaScale,
         ease,
       );
       ctx.restore();
       ctx.drawImage(towerFrontCanvas, offsetX, offsetY, w, h);
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      renderTowerOverlayDynamic(
+        ctx,
+        geom,
+        pal,
+        alphaScale,
+        now,
+        advance,
+        coreDyn,
+      );
+      ctx.restore();
 
       ctx.drawImage(frameStaticCanvas, 0, 0, w, h);
       return;
@@ -848,12 +936,21 @@ export function createConstructivismScene(): SceneRenderer {
       ctx,
       geom,
       pal,
-      pulsePhase,
+      txCycle,
       transmittingLevel,
       alphaScale,
       ease,
     );
     renderTowerFrontLayer(ctx, geom, pal, alphaScale);
+    renderTowerOverlayDynamic(
+      ctx,
+      geom,
+      pal,
+      alphaScale,
+      now,
+      advance,
+      coreDyn,
+    );
     ctx.restore();
     drawMinimalFrame(ctx, pal, w, h);
   };
@@ -866,6 +963,9 @@ export function createConstructivismScene(): SceneRenderer {
     if (isMusicPlaying || transmittingLevel > 0.002) return false;
     if (Math.abs(readScrollProgress() - smoothedScroll) >= 0.002) return false;
     if (Math.abs(scrollMomentum) >= 0.01) return false;
+    if (Math.abs(pendulumAngle) >= 0.002 || Math.abs(pendulumVel) >= 0.002) {
+      return false;
+    }
     const isFineDesktop =
       typeof window !== "undefined" &&
       window.innerWidth >= 768 &&
