@@ -4,6 +4,7 @@ import {
   buildProunTowerGeometry,
   computeProunCoreBBox,
   computeTowerLayout,
+  FRAME_CORNER_PAD,
   renderProunCoreDynamic,
   renderTowerBackLayer,
   renderTowerFrontLayer,
@@ -110,7 +111,7 @@ test("proun tower apex stays inside upper-right sky across desktop and mobile", 
     const layout = computeTowerLayout(w, h);
     if (w >= 768) {
       assert.ok(
-        layout.apexX >= w * 0.78 && layout.apexX <= w * 0.9,
+        layout.apexX >= w * 0.9 && layout.apexX <= w - FRAME_CORNER_PAD,
         `apexX out of upper-right range for ${w}x${h}: ${layout.apexX}`,
       );
       assert.ok(
@@ -143,19 +144,22 @@ test("cantilever I-beam and geometry stay naturally framed without horizontal cl
     const geom = buildProunTowerGeometry(w, h);
     const layout = geom.layout;
     assert.ok(
-      layout.tipX >= w * 0.38 && layout.tipX <= w * 0.6,
-      `expected natural desktop tipX in [0.38w, 0.6w] for ${w}x${h}, got ${layout.tipX}`,
+      layout.tipX >= w * 0.52 && layout.tipX <= w * 0.72,
+      `expected desktop tipX in [0.52w, 0.72w] for ${w}x${h}, got ${layout.tipX}`,
     );
+    let maxPolyX = -Infinity;
     for (const bucket of [...geom.backBuckets, geom.frontBucket]) {
       for (const poly of bucket.polys) {
         for (const [px] of poly.pts) {
-          assert.ok(
-            px <= w * 0.92,
-            `desktop vertex clipped right for ${w}x${h}: x=${px} (limit ${w * 0.92})`,
-          );
+          if (px > maxPolyX) maxPolyX = px;
         }
       }
     }
+    const targetRightX = w - FRAME_CORNER_PAD;
+    assert.ok(
+      Math.abs(maxPolyX - targetRightX) <= 0.5,
+      `expected desktop maxPolyX aligned with w-${FRAME_CORNER_PAD} (${targetRightX}) for ${w}x${h}, got ${maxPolyX}`,
+    );
   }
 
   const mobileGeom = buildProunTowerGeometry(390, 844);

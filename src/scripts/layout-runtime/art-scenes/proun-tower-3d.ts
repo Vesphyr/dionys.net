@@ -140,10 +140,14 @@ const LIGHT_DIR: Vec3 = [
 ];
 
 // Structural key elevations & dimensions in tower-local units.
+export const FRAME_CORNER_PAD = 16;
 const V_COLLAR = 9.4;
 const V_FINIAL_HUB = 10.6;
 const V_CROWN_CENTER = 10.98;
 const CROWN_RADIUS = 0.35;
+const CROWN_YAW_RAD = (14 * Math.PI) / 180;
+const COS_CROWN_YAW = Math.cos(CROWN_YAW_RAD);
+const SIN_CROWN_YAW = Math.sin(CROWN_YAW_RAD);
 const U_BEAM_LEFT = -3.72;
 const U_BEAM_RIGHT = 1.82;
 const V_BEAM_CENTER = 3.45;
@@ -200,6 +204,23 @@ function towerToWorld(u: number, v: number, w: number): Vec3 {
 
 function towerDirToWorld(u: number, v: number, w: number): Vec3 {
   return norm3(towerToWorld(u, v, w));
+}
+
+const CROWN_CENTER_WORLD = towerToWorld(0, V_CROWN_CENTER, 0);
+const CROWN_BASIS_U = towerDirToWorld(1, 0, 0);
+const CROWN_BASIS_V = towerDirToWorld(0, 1, 0);
+const CROWN_BASIS_W = towerDirToWorld(0, 0, 1);
+
+function crownPointWorld(x: number, y: number, z: number): Vec3 {
+  const rx = x * COS_CROWN_YAW + z * SIN_CROWN_YAW;
+  const rz = -x * SIN_CROWN_YAW + z * COS_CROWN_YAW;
+  return add3(
+    CROWN_CENTER_WORLD,
+    add3(
+      scale3(CROWN_BASIS_U, rx),
+      add3(scale3(CROWN_BASIS_V, y), scale3(CROWN_BASIS_W, rz)),
+    ),
+  );
 }
 
 function worldToCam(p: Vec3): Vec3 {
@@ -268,12 +289,23 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
     };
   }
 
-  const apexX = w * 0.84;
+  const crownRingXs = [
+    projectWorldNorm(crownPointWorld(-CROWN_RADIUS, 0, 0)).x,
+    projectWorldNorm(crownPointWorld(0, 0, CROWN_RADIUS)).x,
+    projectWorldNorm(crownPointWorld(CROWN_RADIUS, 0, 0)).x,
+    projectWorldNorm(crownPointWorld(0, 0, -CROWN_RADIUS)).x,
+  ];
+  const dxApexRight = Math.max(0, ...crownRingXs.map((x) => x - pApex.x));
+  const maxRightX = w - FRAME_CORNER_PAD;
   const apexY = Math.max(82, h * 0.11);
   const heightUnit = (h * 0.96) / dyApexBase;
   const minTipX = w * 0.24;
-  const maxWidthUnit = Math.max(10, (apexX - minTipX) / dxApexTip);
+  const maxWidthUnit = Math.max(
+    10,
+    (maxRightX - minTipX) / (dxApexTip + dxApexRight),
+  );
   const unitPx = Math.min(heightUnit, maxWidthUnit);
+  const apexX = maxRightX - dxApexRight * unitPx;
   const anchorX = apexX - pApex.x * unitPx;
   const anchorY = apexY - pApex.y * unitPx;
 
@@ -1756,25 +1788,14 @@ export function buildProunTowerGeometry(
   });
 
   // True 3D faceted octahedral broadcast crown seated directly on the finial hub
-  const crownCenter = towerToWorld(0, V_CROWN_CENTER, 0);
-  const crownYaw = (14 * Math.PI) / 180;
-  const ccy = Math.cos(crownYaw);
-  const scy = Math.sin(crownYaw);
-  const crownPt = (x: number, y: number, z: number): Vec3 => {
-    const rx = x * ccy + z * scy;
-    const rz = -x * scy + z * ccy;
-    return add3(
-      crownCenter,
-      add3(scale3(tU, rx), add3(scale3(tV, y), scale3(tW, rz))),
-    );
-  };
-  const octTop = crownPt(0, CROWN_RADIUS * 1.18, 0);
-  const octBot = crownPt(0, -CROWN_RADIUS * 1.05, 0);
+  const crownCenter = CROWN_CENTER_WORLD;
+  const octTop = crownPointWorld(0, CROWN_RADIUS * 1.18, 0);
+  const octBot = crownPointWorld(0, -CROWN_RADIUS * 1.05, 0);
   const octRing: readonly Vec3[] = [
-    crownPt(-CROWN_RADIUS, 0, 0),
-    crownPt(0, 0, CROWN_RADIUS),
-    crownPt(CROWN_RADIUS, 0, 0),
-    crownPt(0, 0, -CROWN_RADIUS),
+    crownPointWorld(-CROWN_RADIUS, 0, 0),
+    crownPointWorld(0, 0, CROWN_RADIUS),
+    crownPointWorld(CROWN_RADIUS, 0, 0),
+    crownPointWorld(0, 0, -CROWN_RADIUS),
   ];
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4;

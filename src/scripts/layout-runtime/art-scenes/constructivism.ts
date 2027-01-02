@@ -1,6 +1,7 @@
 import {
   buildProunTowerGeometry,
   computeTowerLayout,
+  FRAME_CORNER_PAD,
   renderProunCoreDynamic,
   renderTowerBackBucket,
   renderTowerBackLayer,
@@ -490,7 +491,7 @@ export function createConstructivismScene(): SceneRenderer {
 
     if (!isMobile) {
       const arm = 22;
-      const pad = 16;
+      const pad = FRAME_CORNER_PAD;
       ctx.strokeStyle = `rgba(${pal.line}, ${pal.cornerAlpha})`;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
