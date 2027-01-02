@@ -482,8 +482,8 @@ def run_functional_checks(browser: Any, base_url: str, failures: list[str]) -> N
         )
         assert_true(
             about_day_opacity is not None
-            and abs(float(about_day_opacity) - 0.25) <= 0.005,
-            f"Desktop /about/ day tower opacity expected 0.25, got {about_day_opacity}",
+            and abs(float(about_day_opacity) - 0.42) <= 0.005,
+            f"Desktop /about/ day tower opacity expected 0.42, got {about_day_opacity}",
             failures,
         )
 

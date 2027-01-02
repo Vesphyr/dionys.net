@@ -82,6 +82,12 @@ export type BBox2D = {
   maxY: number;
 };
 
+export type SignalPath2D = {
+  readonly from: Point2D;
+  readonly to: Point2D;
+  readonly kind: "cable" | "mast";
+};
+
 export type TowerSceneGeometry = {
   layout: TowerViewportLayout;
   /** Buckets 0..6 rendered behind the dynamic vermilion Proun core. */
@@ -106,6 +112,8 @@ export type TowerSceneGeometry = {
     rawQuadCount: number;
     keptQuadCount: number;
   };
+  /** Projected 2D paths for animated upward signal pulses. */
+  signalPaths: readonly SignalPath2D[];
   /** Apex finial hub projection helper & crown radius in screen px. */
   crownRadiusPx: number;
 };
@@ -115,7 +123,7 @@ export type TowerSceneGeometry = {
 //   v: mast axis (-0.7 anchored below floor -> 9.4 top collar -> 10.65 finial hub -> 11.02 crown center)
 //   u: cantilever I-beam axis (-3.70 left tip -> 0 mast core -> +1.78 right tail)
 //   w: front-back depth (+w toward viewer)
-const TOWER_TILT_RAD = (23.5 * Math.PI) / 180;
+export const TOWER_TILT_RAD = (23.5 * Math.PI) / 180;
 const COS_TILT = Math.cos(TOWER_TILT_RAD);
 const SIN_TILT = Math.sin(TOWER_TILT_RAD);
 
@@ -911,6 +919,29 @@ export function buildProunTowerGeometry(
 
   // Right suspension cable passing cleanly behind deck outrigger to right I-beam tail lug
   emitLine(0, finialCollar, rightLugTop, "wire", 1.25);
+
+  const signalPaths: SignalPath2D[] = [
+    {
+      from: projectWorldToScreen(leftLugTopA, layout),
+      to: projectWorldToScreen(finialCollar, layout),
+      kind: "cable",
+    },
+    {
+      from: projectWorldToScreen(leftLugTopB, layout),
+      to: projectWorldToScreen(finialCollar, layout),
+      kind: "cable",
+    },
+    {
+      from: projectWorldToScreen(towerToWorld(0, BAY_VS[2], 0), layout),
+      to: projectWorldToScreen(finialCollar, layout),
+      kind: "mast",
+    },
+    {
+      from: projectWorldToScreen(rightLugTop, layout),
+      to: projectWorldToScreen(finialCollar, layout),
+      kind: "cable",
+    },
+  ];
 
   // Under-sling twin stay cables from left I-beam underside anchor tabs to lower mast FL chord gussets
   const leftUnderA = towerToWorld(-3.0, BEAM_BOT_V - 0.06, 0.06);
@@ -1849,6 +1880,7 @@ export function buildProunTowerGeometry(
       rawQuadCount,
       keptQuadCount,
     },
+    signalPaths,
     crownRadiusPx: CROWN_RADIUS * layout.unitPx,
   };
 }
@@ -2046,6 +2078,7 @@ export type ProunCoreDynamicState = {
   pointerX?: number;
   pointerY?: number;
   transmitting?: number;
+  coreSpin?: number;
   coreFloatPhase?: number;
   beaconPhase?: number;
 };
@@ -2075,22 +2108,27 @@ function resolveProunCorePose(
   const ptrX = Math.min(1, Math.max(-1, dyn?.pointerX ?? 0));
   const ptrY = Math.min(1, Math.max(-1, dyn?.pointerY ?? 0));
 
-  // Dignified axial twist around upright Proun axis driven by scroll, idle breath, and fine pointer.
-  const scrollYaw = (scrollNorm - 0.5) * 0.46;
-  const idleTwist = advance
-    ? Math.sin(floatPhase * 0.58) * (0.04 + transmitting * 0.055)
-    : 0;
-  const pointerYaw = ptrX * 0.09;
-  const coreYaw = scrollYaw + idleTwist + pointerYaw;
+  // Continuous dual-axis 3D rotation driven by ambient spin, scroll momentum, and fine pointer.
+  const baseSpin = advance ? (dyn?.coreSpin ?? now * 0.00045) : 0;
+  const scrollYaw = (scrollNorm - 0.5) * 0.42;
+  const pointerYaw = ptrX * 0.12;
+  const coreYaw = baseSpin + scrollYaw + pointerYaw;
 
-  const rotU = norm3(rotateAroundAxis(basisU, basisV, coreYaw));
-  const rotW = norm3(rotateAroundAxis(basisW, basisV, coreYaw));
+  const u1 = norm3(rotateAroundAxis(basisU, basisV, coreYaw));
+  const w1 = norm3(rotateAroundAxis(basisW, basisV, coreYaw));
+
+  const rawPitch = advance
+    ? Math.sin(floatPhase * 0.62) * (0.26 + transmitting * 0.08) + ptrY * 0.1
+    : 0;
+  const corePitch = Math.max(-0.36, Math.min(0.36, rawPitch));
+  const v2 = norm3(rotateAroundAxis(basisV, u1, corePitch));
+  const w2 = norm3(rotateAroundAxis(w1, u1, corePitch));
 
   // Subtle vertical levitation + micro camera-plane pointer parallax.
   const levitation = advance
-    ? Math.sin(floatPhase) * (0.036 + transmitting * 0.022)
+    ? Math.sin(floatPhase) * (0.042 + transmitting * 0.022)
     : 0;
-  const parallax = camToWorldDir([ptrX * 0.055, -ptrY * 0.045, 0]);
+  const parallax = camToWorldDir([ptrX * 0.06, -ptrY * 0.048, 0]);
   const center: Vec3 = [
     centerWorld[0] + parallax[0],
     centerWorld[1] + levitation + parallax[1],
@@ -2099,9 +2137,9 @@ function resolveProunCorePose(
 
   return {
     center,
-    uAxis: rotU,
-    vAxis: basisV,
-    wAxis: rotW,
+    uAxis: u1,
+    vAxis: v2,
+    wAxis: w2,
     half,
     transmitting,
   };
@@ -2192,11 +2230,11 @@ export function renderProunCoreDynamic(
     },
   ];
 
-  // Determine left vs right visible side faces so shading strictly reads top-hi, front-left-mid, front-right-lo.
+  // Cull backfaces and collect visible faces with screen depth and light alignment.
   const visible: {
     pts: readonly Point2D[];
-    cx: number;
     z: number;
+    lightDot: number;
     out: Vec3;
     mat: MaterialKey;
   }[] = [];
@@ -2215,16 +2253,26 @@ export function renderProunCoreDynamic(
     const viewVec: Vec3 = [-centerCam[0], -centerCam[1], FOCAL - centerCam[2]];
     if (dot3(nCam, viewVec) <= 0.0001) continue;
     const pts = f.verts.map((pt) => projectWorldToScreen(pt, geom.layout));
-    const cx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) * 0.25;
-    visible.push({ pts, cx, z: centerCam[2], out: f.out, mat: f.mat });
+    visible.push({
+      pts,
+      z: centerCam[2],
+      lightDot: dot3(f.out, LIGHT_DIR),
+      out: f.out,
+      mat: f.mat,
+    });
   }
 
-  // Assign Constructivist 3-tier graphic shading cleanly by screen normal.
-  const sideFaces = visible.filter((f) => dot3(f.out, vAxis) < 0.5);
-  if (sideFaces.length === 2) {
-    sideFaces.sort((a, b) => a.cx - b.cx);
-    sideFaces[0].mat = "vermilionFixedMid";
-    sideFaces[1].mat = "vermilionFixedLo";
+  // Assign crisp 3-tier Constructivist graphic shading by directional light dot product across 360° spin.
+  const byLight = [...visible].sort((a, b) => b.lightDot - a.lightDot);
+  if (byLight.length === 3) {
+    byLight[0].mat = "vermilionFixedHi";
+    byLight[1].mat = "vermilionFixedMid";
+    byLight[2].mat = "vermilionFixedLo";
+  } else if (byLight.length === 2) {
+    byLight[0].mat = "vermilionFixedHi";
+    byLight[1].mat = "vermilionFixedLo";
+  } else if (byLight.length === 1) {
+    byLight[0].mat = "vermilionFixedHi";
   }
   visible.sort((a, b) => a.z - b.z);
 

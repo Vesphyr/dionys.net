@@ -229,24 +229,65 @@ test("tower render passes execute cleanly against mock canvas 2D context", () =>
 test("rotated and parallaxed Proun core remains strictly inside outer cage bounds", () => {
   const geom = buildProunTowerGeometry(1280, 720);
   const cage = geom.cageBBox;
-  for (const scroll of [0, 0.25, 0.5, 0.75, 1]) {
-    for (const pointerX of [-1, 0, 1]) {
-      for (const pointerY of [-1, 0, 1]) {
-        const core = computeProunCoreBBox(geom, 1500, true, {
-          scroll,
-          pointerX,
-          pointerY,
-          transmitting: 1,
-          coreFloatPhase: Math.PI * 0.5,
-        });
-        assert.ok(
-          core.minX > cage.minX &&
-            core.maxX < cage.maxX &&
-            core.minY > cage.minY &&
-            core.maxY < cage.maxY,
-          `core clipped cage at scroll=${scroll} ptr=(${pointerX},${pointerY}): ${JSON.stringify({ core, cage })}`,
-        );
+  const spins = [
+    0,
+    Math.PI / 3,
+    (2 * Math.PI) / 3,
+    Math.PI,
+    (4 * Math.PI) / 3,
+    (5 * Math.PI) / 3,
+  ];
+  for (const coreSpin of spins) {
+    for (const coreFloatPhase of [0, Math.PI * 0.5, Math.PI * 1.5]) {
+      for (const scroll of [0, 0.5, 1]) {
+        for (const pointerX of [-1, 1]) {
+          for (const pointerY of [-1, 1]) {
+            const core = computeProunCoreBBox(geom, 1500, true, {
+              scroll,
+              pointerX,
+              pointerY,
+              transmitting: 1,
+              coreSpin,
+              coreFloatPhase,
+            });
+            assert.ok(
+              core.minX > cage.minX &&
+                core.maxX < cage.maxX &&
+                core.minY > cage.minY &&
+                core.maxY < cage.maxY,
+              `core clipped cage at spin=${coreSpin.toFixed(2)} float=${coreFloatPhase.toFixed(2)} scroll=${scroll} ptr=(${pointerX},${pointerY}): ${JSON.stringify({ core, cage })}`,
+            );
+          }
+        }
       }
+    }
+  }
+});
+
+test("signalPaths expose finite cable and mast routes rising toward the tower crown", () => {
+  for (const [w, h] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+    [390, 844],
+  ] as const) {
+    const geom = buildProunTowerGeometry(w, h);
+    assert.ok(
+      geom.signalPaths.length >= 3,
+      `expected >= 3 signalPaths for ${w}x${h}, got ${geom.signalPaths.length}`,
+    );
+    for (const seg of geom.signalPaths) {
+      assert.ok(
+        Number.isFinite(seg.from[0]) &&
+          Number.isFinite(seg.from[1]) &&
+          Number.isFinite(seg.to[0]) &&
+          Number.isFinite(seg.to[1]),
+        `non-finite signalPath endpoint for ${w}x${h}`,
+      );
+      assert.ok(
+        seg.to[1] < seg.from[1] && seg.to[1] < geom.layout.baseY,
+        `expected signalPath to rise upward toward crown for ${w}x${h}: ${JSON.stringify(seg)}`,
+      );
     }
   }
 });

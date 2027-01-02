@@ -6,6 +6,7 @@ import {
   renderTowerBackBucket,
   renderTowerBackLayer,
   renderTowerFrontLayer,
+  TOWER_TILT_RAD,
   type TowerPalette,
   type TowerSceneGeometry,
 } from "./proun-tower-3d";
@@ -23,8 +24,8 @@ type ConstructPalette = TowerPalette & {
 // 构成主义 A0（真 3D 轴测 Proun 双层桁架塔 + 未来主义塔尖广播，炭灰夜版 / 骨白海报昼版无缝切换）
 // - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构，严格背面剔除与 9 桶拓扑遮挡
 // - 含双层空间钢桁架核心、仰视朱红工字钢悬臂梁、哑光黑阶梯夹板、四层悬挑信号观测台、
-//   悬浮正交方管线框立方体（内芯微幅悬浮呼吸）与八面体广播塔尖
-// - 叠加极简外框与四角套印标
+//   悬浮正交方管线框立方体（内芯双轴慢速自转 + 滚动惯性）与八面体广播塔尖
+// - 叠加极简外框、四角套印标、悬索信号脉冲与稀疏硬边版画微尘
 const NIGHT_PALETTE: ConstructPalette = {
   isNight: true,
   vermilion: "218, 52, 35",
@@ -50,25 +51,25 @@ const NIGHT_PALETTE: ConstructPalette = {
 
 const DAY_PALETTE: ConstructPalette = {
   isNight: false,
-  vermilion: "199, 48, 31", // 活版朱红
-  vermilionHi: "218, 58, 38",
-  vermilionLo: "142, 34, 24",
-  line: "21, 19, 19", // #151313 炭墨排线
-  ink: "20, 18, 18",
-  wire: "22, 20, 20",
-  rim: "239, 230, 209", // 骨白高光棱
-  steelHi: "128, 140, 152",
-  steel: "98, 110, 124",
-  steelDark: "62, 71, 82",
-  steelBack: "38, 45, 54",
-  white: "239, 230, 209", // 骨白 #efe6d1
-  black: "22, 20, 22", // 哑光黑
-  wedgeAlphaDesktop: 0.05,
-  wedgeAlphaMobile: 0.02,
-  rayLightAlpha: 0.15,
-  arcLightAlphaScale: 1.05,
-  topLineAlpha: 0.16,
-  cornerAlpha: 0.62,
+  vermilion: "204, 42, 26", // 活版朱红（更高饱和度，避免纸底发灰）
+  vermilionHi: "224, 54, 34",
+  vermilionLo: "138, 26, 18",
+  line: "20, 18, 18", // 炭墨排线
+  ink: "16, 14, 14",
+  wire: "20, 18, 18",
+  rim: "249, 244, 232", // 象牙亮高光棱
+  steelHi: "122, 134, 148",
+  steel: "88, 100, 114",
+  steelDark: "52, 60, 72",
+  steelBack: "32, 38, 48",
+  white: "249, 244, 232", // #f9f4e8 亮象牙纸面（与 #efe5d0 底纸拉开层次）
+  black: "20, 18, 20", // 哑光深墨
+  wedgeAlphaDesktop: 0.075,
+  wedgeAlphaMobile: 0.045,
+  rayLightAlpha: 0.22,
+  arcLightAlphaScale: 1.2,
+  topLineAlpha: 0.22,
+  cornerAlpha: 0.74,
 };
 
 function readPalette(): ConstructPalette {
@@ -208,15 +209,74 @@ function bindFinePointer(): void {
   window.addEventListener("blur", resetPtr);
 }
 
+type DustGlyph = {
+  xNorm: number;
+  yNorm: number;
+  speed: number;
+  size: number;
+  kind: 0 | 1 | 2 | 3; // 0: +, 1: hollow □, 2: 23.5° tick /, 3: vermilion ▪
+  layer: 0 | 1;
+  alpha: number;
+};
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildDustGlyphs(w: number, h: number): DustGlyph[] {
+  const isMobile = w < 768;
+  const count = isMobile ? 16 : 30;
+  const cols = isMobile ? 4 : 6;
+  const rows = Math.ceil(count / cols);
+  const rand = mulberry32((w * 73856093) ^ (h * 19349663) ^ 0x51a7c3);
+  const out: DustGlyph[] = [];
+  for (let i = 0; i < count; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const xNorm = (col + 0.14 + rand() * 0.72) / cols;
+    const yNorm = (row + 0.14 + rand() * 0.72) / rows;
+    const layer: 0 | 1 = rand() < 0.58 ? 0 : 1;
+    const rKind = rand();
+    const kind: 0 | 1 | 2 | 3 =
+      rKind < 0.34 ? 0 : rKind < 0.62 ? 1 : rKind < 0.84 ? 2 : 3;
+    const size = layer === 0 ? 2.6 + rand() * 1.4 : 3.4 + rand() * 2.0;
+    const speed = layer === 0 ? 10 + rand() * 8 : 19 + rand() * 12;
+    const alpha =
+      kind === 3
+        ? layer === 0
+          ? 0.48 + rand() * 0.16
+          : 0.58 + rand() * 0.2
+        : layer === 0
+          ? 0.22 + rand() * 0.12
+          : 0.3 + rand() * 0.16;
+    out.push({ xNorm, yNorm, speed, size, kind, layer, alpha });
+  }
+  return out;
+}
+
 export function createConstructivismScene(): SceneRenderer {
   bindFinePointer();
   let smoothedScroll = readScrollProgress();
+  let lastTargetScroll = smoothedScroll;
+  let scrollMomentum = 0;
   let smoothedPtrX = 0;
   let smoothedPtrY = 0;
   let transmittingLevel = 0;
+  let coreSpinAngle = 0;
   let wavePhase = 0;
   let coreFloatPhase = 0;
   let beaconPhase = 0;
+  let pulsePhase = 0;
+  let dustTime = 0;
+  let dustGlyphs: DustGlyph[] = [];
+  let dustKey = "";
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   const isMobileInit =
@@ -239,6 +299,7 @@ export function createConstructivismScene(): SceneRenderer {
 
   const resize = (_w: number, _h: number) => {
     geomKey = "";
+    dustKey = "";
     cacheKey = "";
     bakeKey = "";
     bakeStage = 0;
@@ -256,6 +317,15 @@ export function createConstructivismScene(): SceneRenderer {
       bakeBackCursor = 0;
     }
     return cachedGeom;
+  };
+
+  const ensureDust = (w: number, h: number): DustGlyph[] => {
+    const nextDustKey = `${w}x${h}`;
+    if (dustKey !== nextDustKey) {
+      dustGlyphs = buildDustGlyphs(w, h);
+      dustKey = nextDustKey;
+    }
+    return dustGlyphs;
   };
 
   const prewarmStep = (w: number, h: number, dpr: number): boolean => {
@@ -280,7 +350,7 @@ export function createConstructivismScene(): SceneRenderer {
     const geom = cachedGeom;
     const layout = geom.layout ?? computeTowerLayout(w, h);
     const isMobile = w < 768;
-    const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.5) : 1;
+    const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.86) : 1;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
 
@@ -356,7 +426,7 @@ export function createConstructivismScene(): SceneRenderer {
   ) => {
     const isMobile = w < 768;
     const alphaScale =
-      (isMobile ? (pal.isNight ? 0.72 : 0.48) : 1) * (0.25 + 0.75 * ease);
+      (isMobile ? (pal.isNight ? 0.72 : 0.78) : 1) * (0.25 + 0.75 * ease);
     ctx.save();
 
     const rLen0 = Math.hypot(w, h) * 1.15;
@@ -379,7 +449,7 @@ export function createConstructivismScene(): SceneRenderer {
       const rad = (rays[idx] * Math.PI) / 180;
       const isRed = idx % 2 === 0;
       ctx.strokeStyle = isRed
-        ? `rgba(${pal.vermilion}, ${(0.26 * alphaScale).toFixed(3)})`
+        ? `rgba(${pal.vermilion}, ${(0.28 * alphaScale).toFixed(3)})`
         : `rgba(${pal.line}, ${(pal.rayLightAlpha * alphaScale).toFixed(3)})`;
       ctx.lineWidth = isRed ? 1.25 : 0.85;
       if (!isRed && idx === 3) ctx.setLineDash([12, 8]);
@@ -393,11 +463,12 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 未来主义塔尖广播动态波弧（5 道断续无线电波弧，移动端 3；播放音乐时柔和提速提亮） */
+  /* 未来主义塔尖广播动态波弧（摩斯短波虚线 + 放射力线测距游标；播放音乐时柔和提速提亮） */
   const drawFuturistBroadcastArcs = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
     w: number,
+    h: number,
     ox: number,
     oy: number,
     waveTravel: number,
@@ -406,36 +477,38 @@ export function createConstructivismScene(): SceneRenderer {
   ) => {
     const isMobile = w < 768;
     const alphaScale =
-      (isMobile ? (pal.isNight ? 0.72 : 0.48) : 1) *
+      (isMobile ? (pal.isNight ? 0.72 : 0.78) : 1) *
       (0.25 + 0.75 * ease) *
       (1 + 0.36 * transmitting);
     ctx.save();
 
-    const arcCount = isMobile ? 3 : 5;
-    const arcGap = isMobile ? 104 : 88;
-    const rMin = 68;
+    const arcCount = isMobile ? 4 : 6;
+    const arcGap = isMobile ? 96 : 92;
+    const rMin = 56;
     const rMax = rMin + arcCount * arcGap;
-    const rawTravel = waveTravel;
-    const cycleIdx = Math.floor(rawTravel / arcGap);
-    const waveShift = rawTravel % arcGap;
+    const cycleIdx = Math.floor(waveTravel / arcGap);
+    const waveShift = waveTravel % arcGap;
 
     for (let i = 0; i < arcCount; i++) {
       const radius = rMin + i * arcGap + waveShift;
       const waveId = i - cycleIdx;
       const isCrimson = ((waveId % 2) + 2) % 2 === 0;
-      const fadeIn = Math.min(1, Math.max(0, (radius - rMin) / (arcGap * 0.6)));
+      const fadeIn = Math.min(
+        1,
+        Math.max(0, (radius - rMin) / (arcGap * 0.55)),
+      );
       const fadeOut = Math.min(
         1,
-        Math.max(0, (rMax - radius) / (arcGap * 0.8)),
+        Math.max(0, (rMax - radius) / (arcGap * 0.78)),
       );
       const env = fadeIn * fadeOut;
       if (env <= 0.01) continue;
 
       const normIdx = (radius - rMin) / arcGap;
       const baseAlpha = isCrimson
-        ? Math.max(0.22, 0.48 - normIdx * 0.045)
-        : Math.max(0.14, 0.28 - normIdx * 0.025) * pal.arcLightAlphaScale;
-      const finalAlpha = baseAlpha * env * alphaScale;
+        ? Math.max(0.26, 0.54 - normIdx * 0.045)
+        : Math.max(0.18, 0.36 - normIdx * 0.025) * pal.arcLightAlphaScale;
+      const finalAlpha = Math.min(0.85, baseAlpha * env * alphaScale);
 
       const parity = ((waveId % 3) + 3) % 3;
       const aStart = (118 + (isCrimson ? 0 : 5)) * (Math.PI / 180);
@@ -444,8 +517,8 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.strokeStyle = isCrimson
         ? `rgba(${pal.vermilion}, ${finalAlpha.toFixed(3)})`
         : `rgba(${pal.line}, ${finalAlpha.toFixed(3)})`;
-      ctx.lineWidth = isCrimson ? 1.65 : 1.05;
-      if (!isCrimson) ctx.setLineDash([9, 7]);
+      ctx.lineWidth = isCrimson ? 1.75 : 1.1;
+      if (!isCrimson) ctx.setLineDash([14, 6, 4, 6]);
       ctx.beginPath();
       ctx.arc(ox, oy, radius, aStart, aEnd);
       ctx.stroke();
@@ -456,18 +529,203 @@ export function createConstructivismScene(): SceneRenderer {
         for (let d = 132; d <= 172; d += 20) {
           const dr = (d * Math.PI) / 180;
           ctx.moveTo(
-            ox + Math.cos(dr) * (radius - 4),
-            oy + Math.sin(dr) * (radius - 4),
+            ox + Math.cos(dr) * (radius - 4.5),
+            oy + Math.sin(dr) * (radius - 4.5),
           );
           ctx.lineTo(
-            ox + Math.cos(dr) * (radius + 4),
-            oy + Math.sin(dr) * (radius + 4),
+            ox + Math.cos(dr) * (radius + 4.5),
+            oy + Math.sin(dr) * (radius + 4.5),
           );
         }
         ctx.stroke();
       }
     }
 
+    // 放射力线测距游标（沿既有透视力线向外匀速滑行的硬边小菱标/卡尺）
+    const rays = isMobile ? [134, 152, 170] : [128, 140, 152, 164, 176];
+    const raySpan = Math.min(Math.hypot(w, h) * 0.92, isMobile ? 540 : 980);
+    for (let idx = 0; idx < rays.length; idx++) {
+      const rad = (rays[idx] * Math.PI) / 180;
+      const cosR = Math.cos(rad);
+      const sinR = Math.sin(rad);
+      const t =
+        (((waveTravel * (0.0011 + (idx % 2) * 0.00028) + idx * 0.27) % 1) + 1) %
+        1;
+      const dist = 54 + t * raySpan;
+      const env = Math.sin(t * Math.PI);
+      if (env <= 0.04) continue;
+      const cx = ox + cosR * dist;
+      const cy = oy + sinR * dist;
+      if (cx < -20 || cx > w + 20 || cy < -20 || cy > h + 20) continue;
+
+      const isRed = idx % 2 === 0;
+      const curAlpha = Math.min(0.88, (isRed ? 0.62 : 0.44) * env * alphaScale);
+      const nx = -sinR;
+      const ny = cosR;
+
+      ctx.strokeStyle = isRed
+        ? `rgba(${pal.vermilion}, ${curAlpha.toFixed(3)})`
+        : `rgba(${pal.line}, ${curAlpha.toFixed(3)})`;
+      ctx.lineWidth = isRed ? 1.25 : 1.0;
+      // 垂直小卡尺
+      const halfTick = isRed ? 4.8 : 3.6;
+      ctx.beginPath();
+      ctx.moveTo(cx - nx * halfTick, cy - ny * halfTick);
+      ctx.lineTo(cx + nx * halfTick, cy + ny * halfTick);
+      ctx.stroke();
+
+      // 中心硬边菱形指示点
+      const rDia = isRed ? 2.8 : 2.1;
+      ctx.fillStyle = isRed
+        ? `rgba(${pal.vermilion}, ${Math.min(0.95, curAlpha * 1.15).toFixed(3)})`
+        : `rgba(${pal.line}, ${curAlpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - rDia);
+      ctx.lineTo(cx + rDia, cy);
+      ctx.lineTo(cx, cy + rDia);
+      ctx.lineTo(cx - rDia, cy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  };
+
+  /* 悬索与主轴信号脉冲流（从悬臂/底座向上攀升汇入塔冠） */
+  const drawSignalPulses = (
+    ctx: CanvasRenderingContext2D,
+    geom: TowerSceneGeometry,
+    pal: ConstructPalette,
+    pulsePhaseVal: number,
+    transmitting: number,
+    alphaScale: number,
+    ease: number,
+  ) => {
+    const paths = geom.signalPaths;
+    if (!paths.length) return;
+    ctx.save();
+    const pulsesPerPath = transmitting > 0.2 ? 2 : 1;
+    const baseMul = alphaScale * ease * (1 + 0.3 * transmitting);
+
+    for (let i = 0; i < paths.length; i++) {
+      const seg = paths[i];
+      const dx = seg.to[0] - seg.from[0];
+      const dy = seg.to[1] - seg.from[1];
+      const len = Math.hypot(dx, dy);
+      if (len < 12) continue;
+      const ux = dx / len;
+      const uy = dy / len;
+      const isMast = seg.kind === "mast";
+
+      for (let k = 0; k < pulsesPerPath; k++) {
+        const speedMul = isMast ? 0.92 : 1.0 + (i % 2) * 0.14;
+        const offset = i * 0.23 + k * 0.5;
+        const t = (((pulsePhaseVal * speedMul + offset) % 1) + 1) % 1;
+        const env = Math.sin(t * Math.PI);
+        if (env <= 0.03) continue;
+
+        const hx = seg.from[0] + dx * t;
+        const hy = seg.from[1] + dy * t;
+        const tailLen = Math.min(len * 0.16, isMast ? 32 : 24);
+        const tailStart = Math.max(0, t * len - tailLen);
+        const tx = seg.from[0] + ux * tailStart;
+        const ty = seg.from[1] + uy * tailStart;
+
+        const alpha = Math.min(0.95, (isMast ? 0.72 : 0.64) * env * baseMul);
+        ctx.strokeStyle = isMast
+          ? `rgba(${pal.vermilion}, ${alpha.toFixed(3)})`
+          : `rgba(${pal.line}, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.lineWidth = isMast ? 1.7 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(hx, hy);
+        ctx.stroke();
+
+        const r = isMast ? 3.2 : 2.6;
+        ctx.fillStyle = `rgba(${pal.vermilion}, ${Math.min(0.98, alpha * 1.15).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy - r);
+        ctx.lineTo(hx + r, hy);
+        ctx.lineTo(hx, hy + r);
+        ctx.lineTo(hx - r, hy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  };
+
+  /* 稀疏硬边版画几何微尘（沿 23.5° 塔轴斜向缓慢漂移，含双层鼠标与滚动视差） */
+  const drawConstructDust = (
+    ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
+    w: number,
+    h: number,
+    targetLayer: 0 | 1,
+    dustT: number,
+    scroll: number,
+    ptrX: number,
+    ptrY: number,
+    transmitting: number,
+    ease: number,
+    isReadingDim: boolean,
+  ) => {
+    const glyphs = ensureDust(w, h);
+    const isMobile = w < 768;
+    const pad = 24;
+    const wrapW = w + pad * 2;
+    const wrapH = h + pad * 2;
+    const dirX = Math.sin(TOWER_TILT_RAD);
+    const dirY = -Math.cos(TOWER_TILT_RAD);
+    const parallaxScale = isMobile ? 0 : 1;
+    const pX = (targetLayer === 0 ? 7 : 18) * ptrX * parallaxScale;
+    const pY = (targetLayer === 0 ? 7 : 18) * ptrY * parallaxScale;
+    const sY = (targetLayer === 0 ? -14 : -36) * (scroll - 0.5);
+    const dimMul =
+      (isMobile || isReadingDim ? 0.72 : 1) *
+      (0.35 + 0.65 * ease) *
+      (1 + 0.22 * transmitting);
+    const tickCos = Math.sin(TOWER_TILT_RAD);
+    const tickSin = -Math.cos(TOWER_TILT_RAD);
+
+    ctx.save();
+    for (let i = 0; i < glyphs.length; i++) {
+      const g = glyphs[i];
+      if (g.layer !== targetLayer) continue;
+
+      const travel = dustT * g.speed;
+      const rawX = g.xNorm * wrapW + dirX * travel + pX;
+      const rawY = g.yNorm * wrapH + dirY * travel + pY + sY;
+      const x = (((rawX % wrapW) + wrapW) % wrapW) - pad;
+      const y = (((rawY % wrapH) + wrapH) % wrapH) - pad;
+      const alpha = Math.min(0.88, g.alpha * dimMul);
+      const s = g.size;
+
+      if (g.kind === 3) {
+        ctx.fillStyle = `rgba(${pal.vermilion}, ${alpha.toFixed(3)})`;
+        const side = Math.max(2, s * 0.9);
+        ctx.fillRect(x - side * 0.5, y - side * 0.5, side, side);
+      } else {
+        ctx.strokeStyle = `rgba(${pal.line}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = targetLayer === 0 ? 0.95 : 1.1;
+        if (g.kind === 0) {
+          ctx.beginPath();
+          ctx.moveTo(x - s, y);
+          ctx.lineTo(x + s, y);
+          ctx.moveTo(x, y - s);
+          ctx.lineTo(x, y + s);
+          ctx.stroke();
+        } else if (g.kind === 1) {
+          const side = s * 1.4;
+          ctx.strokeRect(x - side * 0.5, y - side * 0.5, side, side);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(x - tickCos * s, y - tickSin * s);
+          ctx.lineTo(x + tickCos * s, y + tickSin * s);
+          ctx.stroke();
+        }
+      }
+    }
     ctx.restore();
   };
 
@@ -525,11 +783,26 @@ export function createConstructivismScene(): SceneRenderer {
     const isMusicPlaying =
       typeof document !== "undefined" &&
       document.documentElement.getAttribute("data-music-playing") === "true";
+    const isReadingDim =
+      typeof document !== "undefined" &&
+      (document.documentElement.getAttribute("data-reading-dim") === "true" ||
+        document.body?.classList.contains("is-post-page"));
     const targetTransmitting = isMusicPlaying ? 1 : 0;
     const isFineDesktop = w >= 768 && !prefersReducedMotion();
 
     if (advance) {
       const clampedDt = Math.max(dt, 0.25);
+      const scrollDelta = targetScroll - lastTargetScroll;
+      lastTargetScroll = targetScroll;
+      scrollMomentum = Math.max(
+        -1.4,
+        Math.min(1.4, scrollMomentum + scrollDelta * 9.0),
+      );
+      scrollMomentum *= Math.pow(0.91, clampedDt);
+      if (Math.abs(scrollMomentum) < 0.002) {
+        scrollMomentum = 0;
+      }
+
       const easeScroll = 1 - Math.pow(0.84, clampedDt);
       smoothedScroll += (targetScroll - smoothedScroll) * easeScroll;
       if (Math.abs(targetScroll - smoothedScroll) < 0.001) {
@@ -554,11 +827,18 @@ export function createConstructivismScene(): SceneRenderer {
         smoothedPtrY = targetPtrY;
       }
 
-      wavePhase += clampedDt * (0.18 + transmittingLevel * 0.22);
-      coreFloatPhase += clampedDt * (0.0158 + transmittingLevel * 0.011);
-      beaconPhase += clampedDt * (0.0075 + transmittingLevel * 0.009);
+      coreSpinAngle +=
+        clampedDt * (0.0085 + transmittingLevel * 0.011) +
+        scrollMomentum * clampedDt * 0.065;
+      wavePhase += clampedDt * (0.28 + transmittingLevel * 0.28);
+      coreFloatPhase += clampedDt * (0.022 + transmittingLevel * 0.014);
+      beaconPhase += clampedDt * (0.009 + transmittingLevel * 0.01);
+      pulsePhase += clampedDt * (0.0068 + transmittingLevel * 0.006);
+      dustTime += clampedDt * (0.38 + transmittingLevel * 0.24);
     } else {
       smoothedScroll = targetScroll;
+      lastTargetScroll = targetScroll;
+      scrollMomentum = 0;
       transmittingLevel = targetTransmitting;
       smoothedPtrX = 0;
       smoothedPtrY = 0;
@@ -569,6 +849,7 @@ export function createConstructivismScene(): SceneRenderer {
       pointerX: smoothedPtrX,
       pointerY: smoothedPtrY,
       transmitting: transmittingLevel,
+      coreSpin: coreSpinAngle,
       coreFloatPhase,
       beaconPhase,
     };
@@ -596,7 +877,7 @@ export function createConstructivismScene(): SceneRenderer {
     }
     const ease = assemblyDone ? 1 : easeMechOut(rawProgress);
     const inv = 1 - ease;
-    const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.5) : 1;
+    const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.86) : 1;
 
     const geom = ensureGeometry(w, h);
     const layout = geom.layout ?? computeTowerLayout(w, h);
@@ -659,10 +940,25 @@ export function createConstructivismScene(): SceneRenderer {
       } else {
         drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
       }
+      drawConstructDust(
+        ctx,
+        pal,
+        w,
+        h,
+        0,
+        dustTime,
+        smoothedScroll,
+        smoothedPtrX,
+        smoothedPtrY,
+        transmittingLevel,
+        ease,
+        isReadingDim,
+      );
       drawFuturistBroadcastArcs(
         ctx,
         pal,
         w,
+        h,
         ox,
         oy,
         wavePhase,
@@ -674,19 +970,57 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.save();
       ctx.translate(offsetX, offsetY);
       renderProunCoreDynamic(ctx, geom, pal, alphaScale, now, advance, coreDyn);
+      drawSignalPulses(
+        ctx,
+        geom,
+        pal,
+        pulsePhase,
+        transmittingLevel,
+        alphaScale,
+        ease,
+      );
       ctx.restore();
       ctx.drawImage(towerFrontCanvas, offsetX, offsetY, w, h);
 
+      drawConstructDust(
+        ctx,
+        pal,
+        w,
+        h,
+        1,
+        dustTime,
+        smoothedScroll,
+        smoothedPtrX,
+        smoothedPtrY,
+        transmittingLevel,
+        ease,
+        isReadingDim,
+      );
       ctx.drawImage(frameStaticCanvas, 0, 0, w, h);
       return;
     }
 
     // Fallback uncached path (e.g. headless/mock environments without document.createElement).
     drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
+    drawConstructDust(
+      ctx,
+      pal,
+      w,
+      h,
+      0,
+      dustTime,
+      smoothedScroll,
+      smoothedPtrX,
+      smoothedPtrY,
+      transmittingLevel,
+      ease,
+      isReadingDim,
+    );
     drawFuturistBroadcastArcs(
       ctx,
       pal,
       w,
+      h,
       ox,
       oy,
       wavePhase,
@@ -697,8 +1031,31 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.translate(offsetX, offsetY);
     renderTowerBackLayer(ctx, geom, pal, alphaScale);
     renderProunCoreDynamic(ctx, geom, pal, alphaScale, now, advance, coreDyn);
+    drawSignalPulses(
+      ctx,
+      geom,
+      pal,
+      pulsePhase,
+      transmittingLevel,
+      alphaScale,
+      ease,
+    );
     renderTowerFrontLayer(ctx, geom, pal, alphaScale);
     ctx.restore();
+    drawConstructDust(
+      ctx,
+      pal,
+      w,
+      h,
+      1,
+      dustTime,
+      smoothedScroll,
+      smoothedPtrX,
+      smoothedPtrY,
+      transmittingLevel,
+      ease,
+      isReadingDim,
+    );
     drawMinimalFrame(ctx, pal, w, h);
   };
 
@@ -709,6 +1066,7 @@ export function createConstructivismScene(): SceneRenderer {
       document.documentElement.getAttribute("data-music-playing") === "true";
     if (isMusicPlaying || transmittingLevel > 0.002) return false;
     if (Math.abs(readScrollProgress() - smoothedScroll) >= 0.002) return false;
+    if (Math.abs(scrollMomentum) >= 0.01) return false;
     const isFineDesktop =
       typeof window !== "undefined" &&
       window.innerWidth >= 768 &&

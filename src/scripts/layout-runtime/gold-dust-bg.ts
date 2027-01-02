@@ -91,6 +91,10 @@ export function initGoldDustBackground(): void {
     canvas.dataset.bgState = "idle";
   };
 
+  const isReadingDim = () =>
+    document.documentElement.getAttribute("data-reading-dim") === "true" ||
+    document.body.classList.contains("is-post-page");
+
   const tick = (now: number) => {
     if (document.hidden || reducedMotionQuery.matches) {
       stop();
@@ -98,11 +102,12 @@ export function initGoldDustBackground(): void {
     }
     const isMusicPlaying =
       document.documentElement.getAttribute("data-music-playing") === "true";
-    const isReadingDim =
-      document.documentElement.getAttribute("data-reading-dim") === "true" ||
-      document.body.classList.contains("is-post-page");
+    const mobile = isMobilePerf();
+    const readingDim = isReadingDim();
     if (
       !isMusicPlaying &&
+      mobile &&
+      readingDim &&
       now >= activeUntil &&
       (scene.isSettled?.() ?? true)
     ) {
@@ -110,17 +115,17 @@ export function initGoldDustBackground(): void {
       return;
     }
     const minFrameInterval =
-      now < activeUntil
-        ? isMobilePerf()
-          ? 33
-          : 40
-        : isMusicPlaying
-          ? isMobilePerf() || isReadingDim
+      now < activeUntil || isMusicPlaying
+        ? mobile
+          ? 45
+          : 33
+        : mobile
+          ? readingDim
+            ? 66
+            : 55
+          : readingDim
             ? 50
-            : 40
-          : isMobilePerf() || isReadingDim
-            ? 84
-            : 66;
+            : 40;
     if (lastTime > 0 && now - lastTime < minFrameInterval) {
       rafId = requestAnimationFrame(tick);
       return;
@@ -203,7 +208,7 @@ export function initGoldDustBackground(): void {
     if (
       reducedMotionQuery.matches ||
       document.hidden ||
-      (isMobilePerf() && !isMusicPlaying)
+      (isMobilePerf() && isReadingDim() && !isMusicPlaying)
     ) {
       if (reducedMotionQuery.matches) {
         renderFrame(performance.now(), false);
@@ -241,6 +246,7 @@ export function initGoldDustBackground(): void {
 
   document.addEventListener("astro:page-load", () => {
     if (!initialized) return;
+    start(true);
     wake(1600);
   });
 
