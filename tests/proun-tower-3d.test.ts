@@ -8,7 +8,6 @@ import {
   renderProunCoreDynamic,
   renderTowerBackLayer,
   renderTowerFrontLayer,
-  renderTowerOverlayDynamic,
   type TowerPalette,
 } from "../src/scripts/layout-runtime/art-scenes/proun-tower-3d";
 
@@ -225,7 +224,6 @@ test("tower render passes execute cleanly against mock canvas 2D context", () =>
   renderTowerBackLayer(mock.ctx, geom, MOCK_PALETTE, 1);
   renderProunCoreDynamic(mock.ctx, geom, MOCK_PALETTE, 1, 2400, true);
   renderTowerFrontLayer(mock.ctx, geom, MOCK_PALETTE, 1);
-  renderTowerOverlayDynamic(mock.ctx, geom, MOCK_PALETTE, 1, 2400, true);
   assert.ok(
     mock.getOps() > 500,
     `expected substantial draw operations, got ${mock.getOps()}`,
@@ -270,7 +268,7 @@ test("rotated and parallaxed Proun core remains strictly inside outer cage bound
   }
 });
 
-test("signalPaths expose finite cable and mast routes rising toward the tower crown", () => {
+test("suprematistDisc exposes finite coordinates and positive radius across target viewports", () => {
   for (const [w, h] of [
     [1280, 720],
     [1440, 900],
@@ -278,48 +276,23 @@ test("signalPaths expose finite cable and mast routes rising toward the tower cr
     [390, 844],
   ] as const) {
     const geom = buildProunTowerGeometry(w, h);
+    const disc = geom.suprematistDisc;
     assert.ok(
-      geom.signalPaths.length >= 3,
-      `expected >= 3 signalPaths for ${w}x${h}, got ${geom.signalPaths.length}`,
+      Number.isFinite(disc.center[0]) &&
+        Number.isFinite(disc.center[1]) &&
+        Number.isFinite(disc.radiusPx),
+      `non-finite suprematistDisc for ${w}x${h}: ${JSON.stringify(disc)}`,
     );
-    for (const seg of geom.signalPaths) {
-      assert.ok(
-        Number.isFinite(seg.from[0]) &&
-          Number.isFinite(seg.from[1]) &&
-          Number.isFinite(seg.to[0]) &&
-          Number.isFinite(seg.to[1]),
-        `non-finite signalPath endpoint for ${w}x${h}`,
-      );
-      assert.ok(
-        seg.to[1] < seg.from[1] && seg.to[1] < geom.layout.baseY,
-        `expected signalPath to rise upward toward crown for ${w}x${h}: ${JSON.stringify(seg)}`,
-      );
-    }
+    assert.ok(
+      disc.radiusPx > 0 && disc.radiusPx < Math.min(w, h),
+      `unexpected suprematistDisc radiusPx for ${w}x${h}: ${disc.radiusPx}`,
+    );
+    assert.ok(
+      disc.center[0] > 0 &&
+        disc.center[0] < w &&
+        disc.center[1] > 0 &&
+        disc.center[1] < h,
+      `suprematistDisc center outside viewport for ${w}x${h}: ${JSON.stringify(disc.center)}`,
+    );
   }
-});
-
-test("renderTowerOverlayDynamic emits extra draw operations when transmitting", () => {
-  const geom = buildProunTowerGeometry(1280, 720);
-  const idleMock = createMockCtx();
-  renderTowerOverlayDynamic(idleMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
-    scroll: 0.5,
-    transmitting: 0,
-    semaphorePhase: 0.4,
-    hoistPhase: 0.6,
-    dipoleSpin: 0.5,
-    pendulumAngle: 0.05,
-  });
-  const activeMock = createMockCtx();
-  renderTowerOverlayDynamic(activeMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
-    scroll: 0.5,
-    transmitting: 1,
-    semaphorePhase: 0.4,
-    hoistPhase: 0.6,
-    dipoleSpin: 0.5,
-    pendulumAngle: 0.05,
-  });
-  assert.ok(
-    activeMock.getOps() > idleMock.getOps(),
-    `expected overlay transmitting ops (${activeMock.getOps()}) > idle ops (${idleMock.getOps()})`,
-  );
 });
