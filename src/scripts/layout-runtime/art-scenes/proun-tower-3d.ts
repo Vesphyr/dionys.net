@@ -133,24 +133,26 @@ const FOCAL = 36;
 // Structural key dimensions in tower-local units (Option C: Proun Architectural Monolith).
 export const FRAME_CORNER_PAD = 16;
 const V_BASE_DEEP = -3.0;
-const V_DECK_BOT = 4.3;
-const V_DECK_TOP = 4.52;
-const V_BEAM_BOT = 2.76;
-const V_BEAM_TOP = 3.62;
+const V_DECK_BOT = 4.52;
+const V_DECK_TOP = 4.76;
+const V_BEAM_BOT = 2.66;
+const V_BEAM_TOP = 3.54;
 const V_BEAM_CENTER = (V_BEAM_BOT + V_BEAM_TOP) * 0.5;
+const W_BEAM_BACK = 0.08;
+const W_BEAM_FRONT = 0.96;
 
-const U_BEAM_LEFT = -3.65;
-const U_BEAM_RIGHT_CUT = 0.0;
-const U_TAIL_LEFT = 1.15;
-const U_TAIL_RIGHT = 2.2;
+const U_BEAM_LEFT = -3.52;
+const U_BEAM_RIGHT_CUT = -0.02;
+const U_TAIL_LEFT = 1.18;
+const U_TAIL_RIGHT = 2.24;
 
 const U_DECK_LEFT = -0.66;
-const U_DECK_RIGHT = 2.34;
+const U_DECK_RIGHT = 2.26;
 const W_DECK_BACK = -1.92;
 const W_DECK_FRONT = 1.48;
 
 const U_SPIRE_LEFT = -0.02;
-const U_SPIRE_RIGHT = 0.34;
+const U_SPIRE_RIGHT = 0.36;
 const V_SPIRE_TOP_W0 = 10.68;
 const V_SPIRE_TOP_W1 = 11.46;
 const W_SPIRE_BACK = -1.24;
@@ -246,7 +248,13 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
     towerToWorld(0.14, V_SPIRE_TOP_W1, W_SPIRE_FRONT),
   );
   const pBase = projectWorldNorm(towerToWorld(0, 0, 0));
-  const pTip = projectWorldNorm(towerToWorld(U_BEAM_LEFT, V_BEAM_CENTER, 0.62));
+  const pTip = projectWorldNorm(
+    towerToWorld(
+      U_BEAM_LEFT,
+      V_BEAM_CENTER,
+      (W_BEAM_BACK + W_BEAM_FRONT) * 0.5,
+    ),
+  );
 
   const extremeCandidates: readonly Vec3[] = [
     // Hero ivory spire top corners
@@ -262,22 +270,21 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
     towerToWorld(U_DECK_LEFT, V_DECK_TOP, W_DECK_BACK),
     towerToWorld(U_DECK_LEFT, V_DECK_BOT, W_DECK_FRONT),
     // Hero red cantilever left tip corners
-    towerToWorld(U_BEAM_LEFT, V_BEAM_BOT, 0.18),
-    towerToWorld(U_BEAM_LEFT, V_BEAM_TOP, 0.18),
-    towerToWorld(U_BEAM_LEFT, V_BEAM_BOT, 1.06),
-    towerToWorld(U_BEAM_LEFT, V_BEAM_TOP, 1.06),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_BOT, W_BEAM_BACK),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_TOP, W_BEAM_BACK),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_BOT, W_BEAM_FRONT),
+    towerToWorld(U_BEAM_LEFT, V_BEAM_TOP, W_BEAM_FRONT),
     // Lower front-left steel base corner
     towerToWorld(-0.58, V_BASE_DEEP, -1.86),
     towerToWorld(-0.58, V_BASE_DEEP, 0.16),
-    // Right red counterweight tail corners
-    towerToWorld(U_TAIL_RIGHT, V_BEAM_BOT - 0.14, 0.78),
-    towerToWorld(U_TAIL_RIGHT, V_BEAM_TOP - 0.14, 0.78),
-    towerToWorld(U_TAIL_RIGHT, V_BEAM_BOT - 0.14, -0.05),
-    // Rear black, slim ivory accent, and rear steel top corners
-    towerToWorld(1.34, 7.3, 1.14),
-    towerToWorld(1.34, 7.05, -0.5),
-    towerToWorld(0.85, 9.8, 1.24),
-    towerToWorld(0.66, 9.96, 1.3),
+    // Right red counterweight tail corners (strictly coaxial with front beam)
+    towerToWorld(U_TAIL_RIGHT, V_BEAM_BOT, W_BEAM_FRONT),
+    towerToWorld(U_TAIL_RIGHT, V_BEAM_TOP, W_BEAM_FRONT),
+    towerToWorld(U_TAIL_RIGHT, V_BEAM_BOT, W_BEAM_BACK),
+    // Rear black and rear steel top corners
+    towerToWorld(1.32, 7.38, 1.14),
+    towerToWorld(1.32, 7.12, -0.5),
+    towerToWorld(0.78, 9.92, 1.28),
   ];
   const extremeXs = extremeCandidates.map((pt) => projectWorldNorm(pt).x);
   const dxApexRight = Math.max(0, ...extremeXs.map((x) => x - pApex.x));
@@ -654,10 +661,10 @@ export function buildProunTowerGeometry(
   // Floating Proun Wireframe Cube & Inner Vermilion Core coordinate setup
   // =========================================================================
   const cubeBasis = buildUprightProunBasis();
-  const cubeCenter = towerToWorld(-1.62, 6.44, 0.42);
-  const cageHalf = 0.9;
-  const tubeHalf = 0.06;
-  const coreHalf = 0.45;
+  const cubeCenter = towerToWorld(-2.58, 6.26, -0.5);
+  const cageHalf = 0.84;
+  const tubeHalf = 0.056;
+  const coreHalf = 0.42;
 
   const cubeCornerWorld = (sx: number, sy: number, sz: number): Vec3 =>
     add3(
@@ -706,18 +713,18 @@ export function buildProunTowerGeometry(
   // =========================================================================
 
   // =========================================================================
-  // BUCKET 1 — Collinear red counterweight tail (far back-right)
+  // BUCKET 1 — Strictly coaxial red counterweight tail (identical v & w as front beam)
   // =========================================================================
   addMonolithSlab(
     1,
     0,
     U_TAIL_LEFT,
     U_TAIL_RIGHT,
-    V_BEAM_BOT - 0.14,
-    V_BEAM_TOP - 0.14,
-    V_BEAM_TOP - 0.14,
-    -0.05,
-    0.78,
+    V_BEAM_BOT,
+    V_BEAM_TOP,
+    V_BEAM_TOP,
+    W_BEAM_BACK,
+    W_BEAM_FRONT,
     "redBeam",
     "ink",
     1.25,
@@ -725,17 +732,17 @@ export function buildProunTowerGeometry(
   cantileverElements += 1;
 
   // =========================================================================
-  // BUCKET 2 — Upper vertical monolith slabs rising OUT OF deck (back-to-front by u)
+  // BUCKET 2 — 4 clean upper vertical monolith slabs rising OUT OF deck (back-to-front by u)
   // Drawn before the full deck so the deck soffit and fascia cleanly cap all lower edges.
   // =========================================================================
   addMonolithSlab(
     2,
     0,
-    0.88,
-    1.34,
+    0.84,
+    1.32,
     V_DECK_TOP,
-    7.05,
-    7.3,
+    7.12,
+    7.38,
     -0.5,
     1.14,
     "blackSlab",
@@ -748,30 +755,13 @@ export function buildProunTowerGeometry(
   addMonolithSlab(
     2,
     1,
-    0.72,
-    0.85,
+    0.42,
+    0.78,
     V_DECK_TOP,
-    9.48,
-    9.8,
-    -0.2,
-    1.24,
-    "ivorySlab",
-    "ink",
-    1.2,
-    { faceFilter: "noBottom" },
-  );
-  monolithSlabs += 1;
-
-  addMonolithSlab(
-    2,
-    2,
-    0.38,
-    0.66,
-    V_DECK_TOP,
-    9.58,
-    9.96,
+    9.54,
+    9.92,
     -0.3,
-    1.3,
+    1.28,
     "steelSlab",
     "ink",
     1.25,
@@ -782,7 +772,7 @@ export function buildProunTowerGeometry(
   // Hero bone-ivory main spire slab (broad along w, iconic oblique peak).
   addMonolithSlab(
     2,
-    3,
+    2,
     U_SPIRE_LEFT,
     U_SPIRE_RIGHT,
     V_DECK_TOP,
@@ -800,7 +790,7 @@ export function buildProunTowerGeometry(
   // Dark vertical shadow recess separating front steel fin from hero ivory spire.
   addMonolithSlab(
     2,
-    4,
+    3,
     -0.12,
     U_SPIRE_LEFT,
     V_DECK_TOP,
@@ -817,7 +807,7 @@ export function buildProunTowerGeometry(
   // Foreground-left cool steel shear fin flanking the floating Proun cage.
   addMonolithSlab(
     2,
-    5,
+    4,
     -0.58,
     -0.12,
     V_DECK_TOP,
@@ -868,14 +858,14 @@ export function buildProunTowerGeometry(
   cantileverElements += 1;
 
   // =========================================================================
-  // BUCKET 4 — Lower vertical monolith slabs beneath deck (back-to-front by u)
+  // BUCKET 4 — 4 clean lower vertical monolith slabs beneath deck (back-to-front by u)
   // Drawn after the deck soffit so lower piers rise cleanly up to the underside.
   // =========================================================================
   addMonolithSlab(
     4,
     0,
-    0.88,
-    1.34,
+    0.84,
+    1.32,
     V_BASE_DEEP,
     V_DECK_BOT,
     V_DECK_BOT,
@@ -889,27 +879,13 @@ export function buildProunTowerGeometry(
   addMonolithSlab(
     4,
     1,
-    0.72,
-    0.85,
-    V_BASE_DEEP,
-    V_DECK_BOT,
-    V_DECK_BOT,
-    -0.2,
-    1.24,
-    "ivorySlab",
-    "ink",
-    1.15,
-  );
-  addMonolithSlab(
-    4,
-    2,
-    0.36,
-    0.68,
+    0.4,
+    0.78,
     V_BASE_DEEP,
     V_DECK_BOT,
     V_DECK_BOT,
     -0.3,
-    1.3,
+    1.28,
     "pierSlab",
     "darkEdge",
     1.2,
@@ -918,9 +894,9 @@ export function buildProunTowerGeometry(
   // Continuous lower hero ivory slab with unstroked cast shadow directly beneath deck overhang.
   addMonolithSlab(
     4,
-    3,
+    2,
     U_SPIRE_LEFT,
-    0.34,
+    U_SPIRE_RIGHT,
     V_BASE_DEEP,
     V_DECK_BOT,
     V_DECK_BOT,
@@ -933,33 +909,33 @@ export function buildProunTowerGeometry(
   emitPoly(
     4,
     [
-      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.62, -1.15),
-      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.62, 1.31),
+      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.56, -1.15),
+      towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.56, 1.31),
       towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.01, 1.31),
       towerToWorld(U_SPIRE_LEFT - 0.002, V_DECK_BOT - 0.01, -1.15),
     ],
     "ivoryDeckShadow",
     "none",
     0,
-    { expectedOutward: scale3(T_U, -1), zBias: 4 * 20 },
+    { expectedOutward: scale3(T_U, -1), zBias: 3 * 20 },
   );
   emitPoly(
     4,
     [
-      towerToWorld(U_SPIRE_LEFT, V_DECK_BOT - 0.62, 1.322),
-      towerToWorld(0.34, V_DECK_BOT - 0.62, 1.322),
-      towerToWorld(0.34, V_DECK_BOT - 0.01, 1.322),
+      towerToWorld(U_SPIRE_LEFT, V_DECK_BOT - 0.56, 1.322),
+      towerToWorld(U_SPIRE_RIGHT, V_DECK_BOT - 0.56, 1.322),
+      towerToWorld(U_SPIRE_RIGHT, V_DECK_BOT - 0.01, 1.322),
       towerToWorld(U_SPIRE_LEFT, V_DECK_BOT - 0.01, 1.322),
     ],
     "ivoryDeckShadow",
     "none",
     0,
-    { expectedOutward: T_W, zBias: 4 * 20 },
+    { expectedOutward: T_W, zBias: 3 * 20 },
   );
   // Continuous lower front-left steel slab with unstroked deck & red-beam cast shadows.
   addMonolithSlab(
     4,
-    5,
+    4,
     -0.58,
     -0.1,
     V_BASE_DEEP,
@@ -974,57 +950,72 @@ export function buildProunTowerGeometry(
   emitPoly(
     4,
     [
-      towerToWorld(-0.582, V_DECK_BOT - 0.56, -1.85),
-      towerToWorld(-0.582, V_DECK_BOT - 0.56, 0.15),
+      towerToWorld(-0.582, V_DECK_BOT - 0.48, -1.85),
+      towerToWorld(-0.582, V_DECK_BOT - 0.48, 0.15),
       towerToWorld(-0.582, V_DECK_BOT - 0.01, 0.15),
       towerToWorld(-0.582, V_DECK_BOT - 0.01, -1.85),
     ],
     "steelDeckShadow",
     "none",
     0,
-    { expectedOutward: scale3(T_U, -1), zBias: 6 * 20 },
+    { expectedOutward: scale3(T_U, -1), zBias: 5 * 20 },
   );
   emitPoly(
     4,
     [
-      towerToWorld(-0.58, V_DECK_BOT - 0.56, 0.162),
-      towerToWorld(-0.1, V_DECK_BOT - 0.56, 0.162),
+      towerToWorld(-0.58, V_DECK_BOT - 0.48, 0.162),
+      towerToWorld(-0.1, V_DECK_BOT - 0.48, 0.162),
       towerToWorld(-0.1, V_DECK_BOT - 0.01, 0.162),
       towerToWorld(-0.58, V_DECK_BOT - 0.01, 0.162),
     ],
     "steelDeckShadow",
     "none",
     0,
-    { expectedOutward: T_W, zBias: 6 * 20 },
+    { expectedOutward: T_W, zBias: 5 * 20 },
   );
   // Crisp dark cast-shadow band directly beneath the overhanging vermilion cantilever slab.
   emitPoly(
     4,
     [
-      towerToWorld(-0.583, V_BEAM_BOT - 0.36, -0.62),
-      towerToWorld(-0.583, V_BEAM_BOT - 0.36, 0.155),
+      towerToWorld(-0.583, V_BEAM_BOT - 0.34, -0.62),
+      towerToWorld(-0.583, V_BEAM_BOT - 0.34, 0.155),
       towerToWorld(-0.583, V_BEAM_BOT + 0.04, 0.155),
       towerToWorld(-0.583, V_BEAM_BOT + 0.04, -0.62),
     ],
     "black",
     "none",
     0,
-    { expectedOutward: scale3(T_U, -1), zBias: 7 * 20 },
+    { expectedOutward: scale3(T_U, -1), zBias: 6 * 20 },
   );
 
   // =========================================================================
-  // BUCKET 5 — Hero left cantilever signal vermilion solid slab (unbroken in front)
+  // BUCKET 5 — Anchor portal collar + hero left cantilever vermilion solid slab
   // =========================================================================
+  // Recessed matte-black penetration portal collar anchoring the beam cleanly into the ivory spire.
   addMonolithSlab(
     5,
     0,
+    -0.06,
+    0.06,
+    V_BEAM_BOT - 0.06,
+    V_BEAM_TOP + 0.06,
+    V_BEAM_TOP + 0.06,
+    W_BEAM_BACK - 0.04,
+    W_BEAM_FRONT + 0.04,
+    "blackSlab",
+    "darkEdge",
+    1.15,
+  );
+  addMonolithSlab(
+    5,
+    1,
     U_BEAM_LEFT,
     U_BEAM_RIGHT_CUT,
     V_BEAM_BOT,
     V_BEAM_TOP,
     V_BEAM_TOP,
-    0.18,
-    1.06,
+    W_BEAM_BACK,
+    W_BEAM_FRONT,
     "redBeam",
     "ink",
     1.3,
