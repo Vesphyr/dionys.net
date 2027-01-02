@@ -3,7 +3,6 @@ import test from "node:test";
 import {
   buildProunTowerGeometry,
   computeProunCoreBBox,
-  computeTowerCrownBBox,
   computeTowerLayout,
   FRAME_CORNER_PAD,
   renderProunCoreDynamic,
@@ -163,22 +162,8 @@ test("cantilever I-beam and geometry stay naturally framed without horizontal cl
     }
     const targetRightX = w - FRAME_CORNER_PAD;
     assert.ok(
-      maxPolyX <= targetRightX + 0.25,
-      `expected static desktop maxPolyX <= w-${FRAME_CORNER_PAD} (${targetRightX}) for ${w}x${h}, got ${maxPolyX}`,
-    );
-
-    let peakCrownMaxX = -Infinity;
-    for (let i = 0; i < 72; i++) {
-      const crown = computeTowerCrownBBox(geom, (i / 72) * Math.PI * 2);
-      if (crown.maxX > peakCrownMaxX) peakCrownMaxX = crown.maxX;
-      assert.ok(
-        crown.maxX <= targetRightX + 0.25,
-        `rotating crown exceeded w-${FRAME_CORNER_PAD} (${targetRightX}) for ${w}x${h} at step ${i}: maxX=${crown.maxX}`,
-      );
-    }
-    assert.ok(
-      Math.abs(peakCrownMaxX - targetRightX) <= 0.5,
-      `expected desktop peak rotating crown maxX aligned with w-${FRAME_CORNER_PAD} (${targetRightX}) for ${w}x${h}, got ${peakCrownMaxX}`,
+      Math.abs(maxPolyX - targetRightX) <= 0.5,
+      `expected desktop maxPolyX aligned with w-${FRAME_CORNER_PAD} (${targetRightX}) for ${w}x${h}, got ${maxPolyX}`,
     );
   }
 
@@ -192,13 +177,6 @@ test("cantilever I-beam and geometry stay naturally framed without horizontal cl
         );
       }
     }
-  }
-  for (let i = 0; i < 72; i++) {
-    const crown = computeTowerCrownBBox(mobileGeom, (i / 72) * Math.PI * 2);
-    assert.ok(
-      crown.minX >= 0 && crown.maxX <= 390,
-      `mobile rotating crown out of horizontal viewport for 390x844 at step ${i}: [${crown.minX}, ${crown.maxX}]`,
-    );
   }
 });
 
@@ -320,34 +298,14 @@ test("signalPaths expose finite cable and mast routes rising toward the tower cr
   }
 });
 
-test("active transmitting state emits extra crown broadcast reticle draw operations", () => {
-  const geom = buildProunTowerGeometry(1280, 720);
-  const idleMock = createMockCtx();
-  renderProunCoreDynamic(idleMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
-    scroll: 0.5,
-    transmitting: 0,
-    beaconPhase: 0.25,
-  });
-  const activeMock = createMockCtx();
-  renderProunCoreDynamic(activeMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
-    scroll: 0.5,
-    transmitting: 1,
-    beaconPhase: 0.25,
-  });
-  assert.ok(
-    activeMock.getOps() > idleMock.getOps(),
-    `expected transmitting ops (${activeMock.getOps()}) > idle ops (${idleMock.getOps()})`,
-  );
-});
-
 test("renderTowerOverlayDynamic emits extra draw operations when transmitting", () => {
   const geom = buildProunTowerGeometry(1280, 720);
   const idleMock = createMockCtx();
   renderTowerOverlayDynamic(idleMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
     scroll: 0.5,
     transmitting: 0,
-    discharge: 0.1,
-    crownSpin: 0.4,
+    semaphorePhase: 0.4,
+    hoistPhase: 0.6,
     dipoleSpin: 0.5,
     pendulumAngle: 0.05,
   });
@@ -355,8 +313,8 @@ test("renderTowerOverlayDynamic emits extra draw operations when transmitting", 
   renderTowerOverlayDynamic(activeMock.ctx, geom, MOCK_PALETTE, 1, 1000, true, {
     scroll: 0.5,
     transmitting: 1,
-    discharge: 0.9,
-    crownSpin: 0.4,
+    semaphorePhase: 0.4,
+    hoistPhase: 0.6,
     dipoleSpin: 0.5,
     pendulumAngle: 0.05,
   });

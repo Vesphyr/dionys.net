@@ -154,6 +154,8 @@ const V_FINIAL_HUB = 10.6;
 const V_CROWN_CENTER = 10.98;
 const CROWN_RADIUS = 0.35;
 const CROWN_YAW_RAD = (14 * Math.PI) / 180;
+const COS_CROWN_YAW = Math.cos(CROWN_YAW_RAD);
+const SIN_CROWN_YAW = Math.sin(CROWN_YAW_RAD);
 const U_BEAM_LEFT = -3.72;
 const U_BEAM_RIGHT = 1.82;
 const V_BEAM_CENTER = 3.45;
@@ -225,16 +227,9 @@ const CROWN_BASIS_U = towerDirToWorld(1, 0, 0);
 const CROWN_BASIS_V = towerDirToWorld(0, 1, 0);
 const CROWN_BASIS_W = towerDirToWorld(0, 0, 1);
 
-function crownPointWorld(
-  x: number,
-  y: number,
-  z: number,
-  yawRad = CROWN_YAW_RAD,
-): Vec3 {
-  const cy = Math.cos(yawRad);
-  const sy = Math.sin(yawRad);
-  const rx = x * cy + z * sy;
-  const rz = -x * sy + z * cy;
+function crownPointWorld(x: number, y: number, z: number): Vec3 {
+  const rx = x * COS_CROWN_YAW + z * SIN_CROWN_YAW;
+  const rz = -x * SIN_CROWN_YAW + z * COS_CROWN_YAW;
   return add3(
     CROWN_CENTER_WORLD,
     add3(
@@ -277,25 +272,6 @@ function projectWorldToScreen(p: Vec3, layout: TowerViewportLayout): Point2D {
   ];
 }
 
-// Exact 360° horizontal envelope of the rotating octahedral crown so peak rotation kisses w - FRAME_CORNER_PAD without clipping.
-const CROWN_APEX_NORM_X = projectWorldNorm(CROWN_CENTER_WORLD).x;
-const CROWN_ENV_RIGHT_NORM = (() => {
-  let maxDx = Math.max(
-    projectWorldNorm(crownPointWorld(0, CROWN_RADIUS * 1.18, 0, 0)).x -
-      CROWN_APEX_NORM_X,
-    projectWorldNorm(crownPointWorld(0, -CROWN_RADIUS * 1.05, 0, 0)).x -
-      CROWN_APEX_NORM_X,
-  );
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2;
-    const dx =
-      projectWorldNorm(crownPointWorld(CROWN_RADIUS, 0, 0, a)).x -
-      CROWN_APEX_NORM_X;
-    if (dx > maxDx) maxDx = dx;
-  }
-  return maxDx;
-})();
-
 export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
   const isMobile = w < 768;
   const pApex = projectWorldNorm(towerToWorld(0, V_CROWN_CENTER, 0));
@@ -329,7 +305,13 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
     };
   }
 
-  const dxApexRight = CROWN_ENV_RIGHT_NORM;
+  const crownRingXs = [
+    projectWorldNorm(crownPointWorld(-CROWN_RADIUS, 0, 0)).x,
+    projectWorldNorm(crownPointWorld(0, 0, CROWN_RADIUS)).x,
+    projectWorldNorm(crownPointWorld(CROWN_RADIUS, 0, 0)).x,
+    projectWorldNorm(crownPointWorld(0, 0, -CROWN_RADIUS)).x,
+  ];
+  const dxApexRight = Math.max(0, ...crownRingXs.map((x) => x - pApex.x));
   const maxRightX = w - FRAME_CORNER_PAD;
   const apexY = Math.max(82, h * 0.11);
   const heightUnit = (h * 0.96) / dyApexBase;
@@ -1835,6 +1817,41 @@ export function buildProunTowerGeometry(
     zBias: 0.09,
   });
 
+  // True 3D faceted octahedral broadcast crown seated directly on the finial hub
+  const crownCenter = CROWN_CENTER_WORLD;
+  const octTop = crownPointWorld(0, CROWN_RADIUS * 1.18, 0);
+  const octBot = crownPointWorld(0, -CROWN_RADIUS * 1.05, 0);
+  const octRing: readonly Vec3[] = [
+    crownPointWorld(-CROWN_RADIUS, 0, 0),
+    crownPointWorld(0, 0, CROWN_RADIUS),
+    crownPointWorld(CROWN_RADIUS, 0, 0),
+    crownPointWorld(0, 0, -CROWN_RADIUS),
+  ];
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    const upperMid = scale3(add3(add3(octTop, octRing[i]), octRing[j]), 1 / 3);
+    const lowerMid = scale3(add3(add3(octBot, octRing[j]), octRing[i]), 1 / 3);
+    emitPoly(8, [octTop, octRing[i], octRing[j]], "white", "ink", 1.35, {
+      expectedOutward: sub3(upperMid, crownCenter),
+      lineJoin: "round",
+      zBias: 0.25,
+    });
+    // Lower-right front facet gets dramatic Constructivist matte-black contrast.
+    const isLowerRightShadow = i === 1;
+    emitPoly(
+      8,
+      [octBot, octRing[j], octRing[i]],
+      isLowerRightShadow ? "black" : "white",
+      isLowerRightShadow ? "darkEdge" : "ink",
+      1.35,
+      {
+        expectedOutward: sub3(lowerMid, crownCenter),
+        lineJoin: "round",
+        zBias: 0.24,
+      },
+    );
+  }
+
   // Depth-sort primitives inside each bucket so painters' order is exact in every view.
   for (const b of buckets) {
     b.polys.sort((a, b2) => a.zSort - b2.zSort);
@@ -2061,14 +2078,17 @@ export type ProunCoreDynamicState = {
   pointerY?: number;
   transmitting?: number;
   coreSpin?: number;
-  crownSpin?: number;
   dipoleSpin?: number;
   pendulumAngle?: number;
-  discharge?: number;
+  semaphorePhase?: number;
+  hoistPhase?: number;
   coreFloatPhase?: number;
-  beaconPhase?: number;
 };
 
+const SEMAPHORE_PIVOT_WORLD = towerToWorld(-0.34, 8.15, 0.14);
+const HOIST_BOT_WORLD = towerToWorld(-0.55, 1.12, 0.42);
+const HOIST_TOP_WORLD = towerToWorld(-0.5, 2.28, 0.4);
+const HOIST_PULLEY_WORLD = towerToWorld(-0.46, 2.76, 0.36);
 const PLUMB_PIVOT_WORLD = towerToWorld(-3.48, BEAM_BOT_V - 0.04, 0.02);
 const PLUMB_LENGTH = 1.48;
 const DECK_DIPOLE_BASE_WORLD = towerToWorld(0.92, 6.14, 0.08);
@@ -2135,8 +2155,6 @@ function resolveProunCorePose(
     uAxis: u1,
     vAxis: v2,
     wAxis: w2,
-    coreYaw,
-    floatPhase,
     half,
     transmitting,
   };
@@ -2172,116 +2190,6 @@ export function computeProunCoreBBox(
   return box;
 }
 
-export function computeTowerCrownBBox(
-  geom: TowerSceneGeometry,
-  crownSpin: number,
-): BBox2D {
-  const box = createBBox();
-  const pts: readonly Vec3[] = [
-    crownPointWorld(0, CROWN_RADIUS * 1.18, 0, crownSpin),
-    crownPointWorld(0, -CROWN_RADIUS * 1.05, 0, crownSpin),
-    crownPointWorld(-CROWN_RADIUS, 0, 0, crownSpin),
-    crownPointWorld(0, 0, CROWN_RADIUS, crownSpin),
-    crownPointWorld(CROWN_RADIUS, 0, 0, crownSpin),
-    crownPointWorld(0, 0, -CROWN_RADIUS, crownSpin),
-  ];
-  for (let i = 0; i < pts.length; i++) {
-    extendBBox(box, projectWorldToScreen(pts[i], geom.layout));
-  }
-  return box;
-}
-
-type RingSegment = {
-  a: Point2D;
-  b: Point2D;
-  z: number;
-  isNode?: boolean;
-};
-
-function buildGimbalSegments(
-  layout: TowerViewportLayout,
-  centerWorld: Vec3,
-  axisU: Vec3,
-  axisV: Vec3,
-  radius: number,
-  count: number,
-): RingSegment[] {
-  const pts: Point2D[] = [];
-  const zs: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const ang = (i / count) * Math.PI * 2;
-    const p3 = add3(
-      centerWorld,
-      add3(
-        scale3(axisU, Math.cos(ang) * radius),
-        scale3(axisV, Math.sin(ang) * radius),
-      ),
-    );
-    const pr = projectWorldNorm(p3);
-    pts.push([
-      layout.anchorX + pr.x * layout.unitPx,
-      layout.anchorY + pr.y * layout.unitPx,
-    ]);
-    zs.push(pr.cam[2]);
-  }
-  const segs: RingSegment[] = [];
-  for (let i = 0; i < count; i++) {
-    const j = (i + 1) % count;
-    segs.push({
-      a: pts[i],
-      b: pts[j],
-      z: (zs[i] + zs[j]) * 0.5,
-      isNode: i === 0 || i === count / 2,
-    });
-  }
-  return segs;
-}
-
-function drawGimbalPass(
-  ctx: CanvasRenderingContext2D,
-  segs: readonly RingSegment[],
-  predicate: (seg: RingSegment) => boolean,
-  strokeStyle: string,
-  lineWidth: number,
-  nodeFill: string | null,
-  dash?: readonly number[],
-  nodeStroke?: string | null,
-): void {
-  ctx.strokeStyle = strokeStyle;
-  ctx.lineWidth = lineWidth;
-  if (dash && dash.length > 0) ctx.setLineDash([...dash]);
-  ctx.beginPath();
-  for (let i = 0; i < segs.length; i++) {
-    const s = segs[i];
-    if (!predicate(s)) continue;
-    ctx.moveTo(s.a[0], s.a[1]);
-    ctx.lineTo(s.b[0], s.b[1]);
-  }
-  ctx.stroke();
-  if (dash && dash.length > 0) ctx.setLineDash([]);
-
-  if (nodeFill) {
-    ctx.fillStyle = nodeFill;
-    if (nodeStroke) {
-      ctx.strokeStyle = nodeStroke;
-      ctx.lineWidth = 0.8;
-    }
-    for (let i = 0; i < segs.length; i++) {
-      const s = segs[i];
-      if (!s.isNode || !predicate(s)) continue;
-      const r = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(s.a[0], s.a[1] - r);
-      ctx.lineTo(s.a[0] + r, s.a[1]);
-      ctx.lineTo(s.a[0], s.a[1] + r);
-      ctx.lineTo(s.a[0] - r, s.a[1]);
-      ctx.closePath();
-      ctx.fill();
-      if (nodeStroke) ctx.stroke();
-    }
-  }
-}
-
 export function renderProunCoreDynamic(
   ctx: CanvasRenderingContext2D,
   geom: TowerSceneGeometry,
@@ -2291,95 +2199,14 @@ export function renderProunCoreDynamic(
   advance: boolean,
   dyn?: ProunCoreDynamicState,
 ): void {
-  const {
-    center,
-    uAxis,
-    vAxis,
-    wAxis,
-    coreYaw,
-    floatPhase,
-    half,
-    transmitting,
-  } = resolveProunCorePose(geom, now, advance, dyn);
-
-  const coreCenterCamZ = worldToCam(center)[2];
-  const { centerWorld, basisU, basisV } = geom.coreCube;
-
-  // True 3D counter-rotating Constructivist gimbal ring inside the wireframe cage (R = 0.62).
-  const gimbalYaw = advance ? -coreYaw * 0.48 : 0.32;
-  const gimbalTilt = advance ? 0.44 + Math.sin(floatPhase * 0.45) * 0.2 : 0.44;
-  const gU = norm3(rotateAroundAxis(basisU, basisV, gimbalYaw));
-  const gV = norm3(rotateAroundAxis(basisV, gU, gimbalTilt));
-  const gimbalSegs = buildGimbalSegments(
-    geom.layout,
-    centerWorld,
-    gU,
-    gV,
-    0.62,
-    24,
+  const { center, uAxis, vAxis, wAxis, half } = resolveProunCorePose(
+    geom,
+    now,
+    advance,
+    dyn,
   );
 
-  // Secondary counter-tilted dashed inner harmonic gimbal active during music broadcast.
-  let harmSegs: RingSegment[] | null = null;
-  if (transmitting > 0.02) {
-    const hYaw = advance ? coreYaw * 0.72 + 1.05 : 1.05;
-    const hTilt = -0.52 - Math.cos(floatPhase * 0.55) * 0.16;
-    const hU = norm3(rotateAroundAxis(basisU, basisV, hYaw));
-    const hV = norm3(rotateAroundAxis(basisV, hU, hTilt));
-    harmSegs = buildGimbalSegments(geom.layout, centerWorld, hU, hV, 0.56, 20);
-  }
-
-  // Crisp top & bottom axial tension hairlines anchoring the suspended cube visually.
-  const axisTop = projectWorldToScreen(
-    add3(centerWorld, scale3(basisV, 0.74)),
-    geom.layout,
-  );
-  const axisBot = projectWorldToScreen(
-    add3(centerWorld, scale3(basisV, -0.74)),
-    geom.layout,
-  );
-
-  ctx.save();
-  ctx.miterLimit = 2.6;
-
-  // Draw rear gimbal arc and vertical tension hairline behind the vermilion core.
-  ctx.strokeStyle = `rgba(${pal.wire}, ${((pal.isNight ? 0.24 : 0.3) * alphaScale).toFixed(3)})`;
-  ctx.lineWidth = 0.85;
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  ctx.moveTo(axisTop[0], axisTop[1]);
-  ctx.lineTo(axisBot[0], axisBot[1]);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const gimbalRearColor = `rgba(${pal.wire}, ${((pal.isNight ? 0.42 : 0.52) * alphaScale).toFixed(3)})`;
-  const gimbalFrontColor = `rgba(${pal.line}, ${((pal.isNight ? 0.84 : 0.9) * alphaScale).toFixed(3)})`;
-  const gimbalNodeColor = `rgba(${pal.vermilion}, ${(0.88 * alphaScale).toFixed(3)})`;
-  const gimbalNodeStroke = `rgba(${pal.ink}, ${(0.9 * alphaScale).toFixed(3)})`;
-
-  drawGimbalPass(
-    ctx,
-    gimbalSegs,
-    (s) => s.z < coreCenterCamZ,
-    gimbalRearColor,
-    1.05,
-    gimbalNodeColor,
-    undefined,
-    gimbalNodeStroke,
-  );
-  if (harmSegs) {
-    drawGimbalPass(
-      ctx,
-      harmSegs,
-      (s) => s.z < coreCenterCamZ,
-      `rgba(${pal.vermilion}, ${(0.42 * transmitting * alphaScale).toFixed(3)})`,
-      0.9,
-      null,
-      [5, 5],
-    );
-  }
-
-  // Spinning vermilion Proun core.
+  // Pure spinning vermilion Proun core inside the orthogonal wireframe cage.
   const u = scale3(uAxis, half);
   const v = scale3(vAxis, half);
   const ww = scale3(wAxis, half);
@@ -2469,6 +2296,8 @@ export function renderProunCoreDynamic(
   }
   visible.sort((a, b) => a.z - b.z);
 
+  ctx.save();
+  ctx.miterLimit = 2.6;
   const ink = `rgba(${pal.ink}, ${(0.96 * alphaScale).toFixed(3)})`;
   for (let i = 0; i < visible.length; i++) {
     const f = visible[i];
@@ -2479,29 +2308,6 @@ export function renderProunCoreDynamic(
     ctx.lineWidth = 1.25;
     ctx.lineJoin = "miter";
     ctx.stroke();
-  }
-
-  // Draw foreground gimbal arc cleanly in front of the vermilion cube.
-  drawGimbalPass(
-    ctx,
-    gimbalSegs,
-    (s) => s.z >= coreCenterCamZ,
-    gimbalFrontColor,
-    1.45,
-    gimbalNodeColor,
-    undefined,
-    gimbalNodeStroke,
-  );
-  if (harmSegs) {
-    drawGimbalPass(
-      ctx,
-      harmSegs,
-      (s) => s.z >= coreCenterCamZ,
-      `rgba(${pal.vermilion}, ${(0.68 * transmitting * alphaScale).toFixed(3)})`,
-      1.05,
-      null,
-      [5, 5],
-    );
   }
   ctx.restore();
 }
@@ -2516,292 +2322,332 @@ export function renderTowerOverlayDynamic(
   dyn?: ProunCoreDynamicState,
 ): void {
   const transmitting = Math.min(1, Math.max(0, dyn?.transmitting ?? 0));
-  const discharge = Math.min(1, Math.max(0, dyn?.discharge ?? 0));
-  const crownSpin = advance
-    ? (dyn?.crownSpin ?? CROWN_YAW_RAD + now * 0.00035)
-    : CROWN_YAW_RAD;
+  const scrollNorm = Math.min(1, Math.max(0, dyn?.scroll ?? 0.5));
   const dipoleSpin = advance ? (dyn?.dipoleSpin ?? 0.42 + now * 0.00075) : 0.42;
   const rawPendulum = advance ? (dyn?.pendulumAngle ?? 0) : 0;
   const theta = Math.max(-0.21, Math.min(0.21, rawPendulum));
+  const semPhase = advance ? (dyn?.semaphorePhase ?? now * 0.00055) : 0;
+  const hoistPhase = advance ? (dyn?.hoistPhase ?? now * 0.0007) : 0;
 
   ctx.save();
   ctx.miterLimit = 2.6;
 
   // =========================================================================
-  // 1) True 3D left-hemisphere directional parabolic broadcast arc around crown
+  // 1) True 3D Constructivist mechanical semaphore arm (upper-left mast)
   // =========================================================================
-  const crownCamZ = worldToCam(CROWN_CENTER_WORLD)[2];
-  const arcRadius = CROWN_RADIUS * 1.62;
-  const arcSteps = 20;
-  const arcAzStart = (105 * Math.PI) / 180;
-  const arcAzEnd = (255 * Math.PI) / 180;
-  const arcSegs: {
-    a: Point2D;
-    b: Point2D;
-    z: number;
-    idx: number;
-    rad: number;
-  }[] = [];
-  for (let i = 0; i <= arcSteps; i++) {
-    const f = i / arcSteps;
-    const az = arcAzStart + (arcAzEnd - arcAzStart) * f;
-    const pt = add3(
-      CROWN_CENTER_WORLD,
-      add3(
-        scale3(CROWN_BASIS_U, Math.cos(az) * arcRadius),
-        scale3(CROWN_BASIS_W, Math.sin(az) * arcRadius),
-      ),
-    );
-    const pr = projectWorldNorm(pt);
-    const p2: Point2D = [
-      geom.layout.anchorX + pr.x * geom.layout.unitPx,
-      geom.layout.anchorY + pr.y * geom.layout.unitPx,
-    ];
-    if (i > 0) {
-      const prev = arcSegs[i - 1];
-      prev.b = p2;
-      prev.z = (prev.z + pr.cam[2]) * 0.5;
-    }
-    if (i < arcSteps) {
-      arcSegs.push({ a: p2, b: p2, z: pr.cam[2], idx: i, rad: az });
-    }
-  }
-
-  const drawParabolicArcHalf = (front: boolean) => {
-    ctx.strokeStyle = `rgba(${pal.line}, ${((front ? (pal.isNight ? 0.68 : 0.78) : pal.isNight ? 0.34 : 0.42) * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = front ? 1.25 : 0.95;
-    ctx.beginPath();
-    for (let i = 0; i < arcSegs.length; i++) {
-      const s = arcSegs[i];
-      if (s.z >= crownCamZ !== front) continue;
-      ctx.moveTo(s.a[0], s.a[1]);
-      ctx.lineTo(s.b[0], s.b[1]);
-    }
-    ctx.stroke();
-
-    // 5 crisp radial degree ticks along the 3D arc.
-    ctx.strokeStyle = `rgba(${pal.vermilion}, ${((front ? 0.74 : 0.42) * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = front ? 1.2 : 0.9;
-    ctx.beginPath();
-    for (const tickIdx of [0, 5, 10, 15, 20]) {
-      const f = tickIdx / arcSteps;
-      const az = arcAzStart + (arcAzEnd - arcAzStart) * f;
-      const inner3 = add3(
-        CROWN_CENTER_WORLD,
-        add3(
-          scale3(CROWN_BASIS_U, Math.cos(az) * (arcRadius - 0.06)),
-          scale3(CROWN_BASIS_W, Math.sin(az) * (arcRadius - 0.06)),
-        ),
-      );
-      const outer3 = add3(
-        CROWN_CENTER_WORLD,
-        add3(
-          scale3(CROWN_BASIS_U, Math.cos(az) * (arcRadius + 0.075)),
-          scale3(CROWN_BASIS_W, Math.sin(az) * (arcRadius + 0.075)),
-        ),
-      );
-      const pIn = projectWorldNorm(inner3);
-      if (pIn.cam[2] >= crownCamZ !== front) continue;
-      const pOut = projectWorldNorm(outer3);
-      ctx.moveTo(
-        geom.layout.anchorX + pIn.x * geom.layout.unitPx,
-        geom.layout.anchorY + pIn.y * geom.layout.unitPx,
-      );
-      ctx.lineTo(
-        geom.layout.anchorX + pOut.x * geom.layout.unitPx,
-        geom.layout.anchorY + pOut.y * geom.layout.unitPx,
-      );
-    }
-    ctx.stroke();
-  };
-
-  drawParabolicArcHalf(false);
-
-  // Orbiting vermilion dipole bead oscillating along the left-hemisphere 3D arc.
-  const beadT = advance ? 0.5 + 0.46 * Math.sin(crownSpin * 1.15) : 0.5;
-  const beadAz = arcAzStart + (arcAzEnd - arcAzStart) * beadT;
-  const beadWorld = add3(
-    CROWN_CENTER_WORLD,
-    add3(
-      scale3(CROWN_BASIS_U, Math.cos(beadAz) * arcRadius),
-      scale3(CROWN_BASIS_W, Math.sin(beadAz) * arcRadius),
+  const semAngle = Math.max(
+    -0.04,
+    Math.min(
+      0.42,
+      0.16 +
+        0.18 * Math.tanh(2.4 * Math.sin(semPhase)) +
+        0.12 * transmitting +
+        (scrollNorm - 0.5) * 0.06,
     ),
   );
-  const beadCamZ = worldToCam(beadWorld)[2];
-  const drawBead = () => {
-    const bp = projectWorldToScreen(beadWorld, geom.layout);
-    const r = 3.0 + discharge * 0.9;
-    ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.95 * alphaScale).toFixed(3)})`;
-    ctx.strokeStyle = `rgba(${pal.ink}, ${(0.9 * alphaScale).toFixed(3)})`;
-    ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    ctx.moveTo(bp[0], bp[1] - r);
-    ctx.lineTo(bp[0] + r, bp[1]);
-    ctx.lineTo(bp[0], bp[1] + r);
-    ctx.lineTo(bp[0] - r, bp[1]);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  };
-  if (beadCamZ < crownCamZ) drawBead();
+  const armDir = norm3(
+    add3(
+      scale3(DECK_DIPOLE_U, -Math.cos(semAngle)),
+      scale3(DECK_DIPOLE_V, Math.sin(semAngle)),
+    ),
+  );
+  const armPerp = norm3(
+    add3(
+      scale3(DECK_DIPOLE_U, Math.sin(semAngle)),
+      scale3(DECK_DIPOLE_V, Math.cos(semAngle)),
+    ),
+  );
+  const semPt = (s: number, p: number): Point2D =>
+    projectWorldToScreen(
+      add3(SEMAPHORE_PIVOT_WORLD, add3(scale3(armDir, s), scale3(armPerp, p))),
+      geom.layout,
+    );
 
-  // =========================================================================
-  // 2) True 3D rotating octahedral broadcast crown (backface-culled & shaded)
-  // =========================================================================
-  const octTop = crownPointWorld(0, CROWN_RADIUS * 1.18, 0, crownSpin);
-  const octBot = crownPointWorld(0, -CROWN_RADIUS * 1.05, 0, crownSpin);
-  const octRing: readonly Vec3[] = [
-    crownPointWorld(-CROWN_RADIUS, 0, 0, crownSpin),
-    crownPointWorld(0, 0, CROWN_RADIUS, crownSpin),
-    crownPointWorld(CROWN_RADIUS, 0, 0, crownSpin),
-    crownPointWorld(0, 0, -CROWN_RADIUS, crownSpin),
+  // Counterweight tail strut & matte-black octagonal counterweight disc.
+  const cwCenter = semPt(-0.26, 0);
+  const cwPivot = semPt(0, 0);
+  ctx.strokeStyle = `rgba(${pal.ink}, ${(0.94 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 3.0;
+  ctx.beginPath();
+  ctx.moveTo(cwPivot[0], cwPivot[1]);
+  ctx.lineTo(cwCenter[0], cwCenter[1]);
+  ctx.stroke();
+  ctx.strokeStyle = `rgba(${pal.steelHi}, ${(0.94 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(cwPivot[0], cwPivot[1]);
+  ctx.lineTo(cwCenter[0], cwCenter[1]);
+  ctx.stroke();
+
+  const cwPts: Point2D[] = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+    cwPts.push(semPt(-0.26 + Math.cos(a) * 0.085, Math.sin(a) * 0.085));
+  }
+  tracePoly(ctx, cwPts);
+  ctx.fillStyle = `rgba(${pal.black}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.fill();
+  ctx.strokeStyle = `rgba(${pal.isNight ? pal.rim : pal.ink}, ${(0.92 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 1.05;
+  ctx.stroke();
+
+  // Main twin-chord iron lattice arm (0 -> 1.16) with 4 diagonal cross-struts.
+  const armTopA = semPt(0, 0.032);
+  const armTopB = semPt(1.16, 0.032);
+  const armBotA = semPt(0, -0.032);
+  const armBotB = semPt(1.16, -0.032);
+  ctx.strokeStyle = `rgba(${pal.ink}, ${(0.92 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(armTopA[0], armTopA[1]);
+  ctx.lineTo(armTopB[0], armTopB[1]);
+  ctx.moveTo(armBotA[0], armBotA[1]);
+  ctx.lineTo(armBotB[0], armBotB[1]);
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(${pal.white}, ${(0.92 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(armTopA[0], armTopA[1]);
+  ctx.lineTo(armTopB[0], armTopB[1]);
+  ctx.moveTo(armBotA[0], armBotA[1]);
+  ctx.lineTo(armBotB[0], armBotB[1]);
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(${pal.isNight ? pal.steelHi : pal.ink}, ${(0.88 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const s0 = 0.14 + i * 0.145;
+    const s1 = s0 + 0.145;
+    const pA = semPt(s0, i % 2 === 0 ? -0.032 : 0.032);
+    const pB = semPt(s1, i % 2 === 0 ? 0.032 : -0.032);
+    ctx.moveTo(pA[0], pA[1]);
+    ctx.lineTo(pB[0], pB[1]);
+  }
+  ctx.stroke();
+
+  // Iconic Constructivist vermilion signal flag plate at the tip.
+  const flagPts: readonly Point2D[] = [
+    semPt(0.72, -0.11),
+    semPt(1.16, -0.11),
+    semPt(1.16, 0.13),
+    semPt(0.72, 0.13),
   ];
+  tracePoly(ctx, flagPts);
+  ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.fill();
 
-  const crownFaces: {
+  // Inset matte-black diagonal wedge stripe across inner half of flag.
+  const stripePts: readonly Point2D[] = [
+    semPt(0.72, -0.11),
+    semPt(0.94, -0.11),
+    semPt(0.84, 0.13),
+    semPt(0.72, 0.13),
+  ];
+  tracePoly(ctx, stripePts);
+  ctx.fillStyle = `rgba(${pal.black}, ${(0.95 * alphaScale).toFixed(3)})`;
+  ctx.fill();
+
+  tracePoly(ctx, flagPts);
+  ctx.strokeStyle = `rgba(${pal.ink}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 1.25;
+  ctx.stroke();
+
+  // Crisp bone-white square aperture inside the vermilion half.
+  const apPts: readonly Point2D[] = [
+    semPt(0.98, -0.04),
+    semPt(1.09, -0.04),
+    semPt(1.09, 0.07),
+    semPt(0.98, 0.07),
+  ];
+  tracePoly(ctx, apPts);
+  ctx.fillStyle = `rgba(${pal.white}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.fill();
+  ctx.strokeStyle = `rgba(${pal.ink}, ${(0.92 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 0.9;
+  ctx.stroke();
+
+  // Bolted matte-black clevis pivot block & bone-white rivet pin.
+  ctx.fillStyle = `rgba(${pal.black}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.strokeStyle = `rgba(${pal.isNight ? pal.rim : pal.ink}, ${(0.95 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 0.95;
+  ctx.fillRect(cwPivot[0] - 2.8, cwPivot[1] - 2.8, 5.6, 5.6);
+  ctx.strokeRect(cwPivot[0] - 2.8, cwPivot[1] - 2.8, 5.6, 5.6);
+  ctx.fillStyle = `rgba(${pal.white}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.fillRect(cwPivot[0] - 1, cwPivot[1] - 1, 2, 2);
+
+  // =========================================================================
+  // 2) True 3D Tatlin truss hoist counterweight carriage (lower-left mast)
+  // =========================================================================
+  const hoistT = Math.min(
+    1,
+    Math.max(
+      0,
+      0.22 +
+        scrollNorm * 0.62 +
+        (advance ? Math.sin(hoistPhase) * (0.09 + transmitting * 0.11) : 0),
+    ),
+  );
+  const hoistCenter = lerp3(HOIST_BOT_WORLD, HOIST_TOP_WORLD, hoistT);
+
+  // Twin vertical steel guide rails & top/bottom stop cleats.
+  const railColor = `rgba(${pal.isNight ? pal.line : pal.ink}, ${((pal.isNight ? 0.56 : 0.68) * alphaScale).toFixed(3)})`;
+  ctx.strokeStyle = railColor;
+  ctx.lineWidth = 0.95;
+  ctx.beginPath();
+  for (const offset of [-0.035, 0.035] as const) {
+    const rBot = projectWorldToScreen(
+      add3(HOIST_BOT_WORLD, scale3(DECK_DIPOLE_U, offset)),
+      geom.layout,
+    );
+    const rTop = projectWorldToScreen(
+      add3(HOIST_TOP_WORLD, scale3(DECK_DIPOLE_U, offset)),
+      geom.layout,
+    );
+    ctx.moveTo(rBot[0], rBot[1]);
+    ctx.lineTo(rTop[0], rTop[1]);
+  }
+  ctx.stroke();
+
+  const hBotStop = projectWorldToScreen(HOIST_BOT_WORLD, geom.layout);
+  const hTopStop = projectWorldToScreen(HOIST_TOP_WORLD, geom.layout);
+  ctx.fillStyle = `rgba(${pal.black}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.strokeStyle = `rgba(${pal.isNight ? pal.rim : pal.ink}, ${(0.9 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 0.85;
+  for (const sp of [hBotStop, hTopStop]) {
+    ctx.fillRect(sp[0] - 2, sp[1] - 1.5, 4, 3);
+    ctx.strokeRect(sp[0] - 2, sp[1] - 1.5, 4, 3);
+  }
+
+  // Taut hoist cable from carriage top up to mast pulley block.
+  const carriageTop = add3(hoistCenter, scale3(DECK_DIPOLE_V, 0.16));
+  const cTop2 = projectWorldToScreen(carriageTop, geom.layout);
+  const pPulley2 = projectWorldToScreen(HOIST_PULLEY_WORLD, geom.layout);
+  ctx.strokeStyle = `rgba(${pal.wire}, ${((pal.isNight ? 0.78 : 0.88) * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 1.05;
+  ctx.beginPath();
+  ctx.moveTo(cTop2[0], cTop2[1]);
+  ctx.lineTo(pPulley2[0], pPulley2[1]);
+  ctx.stroke();
+
+  ctx.fillStyle = `rgba(${pal.black}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.strokeStyle = `rgba(${pal.isNight ? pal.rim : pal.ink}, ${(0.92 * alphaScale).toFixed(3)})`;
+  ctx.lineWidth = 0.9;
+  ctx.fillRect(pPulley2[0] - 2.6, pPulley2[1] - 2.6, 5.2, 5.2);
+  ctx.strokeRect(pPulley2[0] - 2.6, pPulley2[1] - 2.6, 5.2, 5.2);
+  ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.96 * alphaScale).toFixed(3)})`;
+  ctx.fillRect(pPulley2[0] - 1, pPulley2[1] - 1, 2, 2);
+
+  // Backface-culled 3D matte-black counterweight carriage box.
+  const hU = scale3(DECK_DIPOLE_U, 0.11);
+  const hV = scale3(DECK_DIPOLE_V, 0.16);
+  const hW = scale3(DECK_DIPOLE_W, 0.11);
+  const hp = (su: number, sv: number, sw: number): Vec3 =>
+    add3(
+      hoistCenter,
+      add3(scale3(hU, su), add3(scale3(hV, sv), scale3(hW, sw))),
+    );
+
+  const hoistRawFaces: readonly {
+    verts: readonly Vec3[];
+    out: Vec3;
+    isFront: boolean;
+  }[] = [
+    {
+      verts: [hp(-1, 1, 1), hp(1, 1, 1), hp(1, 1, -1), hp(-1, 1, -1)],
+      out: DECK_DIPOLE_V,
+      isFront: false,
+    },
+    {
+      verts: [hp(-1, -1, 1), hp(1, -1, 1), hp(1, 1, 1), hp(-1, 1, 1)],
+      out: DECK_DIPOLE_W,
+      isFront: true,
+    },
+    {
+      verts: [hp(1, -1, 1), hp(1, -1, -1), hp(1, 1, -1), hp(1, 1, 1)],
+      out: DECK_DIPOLE_U,
+      isFront: false,
+    },
+    {
+      verts: [hp(-1, -1, -1), hp(-1, -1, 1), hp(-1, 1, 1), hp(-1, 1, -1)],
+      out: scale3(DECK_DIPOLE_U, -1),
+      isFront: false,
+    },
+    {
+      verts: [hp(1, -1, -1), hp(-1, -1, -1), hp(-1, 1, -1), hp(1, 1, -1)],
+      out: scale3(DECK_DIPOLE_W, -1),
+      isFront: false,
+    },
+    {
+      verts: [hp(-1, -1, -1), hp(1, -1, -1), hp(1, -1, 1), hp(-1, -1, 1)],
+      out: scale3(DECK_DIPOLE_V, -1),
+      isFront: false,
+    },
+  ];
+  const hoistVis: {
     pts: readonly Point2D[];
     z: number;
     out: Vec3;
-    isLower: boolean;
-    lightDot: number;
+    isFront: boolean;
   }[] = [];
-
-  for (let i = 0; i < 4; i++) {
-    const j = (i + 1) % 4;
-    const tris: readonly {
-      v: readonly [Vec3, Vec3, Vec3];
-      isLower: boolean;
-    }[] = [
-      { v: [octTop, octRing[i], octRing[j]], isLower: false },
-      { v: [octBot, octRing[j], octRing[i]], isLower: true },
+  for (let i = 0; i < hoistRawFaces.length; i++) {
+    const f = hoistRawFaces[i];
+    const cv = f.verts.map(worldToCam);
+    const cMid: Vec3 = [
+      (cv[0][0] + cv[1][0] + cv[2][0] + cv[3][0]) * 0.25,
+      (cv[0][1] + cv[1][1] + cv[2][1] + cv[3][1]) * 0.25,
+      (cv[0][2] + cv[1][2] + cv[2][2] + cv[3][2]) * 0.25,
     ];
-    for (const tri of tris) {
-      const mid = scale3(add3(add3(tri.v[0], tri.v[1]), tri.v[2]), 1 / 3);
-      const out = norm3(sub3(mid, CROWN_CENTER_WORLD));
-      const cMid = worldToCam(mid);
-      const nCam = worldToCam(out);
-      const viewVec: Vec3 = [-cMid[0], -cMid[1], FOCAL - cMid[2]];
-      if (dot3(nCam, viewVec) <= 0.0001) continue;
-      crownFaces.push({
-        pts: tri.v.map((pt) => projectWorldToScreen(pt, geom.layout)),
-        z: cMid[2],
-        out,
-        isLower: tri.isLower,
-        lightDot: dot3(out, LIGHT_DIR),
-      });
+    if (
+      dot3(worldToCam(f.out), [-cMid[0], -cMid[1], FOCAL - cMid[2]]) <= 0.0001
+    ) {
+      continue;
     }
+    hoistVis.push({
+      pts: f.verts.map((pt) => projectWorldToScreen(pt, geom.layout)),
+      z: cMid[2],
+      out: f.out,
+      isFront: f.isFront,
+    });
   }
-
-  // Pick the darkest visible lower facet for Constructivist matte-black anchor contrast.
-  let darkestLowerIdx = -1;
-  let darkestLowerDot = Infinity;
-  for (let i = 0; i < crownFaces.length; i++) {
-    if (crownFaces[i].isLower && crownFaces[i].lightDot < darkestLowerDot) {
-      darkestLowerDot = crownFaces[i].lightDot;
-      darkestLowerIdx = i;
-    }
-  }
-  const crownDrawOrder = crownFaces
-    .map((f, idx) => ({ f, idx }))
-    .sort((a, b) => a.f.z - b.f.z);
-
-  for (let i = 0; i < crownDrawOrder.length; i++) {
-    const { f, idx } = crownDrawOrder[i];
-    const isBlack = idx === darkestLowerIdx;
-    const mat: MaterialKey = isBlack
-      ? "black"
-      : f.lightDot > 0.25
-        ? "white"
-        : "strutLight";
+  hoistVis.sort((a, b) => a.z - b.z);
+  const darkEdgeStroke = strokeForKind("darkEdge", pal, alphaScale);
+  for (let i = 0; i < hoistVis.length; i++) {
+    const f = hoistVis[i];
     tracePoly(ctx, f.pts);
-    ctx.fillStyle = shadeMaterial(mat, f.out, pal, alphaScale);
+    ctx.fillStyle = shadeMaterial("black", f.out, pal, alphaScale);
     ctx.fill();
-    const sk: Poly3D["strokeKind"] = isBlack ? "darkEdge" : "ink";
-    const stroke = strokeForKind(sk, pal, alphaScale);
-    if (stroke) {
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.35;
-      ctx.lineJoin = "round";
+    if (darkEdgeStroke) {
+      ctx.strokeStyle = darkEdgeStroke;
+      ctx.lineWidth = 1.05;
+      ctx.lineJoin = "miter";
       ctx.stroke();
     }
-  }
-
-  drawParabolicArcHalf(true);
-  if (beadCamZ >= crownCamZ) drawBead();
-
-  // Synchronized left-biased discharge reticle clipped strictly inside w - FRAME_CORNER_PAD on desktop.
-  if (advance) {
-    const ax = geom.layout.apexX;
-    const ay = geom.layout.apexY;
-    const phase = (((dyn?.beaconPhase ?? now * 0.00045) % 1) + 1) % 1;
-    const pulseBoost = Math.max(Math.sin(phase * Math.PI) * 0.45, discharge);
-
-    ctx.save();
-    if (!geom.layout.isMobile) {
-      ctx.beginPath();
-      ctx.rect(0, 0, geom.layout.width - FRAME_CORNER_PAD, geom.layout.height);
-      ctx.clip();
-    }
-
-    const r = geom.crownRadiusPx * (1.28 + phase * (1.1 + 0.35 * transmitting));
-    const retAlpha = Math.min(
-      0.92,
-      (0.28 + 0.26 * transmitting + 0.38 * discharge) * pulseBoost * alphaScale,
-    );
-    if (retAlpha > 0.02) {
-      const serif = 4.5;
-      ctx.strokeStyle = `rgba(${pal.vermilion}, ${retAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1.05 + 0.35 * discharge + 0.2 * transmitting;
-      ctx.beginPath();
-      ctx.moveTo(ax + serif, ay - r);
-      ctx.lineTo(ax, ay - r);
-      ctx.lineTo(ax - r, ay);
-      ctx.lineTo(ax, ay + r);
-      ctx.lineTo(ax + serif, ay + r);
-      ctx.stroke();
-    }
-
-    // Discharge flare bracket when cable pulses converge at the finial collar.
-    if (discharge > 0.06) {
-      const br = geom.crownRadiusPx * (1.42 + (1 - discharge) * 0.55);
-      ctx.strokeStyle = `rgba(${pal.vermilionHi}, ${(0.78 * discharge * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(ax - br * 0.35, ay - br * 0.72);
-      ctx.lineTo(ax - br, ay);
-      ctx.lineTo(ax - br * 0.35, ay + br * 0.72);
-      ctx.stroke();
-    }
-
-    // Live broadcast mode: counter-phase hairline chevron & top/left/bottom cardinal ticks.
-    if (transmitting > 0.02) {
-      const phase2 = (phase + 0.5) % 1;
-      const r2 = geom.crownRadiusPx * (1.16 + phase2 * 1.15);
-      const env2 = Math.sin(phase2 * Math.PI);
-      const serif2 = 3.5;
-      ctx.strokeStyle = `rgba(${pal.line}, ${(0.38 * env2 * transmitting * alphaScale).toFixed(3)})`;
+    if (f.isFront) {
+      // Bold vermilion Constructivist front panel + bone-white waist datum bar.
+      const panelPts: readonly Point2D[] = [
+        projectWorldToScreen(hp(-0.82, -0.82, 1.01), geom.layout),
+        projectWorldToScreen(hp(0.82, -0.82, 1.01), geom.layout),
+        projectWorldToScreen(hp(0.82, 0.82, 1.01), geom.layout),
+        projectWorldToScreen(hp(-0.82, 0.82, 1.01), geom.layout),
+      ];
+      tracePoly(ctx, panelPts);
+      ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.96 * alphaScale).toFixed(3)})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${pal.ink}, ${(0.92 * alphaScale).toFixed(3)})`;
       ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.moveTo(ax + serif2, ay - r2);
-      ctx.lineTo(ax, ay - r2);
-      ctx.lineTo(ax - r2, ay);
-      ctx.lineTo(ax, ay + r2);
-      ctx.lineTo(ax + serif2, ay + r2);
       ctx.stroke();
 
-      const tick = 3.5;
-      const tr = geom.crownRadiusPx * 1.48;
-      ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.56 * transmitting * alphaScale).toFixed(3)})`;
-      ctx.lineWidth = 1.15;
+      const bandL = projectWorldToScreen(hp(-0.82, 0, 1.02), geom.layout);
+      const bandR = projectWorldToScreen(hp(0.82, 0, 1.02), geom.layout);
+      ctx.strokeStyle = `rgba(${pal.white}, ${(0.96 * alphaScale).toFixed(3)})`;
+      ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(ax, ay - tr - tick);
-      ctx.lineTo(ax, ay - tr + tick);
-      ctx.moveTo(ax, ay + tr - tick);
-      ctx.lineTo(ax, ay + tr + tick);
-      ctx.moveTo(ax - tr - tick, ay);
-      ctx.lineTo(ax - tr + tick, ay);
+      ctx.moveTo(bandL[0], bandL[1]);
+      ctx.lineTo(bandR[0], bandR[1]);
       ctx.stroke();
     }
-    ctx.restore();
   }
 
   // =========================================================================

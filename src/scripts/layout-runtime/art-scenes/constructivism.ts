@@ -21,11 +21,11 @@ type ConstructPalette = TowerPalette & {
   cornerAlpha: number;
 };
 
-// 构成主义 A0（真 3D 轴测 Proun 双层桁架塔 + 未来主义塔尖广播，炭灰夜版 / 骨白海报昼版无缝切换）
+// 构成主义 A0（真 3D 轴测 Proun 双层桁架塔 + 利西茨基红楔劈圆构成，炭灰夜版 / 骨白海报昼版无缝切换）
 // - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构，严格背面剔除与 9 桶拓扑遮挡
 // - 含双层空间钢桁架核心、仰视朱红工字钢悬臂梁与阻尼铅锤配重、哑光黑阶梯夹板、四层悬挑信号观测台与旋转偶极天线、
-//   悬浮正交方管线框立方体（内嵌反向旋转 3D 万向节环 + 双轴自转朱红内芯）与实时旋转八面体广播塔冠
-// - 叠加极简外框、四角套印标与同步发射周期的悬索信号脉冲
+//   塔身机械信号臂与塔特林升降配重滑车、悬浮正交方管线框立方体（纯净双轴自转朱红内芯）与静态八面体塔尖
+// - 叠加极简外框、四角套印标、利西茨基红楔劈裂圆海报层与悬索信号脉冲
 const NIGHT_PALETTE: ConstructPalette = {
   isNight: true,
   vermilion: "218, 52, 35",
@@ -41,7 +41,7 @@ const NIGHT_PALETTE: ConstructPalette = {
   steelBack: "66, 76, 92", // 后层与内芯双层桁架暗钢
   white: "239, 230, 209",
   black: "38, 38, 44", // 哑光石墨（与 #0a0909 炭黑底保持层次）
-  wedgeAlphaDesktop: 0.095,
+  wedgeAlphaDesktop: 0.105,
   wedgeAlphaMobile: 0.055,
   rayLightAlpha: 0.18,
   arcLightAlphaScale: 1.15,
@@ -64,7 +64,7 @@ const DAY_PALETTE: ConstructPalette = {
   steelBack: "32, 38, 48",
   white: "249, 244, 232", // #f9f4e8 亮象牙纸面（与 #efe5d0 底纸拉开层次）
   black: "20, 18, 20", // 哑光深墨
-  wedgeAlphaDesktop: 0.075,
+  wedgeAlphaDesktop: 0.085,
   wedgeAlphaMobile: 0.045,
   rayLightAlpha: 0.22,
   arcLightAlphaScale: 1.2,
@@ -218,11 +218,11 @@ export function createConstructivismScene(): SceneRenderer {
   let smoothedPtrY = 0;
   let transmittingLevel = 0;
   let coreSpinAngle = 0;
-  let crownSpinAngle = (14 * Math.PI) / 180;
   let dipoleSpinAngle = 0.42;
+  let semaphorePhase = 0;
+  let hoistPhase = 0;
   let wavePhase = 0;
   let coreFloatPhase = 0;
-  let beaconPhase = 0;
   let txCycle = 0;
   let pendulumAngle = 0;
   let pendulumVel = 0;
@@ -355,7 +355,25 @@ export function createConstructivismScene(): SceneRenderer {
     return false;
   };
 
-  /* 未来主义塔尖广播静态底（1 道极淡红楔 + 5 条透视放射力线，移动端 3） */
+  /* 利西茨基海报层锚点：塔尖 -> 左下分裂圆轴线 */
+  const computePosterAnchor = (
+    w: number,
+    h: number,
+    ox: number,
+    oy: number,
+  ) => {
+    const isMobile = w < 768;
+    const cx = w * (isMobile ? 0.16 : 0.19);
+    const cy = h * (isMobile ? 0.64 : 0.72);
+    const radius = isMobile ? w * 0.24 : Math.min(w, h) * 0.195;
+    const axisRad = Math.atan2(cy - oy, cx - ox);
+    const towardApex = axisRad + Math.PI;
+    const perpRad = axisRad - Math.PI * 0.5;
+    const dist = Math.hypot(cx - ox, cy - oy);
+    return { isMobile, cx, cy, radius, axisRad, towardApex, perpRad, dist };
+  };
+
+  /* 利西茨基红楔劈圆静态海报底（双层红楔扇面 + 分裂圆 + 罗德琴科剪切横梁 + 对齐放射力线） */
   const drawFuturistBroadcastStatic = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -365,7 +383,9 @@ export function createConstructivismScene(): SceneRenderer {
     oy: number,
     ease: number,
   ) => {
-    const isMobile = w < 768;
+    const anchor = computePosterAnchor(w, h, ox, oy);
+    const { isMobile, cx, cy, radius, axisRad, towardApex, perpRad, dist } =
+      anchor;
     const alphaScale =
       (isMobile ? (pal.isNight ? 0.72 : 0.78) : 1) * (0.25 + 0.75 * ease);
     ctx.save();
@@ -373,37 +393,42 @@ export function createConstructivismScene(): SceneRenderer {
     const rLen0 = Math.hypot(w, h) * 1.15;
     const primaryWedgeAlpha =
       (isMobile ? pal.wedgeAlphaMobile : pal.wedgeAlphaDesktop) * ease;
-    ctx.fillStyle = `rgba(${pal.vermilion}, ${(primaryWedgeAlpha * 0.42).toFixed(4)})`;
+    const deg = Math.PI / 180;
+
+    // 次级外层红楔扇面 [axisRad - 13°, axisRad - 4.5°]
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(primaryWedgeAlpha * 0.45).toFixed(4)})`;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     ctx.lineTo(
-      ox + Math.cos((136 * Math.PI) / 180) * rLen0,
-      oy + Math.sin((136 * Math.PI) / 180) * rLen0,
+      ox + Math.cos(axisRad - 13 * deg) * rLen0,
+      oy + Math.sin(axisRad - 13 * deg) * rLen0,
     );
     ctx.lineTo(
-      ox + Math.cos((144 * Math.PI) / 180) * rLen0,
-      oy + Math.sin((144 * Math.PI) / 180) * rLen0,
+      ox + Math.cos(axisRad - 4.5 * deg) * rLen0,
+      oy + Math.sin(axisRad - 4.5 * deg) * rLen0,
     );
     ctx.closePath();
     ctx.fill();
 
+    // 主红楔光束 [axisRad - 4.5°, axisRad + 4.5°] 直贯圆心
     ctx.fillStyle = `rgba(${pal.vermilion}, ${primaryWedgeAlpha.toFixed(4)})`;
     ctx.beginPath();
     ctx.moveTo(ox, oy);
     ctx.lineTo(
-      ox + Math.cos((144 * Math.PI) / 180) * rLen0,
-      oy + Math.sin((144 * Math.PI) / 180) * rLen0,
+      ox + Math.cos(axisRad - 4.5 * deg) * rLen0,
+      oy + Math.sin(axisRad - 4.5 * deg) * rLen0,
     );
     ctx.lineTo(
-      ox + Math.cos((154 * Math.PI) / 180) * rLen0,
-      oy + Math.sin((154 * Math.PI) / 180) * rLen0,
+      ox + Math.cos(axisRad + 4.5 * deg) * rLen0,
+      oy + Math.sin(axisRad + 4.5 * deg) * rLen0,
     );
     ctx.closePath();
     ctx.fill();
 
-    const rays = isMobile ? [134, 152, 170] : [128, 140, 152, 164, 176];
-    for (let idx = 0; idx < rays.length; idx++) {
-      const rad = (rays[idx] * Math.PI) / 180;
+    // 以轴线为中心的放射力线
+    const rayOffsets = isMobile ? [-16, 0, 16] : [-22, -10, 0, 10, 22];
+    for (let idx = 0; idx < rayOffsets.length; idx++) {
+      const rad = axisRad + rayOffsets[idx] * deg;
       const isRed = idx % 2 === 0;
       ctx.strokeStyle = isRed
         ? `rgba(${pal.vermilion}, ${(0.28 * alphaScale).toFixed(3)})`
@@ -417,10 +442,209 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.setLineDash([]);
     }
 
+    // 桌面端辅正交平衡细横梁（垂直轴线，避免贴边）
+    if (!isMobile) {
+      const crossDist = dist - radius * 1.32;
+      if (crossDist > 120) {
+        const mx = ox + Math.cos(axisRad) * crossDist;
+        const my = oy + Math.sin(axisRad) * crossDist;
+        const halfLen = radius * 0.62;
+        ctx.strokeStyle = `rgba(${pal.isNight ? pal.line : pal.ink}, ${(0.2 * alphaScale).toFixed(3)})`;
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(
+          mx - Math.cos(perpRad) * halfLen,
+          my - Math.sin(perpRad) * halfLen,
+        );
+        ctx.lineTo(
+          mx + Math.cos(perpRad) * halfLen,
+          my + Math.sin(perpRad) * halfLen,
+        );
+        ctx.stroke();
+      }
+    }
+
+    // 至上主义分裂圆（右上迎击半球实填 + 左下裂离半球虚弧）
+    const inkOrLine = pal.isNight ? pal.line : pal.ink;
+    ctx.fillStyle = `rgba(${inkOrLine}, ${((pal.isNight ? 0.065 : 0.085) * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${inkOrLine}, ${((pal.isNight ? 0.36 : 0.44) * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(
+      cx,
+      cy,
+      radius,
+      towardApex - Math.PI * 0.5,
+      towardApex + Math.PI * 0.5,
+    );
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    const sx = cx + Math.cos(axisRad) * 4;
+    const sy = cy + Math.sin(axisRad) * 4;
+    ctx.strokeStyle = `rgba(${inkOrLine}, ${((pal.isNight ? 0.22 : 0.3) * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.15;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.arc(
+      sx,
+      sy,
+      radius,
+      towardApex + Math.PI * 0.5,
+      towardApex + Math.PI * 1.5,
+    );
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 受击朱红四分之一强化弧
+    ctx.strokeStyle = `rgba(${pal.vermilion}, ${((pal.isNight ? 0.64 : 0.6) * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 3, towardApex - 0.52, towardApex + 0.52);
+    ctx.stroke();
+
+    // 罗德琴科对角剪切横梁 + 左上端朱红方印块
+    const shearLen = radius * 2.28;
+    const shearThick = 3.2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(perpRad);
+    ctx.fillStyle = `rgba(${inkOrLine}, ${((pal.isNight ? 0.24 : 0.3) * alphaScale).toFixed(3)})`;
+    ctx.fillRect(-shearLen * 0.5, -shearThick * 0.5, shearLen, shearThick);
+    ctx.restore();
+
+    const endX = Math.max(
+      FRAME_CORNER_PAD + 8,
+      cx + Math.cos(perpRad) * (radius * 1.14),
+    );
+    const endY = cy + Math.sin(perpRad) * (radius * 1.14);
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${((pal.isNight ? 0.88 : 0.9) * alphaScale).toFixed(3)})`;
+    ctx.fillRect(endX - 3.5, endY - 3.5, 7, 7);
+
     ctx.restore();
   };
 
-  /* 未来主义塔尖广播动态波弧（摩斯短波虚线 + 放射力线测距游标；播放音乐时柔和提速提亮） */
+  /* 利西茨基红楔动态刺入层（红楔突进 + 反向滑块方印 + 沿轴高速红楔碎矢） */
+  const drawConstructivistPosterMotion = (
+    ctx: CanvasRenderingContext2D,
+    pal: ConstructPalette,
+    w: number,
+    h: number,
+    ox: number,
+    oy: number,
+    txVal: number,
+    scroll: number,
+    transmitting: number,
+    ease: number,
+    advance: boolean,
+  ) => {
+    const { isMobile, radius, axisRad, perpRad, dist } = computePosterAnchor(
+      w,
+      h,
+      ox,
+      oy,
+    );
+    const alphaScale =
+      (isMobile ? (pal.isNight ? 0.72 : 0.78) : 1) * (0.25 + 0.75 * ease);
+    const cosA = Math.cos(axisRad);
+    const sinA = Math.sin(axisRad);
+    const cosP = Math.cos(perpRad);
+    const sinP = Math.sin(perpRad);
+    const osc = advance ? Math.sin(txVal * Math.PI * 2) : 0;
+
+    ctx.save();
+
+    // 1) 动态刺入圆心的锐利红楔三角形
+    const surge =
+      (scroll - 0.5) * (isMobile ? 12 : 24) + osc * (5 + transmitting * 7);
+    const dBase = Math.max(80, dist - radius * 1.56) + surge * 0.45;
+    const dTip = dist + radius * 0.28 + surge;
+    const halfW = radius * (isMobile ? 0.23 : 0.27);
+
+    const b1x = ox + cosA * dBase + cosP * halfW;
+    const b1y = oy + sinA * dBase + sinP * halfW;
+    const b2x = ox + cosA * dBase - cosP * halfW;
+    const b2y = oy + sinA * dBase - sinP * halfW;
+    const bmx = ox + cosA * dBase;
+    const bmy = oy + sinA * dBase;
+    const tipX = ox + cosA * dTip;
+    const tipY = oy + sinA * dTip;
+
+    ctx.fillStyle = `rgba(${pal.vermilion}, ${(((pal.isNight ? 0.24 : 0.2) + transmitting * 0.08) * alphaScale).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.moveTo(b1x, b1y);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(b2x, b2y);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = `rgba(${pal.vermilion}, ${Math.min(0.92, (0.68 + transmitting * 0.16) * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 1.35;
+    ctx.beginPath();
+    ctx.moveTo(b1x, b1y);
+    ctx.lineTo(tipX, tipY);
+    ctx.lineTo(b2x, b2y);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(${pal.isNight ? pal.line : pal.ink}, ${(0.28 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(bmx, bmy);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    // 2) 横贯楔杆的反向滑移构成主义横条与朱红方印
+    const dBar = Math.max(72, dist - radius * 1.24);
+    const slide =
+      -(scroll - 0.5) * (isMobile ? 10 : 18) + osc * (4 + transmitting * 5);
+    const barCx = ox + cosA * dBar + cosP * slide;
+    const barCy = oy + sinA * dBar + sinP * slide;
+    const barLen = radius * 0.58;
+    const barThick = 3.6;
+    ctx.save();
+    ctx.translate(barCx, barCy);
+    ctx.rotate(perpRad);
+    ctx.fillStyle = `rgba(${pal.isNight ? pal.line : pal.ink}, ${((pal.isNight ? 0.62 : 0.72) * alphaScale).toFixed(3)})`;
+    ctx.fillRect(-barLen * 0.5, -barThick * 0.5, barLen, barThick);
+    ctx.fillStyle = `rgba(${pal.vermilionHi}, ${(0.92 * alphaScale).toFixed(3)})`;
+    ctx.strokeStyle = `rgba(${pal.ink}, ${(0.9 * alphaScale).toFixed(3)})`;
+    ctx.lineWidth = 0.9;
+    ctx.fillRect(barLen * 0.5 - 4.25, -4.25, 8.5, 8.5);
+    ctx.strokeRect(barLen * 0.5 - 4.25, -4.25, 8.5, 8.5);
+    ctx.restore();
+
+    // 3) 沿主轴滑行的微型红楔碎矢
+    const shardCount = transmitting > 0.2 ? 2 : 1;
+    const span = Math.max(80, dist - radius * 1.05 - 70);
+    for (let k = 0; k < shardCount; k++) {
+      const t = (((txVal * 0.72 + k * 0.5) % 1) + 1) % 1;
+      const env = Math.sin(t * Math.PI);
+      if (env <= 0.04) continue;
+      const sd = 70 + t * span;
+      const sx = ox + cosA * sd;
+      const sy = oy + sinA * sd;
+      const shAlpha = Math.min(
+        0.95,
+        (0.72 + 0.18 * transmitting) * env * alphaScale,
+      );
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(axisRad);
+      ctx.fillStyle = `rgba(${pal.vermilionHi}, ${shAlpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(7.5, 0);
+      ctx.lineTo(-7.5, -3.5);
+      ctx.lineTo(-7.5, 3.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  };
+
+  /* 未来主义塔尖广播动态波弧（摩斯短波虚线 + 放射力线测距游标；沿利西茨基主轴对齐） */
   const drawFuturistBroadcastArcs = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -432,7 +656,8 @@ export function createConstructivismScene(): SceneRenderer {
     transmitting: number,
     ease: number,
   ) => {
-    const isMobile = w < 768;
+    const { isMobile, axisRad } = computePosterAnchor(w, h, ox, oy);
+    const deg = Math.PI / 180;
     const alphaScale =
       (isMobile ? (pal.isNight ? 0.72 : 0.78) : 1) *
       (0.25 + 0.75 * ease) *
@@ -468,8 +693,8 @@ export function createConstructivismScene(): SceneRenderer {
       const finalAlpha = Math.min(0.85, baseAlpha * env * alphaScale);
 
       const parity = ((waveId % 3) + 3) % 3;
-      const aStart = (118 + (isCrimson ? 0 : 5)) * (Math.PI / 180);
-      const aEnd = (182 - parity * 4) * (Math.PI / 180);
+      const aStart = axisRad - (34 - (isCrimson ? 0 : 4)) * deg;
+      const aEnd = axisRad + (28 - parity * 4) * deg;
 
       ctx.strokeStyle = isCrimson
         ? `rgba(${pal.vermilion}, ${finalAlpha.toFixed(3)})`
@@ -483,8 +708,8 @@ export function createConstructivismScene(): SceneRenderer {
 
       if (isCrimson) {
         ctx.beginPath();
-        for (let d = 132; d <= 172; d += 20) {
-          const dr = (d * Math.PI) / 180;
+        for (let d = -20; d <= 20; d += 20) {
+          const dr = axisRad + d * deg;
           ctx.moveTo(
             ox + Math.cos(dr) * (radius - 4.5),
             oy + Math.sin(dr) * (radius - 4.5),
@@ -499,10 +724,10 @@ export function createConstructivismScene(): SceneRenderer {
     }
 
     // 放射力线测距游标（沿既有透视力线向外匀速滑行的硬边小菱标/卡尺）
-    const rays = isMobile ? [134, 152, 170] : [128, 140, 152, 164, 176];
+    const rayOffsets = isMobile ? [-16, 0, 16] : [-22, -10, 0, 10, 22];
     const raySpan = Math.min(Math.hypot(w, h) * 0.92, isMobile ? 540 : 980);
-    for (let idx = 0; idx < rays.length; idx++) {
-      const rad = (rays[idx] * Math.PI) / 180;
+    for (let idx = 0; idx < rayOffsets.length; idx++) {
+      const rad = axisRad + rayOffsets[idx] * deg;
       const cosR = Math.cos(rad);
       const sinR = Math.sin(rad);
       const t =
@@ -524,14 +749,12 @@ export function createConstructivismScene(): SceneRenderer {
         ? `rgba(${pal.vermilion}, ${curAlpha.toFixed(3)})`
         : `rgba(${pal.line}, ${curAlpha.toFixed(3)})`;
       ctx.lineWidth = isRed ? 1.25 : 1.0;
-      // 垂直小卡尺
       const halfTick = isRed ? 4.8 : 3.6;
       ctx.beginPath();
       ctx.moveTo(cx - nx * halfTick, cy - ny * halfTick);
       ctx.lineTo(cx + nx * halfTick, cy + ny * halfTick);
       ctx.stroke();
 
-      // 中心硬边菱形指示点
       const rDia = isRed ? 2.8 : 2.1;
       ctx.fillStyle = isRed
         ? `rgba(${pal.vermilion}, ${Math.min(0.95, curAlpha * 1.15).toFixed(3)})`
@@ -732,15 +955,13 @@ export function createConstructivismScene(): SceneRenderer {
       coreSpinAngle +=
         clampedDt * (0.0085 + transmittingLevel * 0.011) +
         scrollMomentum * clampedDt * 0.065;
-      crownSpinAngle -=
-        clampedDt * (0.0052 + transmittingLevel * 0.0085) -
-        scrollMomentum * clampedDt * 0.025;
       dipoleSpinAngle += clampedDt * (0.014 + transmittingLevel * 0.018);
+      semaphorePhase += clampedDt * (0.011 + transmittingLevel * 0.012);
+      hoistPhase += clampedDt * (0.014 + transmittingLevel * 0.016);
       txCycle += clampedDt * (0.0062 + transmittingLevel * 0.0055);
       const isMobileWave = w < 768;
       wavePhase = txCycle * (isMobileWave ? 96 : 92) * 2;
       coreFloatPhase += clampedDt * (0.022 + transmittingLevel * 0.014);
-      beaconPhase += clampedDt * (0.009 + transmittingLevel * 0.01);
       pendulumBreath += clampedDt * (0.019 + transmittingLevel * 0.012);
     } else {
       smoothedScroll = targetScroll;
@@ -751,18 +972,6 @@ export function createConstructivismScene(): SceneRenderer {
       transmittingLevel = targetTransmitting;
       smoothedPtrX = 0;
       smoothedPtrY = 0;
-    }
-
-    // Coherent discharge flash peaking as climbing cable pulses arrive at the finial collar.
-    const txFrac = ((txCycle % 1) + 1) % 1;
-    let discharge = 0;
-    if (advance) {
-      if (txFrac >= 0.84) {
-        discharge = Math.sin(((txFrac - 0.84) / 0.16) * (Math.PI * 0.5));
-      } else if (txFrac <= 0.16) {
-        discharge = Math.cos((txFrac / 0.16) * (Math.PI * 0.5));
-      }
-      discharge = Math.pow(Math.max(0, discharge), 1.4);
     }
 
     const effectivePendulumAngle =
@@ -777,12 +986,11 @@ export function createConstructivismScene(): SceneRenderer {
       pointerY: smoothedPtrY,
       transmitting: transmittingLevel,
       coreSpin: coreSpinAngle,
-      crownSpin: crownSpinAngle,
       dipoleSpin: dipoleSpinAngle,
+      semaphorePhase,
+      hoistPhase,
       pendulumAngle: effectivePendulumAngle,
-      discharge,
       coreFloatPhase,
-      beaconPhase,
     };
 
     const isMobile = w < 768;
@@ -871,6 +1079,19 @@ export function createConstructivismScene(): SceneRenderer {
       } else {
         drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
       }
+      drawConstructivistPosterMotion(
+        ctx,
+        pal,
+        w,
+        h,
+        ox,
+        oy,
+        txCycle,
+        smoothedScroll,
+        transmittingLevel,
+        ease,
+        advance,
+      );
       drawFuturistBroadcastArcs(
         ctx,
         pal,
@@ -917,6 +1138,19 @@ export function createConstructivismScene(): SceneRenderer {
 
     // Fallback uncached path (e.g. headless/mock environments without document.createElement).
     drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
+    drawConstructivistPosterMotion(
+      ctx,
+      pal,
+      w,
+      h,
+      ox,
+      oy,
+      txCycle,
+      smoothedScroll,
+      transmittingLevel,
+      ease,
+      advance,
+    );
     drawFuturistBroadcastArcs(
       ctx,
       pal,
