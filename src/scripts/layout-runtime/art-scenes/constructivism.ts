@@ -147,6 +147,19 @@ function getRulerX(w: number): number {
   return Math.round(Math.min(w * 0.022, 30)) + 0.5;
 }
 
+function isDesktopPostTocOpen(w: number): boolean {
+  if (typeof document === "undefined" || w < 1024) return false;
+  if (!document.body?.classList.contains("is-post-page")) return false;
+  if (!document.getElementById("card-toc")) return false;
+  const grid = document.getElementById("main-grid");
+  const collapsed = grid?.getAttribute("data-toc-collapsed");
+  if (collapsed === "false") return true;
+  return (
+    collapsed === "true" &&
+    document.documentElement.getAttribute("data-toc-pref") === "open"
+  );
+}
+
 function ensureCanvasSize(
   canvas: HTMLCanvasElement,
   targetW: number,
@@ -234,6 +247,7 @@ export function createConstructivismScene(): SceneRenderer {
   let cachedGeom: TowerSceneGeometry | null = null;
   let geomKey = "";
   let cacheKey = "";
+  let frameCacheKey = "";
 
   let backdropStaticCanvas: HTMLCanvasElement | null = null;
   let towerBackCanvas: HTMLCanvasElement | null = null;
@@ -246,6 +260,7 @@ export function createConstructivismScene(): SceneRenderer {
   const resize = (_w: number, _h: number) => {
     geomKey = "";
     cacheKey = "";
+    frameCacheKey = "";
     bakeKey = "";
     bakeStage = 0;
     bakeBackCursor = 0;
@@ -257,6 +272,7 @@ export function createConstructivismScene(): SceneRenderer {
       cachedGeom = buildProunTowerGeometry(w, h);
       geomKey = nextGeomKey;
       cacheKey = "";
+      frameCacheKey = "";
       bakeKey = "";
       bakeStage = 0;
       bakeBackCursor = 0;
@@ -275,7 +291,10 @@ export function createConstructivismScene(): SceneRenderer {
     const pal = readPalette();
     const themeTag = pal.isNight ? "night" : "day";
     const nextCacheKey = `${w}x${h}@${dpr}:${themeTag}`;
-    if (cacheKey === nextCacheKey) return false;
+    const hideRuler = isDesktopPostTocOpen(w);
+    const nextFrameKey = `${nextCacheKey}:${hideRuler ? "nr" : "r"}`;
+    if (cacheKey === nextCacheKey && frameCacheKey === nextFrameKey)
+      return false;
 
     if (bakeKey !== nextCacheKey) {
       bakeKey = nextCacheKey;
@@ -311,7 +330,10 @@ export function createConstructivismScene(): SceneRenderer {
           1,
         );
         drawMinimalFrame(fctx, pal, w, h);
-        drawLeftVernierRulerStatic(fctx, pal, w, h);
+        if (!hideRuler) {
+          drawLeftVernierRulerStatic(fctx, pal, w, h);
+        }
+        frameCacheKey = nextFrameKey;
       }
       bakeStage = 1;
       bakeBackCursor = 0;
@@ -733,6 +755,8 @@ export function createConstructivismScene(): SceneRenderer {
     const dpr = ctx.getTransform?.().a || 1;
     const themeTag = pal.isNight ? "night" : "day";
     const nextCacheKey = `${w}x${h}@${dpr}:${themeTag}`;
+    const hideRuler = isDesktopPostTocOpen(w);
+    const nextFrameKey = `${nextCacheKey}:${hideRuler ? "nr" : "r"}`;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
 
@@ -766,8 +790,21 @@ export function createConstructivismScene(): SceneRenderer {
         renderTowerBackLayer(tbctx, geom, pal, alphaScale);
         renderTowerFrontLayer(tfctx, geom, pal, alphaScale);
         drawMinimalFrame(fctx, pal, w, h);
-        drawLeftVernierRulerStatic(fctx, pal, w, h);
+        if (!hideRuler) {
+          drawLeftVernierRulerStatic(fctx, pal, w, h);
+        }
         cacheKey = nextCacheKey;
+        frameCacheKey = nextFrameKey;
+      }
+    } else if (canCache && frameCacheKey !== nextFrameKey) {
+      frameStaticCanvas ??= document.createElement("canvas");
+      const fctx = prepareOffscreen(frameStaticCanvas, targetW, targetH, dpr);
+      if (fctx) {
+        drawMinimalFrame(fctx, pal, w, h);
+        if (!hideRuler) {
+          drawLeftVernierRulerStatic(fctx, pal, w, h);
+        }
+        frameCacheKey = nextFrameKey;
       }
     }
 
@@ -811,14 +848,16 @@ export function createConstructivismScene(): SceneRenderer {
         ctx.drawImage(frameStaticCanvas, 0, 0, w, h);
       } else {
         drawMinimalFrame(ctx, pal, w, h);
-        if (w >= 768) {
+        if (w >= 768 && !hideRuler) {
           ctx.save();
           ctx.translate(-inv * 24, 0);
           drawLeftVernierRulerStatic(ctx, pal, w, h);
           ctx.restore();
         }
       }
-      drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
+      if (!hideRuler) {
+        drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
+      }
       return;
     }
 
@@ -841,13 +880,15 @@ export function createConstructivismScene(): SceneRenderer {
     renderTowerFrontLayer(ctx, geom, pal, alphaScale);
     ctx.restore();
     drawMinimalFrame(ctx, pal, w, h);
-    if (w >= 768) {
+    if (w >= 768 && !hideRuler) {
       ctx.save();
       ctx.translate(-inv * 24, 0);
       drawLeftVernierRulerStatic(ctx, pal, w, h);
       ctx.restore();
     }
-    drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
+    if (!hideRuler) {
+      drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
+    }
   };
 
   const isSettled = (): boolean => {

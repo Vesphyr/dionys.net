@@ -187,7 +187,10 @@
    「Dionys」左缘对齐头像框左缘（4.5rem），右侧切换按钮右缘对齐文章区右缘（1rem）。 */
 @media (min-width: 1024px) {
   #top-row:has(#navbar) {
-    padding-inline: 0;
+    max-width: none;
+    width: 100%;
+    padding-left: 0;
+    padding-right: var(--tower-safe-gutter, 0px);
   }
 
   #navbar .navbar-shell {

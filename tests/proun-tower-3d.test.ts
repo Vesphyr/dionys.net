@@ -102,19 +102,27 @@ test("proun tower apex stays inside upper-right sky across desktop and mobile", 
     [390, 844],
   ] as const) {
     const layout = computeTowerLayout(w, h);
-    assert.ok(
-      layout.apexX >= w * 0.85 && layout.apexX <= w - 12,
-      `apexX out of upper-right range for ${w}x${h}: ${layout.apexX}`,
-    );
     if (w >= 768) {
+      assert.ok(
+        layout.apexX >= w * 0.85 && layout.apexX <= w - 12,
+        `apexX out of upper-right range for ${w}x${h}: ${layout.apexX}`,
+      );
       assert.ok(
         layout.apexY >= 24 && layout.apexY <= h * 0.2,
         `desktop apexY out of upper range for ${w}x${h}: ${layout.apexY}`,
       );
     } else {
       assert.ok(
+        layout.apexX >= w && layout.apexX <= w * 1.2,
+        `mobile apexX out of right-edge range for ${w}x${h}: ${layout.apexX}`,
+      );
+      assert.ok(
         layout.apexY > 0 && layout.apexY < h * 0.6,
         `mobile apexY out of range for ${w}x${h}: ${layout.apexY}`,
+      );
+      assert.ok(
+        layout.tipX >= w * 0.22,
+        `mobile tipX too close to left edge for ${w}x${h}: ${layout.tipX}`,
       );
     }
   }

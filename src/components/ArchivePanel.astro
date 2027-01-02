@@ -159,22 +159,30 @@ function normalizeCategory(category: string | null | undefined) {
                 <div class="flex flex-row justify-start items-center min-h-11 md:h-full">
                   <time
                     datetime={post.data.published.toISOString()}
-                    class="w-[18%] min-w-[3.5rem] md:w-[10%] transition text-sm text-right text-50 tabular-nums"
+                    class="w-[18%] min-w-[3.5rem] md:w-[10%] shrink-0 transition text-sm text-right text-50 tabular-nums"
                   >
                     {formatDate(post.data.published)}
                   </time>
 
-                  <div class="w-[12%] md:w-[10%] relative dash-line h-full flex items-center">
+                  <div class="w-[12%] md:w-[10%] shrink-0 relative dash-line h-full flex items-center">
                     <div
                       class="archive-node transition-all mx-auto w-1.5 h-1.5 rotate-45 rounded-[1px] group-hover:scale-125 bg-(--primary)/75 group-hover:bg-(--primary) outline outline-4 z-10 outline-(--page-bg) group-hover:outline-(--btn-plain-bg-hover) group-active:outline-(--btn-plain-bg-active)"
                     ></div>
                   </div>
 
-                  <h3
-                    class="w-[70%] md:w-[80%] text-left font-bold group-hover:translate-x-1 transition-all group-hover:text-(--primary-text) text-85 pr-4 md:pr-8 line-clamp-2 md:line-clamp-1 m-0"
-                  >
-                    {post.data.title}
-                  </h3>
+                  <div class="flex-1 min-w-0 flex items-baseline gap-2.5 pr-4 md:pr-12">
+                    <h3
+                      class="min-w-0 text-left font-bold group-hover:translate-x-1 transition-all group-hover:text-(--primary-text) text-85 line-clamp-2 sm:truncate m-0"
+                    >
+                      {post.data.title}
+                    </h3>
+
+                    {category && (
+                      <span class="hidden sm:inline-block shrink-0 text-xs text-(--content-meta) tracking-wider opacity-70 group-hover:opacity-100 transition-opacity">
+                        {category}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </a>
             );

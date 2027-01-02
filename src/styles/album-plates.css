@@ -36,42 +36,44 @@
   transition: background-image 0.18s ease;
 }
 
-.album-card:hover .album-plate-frame,
-.photo-item:hover {
-  transform: translate(-3px, -3px);
-  border-color: var(--primary) !important;
-  box-shadow: 6px 6px 0 var(--primary) !important;
-}
+@media (hover: hover) and (pointer: fine) {
+  .album-card:hover .album-plate-frame,
+  .photo-item:hover {
+    transform: translate(-3px, -3px);
+    border-color: var(--primary) !important;
+    box-shadow: 6px 6px 0 var(--primary) !important;
+  }
 
-.album-card:hover .album-plate-frame::after,
-.photo-item:hover::after {
-  background:
-    linear-gradient(var(--primary), var(--primary)) left top / 12px 1.5px
-      no-repeat,
-    linear-gradient(var(--primary), var(--primary)) left top / 1.5px 12px
-      no-repeat,
-    linear-gradient(
-        var(--plate-corner-hover-alt),
-        var(--plate-corner-hover-alt)
-      )
-      right top / 12px 1.5px no-repeat,
-    linear-gradient(
-        var(--plate-corner-hover-alt),
-        var(--plate-corner-hover-alt)
-      )
-      right top / 1.5px 12px no-repeat,
-    linear-gradient(
-        var(--plate-corner-hover-alt),
-        var(--plate-corner-hover-alt)
-      )
-      left bottom / 12px 1.5px no-repeat,
-    linear-gradient(
-        var(--plate-corner-hover-alt),
-        var(--plate-corner-hover-alt)
-      )
-      left bottom / 1.5px 12px no-repeat,
-    linear-gradient(var(--primary), var(--primary)) right bottom / 12px 1.5px
-      no-repeat,
-    linear-gradient(var(--primary), var(--primary)) right bottom / 1.5px 12px
-      no-repeat;
+  .album-card:hover .album-plate-frame::after,
+  .photo-item:hover::after {
+    background:
+      linear-gradient(var(--primary), var(--primary)) left top / 12px 1.5px
+        no-repeat,
+      linear-gradient(var(--primary), var(--primary)) left top / 1.5px 12px
+        no-repeat,
+      linear-gradient(
+          var(--plate-corner-hover-alt),
+          var(--plate-corner-hover-alt)
+        )
+        right top / 12px 1.5px no-repeat,
+      linear-gradient(
+          var(--plate-corner-hover-alt),
+          var(--plate-corner-hover-alt)
+        )
+        right top / 1.5px 12px no-repeat,
+      linear-gradient(
+          var(--plate-corner-hover-alt),
+          var(--plate-corner-hover-alt)
+        )
+        left bottom / 12px 1.5px no-repeat,
+      linear-gradient(
+          var(--plate-corner-hover-alt),
+          var(--plate-corner-hover-alt)
+        )
+        left bottom / 1.5px 12px no-repeat,
+      linear-gradient(var(--primary), var(--primary)) right bottom / 12px 1.5px
+        no-repeat,
+      linear-gradient(var(--primary), var(--primary)) right bottom / 1.5px 12px
+        no-repeat;
+  }
 }

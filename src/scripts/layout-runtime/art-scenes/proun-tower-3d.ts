@@ -144,7 +144,7 @@ const V_COLLAR = 9.4;
 const V_FINIAL_HUB = 10.6;
 const V_CROWN_CENTER = 10.98;
 const CROWN_RADIUS = 0.35;
-const U_BEAM_LEFT = -3.72;
+const U_BEAM_LEFT = -3.22;
 const U_BEAM_RIGHT = 1.82;
 const V_BEAM_CENTER = 3.45;
 
@@ -245,10 +245,10 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
   const dxApexTip = Math.max(0.01, pApex.x - pTip.x);
 
   if (isMobile) {
-    const targetHeight = h * 0.72;
-    const maxSpanX = w * 0.84;
+    const targetHeight = h * 0.76;
+    const maxSpanX = w * 0.82;
     const unitPx = Math.min(targetHeight / dyApexBase, maxSpanX / dxApexTip);
-    const apexX = w - 28;
+    const apexX = w + Math.round(w * 0.14);
     const baseY = h + 18;
     const anchorX = apexX - pApex.x * unitPx;
     const anchorY = baseY - pBase.y * unitPx;
@@ -271,7 +271,7 @@ export function computeTowerLayout(w: number, h: number): TowerViewportLayout {
   const apexX = w - Math.max(24, w * 0.028);
   const apexY = Math.max(40, h * 0.052);
   const heightUnit = (h * 1.16) / dyApexBase;
-  const minTipX = w < 1536 ? w * 0.64 : w * 0.6;
+  const minTipX = w < 1536 ? w * 0.68 : w * 0.66;
   const maxWidthUnit = Math.max(10, (apexX - minTipX) / dxApexTip);
   const unitPx = Math.min(heightUnit, maxWidthUnit);
   const anchorX = apexX - pApex.x * unitPx;
@@ -817,7 +817,7 @@ export function buildProunTowerGeometry(
   // Proun Floating Wireframe Cube & Inner Vermilion Core coordinate setup
   // =========================================================================
   const cubeBasis = buildUprightProunBasis();
-  const cubeCenter = towerToWorld(-1.95, 6.25, 0.28);
+  const cubeCenter = towerToWorld(-1.78, 6.25, 0.28);
   const cageHalf = 0.81;
   const tubeHalf = 0.056;
   const coreHalf = 0.4;
@@ -869,8 +869,8 @@ export function buildProunTowerGeometry(
   // BUCKET 0 — Axonometric drafting traces & tension guy-wires
   // =========================================================================
   const finialCollar = towerToWorld(0, V_FINIAL_HUB - 0.14, 0);
-  const leftLugTopA = towerToWorld(-3.05, BEAM_TOP_V + 0.085, 0.02);
-  const leftLugTopB = towerToWorld(-2.86, BEAM_TOP_V + 0.085, -0.05);
+  const leftLugTopA = towerToWorld(-2.55, BEAM_TOP_V + 0.085, 0.02);
+  const leftLugTopB = towerToWorld(-2.36, BEAM_TOP_V + 0.085, -0.05);
   const rightLugTop = towerToWorld(1.48, BEAM_TOP_V + 0.08, 0);
 
   // Long twin main suspension cables from finial collar to left I-beam lugs
@@ -881,8 +881,8 @@ export function buildProunTowerGeometry(
   emitLine(0, finialCollar, rightLugTop, "wire", 1.25);
 
   // Under-sling twin stay cables from left I-beam underside anchor tabs to lower mast FL chord gussets
-  const leftUnderA = towerToWorld(-3.0, BEAM_BOT_V - 0.06, 0.06);
-  const leftUnderB = towerToWorld(-2.8, BEAM_BOT_V - 0.06, 0.02);
+  const leftUnderA = towerToWorld(-2.5, BEAM_BOT_V - 0.06, 0.06);
+  const leftUnderB = towerToWorld(-2.3, BEAM_BOT_V - 0.06, 0.02);
   emitLine(0, leftUnderA, mastNodeWorld(BAY_VS[3], 0), "wire", 1.25);
   emitLine(0, leftUnderB, mastNodeWorld(BAY_VS[2] + 0.52, 0), "wire", 1.1);
 
@@ -1426,11 +1426,11 @@ export function buildProunTowerGeometry(
   // =========================================================================
   // BUCKET 4 — Hero left cantilever vermilion I-beam (passes IN FRONT of FL)
   // =========================================================================
-  drawIBeamSegment(4, U_BEAM_LEFT, 0.36, [-2.95, -1.6]);
+  drawIBeamSegment(4, U_BEAM_LEFT, 0.36, [-2.5, -1.4]);
   drawIBeamEndCap(4, U_BEAM_LEFT, -1);
-  drawClevisLug(4, -3.05, BEAM_TOP_V, 0.09);
-  drawUnderAnchorTab(4, -3.0);
-  drawUnderAnchorTab(4, -2.8);
+  drawClevisLug(4, -2.55, BEAM_TOP_V, 0.09);
+  drawUnderAnchorTab(4, -2.5);
+  drawUnderAnchorTab(4, -2.3);
 
   // Subtle cast shadow band where foreground chord FM sweeps across the vermilion web
   emitPoly(

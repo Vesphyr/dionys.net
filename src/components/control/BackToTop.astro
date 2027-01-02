@@ -41,13 +41,15 @@ import Icon from "../misc/Icon.astro";
 			background-color 0.2s ease;
 	}
 
-	.back-to-top-btn:hover {
-		background: var(--control-surface-bg-hover);
-		border-color: var(--primary);
-		color: var(--primary);
-		opacity: 1;
-		transform: translate(-2px, -2px);
-		box-shadow: 4px 4px 0 var(--primary);
+	@media (hover: hover) and (pointer: fine) {
+		.back-to-top-btn:hover {
+			background: var(--control-surface-bg-hover);
+			border-color: var(--primary);
+			color: var(--primary);
+			opacity: 1;
+			transform: translate(-2px, -2px);
+			box-shadow: 4px 4px 0 var(--primary);
+		}
 	}
 
 	.back-to-top-btn.is-hidden {
@@ -57,6 +59,13 @@ import Icon from "../misc/Icon.astro";
 	}
 
 	@media (min-width: 1280px) {
+		.back-to-top-btn {
+			left: 3.5rem;
+			bottom: 6.5rem;
+		}
+	}
+
+	@media (min-width: 1536px) {
 		.back-to-top-btn {
 			left: 7.5rem;
 			bottom: 2.75rem;

@@ -88,7 +88,6 @@
     background-color 0.2s ease;
 }
 
-.mobile-toc-fab:hover,
 .mobile-toc-fab:focus-visible {
   background: var(--control-surface-bg-hover);
   border-color: var(--primary);
@@ -96,6 +95,17 @@
   opacity: 1;
   transform: translate(-2px, -2px);
   box-shadow: 4px 4px 0 var(--primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mobile-toc-fab:hover {
+    background: var(--control-surface-bg-hover);
+    border-color: var(--primary);
+    color: var(--primary);
+    opacity: 1;
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--primary);
+  }
 }
 
 .mobile-toc-fab.is-hidden {

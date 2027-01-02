@@ -54,21 +54,21 @@ const serializedStops = JSON.stringify(mapData.stops);
 			</div>
 
 			<div
-				class="footprint-filters grid grid-cols-2 min-[380px]:grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-transparent"
+				class="footprint-filters grid grid-cols-2 min-[380px]:grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 px-3 sm:px-4 py-3 border-b border-[color:var(--editorial-rule)] bg-transparent"
 				role="toolbar"
 				aria-label="按路线或地区筛选相册"
 			>
 				{mapData.filters.map((chip, idx) => (
 					<button
 						type="button"
-						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-0 sm:min-w-11 px-1.5 sm:px-3 py-1.5 text-xs sm:text-sm font-medium whitespace-nowrap border transition-colors cursor-pointer"
+						class="footprint-filter-btn inline-flex items-center justify-center min-h-11 min-w-0 px-1.5 sm:px-2.5 py-1.5 text-xs sm:text-[13px] font-medium whitespace-nowrap border transition-colors cursor-pointer"
 						data-footprint-filter
 						data-filter-type={chip.type}
 						data-filter-value={chip.value}
 						aria-pressed={idx === 0 ? "true" : "false"}
 					>
 						<span class="truncate">{chip.label}</span>
-						<span class="ml-1 sm:ml-1.5 text-[0.68rem] sm:text-xs opacity-75 tabular-nums shrink-0">({chip.count})</span>
+						<span class="ml-1 text-[0.68rem] sm:text-xs opacity-75 tabular-nums shrink-0">({chip.count})</span>
 					</button>
 				))}
 			</div>
