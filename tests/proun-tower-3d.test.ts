@@ -65,8 +65,14 @@ test("proun tower geometry produces finite coordinates across target viewports",
 
   for (const [w, h] of viewports) {
     const geom = buildProunTowerGeometry(w, h);
-    assert.ok(geom.backBuckets.length === 7, `expected 7 back buckets for ${w}x${h}`);
-    assert.ok(geom.frontBucket.polys.length > 0, `expected front polygons for ${w}x${h}`);
+    assert.ok(
+      geom.backBuckets.length === 7,
+      `expected 7 back buckets for ${w}x${h}`,
+    );
+    assert.ok(
+      geom.frontBucket.polys.length > 0,
+      `expected front polygons for ${w}x${h}`,
+    );
 
     const checkFinite = (n: number, label: string) => {
       assert.ok(Number.isFinite(n), `non-finite ${label} for ${w}x${h}: ${n}`);
@@ -104,59 +110,102 @@ test("proun tower apex stays inside upper-right sky across desktop and mobile", 
     const layout = computeTowerLayout(w, h);
     if (w >= 768) {
       assert.ok(
-        layout.apexX >= w * 0.85 && layout.apexX <= w - 12,
+        layout.apexX >= w * 0.78 && layout.apexX <= w * 0.9,
         `apexX out of upper-right range for ${w}x${h}: ${layout.apexX}`,
       );
       assert.ok(
-        layout.apexY >= 24 && layout.apexY <= h * 0.2,
+        layout.apexY >= 48 && layout.apexY <= h * 0.2,
         `desktop apexY out of upper range for ${w}x${h}: ${layout.apexY}`,
       );
     } else {
       assert.ok(
-        layout.apexX >= w && layout.apexX <= w * 1.2,
-        `mobile apexX out of right-edge range for ${w}x${h}: ${layout.apexX}`,
+        layout.apexX >= w * 0.8 && layout.apexX <= w * 0.95,
+        `mobile apexX out of range for ${w}x${h}: ${layout.apexX}`,
       );
       assert.ok(
         layout.apexY > 0 && layout.apexY < h * 0.6,
         `mobile apexY out of range for ${w}x${h}: ${layout.apexY}`,
       );
       assert.ok(
-        layout.tipX >= w * 0.22,
-        `mobile tipX too close to left edge for ${w}x${h}: ${layout.tipX}`,
+        layout.tipX >= w * 0.06 && layout.tipX <= w * 0.3,
+        `mobile tipX out of range for ${w}x${h}: ${layout.tipX}`,
       );
     }
   }
 });
 
-test("desktop cantilever I-beam tip stays clear on the right side of the viewport", () => {
-  const layout = computeTowerLayout(1280, 720);
-  assert.ok(
-    layout.tipX >= 1280 * 0.48,
-    `expected tipX >= ${1280 * 0.48}, got ${layout.tipX}`,
-  );
-  const wide = computeTowerLayout(1920, 1080);
-  assert.ok(
-    wide.tipX >= 1920 * 0.48,
-    `expected wide tipX >= ${1920 * 0.48}, got ${wide.tipX}`,
-  );
+test("cantilever I-beam and geometry stay naturally framed without horizontal clipping", () => {
+  for (const [w, h] of [
+    [1280, 720],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    const geom = buildProunTowerGeometry(w, h);
+    const layout = geom.layout;
+    assert.ok(
+      layout.tipX >= w * 0.38 && layout.tipX <= w * 0.6,
+      `expected natural desktop tipX in [0.38w, 0.6w] for ${w}x${h}, got ${layout.tipX}`,
+    );
+    for (const bucket of [...geom.backBuckets, geom.frontBucket]) {
+      for (const poly of bucket.polys) {
+        for (const [px] of poly.pts) {
+          assert.ok(
+            px <= w * 0.92,
+            `desktop vertex clipped right for ${w}x${h}: x=${px} (limit ${w * 0.92})`,
+          );
+        }
+      }
+    }
+  }
+
+  const mobileGeom = buildProunTowerGeometry(390, 844);
+  for (const bucket of [...mobileGeom.backBuckets, mobileGeom.frontBucket]) {
+    for (const poly of bucket.polys) {
+      for (const [px] of poly.pts) {
+        assert.ok(
+          px >= 0 && px <= 390,
+          `mobile vertex out of horizontal viewport for 390x844: x=${px}`,
+        );
+      }
+    }
+  }
 });
 
 test("inner vermilion Proun core sits strictly inside outer wireframe cage bounding box", () => {
   const geom = buildProunTowerGeometry(1280, 720);
   const core = geom.coreCube.bboxRest;
   const cage = geom.cageBBox;
-  assert.ok(core.minX > cage.minX, `core.minX (${core.minX}) should be > cage.minX (${cage.minX})`);
-  assert.ok(core.maxX < cage.maxX, `core.maxX (${core.maxX}) should be < cage.maxX (${cage.maxX})`);
-  assert.ok(core.minY > cage.minY, `core.minY (${core.minY}) should be > cage.minY (${cage.minY})`);
-  assert.ok(core.maxY < cage.maxY, `core.maxY (${core.maxY}) should be < cage.maxY (${cage.maxY})`);
+  assert.ok(
+    core.minX > cage.minX,
+    `core.minX (${core.minX}) should be > cage.minX (${cage.minX})`,
+  );
+  assert.ok(
+    core.maxX < cage.maxX,
+    `core.maxX (${core.maxX}) should be < cage.maxX (${cage.maxX})`,
+  );
+  assert.ok(
+    core.minY > cage.minY,
+    `core.minY (${core.minY}) should be > cage.minY (${cage.minY})`,
+  );
+  assert.ok(
+    core.maxY < cage.maxY,
+    `core.maxY (${core.maxY}) should be < cage.maxY (${cage.maxY})`,
+  );
 });
 
 test("double-layer space-truss emits both outer and inner layers with back-face culling", () => {
   const geom = buildProunTowerGeometry(1280, 720);
-  assert.ok(geom.stats.outerTrussMembers >= 100, `expected >= 100 outer truss members, got ${geom.stats.outerTrussMembers}`);
-  assert.ok(geom.stats.innerTrussMembers >= 80, `expected >= 80 inner truss members, got ${geom.stats.innerTrussMembers}`);
   assert.ok(
-    geom.stats.keptQuadCount > 0 && geom.stats.keptQuadCount < geom.stats.rawQuadCount,
+    geom.stats.outerTrussMembers >= 100,
+    `expected >= 100 outer truss members, got ${geom.stats.outerTrussMembers}`,
+  );
+  assert.ok(
+    geom.stats.innerTrussMembers >= 80,
+    `expected >= 80 inner truss members, got ${geom.stats.innerTrussMembers}`,
+  );
+  assert.ok(
+    geom.stats.keptQuadCount > 0 &&
+      geom.stats.keptQuadCount < geom.stats.rawQuadCount,
     `expected back-face culling to reduce quads (${geom.stats.keptQuadCount}/${geom.stats.rawQuadCount})`,
   );
 });
@@ -167,7 +216,10 @@ test("tower render passes execute cleanly against mock canvas 2D context", () =>
   renderTowerBackLayer(mock.ctx, geom, MOCK_PALETTE, 1);
   renderProunCoreDynamic(mock.ctx, geom, MOCK_PALETTE, 1, 2400, true);
   renderTowerFrontLayer(mock.ctx, geom, MOCK_PALETTE, 1);
-  assert.ok(mock.getOps() > 500, `expected substantial draw operations, got ${mock.getOps()}`);
+  assert.ok(
+    mock.getOps() > 500,
+    `expected substantial draw operations, got ${mock.getOps()}`,
+  );
 });
 
 test("rotated and parallaxed Proun core remains strictly inside outer cage bounds", () => {

@@ -15,7 +15,6 @@ type ConstructPalette = TowerPalette & {
   wedgeAlphaMobile: number;
   rayLightAlpha: number;
   arcLightAlphaScale: number;
-  frameLineAlpha: number;
   topLineAlpha: number;
   cornerAlpha: number;
 };
@@ -24,13 +23,13 @@ type ConstructPalette = TowerPalette & {
 // - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构，严格背面剔除与 9 桶拓扑遮挡
 // - 含双层空间钢桁架核心、仰视朱红工字钢悬臂梁、哑光黑阶梯夹板、四层悬挑信号观测台、
 //   悬浮正交方管线框立方体（内芯微幅悬浮呼吸）与八面体广播塔尖
-// - 叠加极简外框、四角套印标与左侧滚动联动赤红游标标尺
+// - 叠加极简外框与四角套印标
 const NIGHT_PALETTE: ConstructPalette = {
   isNight: true,
   vermilion: "218, 52, 35",
   vermilionHi: "238, 76, 56",
   vermilionLo: "146, 28, 20",
-  line: "239, 229, 208", // #EFE5D0 骨白排线（广播 / 标尺 / 外框）
+  line: "239, 229, 208", // #EFE5D0 骨白排线（广播 / 外框）
   ink: "12, 11, 12", // 深炭墨结构描边
   wire: "226, 216, 196", // 悬索与细框线
   rim: "234, 224, 204", // 哑光黑配重台 / 夹板高光棱
@@ -44,7 +43,6 @@ const NIGHT_PALETTE: ConstructPalette = {
   wedgeAlphaMobile: 0.055,
   rayLightAlpha: 0.18,
   arcLightAlphaScale: 1.15,
-  frameLineAlpha: 0.3,
   topLineAlpha: 0.2,
   cornerAlpha: 0.62,
 };
@@ -68,7 +66,6 @@ const DAY_PALETTE: ConstructPalette = {
   wedgeAlphaMobile: 0.02,
   rayLightAlpha: 0.15,
   arcLightAlphaScale: 1.05,
-  frameLineAlpha: 0.24,
   topLineAlpha: 0.16,
   cornerAlpha: 0.62,
 };
@@ -141,23 +138,6 @@ function prefersReducedMotion(): boolean {
 function easeMechOut(p: number): number {
   const c = Math.min(1, Math.max(0, p));
   return 1 - Math.pow(1 - c, 3.2);
-}
-
-function getRulerX(w: number): number {
-  return Math.round(Math.min(w * 0.022, 30)) + 0.5;
-}
-
-function isDesktopPostTocOpen(w: number): boolean {
-  if (typeof document === "undefined" || w < 1024) return false;
-  if (!document.body?.classList.contains("is-post-page")) return false;
-  if (!document.getElementById("card-toc")) return false;
-  const grid = document.getElementById("main-grid");
-  const collapsed = grid?.getAttribute("data-toc-collapsed");
-  if (collapsed === "false") return true;
-  return (
-    collapsed === "true" &&
-    document.documentElement.getAttribute("data-toc-pref") === "open"
-  );
 }
 
 function ensureCanvasSize(
@@ -247,7 +227,6 @@ export function createConstructivismScene(): SceneRenderer {
   let cachedGeom: TowerSceneGeometry | null = null;
   let geomKey = "";
   let cacheKey = "";
-  let frameCacheKey = "";
 
   let backdropStaticCanvas: HTMLCanvasElement | null = null;
   let towerBackCanvas: HTMLCanvasElement | null = null;
@@ -260,7 +239,6 @@ export function createConstructivismScene(): SceneRenderer {
   const resize = (_w: number, _h: number) => {
     geomKey = "";
     cacheKey = "";
-    frameCacheKey = "";
     bakeKey = "";
     bakeStage = 0;
     bakeBackCursor = 0;
@@ -272,7 +250,6 @@ export function createConstructivismScene(): SceneRenderer {
       cachedGeom = buildProunTowerGeometry(w, h);
       geomKey = nextGeomKey;
       cacheKey = "";
-      frameCacheKey = "";
       bakeKey = "";
       bakeStage = 0;
       bakeBackCursor = 0;
@@ -291,10 +268,7 @@ export function createConstructivismScene(): SceneRenderer {
     const pal = readPalette();
     const themeTag = pal.isNight ? "night" : "day";
     const nextCacheKey = `${w}x${h}@${dpr}:${themeTag}`;
-    const hideRuler = isDesktopPostTocOpen(w);
-    const nextFrameKey = `${nextCacheKey}:${hideRuler ? "nr" : "r"}`;
-    if (cacheKey === nextCacheKey && frameCacheKey === nextFrameKey)
-      return false;
+    if (cacheKey === nextCacheKey) return false;
 
     if (bakeKey !== nextCacheKey) {
       bakeKey = nextCacheKey;
@@ -330,10 +304,6 @@ export function createConstructivismScene(): SceneRenderer {
           1,
         );
         drawMinimalFrame(fctx, pal, w, h);
-        if (!hideRuler) {
-          drawLeftVernierRulerStatic(fctx, pal, w, h);
-        }
-        frameCacheKey = nextFrameKey;
       }
       bakeStage = 1;
       bakeBackCursor = 0;
@@ -500,119 +470,7 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 左侧竖向游标标尺静态刻度（紧贴左边框细竖线，移动端隐藏以免遮挡标题） */
-  const drawLeftVernierRulerStatic = (
-    ctx: CanvasRenderingContext2D,
-    pal: ConstructPalette,
-    w: number,
-    h: number,
-  ) => {
-    if (w < 768) return;
-    const rx = getRulerX(w);
-    const topY = Math.round(h * 0.14) + 0.5;
-    const botY = Math.round(h * 0.84) + 0.5;
-    const spanY = Math.max(40, botY - topY);
-    const alphaMul = 0.92;
-
-    ctx.save();
-    ctx.strokeStyle = `rgba(${pal.line}, ${(0.42 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(rx - 4, topY);
-    ctx.lineTo(rx + 12, topY);
-    ctx.moveTo(rx - 4, botY);
-    ctx.lineTo(rx + 12, botY);
-    ctx.stroke();
-
-    const step = 14;
-    const count = Math.floor(spanY / step);
-    const majorYs: number[] = [];
-    const midYs: number[] = [];
-    const minorYs: number[] = [];
-    for (let i = 1; i < count; i++) {
-      const y = Math.round(topY + i * step) + 0.5;
-      if (i % 8 === 0) majorYs.push(y);
-      else if (i % 4 === 0) midYs.push(y);
-      else minorYs.push(y);
-    }
-    const drawTickGroup = (
-      ys: number[],
-      tickLen: number,
-      strokeStyle: string,
-      lineWidth: number,
-    ) => {
-      if (ys.length === 0) return;
-      ctx.strokeStyle = strokeStyle;
-      ctx.lineWidth = lineWidth;
-      ctx.beginPath();
-      for (let i = 0; i < ys.length; i++) {
-        ctx.moveTo(rx, ys[i]);
-        ctx.lineTo(rx + tickLen, ys[i]);
-      }
-      ctx.stroke();
-    };
-    drawTickGroup(
-      minorYs,
-      4.5,
-      `rgba(${pal.steel}, ${(0.28 * alphaMul).toFixed(3)})`,
-      0.85,
-    );
-    drawTickGroup(
-      midYs,
-      8.5,
-      `rgba(${pal.line}, ${(0.34 * alphaMul).toFixed(3)})`,
-      0.85,
-    );
-    drawTickGroup(
-      majorYs,
-      12,
-      `rgba(${pal.line}, ${(0.52 * alphaMul).toFixed(3)})`,
-      1.15,
-    );
-    ctx.restore();
-  };
-
-  /* 左侧竖向游标标尺动态赤红指针（纯滚动联动，移动端隐藏） */
-  const drawLeftVernierCursor = (
-    ctx: CanvasRenderingContext2D,
-    pal: ConstructPalette,
-    w: number,
-    h: number,
-    scroll: number,
-    ease: number,
-  ) => {
-    if (w < 768) return;
-    const rx = getRulerX(w);
-    const topY = Math.round(h * 0.14) + 0.5;
-    const botY = Math.round(h * 0.84) + 0.5;
-    const spanY = Math.max(40, botY - topY);
-    const alphaMul = 0.92;
-    const inv = 1 - ease;
-
-    ctx.save();
-    ctx.translate(-inv * 24, 0);
-
-    const cy = topY + scroll * spanY;
-    ctx.strokeStyle = `rgba(${pal.vermilion}, ${(0.9 * alphaMul).toFixed(3)})`;
-    ctx.lineWidth = 1.3;
-    ctx.beginPath();
-    ctx.moveTo(rx - 5, cy);
-    ctx.lineTo(rx + 16, cy);
-    ctx.stroke();
-
-    ctx.fillStyle = `rgba(${pal.vermilion}, ${(0.96 * alphaMul).toFixed(3)})`;
-    ctx.fillRect(rx - 5, cy - 2, 4, 4);
-    ctx.beginPath();
-    ctx.moveTo(rx + 1, cy);
-    ctx.lineTo(rx + 9, cy - 4.5);
-    ctx.lineTo(rx + 9, cy + 4.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-  };
-
-  /* 极简外框：细左标尺 + 顶部水平细线 + 四角 L 形套印标（移动端仅保留顶部细线） */
+  /* 极简外框：顶部水平细线 + 四角 L 形套印标（移动端仅保留顶部细线） */
   const drawMinimalFrame = (
     ctx: CanvasRenderingContext2D,
     pal: ConstructPalette,
@@ -620,19 +478,9 @@ export function createConstructivismScene(): SceneRenderer {
     h: number,
   ) => {
     const isMobile = w < 768;
-    const rx = getRulerX(w);
     const topLineY = Math.round(h * 0.09) + 0.5;
 
     ctx.save();
-    if (!isMobile) {
-      ctx.strokeStyle = `rgba(${pal.line}, ${pal.frameLineAlpha})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(rx, 0);
-      ctx.lineTo(rx, h);
-      ctx.stroke();
-    }
-
     ctx.strokeStyle = `rgba(${pal.line}, ${pal.topLineAlpha})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -755,8 +603,6 @@ export function createConstructivismScene(): SceneRenderer {
     const dpr = ctx.getTransform?.().a || 1;
     const themeTag = pal.isNight ? "night" : "day";
     const nextCacheKey = `${w}x${h}@${dpr}:${themeTag}`;
-    const hideRuler = isDesktopPostTocOpen(w);
-    const nextFrameKey = `${nextCacheKey}:${hideRuler ? "nr" : "r"}`;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
 
@@ -790,21 +636,7 @@ export function createConstructivismScene(): SceneRenderer {
         renderTowerBackLayer(tbctx, geom, pal, alphaScale);
         renderTowerFrontLayer(tfctx, geom, pal, alphaScale);
         drawMinimalFrame(fctx, pal, w, h);
-        if (!hideRuler) {
-          drawLeftVernierRulerStatic(fctx, pal, w, h);
-        }
         cacheKey = nextCacheKey;
-        frameCacheKey = nextFrameKey;
-      }
-    } else if (canCache && frameCacheKey !== nextFrameKey) {
-      frameStaticCanvas ??= document.createElement("canvas");
-      const fctx = prepareOffscreen(frameStaticCanvas, targetW, targetH, dpr);
-      if (fctx) {
-        drawMinimalFrame(fctx, pal, w, h);
-        if (!hideRuler) {
-          drawLeftVernierRulerStatic(fctx, pal, w, h);
-        }
-        frameCacheKey = nextFrameKey;
       }
     }
 
@@ -844,20 +676,7 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.restore();
       ctx.drawImage(towerFrontCanvas, offsetX, offsetY, w, h);
 
-      if (assemblyDone) {
-        ctx.drawImage(frameStaticCanvas, 0, 0, w, h);
-      } else {
-        drawMinimalFrame(ctx, pal, w, h);
-        if (w >= 768 && !hideRuler) {
-          ctx.save();
-          ctx.translate(-inv * 24, 0);
-          drawLeftVernierRulerStatic(ctx, pal, w, h);
-          ctx.restore();
-        }
-      }
-      if (!hideRuler) {
-        drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
-      }
+      ctx.drawImage(frameStaticCanvas, 0, 0, w, h);
       return;
     }
 
@@ -880,15 +699,6 @@ export function createConstructivismScene(): SceneRenderer {
     renderTowerFrontLayer(ctx, geom, pal, alphaScale);
     ctx.restore();
     drawMinimalFrame(ctx, pal, w, h);
-    if (w >= 768 && !hideRuler) {
-      ctx.save();
-      ctx.translate(-inv * 24, 0);
-      drawLeftVernierRulerStatic(ctx, pal, w, h);
-      ctx.restore();
-    }
-    if (!hideRuler) {
-      drawLeftVernierCursor(ctx, pal, w, h, smoothedScroll, ease);
-    }
   };
 
   const isSettled = (): boolean => {

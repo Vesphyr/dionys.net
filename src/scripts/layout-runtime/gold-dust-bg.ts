@@ -310,6 +310,6 @@ export function initGoldDustBackground(): void {
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme", "data-music-playing", "data-toc-pref"],
+    attributeFilter: ["data-theme", "data-music-playing"],
   });
 }
