@@ -123,7 +123,7 @@ export type TowerSceneGeometry = {
 //   v: mast axis (-0.7 anchored below floor -> 9.4 top collar -> 10.65 finial hub -> 11.02 crown center)
 //   u: cantilever I-beam axis (-3.70 left tip -> 0 mast core -> +1.78 right tail)
 //   w: front-back depth (+w toward viewer)
-export const TOWER_TILT_RAD = (23.5 * Math.PI) / 180;
+const TOWER_TILT_RAD = (23.5 * Math.PI) / 180;
 const COS_TILT = Math.cos(TOWER_TILT_RAD);
 const SIN_TILT = Math.sin(TOWER_TILT_RAD);
 

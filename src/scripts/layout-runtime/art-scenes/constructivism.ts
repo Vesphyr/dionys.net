@@ -6,7 +6,6 @@ import {
   renderTowerBackBucket,
   renderTowerBackLayer,
   renderTowerFrontLayer,
-  TOWER_TILT_RAD,
   type TowerPalette,
   type TowerSceneGeometry,
 } from "./proun-tower-3d";
@@ -25,7 +24,7 @@ type ConstructPalette = TowerPalette & {
 // - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构，严格背面剔除与 9 桶拓扑遮挡
 // - 含双层空间钢桁架核心、仰视朱红工字钢悬臂梁、哑光黑阶梯夹板、四层悬挑信号观测台、
 //   悬浮正交方管线框立方体（内芯双轴慢速自转 + 滚动惯性）与八面体广播塔尖
-// - 叠加极简外框、四角套印标、悬索信号脉冲与稀疏硬边版画微尘
+// - 叠加极简外框、四角套印标与悬索信号脉冲
 const NIGHT_PALETTE: ConstructPalette = {
   isNight: true,
   vermilion: "218, 52, 35",
@@ -209,58 +208,6 @@ function bindFinePointer(): void {
   window.addEventListener("blur", resetPtr);
 }
 
-type DustGlyph = {
-  xNorm: number;
-  yNorm: number;
-  speed: number;
-  size: number;
-  kind: 0 | 1 | 2 | 3; // 0: +, 1: hollow □, 2: 23.5° tick /, 3: vermilion ▪
-  layer: 0 | 1;
-  alpha: number;
-};
-
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildDustGlyphs(w: number, h: number): DustGlyph[] {
-  const isMobile = w < 768;
-  const count = isMobile ? 16 : 30;
-  const cols = isMobile ? 4 : 6;
-  const rows = Math.ceil(count / cols);
-  const rand = mulberry32((w * 73856093) ^ (h * 19349663) ^ 0x51a7c3);
-  const out: DustGlyph[] = [];
-  for (let i = 0; i < count; i++) {
-    const col = i % cols;
-    const row = Math.floor(i / cols);
-    const xNorm = (col + 0.14 + rand() * 0.72) / cols;
-    const yNorm = (row + 0.14 + rand() * 0.72) / rows;
-    const layer: 0 | 1 = rand() < 0.58 ? 0 : 1;
-    const rKind = rand();
-    const kind: 0 | 1 | 2 | 3 =
-      rKind < 0.34 ? 0 : rKind < 0.62 ? 1 : rKind < 0.84 ? 2 : 3;
-    const size = layer === 0 ? 2.6 + rand() * 1.4 : 3.4 + rand() * 2.0;
-    const speed = layer === 0 ? 10 + rand() * 8 : 19 + rand() * 12;
-    const alpha =
-      kind === 3
-        ? layer === 0
-          ? 0.48 + rand() * 0.16
-          : 0.58 + rand() * 0.2
-        : layer === 0
-          ? 0.22 + rand() * 0.12
-          : 0.3 + rand() * 0.16;
-    out.push({ xNorm, yNorm, speed, size, kind, layer, alpha });
-  }
-  return out;
-}
-
 export function createConstructivismScene(): SceneRenderer {
   bindFinePointer();
   let smoothedScroll = readScrollProgress();
@@ -274,9 +221,6 @@ export function createConstructivismScene(): SceneRenderer {
   let coreFloatPhase = 0;
   let beaconPhase = 0;
   let pulsePhase = 0;
-  let dustTime = 0;
-  let dustGlyphs: DustGlyph[] = [];
-  let dustKey = "";
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   const isMobileInit =
@@ -299,7 +243,6 @@ export function createConstructivismScene(): SceneRenderer {
 
   const resize = (_w: number, _h: number) => {
     geomKey = "";
-    dustKey = "";
     cacheKey = "";
     bakeKey = "";
     bakeStage = 0;
@@ -317,15 +260,6 @@ export function createConstructivismScene(): SceneRenderer {
       bakeBackCursor = 0;
     }
     return cachedGeom;
-  };
-
-  const ensureDust = (w: number, h: number): DustGlyph[] => {
-    const nextDustKey = `${w}x${h}`;
-    if (dustKey !== nextDustKey) {
-      dustGlyphs = buildDustGlyphs(w, h);
-      dustKey = nextDustKey;
-    }
-    return dustGlyphs;
   };
 
   const prewarmStep = (w: number, h: number, dpr: number): boolean => {
@@ -655,80 +589,6 @@ export function createConstructivismScene(): SceneRenderer {
     ctx.restore();
   };
 
-  /* 稀疏硬边版画几何微尘（沿 23.5° 塔轴斜向缓慢漂移，含双层鼠标与滚动视差） */
-  const drawConstructDust = (
-    ctx: CanvasRenderingContext2D,
-    pal: ConstructPalette,
-    w: number,
-    h: number,
-    targetLayer: 0 | 1,
-    dustT: number,
-    scroll: number,
-    ptrX: number,
-    ptrY: number,
-    transmitting: number,
-    ease: number,
-    isReadingDim: boolean,
-  ) => {
-    const glyphs = ensureDust(w, h);
-    const isMobile = w < 768;
-    const pad = 24;
-    const wrapW = w + pad * 2;
-    const wrapH = h + pad * 2;
-    const dirX = Math.sin(TOWER_TILT_RAD);
-    const dirY = -Math.cos(TOWER_TILT_RAD);
-    const parallaxScale = isMobile ? 0 : 1;
-    const pX = (targetLayer === 0 ? 7 : 18) * ptrX * parallaxScale;
-    const pY = (targetLayer === 0 ? 7 : 18) * ptrY * parallaxScale;
-    const sY = (targetLayer === 0 ? -14 : -36) * (scroll - 0.5);
-    const dimMul =
-      (isMobile || isReadingDim ? 0.72 : 1) *
-      (0.35 + 0.65 * ease) *
-      (1 + 0.22 * transmitting);
-    const tickCos = Math.sin(TOWER_TILT_RAD);
-    const tickSin = -Math.cos(TOWER_TILT_RAD);
-
-    ctx.save();
-    for (let i = 0; i < glyphs.length; i++) {
-      const g = glyphs[i];
-      if (g.layer !== targetLayer) continue;
-
-      const travel = dustT * g.speed;
-      const rawX = g.xNorm * wrapW + dirX * travel + pX;
-      const rawY = g.yNorm * wrapH + dirY * travel + pY + sY;
-      const x = (((rawX % wrapW) + wrapW) % wrapW) - pad;
-      const y = (((rawY % wrapH) + wrapH) % wrapH) - pad;
-      const alpha = Math.min(0.88, g.alpha * dimMul);
-      const s = g.size;
-
-      if (g.kind === 3) {
-        ctx.fillStyle = `rgba(${pal.vermilion}, ${alpha.toFixed(3)})`;
-        const side = Math.max(2, s * 0.9);
-        ctx.fillRect(x - side * 0.5, y - side * 0.5, side, side);
-      } else {
-        ctx.strokeStyle = `rgba(${pal.line}, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = targetLayer === 0 ? 0.95 : 1.1;
-        if (g.kind === 0) {
-          ctx.beginPath();
-          ctx.moveTo(x - s, y);
-          ctx.lineTo(x + s, y);
-          ctx.moveTo(x, y - s);
-          ctx.lineTo(x, y + s);
-          ctx.stroke();
-        } else if (g.kind === 1) {
-          const side = s * 1.4;
-          ctx.strokeRect(x - side * 0.5, y - side * 0.5, side, side);
-        } else {
-          ctx.beginPath();
-          ctx.moveTo(x - tickCos * s, y - tickSin * s);
-          ctx.lineTo(x + tickCos * s, y + tickSin * s);
-          ctx.stroke();
-        }
-      }
-    }
-    ctx.restore();
-  };
-
   /* 极简外框：顶部水平细线 + 四角 L 形套印标（移动端仅保留顶部细线） */
   const drawMinimalFrame = (
     ctx: CanvasRenderingContext2D,
@@ -783,10 +643,6 @@ export function createConstructivismScene(): SceneRenderer {
     const isMusicPlaying =
       typeof document !== "undefined" &&
       document.documentElement.getAttribute("data-music-playing") === "true";
-    const isReadingDim =
-      typeof document !== "undefined" &&
-      (document.documentElement.getAttribute("data-reading-dim") === "true" ||
-        document.body?.classList.contains("is-post-page"));
     const targetTransmitting = isMusicPlaying ? 1 : 0;
     const isFineDesktop = w >= 768 && !prefersReducedMotion();
 
@@ -834,7 +690,6 @@ export function createConstructivismScene(): SceneRenderer {
       coreFloatPhase += clampedDt * (0.022 + transmittingLevel * 0.014);
       beaconPhase += clampedDt * (0.009 + transmittingLevel * 0.01);
       pulsePhase += clampedDt * (0.0068 + transmittingLevel * 0.006);
-      dustTime += clampedDt * (0.38 + transmittingLevel * 0.24);
     } else {
       smoothedScroll = targetScroll;
       lastTargetScroll = targetScroll;
@@ -940,20 +795,6 @@ export function createConstructivismScene(): SceneRenderer {
       } else {
         drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
       }
-      drawConstructDust(
-        ctx,
-        pal,
-        w,
-        h,
-        0,
-        dustTime,
-        smoothedScroll,
-        smoothedPtrX,
-        smoothedPtrY,
-        transmittingLevel,
-        ease,
-        isReadingDim,
-      );
       drawFuturistBroadcastArcs(
         ctx,
         pal,
@@ -982,40 +823,12 @@ export function createConstructivismScene(): SceneRenderer {
       ctx.restore();
       ctx.drawImage(towerFrontCanvas, offsetX, offsetY, w, h);
 
-      drawConstructDust(
-        ctx,
-        pal,
-        w,
-        h,
-        1,
-        dustTime,
-        smoothedScroll,
-        smoothedPtrX,
-        smoothedPtrY,
-        transmittingLevel,
-        ease,
-        isReadingDim,
-      );
       ctx.drawImage(frameStaticCanvas, 0, 0, w, h);
       return;
     }
 
     // Fallback uncached path (e.g. headless/mock environments without document.createElement).
     drawFuturistBroadcastStatic(ctx, pal, w, h, ox, oy, ease);
-    drawConstructDust(
-      ctx,
-      pal,
-      w,
-      h,
-      0,
-      dustTime,
-      smoothedScroll,
-      smoothedPtrX,
-      smoothedPtrY,
-      transmittingLevel,
-      ease,
-      isReadingDim,
-    );
     drawFuturistBroadcastArcs(
       ctx,
       pal,
@@ -1042,20 +855,6 @@ export function createConstructivismScene(): SceneRenderer {
     );
     renderTowerFrontLayer(ctx, geom, pal, alphaScale);
     ctx.restore();
-    drawConstructDust(
-      ctx,
-      pal,
-      w,
-      h,
-      1,
-      dustTime,
-      smoothedScroll,
-      smoothedPtrX,
-      smoothedPtrY,
-      transmittingLevel,
-      ease,
-      isReadingDim,
-    );
     drawMinimalFrame(ctx, pal, w, h);
   };
 
