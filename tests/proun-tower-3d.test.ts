@@ -268,31 +268,58 @@ test("rotated and parallaxed Proun core remains strictly inside outer cage bound
   }
 });
 
-test("suprematistDisc exposes finite coordinates and positive radius across target viewports", () => {
-  for (const [w, h] of [
-    [1280, 720],
-    [1440, 900],
-    [1920, 1080],
-    [390, 844],
-  ] as const) {
-    const geom = buildProunTowerGeometry(w, h);
-    const disc = geom.suprematistDisc;
+test("coaxial Proun cube stays strictly inside outer cage and renders cleanly across 12 angles in night and day palettes", () => {
+  const geom = buildProunTowerGeometry(1440, 900);
+  const cage = geom.cageBBox;
+  const dayPalette: TowerPalette = {
+    isNight: false,
+    vermilion: "204, 42, 26",
+    vermilionHi: "224, 54, 34",
+    vermilionLo: "138, 26, 18",
+    line: "20, 18, 18",
+    ink: "16, 14, 14",
+    wire: "20, 18, 18",
+    rim: "249, 244, 232",
+    steelHi: "122, 134, 148",
+    steel: "88, 100, 114",
+    steelDark: "52, 60, 72",
+    steelBack: "32, 38, 48",
+    white: "249, 244, 232",
+    black: "20, 18, 20",
+  };
+  for (let i = 0; i < 12; i++) {
+    const coreSpin = (i / 12) * Math.PI * 2;
+    const dyn = {
+      scroll: 0.5,
+      pointerX: 0,
+      pointerY: 0,
+      transmitting: 0,
+      coreSpin,
+      coreFloatPhase: i * 0.5,
+    };
+    const core = computeProunCoreBBox(geom, 1000, true, dyn);
     assert.ok(
-      Number.isFinite(disc.center[0]) &&
-        Number.isFinite(disc.center[1]) &&
-        Number.isFinite(disc.radiusPx),
-      `non-finite suprematistDisc for ${w}x${h}: ${JSON.stringify(disc)}`,
+      core.minX > cage.minX &&
+        core.maxX < cage.maxX &&
+        core.minY > cage.minY &&
+        core.maxY < cage.maxY,
+      `coaxial core escaped cage at step ${i} (${coreSpin.toFixed(2)} rad): ${JSON.stringify({ core, cage })}`,
     );
-    assert.ok(
-      disc.radiusPx > 0 && disc.radiusPx < Math.min(w, h),
-      `unexpected suprematistDisc radiusPx for ${w}x${h}: ${disc.radiusPx}`,
+    const nightMock = createMockCtx();
+    renderProunCoreDynamic(
+      nightMock.ctx,
+      geom,
+      MOCK_PALETTE,
+      1,
+      1000,
+      true,
+      dyn,
     );
+    const dayMock = createMockCtx();
+    renderProunCoreDynamic(dayMock.ctx, geom, dayPalette, 1, 1000, true, dyn);
     assert.ok(
-      disc.center[0] > 0 &&
-        disc.center[0] < w &&
-        disc.center[1] > 0 &&
-        disc.center[1] < h,
-      `suprematistDisc center outside viewport for ${w}x${h}: ${JSON.stringify(disc.center)}`,
+      nightMock.getOps() > 10 && dayMock.getOps() > 10,
+      `expected valid draw ops at step ${i}`,
     );
   }
 });

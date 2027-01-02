@@ -106,11 +106,6 @@ export type TowerSceneGeometry = {
     rawQuadCount: number;
     keptQuadCount: number;
   };
-  /** Monumental quiet Suprematist disc positioned behind the tower & wireframe cage. */
-  suprematistDisc: {
-    center: Point2D;
-    radiusPx: number;
-  };
   /** Apex finial hub projection helper & crown radius in screen px. */
   crownRadiusPx: number;
 };
@@ -1834,11 +1829,6 @@ export function buildProunTowerGeometry(
   frontBucket.polys.sort((a, b2) => a.zSort - b2.zSort);
   frontBucket.lines.sort((a, b2) => a.zSort - b2.zSort);
 
-  const suprematistDisc = {
-    center: projectWorldToScreen(towerToWorld(-1.55, 5.25, 0), layout),
-    radiusPx: layout.unitPx * 2.75,
-  };
-
   return {
     layout,
     backBuckets: buckets,
@@ -1858,7 +1848,6 @@ export function buildProunTowerGeometry(
       rawQuadCount,
       keptQuadCount,
     },
-    suprematistDisc,
     crownRadiusPx: CROWN_RADIUS * layout.unitPx,
   };
 }
@@ -2072,6 +2061,25 @@ function rotateAroundAxis(vec: Vec3, axis: Vec3, angleRad: number): Vec3 {
   ];
 }
 
+// Upper-left-front camera-space key light matching the outer wireframe cage's
+// bright top diamond, warm-lit left face, and deep-shaded right face.
+const CORE_LIGHT_CAM: Vec3 = norm3([-0.68, 0.58, 0.45]);
+
+function parseRgb(triplet: string): [number, number, number] {
+  const parts = triplet.split(",");
+  return [Number(parts[0]) || 0, Number(parts[1]) || 0, Number(parts[2]) || 0];
+}
+
+function mixRgb(a: string, b: string, t: number, alpha: number): string {
+  const k = Math.min(1, Math.max(0, t));
+  const [r0, g0, b0] = parseRgb(a);
+  const [r1, g1, b1] = parseRgb(b);
+  const r = Math.round(r0 + (r1 - r0) * k);
+  const g = Math.round(g0 + (g1 - g0) * k);
+  const bl = Math.round(b0 + (b1 - b0) * k);
+  return `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
+}
+
 function resolveProunCorePose(
   geom: TowerSceneGeometry,
   now: number,
@@ -2085,38 +2093,28 @@ function resolveProunCorePose(
   const ptrX = Math.min(1, Math.max(-1, dyn?.pointerX ?? 0));
   const ptrY = Math.min(1, Math.max(-1, dyn?.pointerY ?? 0));
 
-  // Continuous dual-axis 3D rotation driven by ambient spin, scroll momentum, and fine pointer.
-  const baseSpin = advance ? (dyn?.coreSpin ?? now * 0.00045) : 0;
-  const scrollYaw = (scrollNorm - 0.5) * 0.42;
-  const pointerYaw = ptrX * 0.12;
+  // Coaxial upright turntable spin strictly around the outer cage's vertical axis (basisV)
+  // so vertical edges stay parallel to the cage posts and top elevation stays locked at 24.2°.
+  const baseSpin = advance ? (dyn?.coreSpin ?? now * 0.00035) : 0;
+  const scrollYaw = (scrollNorm - 0.5) * 0.36;
+  const pointerYaw = ptrX * 0.1;
   const coreYaw = baseSpin + scrollYaw + pointerYaw;
 
   const u1 = norm3(rotateAroundAxis(basisU, basisV, coreYaw));
   const w1 = norm3(rotateAroundAxis(basisW, basisV, coreYaw));
 
-  const rawPitch = advance
-    ? Math.sin(floatPhase * 0.62) * (0.26 + transmitting * 0.08) + ptrY * 0.1
-    : 0;
-  const corePitch = Math.max(-0.36, Math.min(0.36, rawPitch));
-  const v2 = norm3(rotateAroundAxis(basisV, u1, corePitch));
-  const w2 = norm3(rotateAroundAxis(w1, u1, corePitch));
-
-  // Subtle vertical levitation + micro camera-plane pointer parallax.
+  // Gentle vertical levitation along basisV + restrained camera-plane pointer parallax.
   const levitation = advance
-    ? Math.sin(floatPhase) * (0.042 + transmitting * 0.022)
+    ? Math.sin(floatPhase) * (0.028 + transmitting * 0.014)
     : 0;
-  const parallax = camToWorldDir([ptrX * 0.06, -ptrY * 0.048, 0]);
-  const center: Vec3 = [
-    centerWorld[0] + parallax[0],
-    centerWorld[1] + levitation + parallax[1],
-    centerWorld[2] + parallax[2],
-  ];
+  const parallax = camToWorldDir([ptrX * 0.036, -ptrY * 0.028, 0]);
+  const center = add3(centerWorld, add3(scale3(basisV, levitation), parallax));
 
   return {
     center,
     uAxis: u1,
-    vAxis: v2,
-    wAxis: w2,
+    vAxis: basisV,
+    wAxis: w1,
     half,
     transmitting,
   };
@@ -2168,7 +2166,7 @@ export function renderProunCoreDynamic(
     dyn,
   );
 
-  // Pure spinning vermilion Proun core inside the orthogonal wireframe cage.
+  // Pure coaxial spinning vermilion Proun core inside the orthogonal wireframe cage.
   const u = scale3(uAxis, half);
   const v = scale3(vAxis, half);
   const ww = scale3(wAxis, half);
@@ -2178,47 +2176,46 @@ export function renderProunCoreDynamic(
   const rawFaces: readonly {
     verts: readonly Vec3[];
     out: Vec3;
-    mat: MaterialKey;
+    isTop: boolean;
   }[] = [
     {
       verts: [p(-1, 1, 1), p(1, 1, 1), p(1, 1, -1), p(-1, 1, -1)],
       out: vAxis,
-      mat: "vermilionFixedHi",
+      isTop: true,
     },
     {
       verts: [p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1)],
       out: wAxis,
-      mat: "vermilionFixedMid",
+      isTop: false,
     },
     {
       verts: [p(1, -1, 1), p(1, -1, -1), p(1, 1, -1), p(1, 1, 1)],
       out: uAxis,
-      mat: "vermilionFixedLo",
+      isTop: false,
     },
     {
       verts: [p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1)],
       out: scale3(uAxis, -1),
-      mat: "vermilionFixedMid",
+      isTop: false,
     },
     {
       verts: [p(1, -1, -1), p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1)],
       out: scale3(wAxis, -1),
-      mat: "vermilionFixedLo",
+      isTop: false,
     },
     {
       verts: [p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1)],
       out: scale3(vAxis, -1),
-      mat: "vermilionFixedLo",
+      isTop: false,
     },
   ];
 
-  // Cull backfaces and collect visible faces with screen depth and light alignment.
+  // Cull backfaces and collect visible faces with screen depth and camera-space normal.
   const visible: {
     pts: readonly Point2D[];
     z: number;
-    lightDot: number;
-    out: Vec3;
-    mat: MaterialKey;
+    nCam: Vec3;
+    isTop: boolean;
   }[] = [];
   for (let i = 0; i < rawFaces.length; i++) {
     const f = rawFaces[i];
@@ -2231,31 +2228,18 @@ export function renderProunCoreDynamic(
       (camVerts[0][2] + camVerts[1][2] + camVerts[2][2] + camVerts[3][2]) *
         0.25,
     ];
-    const nCam = worldToCam(f.out);
+    const nCam = norm3(worldToCam(f.out));
     const viewVec: Vec3 = [-centerCam[0], -centerCam[1], FOCAL - centerCam[2]];
     if (dot3(nCam, viewVec) <= 0.0001) continue;
     const pts = f.verts.map((pt) => projectWorldToScreen(pt, geom.layout));
     visible.push({
       pts,
       z: centerCam[2],
-      lightDot: dot3(f.out, LIGHT_DIR),
-      out: f.out,
-      mat: f.mat,
+      nCam,
+      isTop: f.isTop,
     });
   }
 
-  // Assign crisp 3-tier Constructivist graphic shading by directional light dot product across 360° spin.
-  const byLight = [...visible].sort((a, b) => b.lightDot - a.lightDot);
-  if (byLight.length === 3) {
-    byLight[0].mat = "vermilionFixedHi";
-    byLight[1].mat = "vermilionFixedMid";
-    byLight[2].mat = "vermilionFixedLo";
-  } else if (byLight.length === 2) {
-    byLight[0].mat = "vermilionFixedHi";
-    byLight[1].mat = "vermilionFixedLo";
-  } else if (byLight.length === 1) {
-    byLight[0].mat = "vermilionFixedHi";
-  }
   visible.sort((a, b) => a.z - b.z);
 
   ctx.save();
@@ -2264,7 +2248,21 @@ export function renderProunCoreDynamic(
   for (let i = 0; i < visible.length; i++) {
     const f = visible[i];
     tracePoly(ctx, f.pts);
-    ctx.fillStyle = shadeMaterial(f.mat, f.out, pal, alphaScale);
+    if (f.isTop) {
+      ctx.fillStyle = `rgba(${pal.vermilionHi}, ${alphaScale.toFixed(3)})`;
+    } else {
+      const ndlCam = dot3(f.nCam, CORE_LIGHT_CAM);
+      const s = Math.min(1, Math.max(0, (ndlCam + 0.52) / 1.04));
+      ctx.fillStyle =
+        s <= 0.5
+          ? mixRgb(pal.vermilionLo, pal.vermilion, s * 2, alphaScale)
+          : mixRgb(
+              pal.vermilion,
+              pal.vermilionHi,
+              (s - 0.5) * 2 * 0.72,
+              alphaScale,
+            );
+    }
     ctx.fill();
     ctx.strokeStyle = ink;
     ctx.lineWidth = 1.25;

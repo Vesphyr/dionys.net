@@ -1,6 +1,5 @@
 import {
   buildProunTowerGeometry,
-  computeTowerLayout,
   FRAME_CORNER_PAD,
   renderProunCoreDynamic,
   renderTowerBackBucket,
@@ -12,16 +11,14 @@ import {
 import type { SceneRenderer } from "./types";
 
 type ConstructPalette = TowerPalette & {
-  wedgeAlphaDesktop: number;
-  wedgeAlphaMobile: number;
   topLineAlpha: number;
   cornerAlpha: number;
 };
 
-// 克制构成主义 A0（真 3D 轴测 Proun 塔 + 巨型至上主义圆 + 极细红斜楔 + 极简外框）
+// 纯粹构成主义 A0（真 3D 轴测 Proun 塔 + 极简套印外框）
 // - 塔体由 proun-tower-3d.ts 在统一右手 3D 坐标与远摄透视相机下实时建构
-// - 全景仅保留 4 组纯建筑构成元素：3D Proun 桁架塔与自转朱红立方体、塔后视差至上主义圆盘与两段滑移弧、
-//   塔尖单一 7° 红斜楔与滑行刃口、顶部水平细线与桌面四角 L 形套印标
+// - 线框笼内朱红内芯沿笼体竖轴同轴匀速自转，保持透视严格对齐
+// - 外围仅保留顶部水平细线与桌面四角 L 形套印标，零背景圆弧与斜楔干扰
 const NIGHT_PALETTE: ConstructPalette = {
   isNight: true,
   vermilion: "218, 52, 35",
@@ -37,8 +34,6 @@ const NIGHT_PALETTE: ConstructPalette = {
   steelBack: "66, 76, 92",
   white: "239, 230, 209",
   black: "38, 38, 44",
-  wedgeAlphaDesktop: 0.088,
-  wedgeAlphaMobile: 0.052,
   topLineAlpha: 0.2,
   cornerAlpha: 0.62,
 };
@@ -58,8 +53,6 @@ const DAY_PALETTE: ConstructPalette = {
   steelBack: "32, 38, 48",
   white: "249, 244, 232",
   black: "20, 18, 20",
-  wedgeAlphaDesktop: 0.072,
-  wedgeAlphaMobile: 0.044,
   topLineAlpha: 0.22,
   cornerAlpha: 0.74,
 };
@@ -72,11 +65,6 @@ function readPalette(): ConstructPalette {
 }
 
 const ASSEMBLY_DURATION_MS = 1200;
-const DEG = Math.PI / 180;
-const WEDGE_START_DEG = 146;
-const WEDGE_END_DEG = 153;
-const TILT_SIN = Math.sin(23.5 * DEG);
-const TILT_COS = Math.cos(23.5 * DEG);
 
 let assemblyGeneration = 0;
 let cachedMaxScroll: number | null = null;
@@ -216,8 +204,6 @@ export function createConstructivismScene(): SceneRenderer {
   let transmittingLevel = 0;
   let coreSpinAngle = 0;
   let coreFloatPhase = 0;
-  let orbitPhase = 0;
-  let bladePhase = 0;
   let seenGeneration = assemblyGeneration;
   let assemblyStartMs: number | null = null;
   const isMobileInit =
@@ -230,7 +216,6 @@ export function createConstructivismScene(): SceneRenderer {
   let geomKey = "";
   let cacheKey = "";
 
-  let backdropStaticCanvas: HTMLCanvasElement | null = null;
   let towerBackCanvas: HTMLCanvasElement | null = null;
   let towerFrontCanvas: HTMLCanvasElement | null = null;
   let frameStaticCanvas: HTMLCanvasElement | null = null;
@@ -257,159 +242,6 @@ export function createConstructivismScene(): SceneRenderer {
       bakeBackCursor = 0;
     }
     return cachedGeom;
-  };
-
-  /* 静态底图：单一 7° 朱红斜楔（146°..153°）+ 锐利上导边 */
-  const drawConstructivistBackdropStatic = (
-    ctx: CanvasRenderingContext2D,
-    pal: ConstructPalette,
-    w: number,
-    h: number,
-    ox: number,
-    oy: number,
-    ease: number,
-  ) => {
-    const isMobile = w < 768;
-    const rLen = Math.hypot(w, h) * 1.2;
-    const wedgeAlpha =
-      (isMobile ? pal.wedgeAlphaMobile : pal.wedgeAlphaDesktop) * ease;
-    const startRad = WEDGE_START_DEG * DEG;
-    const endRad = WEDGE_END_DEG * DEG;
-
-    ctx.save();
-    ctx.fillStyle = `rgba(${pal.vermilion}, ${wedgeAlpha.toFixed(4)})`;
-    ctx.beginPath();
-    ctx.moveTo(ox, oy);
-    ctx.lineTo(ox + Math.cos(startRad) * rLen, oy + Math.sin(startRad) * rLen);
-    ctx.lineTo(ox + Math.cos(endRad) * rLen, oy + Math.sin(endRad) * rLen);
-    ctx.closePath();
-    ctx.fill();
-
-    const edgeAlpha = (pal.isNight ? 0.36 : 0.4) * (isMobile ? 0.78 : 1) * ease;
-    ctx.strokeStyle = `rgba(${pal.vermilion}, ${edgeAlpha.toFixed(3)})`;
-    ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(ox + Math.cos(startRad) * 24, oy + Math.sin(startRad) * 24);
-    ctx.lineTo(ox + Math.cos(startRad) * rLen, oy + Math.sin(startRad) * rLen);
-    ctx.stroke();
-    ctx.restore();
-  };
-
-  /* 动态构成层：塔后视差至上主义圆盘 + 两段克制滑移弧 + 红楔刃口光切 */
-  const drawConstructivistMonumentDynamic = (
-    ctx: CanvasRenderingContext2D,
-    geom: TowerSceneGeometry,
-    pal: ConstructPalette,
-    w: number,
-    h: number,
-    ox: number,
-    oy: number,
-    offsetX: number,
-    offsetY: number,
-    scroll: number,
-    orbitVal: number,
-    bladeVal: number,
-    transmitting: number,
-    alphaScale: number,
-    ease: number,
-    advance: boolean,
-  ) => {
-    const isMobile = w < 768;
-    const pShift = (scroll - 0.5) * (isMobile ? -12 : -24);
-    const dcx = geom.suprematistDisc.center[0] + offsetX + TILT_SIN * pShift;
-    const dcy = geom.suprematistDisc.center[1] + offsetY - TILT_COS * pShift;
-    const dr = geom.suprematistDisc.radiusPx;
-    const inkOrLine = pal.isNight ? pal.line : pal.ink;
-
-    ctx.save();
-
-    // 1) 塔后静谧至上主义巨圆
-    const discFillAlpha = (pal.isNight ? 0.038 : 0.046) * alphaScale * ease;
-    const discRimAlpha = (pal.isNight ? 0.24 : 0.28) * alphaScale * ease;
-    ctx.fillStyle = `rgba(${inkOrLine}, ${discFillAlpha.toFixed(4)})`;
-    ctx.strokeStyle = `rgba(${inkOrLine}, ${discRimAlpha.toFixed(3)})`;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(dcx, dcy, dr, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // 单段朱红滑移圆弧（仅在左上净空弧域内缓慢游走）
-    const centerDeg =
-      215 + (advance ? Math.sin(orbitVal) * 34 : 0) + (scroll - 0.5) * 16;
-    const halfSpanDeg = 16 + transmitting * 6;
-    const arcAlpha = Math.min(
-      0.92,
-      (0.72 + 0.18 * transmitting) * alphaScale * ease,
-    );
-    ctx.strokeStyle = `rgba(${pal.vermilion}, ${arcAlpha.toFixed(3)})`;
-    ctx.lineWidth = 2.2;
-    ctx.lineCap = "butt";
-    ctx.beginPath();
-    ctx.arc(
-      dcx,
-      dcy,
-      dr,
-      (centerDeg - halfSpanDeg) * DEG,
-      (centerDeg + halfSpanDeg) * DEG,
-    );
-    ctx.stroke();
-
-    // 2) 桌面端外圈极细罗盘参考弧与反向滑移弧段
-    if (!isMobile) {
-      const outerR = dr * 1.38;
-      const baseOuterAlpha = (pal.isNight ? 0.14 : 0.18) * alphaScale * ease;
-      ctx.strokeStyle = `rgba(${inkOrLine}, ${baseOuterAlpha.toFixed(3)})`;
-      ctx.lineWidth = 0.85;
-      ctx.beginPath();
-      ctx.arc(dcx, dcy, outerR, 176 * DEG, 246 * DEG);
-      ctx.stroke();
-
-      const outerCenterDeg =
-        211 -
-        (advance ? Math.sin(orbitVal * 0.78 + 1.1) * 22 : 0) -
-        (scroll - 0.5) * 10;
-      const outerSegAlpha = (pal.isNight ? 0.44 : 0.48) * alphaScale * ease;
-      ctx.strokeStyle = `rgba(${inkOrLine}, ${outerSegAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.arc(
-        dcx,
-        dcy,
-        outerR,
-        (outerCenterDeg - 10) * DEG,
-        (outerCenterDeg + 10) * DEG,
-      );
-      ctx.stroke();
-    }
-
-    // 3) 沿 146° 红楔上导边静谧滑行的硬边构成刃口
-    const edgeRad = WEDGE_START_DEG * DEG;
-    const cosE = Math.cos(edgeRad);
-    const sinE = Math.sin(edgeRad);
-    const bladeCount = transmitting > 0.2 ? 2 : 1;
-    const span = Math.min(Math.hypot(w, h) * 0.85, isMobile ? 420 : 1080);
-    const bladeLen = isMobile ? 36 : 56;
-    ctx.lineWidth = 2.0;
-    ctx.lineCap = "butt";
-    for (let k = 0; k < bladeCount; k++) {
-      const t = (((bladeVal + k * 0.5) % 1) + 1) % 1;
-      const env = Math.sin(t * Math.PI);
-      if (env <= 0.04) continue;
-      const dHead = 36 + t * span;
-      const dTail = Math.max(24, dHead - bladeLen);
-      const bAlpha = Math.min(
-        0.9,
-        (0.68 + 0.2 * transmitting) * env * alphaScale * ease,
-      );
-      ctx.strokeStyle = `rgba(${pal.vermilionHi}, ${bAlpha.toFixed(3)})`;
-      ctx.beginPath();
-      ctx.moveTo(ox + cosE * dTail, oy + sinE * dTail);
-      ctx.lineTo(ox + cosE * dHead, oy + sinE * dHead);
-      ctx.stroke();
-    }
-
-    ctx.restore();
   };
 
   /* 极简外框：顶部水平细线 + 四角 L 形套印标（移动端仅保留顶部细线） */
@@ -473,32 +305,15 @@ export function createConstructivismScene(): SceneRenderer {
     }
 
     const geom = cachedGeom;
-    const layout = geom.layout ?? computeTowerLayout(w, h);
     const isMobile = w < 768;
     const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.86) : 1;
     const targetW = Math.max(1, Math.round(w * dpr));
     const targetH = Math.max(1, Math.round(h * dpr));
 
     if (bakeStage === 0) {
-      backdropStaticCanvas ??= document.createElement("canvas");
       frameStaticCanvas ??= document.createElement("canvas");
-      const bctx = prepareOffscreen(
-        backdropStaticCanvas,
-        targetW,
-        targetH,
-        dpr,
-      );
       const fctx = prepareOffscreen(frameStaticCanvas, targetW, targetH, dpr);
-      if (bctx && fctx) {
-        drawConstructivistBackdropStatic(
-          bctx,
-          pal,
-          w,
-          h,
-          layout.apexX,
-          layout.apexY,
-          1,
-        );
+      if (fctx) {
         drawMinimalFrame(fctx, pal, w, h);
       }
       bakeStage = 1;
@@ -593,11 +408,9 @@ export function createConstructivismScene(): SceneRenderer {
       }
 
       coreSpinAngle +=
-        clampedDt * (0.0085 + transmittingLevel * 0.011) +
-        scrollMomentum * clampedDt * 0.065;
+        clampedDt * (0.0055 + transmittingLevel * 0.0075) +
+        scrollMomentum * clampedDt * 0.045;
       coreFloatPhase += clampedDt * (0.022 + transmittingLevel * 0.014);
-      orbitPhase += clampedDt * (0.0042 + transmittingLevel * 0.0055);
-      bladePhase += clampedDt * (0.0028 + transmittingLevel * 0.0038);
     } else {
       smoothedScroll = targetScroll;
       lastTargetScroll = targetScroll;
@@ -642,7 +455,6 @@ export function createConstructivismScene(): SceneRenderer {
     const alphaScale = isMobile ? (pal.isNight ? 0.78 : 0.86) : 1;
 
     const geom = ensureGeometry(w, h);
-    const layout = geom.layout ?? computeTowerLayout(w, h);
 
     const dpr = ctx.getTransform?.().a || 1;
     const themeTag = pal.isNight ? "night" : "day";
@@ -652,31 +464,15 @@ export function createConstructivismScene(): SceneRenderer {
 
     const canCache = typeof document !== "undefined";
     if (canCache && cacheKey !== nextCacheKey) {
-      backdropStaticCanvas ??= document.createElement("canvas");
       towerBackCanvas ??= document.createElement("canvas");
       towerFrontCanvas ??= document.createElement("canvas");
       frameStaticCanvas ??= document.createElement("canvas");
 
-      const bctx = prepareOffscreen(
-        backdropStaticCanvas,
-        targetW,
-        targetH,
-        dpr,
-      );
       const tbctx = prepareOffscreen(towerBackCanvas, targetW, targetH, dpr);
       const tfctx = prepareOffscreen(towerFrontCanvas, targetW, targetH, dpr);
       const fctx = prepareOffscreen(frameStaticCanvas, targetW, targetH, dpr);
 
-      if (bctx && tbctx && tfctx && fctx) {
-        drawConstructivistBackdropStatic(
-          bctx,
-          pal,
-          w,
-          h,
-          layout.apexX,
-          layout.apexY,
-          1,
-        );
+      if (tbctx && tfctx && fctx) {
         renderTowerBackLayer(tbctx, geom, pal, alphaScale);
         renderTowerFrontLayer(tfctx, geom, pal, alphaScale);
         drawMinimalFrame(fctx, pal, w, h);
@@ -686,41 +482,14 @@ export function createConstructivismScene(): SceneRenderer {
 
     const offsetX = inv * 96;
     const offsetY = inv * 78;
-    const ox = layout.apexX + offsetX;
-    const oy = layout.apexY + offsetY;
 
     if (
       canCache &&
       cacheKey === nextCacheKey &&
-      backdropStaticCanvas &&
       towerBackCanvas &&
       towerFrontCanvas &&
       frameStaticCanvas
     ) {
-      if (assemblyDone) {
-        ctx.drawImage(backdropStaticCanvas, 0, 0, w, h);
-      } else {
-        drawConstructivistBackdropStatic(ctx, pal, w, h, ox, oy, ease);
-      }
-      drawConstructivistMonumentDynamic(
-        ctx,
-        geom,
-        pal,
-        w,
-        h,
-        ox,
-        oy,
-        offsetX,
-        offsetY,
-        smoothedScroll,
-        orbitPhase,
-        bladePhase,
-        transmittingLevel,
-        alphaScale,
-        ease,
-        advance,
-      );
-
       ctx.drawImage(towerBackCanvas, offsetX, offsetY, w, h);
       ctx.save();
       ctx.translate(offsetX, offsetY);
@@ -733,25 +502,6 @@ export function createConstructivismScene(): SceneRenderer {
     }
 
     // Fallback uncached path (e.g. headless/mock environments without document.createElement).
-    drawConstructivistBackdropStatic(ctx, pal, w, h, ox, oy, ease);
-    drawConstructivistMonumentDynamic(
-      ctx,
-      geom,
-      pal,
-      w,
-      h,
-      ox,
-      oy,
-      offsetX,
-      offsetY,
-      smoothedScroll,
-      orbitPhase,
-      bladePhase,
-      transmittingLevel,
-      alphaScale,
-      ease,
-      advance,
-    );
     ctx.save();
     ctx.translate(offsetX, offsetY);
     renderTowerBackLayer(ctx, geom, pal, alphaScale);
